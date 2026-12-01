@@ -75,3 +75,99 @@ El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el o
 **Por qué este orden:** todo depende del tenant y las membresías (EP-01); un cobro necesita jugador y acudiente (EP-02 antes de EP-04); el dinero es lo que más valora la academia (EP-04 y EP-05 antes de EP-03); la facturación depende de los pagos y de trámites externos (resolución DIAN, credenciales del proveedor) que avanzan en paralelo. La prueba "academia A no ve a la academia B" se agrega en cada épica; HU-00.09 solo la completa y revisa al final.
 
 **Despliegue:** el piloto corre en una VPS de Hostinger con Dokploy (ADR 0022). Se contrata y configura en el cierre (orden 9), no antes.
+
+## 7.3 Ejemplo de una HU de punta a punta (HU-04.04)
+
+Esbozo de referencia: cómo se recorre una historia desde que está lista hasta el PR. Los nombres de la infraestructura (`ToProblem`, `RequireTenantRole`, …) se fijan en EP-00. Reglas de diseño en [6.1](../conventions.md#61-código-net).
+
+```
+Móvil (staff)                 API                                   Base
+ │ Formulario "Cobro suelto"   │                                     │
+ │ RHF + Zod (forma)           │                                     │
+ │ POST /tenants/{t}/charges ─►│ B2 JWT · B3 membresía (404)         │
+ │                             │ FluentValidation (400)              │
+ │                             │ CreateChargeHandler                 │
+ │                             │  ├ concepto (Billing, DbContext)    │
+ │                             │  ├ acudiente principal              │
+ │                             │  │   (People.Contracts)             │
+ │                             │  └ Charge.CreateOneOff(...)         │
+ │                             │ SaveChanges → interceptor ─────────►│ RLS (B1/B5)
+ │◄──────────── 201 { id, … } ─│                                     │
+ │ invalida caché del jugador  │                                     │
+```
+
+**0. Lista para empezar:** criterios y contrato; dependencias (HU-04.01, EP-02) Hechas; tabla `charges` en [5.4](../data-model.md#54-diccionario-de-datos) (la crea HU-04.03).
+
+**1. Plan (plan mode):**
+- Rama `hu-04.04-add-one-off-charge`.
+- Archivos: `Billing/Features/CreateCharge/*`, `People.Contracts/IGuardianDirectory.cs`, feature `charges` del móvil.
+- Migración: ninguna.
+- Tests: `[Int]` criterio 1 (PENDING y acudiente principal → 201) · `[Int]` criterio 2 (monto vacío → precio de lista) · `[Int]` aislamiento (A no crea un cobro en B → 404).
+
+**2. Tests primero**, luego el código hasta que pasen.
+
+**3. Caso de uso en la API** (un slice = un caso de uso; el handler es el caso de uso):
+
+```csharp
+// Modules/Billing/Features/CreateCharge/
+public sealed record CreateChargeRequest(
+    Guid PlayerId, Guid ConceptId, decimal? Amount, DateOnly DueDate, string? Description);
+
+public sealed class CreateChargeValidator : AbstractValidator<CreateChargeRequest>
+{
+    public CreateChargeValidator()
+    {
+        RuleFor(x => x.PlayerId).NotEmpty();
+        RuleFor(x => x.ConceptId).NotEmpty();
+        RuleFor(x => x.Amount).GreaterThanOrEqualTo(0).When(x => x.Amount is not null);
+    }
+}
+
+public sealed class CreateChargeHandler(AppDbContext db, IGuardianDirectory guardians)
+{
+    public async Task<Result<CreateChargeResponse>> Handle(CreateChargeRequest r, CancellationToken ct)
+    {
+        var concept = await db.Set<BillingConcept>().FindAsync([r.ConceptId], ct);
+        if (concept is null) return Result.NotFound();            // de otra academia → también 404
+
+        // People es dueño de jugadores y acudientes: Billing pregunta por su contrato
+        var guardianId = await guardians.GetPrimaryGuardianId(r.PlayerId, ct);
+        if (guardianId is null) return Result.NotFound();
+
+        var charge = Charge.CreateOneOff(concept, r.PlayerId, guardianId.Value,
+                                         r.Amount ?? concept.ListPrice,   // criterio 2
+                                         r.DueDate, r.Description);
+        db.Add(charge);
+        await db.SaveChangesAsync(ct);                                  // interceptor: TenantId, auditoría
+        return CreateChargeResponse.From(charge);
+    }
+}
+```
+
+**4. Contrato:** se regenera `apps/api/openapi/v1.json` (CI falla si no coincide) y, con él, `packages/api-client`.
+
+**5. Móvil:**
+
+```
+apps/mobile/
+├── app/(app)/players/[playerId]/charge.tsx     → ruta delgada: solo monta la pantalla
+└── src/features/charges/
+    ├── pages/CreateChargeScreen.tsx            → formulario (teclado numérico en el monto)
+    ├── data/useCreateCharge.ts                 → mutación con TanStack Query
+    └── schema.ts                               → Zod: la misma forma que el validador de la API
+```
+
+```ts
+export function useCreateCharge(playerId: string) {
+  const tenantId = useActiveTenant();                   // shared/tenant (Zustand + SecureStore)
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (body: CreateChargeRequest) => api.charges.create(tenantId, body),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['players', playerId, 'charges'] }),
+  });
+}
+```
+
+Un error de la API se muestra por su `code` (mensajes de `packages/domain`); los `errors` de validación se marcan en los campos.
+
+**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en `epic-04-concepts-enrollments.md` · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.

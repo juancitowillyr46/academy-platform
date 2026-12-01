@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.18 · Última actualización: 2026-12-01
+> Estado: borrador v0.19 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -16,7 +16,7 @@
 | 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
 | 6.3 | [testing.md](testing.md) | Estrategia de pruebas y marcas de verificación |
-| 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog, orden de trabajo y estado de las épicas |
+| 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog, orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
 | 7 | [backlog/epic-NN-*.md](backlog/) | Una épica por archivo, con sus historias |
 | 8 | Este archivo | Ubicación en el repositorio y códigos |
 | 9 | [open-questions.md](open-questions.md) | Pendientes y preguntas abiertas |
@@ -88,3 +88,4 @@ Reglas:
 - v0.16: reglas de diseño y estilo en 6.1 (ADR 0025): patrones que sí y que no, anatomía del slice, FluentValidation, analizadores y `dotnet format` (nuevo criterio en HU-00.01); Supabase local con puertos por defecto, un proyecto a la vez; HU-01.08 aclara módulos (Tenancy + `Platform.Contracts`).
 - v0.17: 6.1 precisa repositorios: no genéricos ni por tabla; sí por agregado con justificación; consultas reutilizables como extensiones de `IQueryable`.
 - v0.18: ejemplo de referencia de un slice en 6.1 (HU-03.05) y contraste con repositorio por agregado (HU-05.04).
+- v0.19: 7.3 ejemplo de una HU de punta a punta (HU-04.04): plan, caso de uso en la API, contrato, móvil y cierre.
