@@ -208,6 +208,7 @@ academy-platform/
 | | Selector de academia / "sin academia" | HU-01.02 | ✅ | ✅ | Móvil |
 | | Aceptar invitación (enlace) | HU-01.04 | ✅ | ✅ | Móvil |
 | | Crear academia | HU-01.01 | — | ✅ (plataforma) | Operador (Scalar) |
+| | Registrar mi academia (autorregistro + primer lugar opcional) | HU-01.08 | ✅ | — | Post-MVP |
 | | Invitar, deshabilitar miembros | HU-01.03, HU-01.05 | — | ✅ | Operador |
 | | Datos legales de la academia | HU-01.07 | — | ✅ | Operador |
 | Personas | Registrar jugador con acudiente principal | HU-02.01 | ✅ Rápido (datos mínimos) | ✅ Completo | Móvil |

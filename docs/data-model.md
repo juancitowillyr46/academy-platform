@@ -2,7 +2,7 @@
 
 ## 5.1 Diagrama del modelo
 
-Versión completa con todos los campos: `docs/diagrams/modelo_datos.png` y `modelo_datos.svg` (33 tablas, 47 relaciones).
+Versión completa con todos los campos: `docs/diagrams/modelo_datos.png` y `modelo_datos.svg` (33 tablas, 47 relaciones). La tabla Post-MVP `agreement_acceptances` (HU-01.08) todavía no está dibujada.
 
 ![Modelo de datos](diagrams/modelo_datos.png)
 
@@ -75,7 +75,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 | Tipo | Cómo | Tablas |
 |---|---|---|
 | Financiero | Nunca se borra: se anula con estado y motivo (`VOID`, `REVERSED`) | `charges`, `payments`, `payment_allocations`, `invoices`, `enrollments`, `enrollment_items` |
-| Legal o historial | Nunca se borra: se revoca o se cierra con fecha | `data_consents`, `audit_logs`, `tenant_invitations`, `schedule_template_slots`, `group_assignments` |
+| Legal o historial | Nunca se borra: se revoca o se cierra con fecha | `data_consents`, `agreement_acceptances`, `audit_logs`, `tenant_invitations`, `schedule_template_slots`, `group_assignments` |
 | Accesos | Se deshabilita (`DISABLED`) | `tenant_members` |
 | Catálogos y configuración | **Borrado lógico** | `billing_concepts`, `enrollment_packages`, `venues`, `schedule_templates`, `groups` |
 | Personas | **Borrado lógico** si se registró por error y no tiene cobros; **anonimización** (`anonymized_at`) ante una solicitud legal, porque el borrado lógico no cumple una solicitud de supresión | `people`, `guardians`, `players` |
@@ -231,7 +231,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | phone | text | Sí | — | Teléfono | `+573101234567` |
 | email | text | No | — | Correo de facturación | `facturacion@lospumas.co` |
 | data_policy_version | text | Sí | — | Versión de su política de datos | `1.0` |
-| dpa_accepted_version | text | Sí | — | Contrato de transmisión aceptado | `2026-11` |
+| dpa_accepted_version | text | Sí | — | Contrato de transmisión aceptado (MVP: contrato firmado; con HU-01.08 pasa a `agreement_acceptances`) | `2026-11` |
 | dpa_accepted_at | timestamptz | Sí | — | Aceptación | `2026-11-15 10:00-05` |
 | invoicing_provider | text | Sí | ALEGRA, FACTUS, DATAICO | Proveedor | `FACTUS` |
 | invoicing_credentials_ref | text | Sí | Referencia a Vault, nunca la llave | Credenciales | `vault:factus_2000_0001` |
@@ -255,6 +255,8 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | features | jsonb | No | Default `{}` | Funciones | `{"invoicing":true,"white_label":true,"custom_domain":false}` |
 | is_public | boolean | No | Default true | Visible en precios | `true` |
 | is_active | boolean | No | Default true | Contratable | `true` |
+| trial_days | int | Sí | > 0; vacío = sin prueba | Días de prueba gratis (EP-09) | `30` |
+| is_signup_default | boolean | No | Default false; una sola fila activa en true | Plan que recibe el autorregistro (HU-01.08) | `false` |
 
 **`tenant_subscriptions`**
 
@@ -281,6 +283,19 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | reference | text | Sí | — | Referencia | `M1234567` |
 | paid_at | timestamptz | No | — | Fecha de pago | `2026-12-02 18:30-05` |
 | registered_by | uuid | No | FK → auth.users | Quién lo registró | `1000…0010` |
+
+**`agreement_acceptances`** — aceptaciones de documentos de la plataforma (no se borran; una versión nueva es una fila nueva). Post-MVP: la crea HU-01.08
+
+| Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
+|---|---|---|---|---|---|
+| user_id | uuid | No | FK → auth.users | Quién acepta | `1000…0001` (Ana) |
+| tenant_id | uuid | Sí | FK → tenants; obligatorio en TERMS_OF_SERVICE y DPA, vacío en PRIVACY_POLICY | En nombre de qué academia | `2000…0001` |
+| document | text | No | TERMS_OF_SERVICE, DPA, PRIVACY_POLICY | Documento | `DPA` |
+| version | text | No | La vigente al aceptar | Versión aceptada | `2026-11` |
+| accepted_at | timestamptz | No | — | Fecha | `2027-03-02 19:10-05` |
+| channel | text | No | APP, WEB, OPERATOR | Dónde se aceptó | `APP` |
+
+Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usuario ve sus filas y el administrador de plataforma, todas. Las versiones vigentes viven en la configuración de la API.
 
 ### Personas
 
@@ -592,6 +607,8 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | invoicing_provider / invoices.provider | ALEGRA, FACTUS, DATAICO |
 | platform_plans.code | FREE, BASIC, PRO |
 | tenant_subscriptions.status | TRIALING, ACTIVE, PAST_DUE, CANCELED |
+| agreement_acceptances.document | TERMS_OF_SERVICE, DPA, PRIVACY_POLICY |
+| agreement_acceptances.channel | APP, WEB, OPERATOR |
 | method (pagos) | CASH, TRANSFER, NEQUI, DAVIPLATA, CARD |
 | people.document_type | CC, TI, RC, CE, PA |
 | guardians.invoice_document_type | CC, NIT, CE |

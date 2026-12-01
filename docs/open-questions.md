@@ -21,3 +21,7 @@
 | Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
 | Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
+| Política de privacidad de la plataforma | Owner y staff se registran solos en el móvil (HU-10.03) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
+| SMTP de Supabase Auth | El SMTP por defecto de Supabase es solo para pruebas; los correos de confirmación y recuperación de contraseña necesitan un SMTP propio en producción | Al llegar a HU-00.08 |
+| Slug en el autorregistro | ¿Lo genera la API a partir del nombre (`los-pumas`, `los-pumas-2`) o lo elige el usuario? | Antes de refinar HU-01.08 |
+| CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |

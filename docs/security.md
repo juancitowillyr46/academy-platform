@@ -23,7 +23,9 @@ Puntos de fuga a vigilar: archivos (carpeta por tenant), caché (clave con tenan
 ## 4.3 Usuarios, tenants y membresías
 
 - Un correo = un usuario en `auth.users`. El acceso a cada academia es una fila en `tenant_members`.
-- **Apertura de academia:** el owner se registra (o inicia sesión) → `create_tenant(nombre, slug)` crea el tenant y la membresía OWNER.
+- **Apertura de academia:** dos caminos, ambos con `create_tenant`, que crea el tenant y la membresía OWNER:
+  - **Por el operador (MVP, HU-01.01):** el administrador de plataforma crea la academia con el correo del owner; si el owner no tiene cuenta, recibe una invitación OWNER.
+  - **Autorregistro (Post-MVP, HU-01.08):** el owner crea su cuenta en Supabase Auth, confirma el correo, inicia sesión y registra su academia; recibe la prueba gratis del plan de autorregistro.
 - **Invitación:** owner o admin invita (correo + rol) → el invitado inicia sesión o se registra → acepta (token válido, no vencido, no usado, correo coincide) → se crea la membresía. La invitación nunca crea usuarios en Auth.
 - **Login:** una membresía → entra directo; varias → selector; ninguna → pantalla sin academia o invitaciones pendientes.
 - **Quitar acceso:** membresía `DISABLED`; la cuenta no se toca.
@@ -34,7 +36,7 @@ Puntos de fuga a vigilar: archivos (carpeta por tenant), caché (clave con tenan
 > No es asesoría legal; validar con un especialista antes de manejar datos reales.
 
 - Ley 1581 de 2012 y Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015).
-- **La academia es responsable** del tratamiento; **la plataforma es encargada**. Se requiere contrato de transmisión (se registra la versión aceptada en `tenant_legal_profiles.dpa_accepted_version`).
+- **La academia es responsable** del tratamiento; **la plataforma es encargada**. Se requiere contrato de transmisión. En el MVP es un contrato firmado y el operador registra su versión y fecha en `tenant_legal_profiles.dpa_accepted_version`; con el autorregistro (HU-01.08) la aceptación se registra en `agreement_acceptances`.
 - **Menores:** autorización del representante legal, interés superior del menor, mínimo necesario. Registro en `data_consents`.
 - **Datos sensibles (salud):** opcionales, autorización propia, no condicionar la inscripción. Tabla `person_health` con acceso solo OWNER y ADMIN.
 - **Imágenes de menores:** autorización con propósito `IMAGES`.
