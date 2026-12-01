@@ -4,7 +4,7 @@
 
 **Descripción**
 Dejar lista la base de la web de administración, con lo que el piloto muestre que las academias quieren hacer solas.
-- **Incluye:** proyecto Angular 22 + PrimeNG 22 + Tailwind CSS v4 ([6.4](../conventions.md#64-convenciones-del-frontend-angular)), cliente de la API, autenticación, interceptores y errores, contexto de academia y marca, despliegue.
+- **Incluye:** proyecto Angular 22 + PrimeNG 22 + Tailwind CSS v4 ([6.4](../../conventions.md#64-convenciones-del-frontend-angular)), cliente de la API, autenticación, interceptores y errores, contexto de academia y marca, despliegue.
 
 **Criterios de aceptación**
 - Un owner inicia sesión en la web, elige academia y ve el panel con su marca.
@@ -18,4 +18,4 @@ Dejar lista la base de la web de administración, con lo que el piloto muestre q
 | HU-11.05 | Contexto de academia y marca | Post-MVP | M | HU-11.03 | Pendiente |
 | HU-11.06 | Despliegue de la web | Post-MVP | M | HU-00.08 | Pendiente |
 
-Los criterios iniciales siguen la [sección 6.4](../conventions.md#64-convenciones-del-frontend-angular) (incluida la llave de licencia `PRIMEUI_LICENSE_KEY`, que nunca entra al repositorio) y las pruebas mínimas de la web en 6.3. Se refinan al llegar a esta épica.
+Los criterios iniciales siguen la [sección 6.4](../../conventions.md#64-convenciones-del-frontend-angular) (incluida la llave de licencia `PRIMEUI_LICENSE_KEY`, que nunca entra al repositorio) y las pruebas mínimas de la web en 6.3. Se refinan al llegar a esta épica.

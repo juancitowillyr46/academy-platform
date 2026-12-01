@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.19 · Última actualización: 2026-12-01
+> Estado: borrador v0.20 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -17,7 +17,7 @@
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
 | 6.3 | [testing.md](testing.md) | Estrategia de pruebas y marcas de verificación |
 | 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog, orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
-| 7 | [backlog/epic-NN-*.md](backlog/) | Una épica por archivo, con sus historias |
+| 7 | [backlog/epic-NN-*/](backlog/) | Una carpeta por épica: `README.md` con la épica y su tabla de historias, y un archivo por historia |
 | 8 | Este archivo | Ubicación en el repositorio y códigos |
 | 9 | [open-questions.md](open-questions.md) | Pendientes y preguntas abiertas |
 
@@ -27,18 +27,18 @@ Los números de sección se conservan en los encabezados de cada archivo, así q
 
 | Código | Épica | Archivo |
 |---|---|---|
-| EP-00 | Fundaciones técnicas (API) | [epic-00-api-foundations.md](backlog/epic-00-api-foundations.md) |
-| EP-01 | Academias, miembros y acceso | [epic-01-academies-members.md](backlog/epic-01-academies-members.md) |
-| EP-02 | Personas: jugadores y acudientes | [epic-02-players-guardians.md](backlog/epic-02-players-guardians.md) |
-| EP-03 | Grupos y horarios | [epic-03-groups-schedules.md](backlog/epic-03-groups-schedules.md) |
-| EP-04 | Conceptos e inscripciones | [epic-04-concepts-enrollments.md](backlog/epic-04-concepts-enrollments.md) |
-| EP-05 | Pagos y estado de cuenta | [epic-05-payments.md](backlog/epic-05-payments.md) |
-| EP-06 | Facturación electrónica | [epic-06-e-invoicing.md](backlog/epic-06-e-invoicing.md) |
-| EP-07 | Notificaciones | [epic-07-notifications.md](backlog/epic-07-notifications.md) |
-| EP-08 | Marca blanca | [epic-08-white-label.md](backlog/epic-08-white-label.md) |
-| EP-09 | Planes y suscripciones | [epic-09-plans-subscriptions.md](backlog/epic-09-plans-subscriptions.md) |
-| EP-10 | Fundaciones del móvil | [epic-10-mobile-foundations.md](backlog/epic-10-mobile-foundations.md) |
-| EP-11 | Fundaciones de la web | [epic-11-web-foundations.md](backlog/epic-11-web-foundations.md) |
+| EP-00 | Fundaciones técnicas (API) | [epic-00-api-foundations/](backlog/epic-00-api-foundations/README.md) |
+| EP-01 | Academias, miembros y acceso | [epic-01-academies-members/](backlog/epic-01-academies-members/README.md) |
+| EP-02 | Personas: jugadores y acudientes | [epic-02-players-guardians/](backlog/epic-02-players-guardians/README.md) |
+| EP-03 | Grupos y horarios | [epic-03-groups-schedules/](backlog/epic-03-groups-schedules/README.md) |
+| EP-04 | Conceptos e inscripciones | [epic-04-concepts-enrollments/](backlog/epic-04-concepts-enrollments/README.md) |
+| EP-05 | Pagos y estado de cuenta | [epic-05-payments/](backlog/epic-05-payments/README.md) |
+| EP-06 | Facturación electrónica | [epic-06-e-invoicing/](backlog/epic-06-e-invoicing/README.md) |
+| EP-07 | Notificaciones | [epic-07-notifications/](backlog/epic-07-notifications/README.md) |
+| EP-08 | Marca blanca | [epic-08-white-label/](backlog/epic-08-white-label/README.md) |
+| EP-09 | Planes y suscripciones | [epic-09-plans-subscriptions/](backlog/epic-09-plans-subscriptions/README.md) |
+| EP-10 | Fundaciones del móvil | [epic-10-mobile-foundations/](backlog/epic-10-mobile-foundations/README.md) |
+| EP-11 | Fundaciones de la web | [epic-11-web-foundations/](backlog/epic-11-web-foundations/README.md) |
 
 ## 8. Ubicación en el repositorio
 
@@ -59,8 +59,9 @@ No se crean archivos de documentación fuera de esta estructura ni issues para e
 |---|---|---|
 | Épica | `EP-NN` | `EP-01` |
 | Historia | `HU-NN.MM` (`NN` = épica, `MM` = historia) | `HU-01.03` |
-| Archivo de épica | `docs/backlog/epic-NN-<nombre-en-inglés>.md` | `epic-01-academies-members.md` |
-| Rama | `hu-NN.MM-<slug-en-inglés>` | `hu-01.03-invite-member` |
+| Carpeta de épica | `docs/backlog/epic-NN-<nombre-en-inglés>/` (con `README.md`) | `epic-01-academies-members/` |
+| Archivo de historia | `hu-NN-MM-<slug-en-inglés>.md`, dentro de la carpeta de su épica | `hu-01-03-invite-member.md` |
+| Rama | `hu-NN-MM-<slug-en-inglés>` (el mismo nombre que el archivo) | `hu-01-03-invite-member` |
 | Título del PR | `HU-NN.MM Título` | `HU-01.03 Invitar a un miembro` |
 
 Reglas:
@@ -68,6 +69,8 @@ Reglas:
 2. Una historia nueva recibe el siguiente número libre de su épica, aunque se trabaje antes que otras.
 3. El código identifica; el orden de trabajo vive en [backlog/README.md](backlog/README.md#72-resumen-y-orden-de-trabajo-backend).
 4. Los nombres de archivo van en inglés; el contenido, en español.
+5. El estado de una historia vive solo en la tabla de su épica (`README.md` de la carpeta); el archivo de la historia no lo repite.
+6. Una historia que todavía es solo una fila de la tabla (*por refinar*) recibe su archivo al refinarse.
 
 ## Historial de versiones
 
@@ -89,3 +92,4 @@ Reglas:
 - v0.17: 6.1 precisa repositorios: no genéricos ni por tabla; sí por agregado con justificación; consultas reutilizables como extensiones de `IQueryable`.
 - v0.18: ejemplo de referencia de un slice en 6.1 (HU-03.05) y contraste con repositorio por agregado (HU-05.04).
 - v0.19: 7.3 ejemplo de una HU de punta a punta (HU-04.04): plan, caso de uso en la API, contrato, móvil y cierre.
+- v0.20: un archivo por historia (`docs/backlog/epic-NN-*/hu-NN-MM-<slug>.md`) y una carpeta por épica con su `README.md`; el estado vive solo en la tabla de la épica; ramas `hu-NN-MM-<slug>`.

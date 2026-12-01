@@ -1,0 +1,36 @@
+# EP-02 — Personas: jugadores y acudientes
+
+**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 4 S + 1 M
+
+**Descripción**
+Registrar jugadores y sus acudientes cumpliendo la protección de datos de menores.
+- **Incluye:** registrar jugador con acudiente principal, autorización de datos, buscar, acudiente adicional, cambiar el principal.
+- **No incluye:** posiciones, salud, anonimización (Post-MVP).
+
+**Criterios de aceptación**
+- Juan y Sofía quedan registrados con María como acudiente principal y Andrés como secundario.
+- Cada menor tiene su autorización GENERAL registrada.
+- Un acudiente no se duplica si ya existe en la academia con el mismo documento.
+
+**Contrato de la épica**
+
+| Método | Ruta | HU |
+|---|---|---|
+| POST | `/api/v1/tenants/{tenantId}/players` | HU-02.01 |
+| GET | `/api/v1/tenants/{tenantId}/players` · `/players/{playerId}` | HU-02.08 |
+| POST | `/api/v1/tenants/{tenantId}/consents` | HU-02.02 |
+| POST | `/api/v1/tenants/{tenantId}/players/{playerId}/guardians` | HU-02.03 |
+| PATCH | `/api/v1/tenants/{tenantId}/players/{playerId}/guardians/{guardianId}` | HU-02.04 |
+
+| HU | Título | Prioridad | Tamaño | Depende de | Estado |
+|---|---|---|---|---|---|
+| [HU-02.01](hu-02-01-register-player-with-guardian.md) | Registrar jugador con su acudiente principal | MVP | M | EP-01 | Pendiente |
+| [HU-02.02](hu-02-02-register-data-consent.md) | Registrar la autorización de datos | MVP | S | HU-02.01 | Pendiente |
+| [HU-02.08](hu-02-08-search-players.md) | Buscar y ver jugadores | MVP | S | HU-02.01 | Pendiente |
+| [HU-02.03](hu-02-03-link-additional-guardian.md) | Vincular un acudiente adicional | MVP | S | HU-02.01 | Pendiente |
+| [HU-02.04](hu-02-04-change-primary-guardian.md) | Cambiar el acudiente principal | MVP | S | HU-02.03 | Pendiente |
+| [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | Post-MVP | S | HU-02.01 | Pendiente |
+| [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
+| [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |
+
+Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

@@ -2,7 +2,7 @@
 
 ## 7.1 Cómo se trabaja el backlog
 
-El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el orden; cada épica tiene su archivo `epic-NN-<nombre>.md` con sus historias. Al terminar una historia, su PR actualiza su **Estado** en el archivo de la épica y, si cambia, en la tabla de 7.2.
+El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el orden; cada épica tiene su carpeta `epic-NN-<nombre>/` con un `README.md` (descripción, criterios, contrato y tabla de historias) y un archivo por historia (`hu-NN-MM-<slug>.md`). El **Estado** de una historia vive solo en la tabla de su épica; al terminarla, su PR lo actualiza ahí y, si cambia el de la épica, en la tabla de 7.2. Una historia *por refinar* que solo es una fila recibe su archivo al refinarse.
 
 **Códigos:** épicas `EP-NN`; historias `HU-NN.MM` (`NN` = épica, `MM` = historia). Un código no se reutiliza ni se renumera; una historia nueva recibe el siguiente número libre de su épica. Ver [Códigos](../README.md#códigos).
 
@@ -99,7 +99,7 @@ Móvil (staff)                 API                                   Base
 **0. Lista para empezar:** criterios y contrato; dependencias (HU-04.01, EP-02) Hechas; tabla `charges` en [5.4](../data-model.md#54-diccionario-de-datos) (la crea HU-04.03).
 
 **1. Plan (plan mode):**
-- Rama `hu-04.04-add-one-off-charge`.
+- Rama `hu-04-04-add-one-off-charge`.
 - Archivos: `Billing/Features/CreateCharge/*`, `People.Contracts/IGuardianDirectory.cs`, feature `charges` del móvil.
 - Migración: ninguna.
 - Tests: `[Int]` criterio 1 (PENDING y acudiente principal → 201) · `[Int]` criterio 2 (monto vacío → precio de lista) · `[Int]` aislamiento (A no crea un cobro en B → 404).
@@ -170,4 +170,4 @@ export function useCreateCharge(playerId: string) {
 
 Un error de la API se muestra por su `code` (mensajes de `packages/domain`); los `errors` de validación se marcan en los campos.
 
-**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en `epic-04-concepts-enrollments.md` · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.
+**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en la tabla de `epic-04-concepts-enrollments/README.md` · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.

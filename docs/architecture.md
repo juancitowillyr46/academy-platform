@@ -71,7 +71,7 @@ academy-platform/
 ├── docs/
 │   ├── README.md                    → índice de la documentación (única fuente de verdad: toda la carpeta docs/)
 │   ├── context.md, decisions.md, architecture.md, security.md, data-model.md, conventions.md, testing.md, open-questions.md
-│   ├── backlog/                     → README.md (cómo se trabaja y orden) + epic-NN-<nombre>.md (una épica por archivo)
+│   ├── backlog/                     → README.md (cómo se trabaja y orden) + epic-NN-<nombre>/ (README.md de la épica + hu-NN-MM-<slug>.md por historia)
 │   └── diagrams/                    → modelo_datos, componentes_movil, componentes_web (.png / .svg)
 │
 ├── database/                        → SQL versionado que no genera EF

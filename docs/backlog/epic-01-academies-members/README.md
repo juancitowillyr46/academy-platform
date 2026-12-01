@@ -1,0 +1,39 @@
+# EP-01 — Academias, miembros y acceso
+
+**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 3 S + 3 M
+
+**Descripción**
+Que una academia exista con su owner y sume a su equipo de forma segura.
+- **Incluye:** crear academia, ver mis academias, invitar, aceptar, deshabilitar o reactivar, datos legales.
+- **No incluye:** revocar invitaciones (Post-MVP), autorregistro de academias (HU-01.08, Post-MVP), marca blanca (EP-08), planes (EP-09).
+
+**Criterios de aceptación**
+- El operador crea Los Pumas desde Scalar con su owner.
+- El owner invita a un entrenador; el entrenador acepta y solo ve Los Pumas.
+- Un miembro deshabilitado recibe 404 al intentar entrar.
+
+**Contrato de la épica**
+
+| Método | Ruta | HU |
+|---|---|---|
+| POST | `/api/v1/platform/tenants` | HU-01.01 |
+| GET | `/api/v1/me/tenants` | HU-01.02 |
+| GET · POST | `/api/v1/tenants/{tenantId}/invitations` | HU-01.03 |
+| POST | `/api/v1/invitations/{token}/accept` | HU-01.04 |
+| GET | `/api/v1/tenants/{tenantId}/members` | HU-01.05 |
+| PATCH | `/api/v1/tenants/{tenantId}/members/{memberId}` | HU-01.05 |
+| GET · PUT | `/api/v1/tenants/{tenantId}/legal-profile` | HU-01.07 |
+| POST | `/api/v1/tenants` (autorregistro) | HU-01.08 |
+
+| HU | Título | Prioridad | Tamaño | Depende de | Estado |
+|---|---|---|---|---|---|
+| [HU-01.01](hu-01-01-create-academy.md) | Crear academia con su owner | MVP | M | EP-00 | Pendiente |
+| [HU-01.02](hu-01-02-list-my-academies.md) | Ver mis academias | MVP | S | HU-01.01 | Pendiente |
+| [HU-01.03](hu-01-03-invite-member.md) | Invitar a un miembro | MVP | M | HU-01.01 | Pendiente |
+| [HU-01.04](hu-01-04-accept-invitation.md) | Aceptar una invitación | MVP | M | HU-01.03 | Pendiente |
+| [HU-01.05](hu-01-05-disable-or-reactivate-member.md) | Deshabilitar o reactivar un miembro | MVP | S | HU-01.04 | Pendiente |
+| [HU-01.07](hu-01-07-manage-legal-profile.md) | Gestionar datos legales | MVP | S | HU-01.01 | Pendiente |
+| [HU-01.06](hu-01-06-revoke-invitation.md) | Revocar una invitación | Post-MVP | S | HU-01.03 | Pendiente |
+| [HU-01.08](hu-01-08-register-my-academy.md) | Registrar mi academia (autorregistro) | Post-MVP | M | EP-09, HU-03.05 | Pendiente |
+
+Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

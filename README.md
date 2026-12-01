@@ -63,7 +63,7 @@ Secrets (connection strings, provider keys) go in .NET User Secrets locally and 
 
 ## How we work
 
-- One user story = one pull request titled `HU-NN.MM Title` (branch `hu-NN.MM-<slug>`), with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in its epic file.
+- One user story = one pull request titled `HU-NN.MM Title` (branch `hu-NN-MM-<slug>`, same name as the story file), with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in its epic's table.
 - `main` is protected: merges only through pull requests with green CI.
 
 ## License
