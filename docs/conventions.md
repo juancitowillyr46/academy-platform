@@ -46,6 +46,45 @@ Cada módulo expone `Map<Módulo>Endpoints()`; el host de la API solo los regist
 - **Reglas que necesitan la base o el estado** (ya existe, límite alcanzado, en uso): en el handler, con `Result` y su `code` (409, 422…).
 - Validadores registrados por módulo (escaneo del ensamblado); mensajes en español.
 
+**Ejemplo de referencia** (HU-03.05, crear un lugar; esbozo: los nombres de la infraestructura se fijan en EP-00)
+
+```csharp
+// Modules/Groups/Features/CreateVenue/
+public sealed record CreateVenueRequest(string Name, string? Address, string? City, string? MapsUrl, string? Notes);
+public sealed record CreateVenueResponse(Guid Id, string Name, string? Address, string? City, bool IsActive);
+
+public sealed class CreateVenueValidator : AbstractValidator<CreateVenueRequest>
+{
+    public CreateVenueValidator() => RuleFor(x => x.Name).NotEmpty().MaximumLength(100);   // solo forma
+}
+
+public sealed class CreateVenueHandler(AppDbContext db)            // sin repositorio: el DbContext basta
+{
+    public async Task<Result<CreateVenueResponse>> Handle(CreateVenueRequest request, CancellationToken ct)
+    {
+        // El filtro Tenant ya limita a la academia de la ruta: nunca filtrar por TenantId a mano.
+        if (await db.Set<Venue>().AnyAsync(v => v.Name.ToLower() == request.Name.ToLower(), ct))
+            return GroupsErrors.VenueNameTaken;                         // 409 VENUE_NAME_TAKEN
+
+        var venue = Venue.Create(request.Name, request.Address, request.City, request.MapsUrl, request.Notes);
+        db.Add(venue);
+        await db.SaveChangesAsync(ct);                                   // el interceptor pone TenantId, auditoría
+        return new CreateVenueResponse(venue.Id, venue.Name, venue.Address, venue.City, venue.IsActive);
+    }
+}
+
+internal static class CreateVenueEndpoint
+{
+    public static void Map(RouteGroupBuilder tenant) =>                // grupo /api/v1/tenants/{tenantId} (B3 → 404)
+        tenant.MapPost("/venues", async (CreateVenueRequest request, CreateVenueHandler handler, CancellationToken ct) =>
+            (await handler.Handle(request, ct)).ToCreated(v => $"venues/{v.Id}"))  // éxito → 201; error → Problem Details
+        .RequireTenantRole(TenantRole.Owner, TenantRole.Admin)
+        .WithValidation<CreateVenueRequest>();
+}
+```
+
+Contraste (HU-05.04): revertir un pago exige cargarlo con todos sus abonos, así que ahí sí hay un repositorio del agregado (`IPaymentRepository.GetWithAllocations`) y la regla vive en la entidad (`payment.Reverse(reason, now)`).
+
 ### Estilo
 
 Lo verifican las herramientas, no la revisión manual:

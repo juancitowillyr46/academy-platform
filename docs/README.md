@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.17 · Última actualización: 2026-12-01
+> Estado: borrador v0.18 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -87,3 +87,4 @@ Reglas:
 - v0.15: slug generado por la API a partir del nombre (opcional para el operador en HU-01.01, automático en HU-01.08); SMTP de Auth resuelto en la nube (Mailpit en local).
 - v0.16: reglas de diseño y estilo en 6.1 (ADR 0025): patrones que sí y que no, anatomía del slice, FluentValidation, analizadores y `dotnet format` (nuevo criterio en HU-00.01); Supabase local con puertos por defecto, un proyecto a la vez; HU-01.08 aclara módulos (Tenancy + `Platform.Contracts`).
 - v0.17: 6.1 precisa repositorios: no genéricos ni por tabla; sí por agregado con justificación; consultas reutilizables como extensiones de `IQueryable`.
+- v0.18: ejemplo de referencia de un slice en 6.1 (HU-03.05) y contraste con repositorio por agregado (HU-05.04).
