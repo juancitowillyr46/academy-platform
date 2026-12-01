@@ -37,6 +37,10 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 - A module never references another module's internals, only its `*.Contracts` project. Modules never reference `Providers.Supabase`. Architecture tests enforce this.
 - Internal services (email, storage, invoicing, vault) are ports in `Shared.Contracts` with adapters in `Providers.*` or the module's `Adapters/`.
 
+**Code design**
+- Follow section 6.1 in `docs/conventions.md`: the patterns we use and do not use, the anatomy of a slice, FluentValidation for request shape, `Result` for business rules.
+- No new abstraction (interface, repository, base class, helper) without a reason listed in 6.1.
+
 **Data**
 - Table and column names in `snake_case`; `id uuid` (v7, generated in the API); money `numeric(12,2)` / `decimal`.
 - Closed lists: C# enums (PascalCase) stored as `text` + `check` with **UPPER_SNAKE English codes** through `UpperSnakeEnumConverter<T>`.

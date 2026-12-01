@@ -44,9 +44,10 @@ MVP · M · Depende de: — · Pendiente
 2. `[Arq]` Dadas las reglas de dependencia (ningún módulo referencia el núcleo de otro ni `Providers.Supabase`; `Shared.Kernel` no referencia a nadie; solo los hosts referencian todo), cuando un cambio viola una, entonces el test falla indicando la dependencia prohibida.
 3. `[M]` Existen los proyectos de la [sección 3.4](../architecture.md#34-estructura-del-proyecto-monorepo), `Directory.Packages.props`, `Directory.Build.props`, `CLAUDE.md`, `.editorconfig`, `README.md` y la documentación de `docs/`.
 4. `[V]` CI (`api.yml`) ejecuta build y pruebas en cada PR.
+5. `[V]` Dado un cambio que no respeta `.editorconfig` o los analizadores, cuando corre CI, entonces falla `dotnet build` (`EnforceCodeStyleInBuild`) o `dotnet format --verify-no-changes`.
 
 **Contrato:** —
-**Notas técnicas:** solución `apps/api/AcademyPlatform.slnx`; .NET 10, nullable activado.
+**Notas técnicas:** solución `apps/api/AcademyPlatform.slnx`; .NET 10, nullable activado. Reglas de diseño y estilo en [6.1](../conventions.md#61-código-net).
 **Impacto en arquitectura:** crea la estructura de la sección 3.4.
 **Impacto en documentación:** —
 
@@ -63,7 +64,7 @@ MVP · M · Depende de: HU-00.01 · Pendiente
 5. `[V]` Dado el repositorio, cuando corre gitleaks en CI, entonces no hay secretos (la conexión vive en User Secrets).
 
 **Contrato:** `GET /health/db` → 200 `{ status: "Healthy" }` · 503 si la base no responde.
-**Notas técnicas:** `supabase start` (Postgres 54322, Auth 54321, Studio 54323, Mailpit 54324); migraciones con un usuario distinto al de ejecución; pooler en *session mode* con `Maximum Pool Size` limitado. El seed usa solo datos ficticios.
+**Notas técnicas:** `supabase start` (Postgres 54322, Auth 54321, Studio 54323, Mailpit 54324). Se usan los puertos por defecto: si otro proyecto de Supabase local está encendido, se detiene antes con `supabase stop` en su carpeta (sus datos se conservan); migraciones con un usuario distinto al de ejecución; pooler en *session mode* con `Maximum Pool Size` limitado. El seed usa solo datos ficticios.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
 
@@ -129,7 +130,7 @@ MVP · M · Depende de: HU-00.01 · Pendiente
 5. `[Unit]` Dada una sección de configuración obligatoria faltante, cuando arranca la API, entonces falla indicando cuál.
 
 **Contrato:** formato común de errores (Problem Details, [6.2](../conventions.md#62-api-rest)) y de listas paginadas (`items`, `page`, `pageSize`, `totalCount`, `totalPages`; `pageSize` máximo 100).
-**Notas técnicas:** un único método `ToProblem` traduce `Result` → Problem Details.
+**Notas técnicas:** un único método `ToProblem` traduce `Result` → Problem Details. Validación con FluentValidation: un filtro de endpoint común ejecuta el validador del slice y responde 400 `VALIDATION_ERROR` con `errors` por campo ([6.1](../conventions.md#61-código-net)).
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
 

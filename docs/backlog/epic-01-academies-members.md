@@ -189,7 +189,8 @@ Post-MVP · M · Depende de: EP-09, HU-03.05 · Pendiente — *por refinar*
 - Errores: 400 `VALIDATION_ERROR` · 401 `UNAUTHENTICATED` · 409 `TENANT_LIMIT_REACHED`
 
 **Notas técnicas:**
-- La "sede principal" es el primer lugar de entrenamiento (`venues`, ADR 0021); no se crean sucursales. El lugar no va en este endpoint para no acoplar el módulo Tenants con Groups: lo crea el endpoint de HU-03.05.
+- La "sede principal" es el primer lugar de entrenamiento (`venues`, ADR 0021); no se crean sucursales. El lugar no va en este endpoint para no acoplar el módulo Tenancy con Groups: lo crea el endpoint de HU-03.05.
+- Módulos: el slice vive en Tenancy (`Features/RegisterTenant`). La suscripción de prueba y las aceptaciones son del módulo Platform: Tenancy las pide por `Platform.Contracts`, dentro de la misma transacción.
 - Slug: lo genera la API con el generador de HU-01.01; el usuario no lo ve ni lo elige. Cambiarlo cuando el subdominio sea visible queda para EP-08.
 - Aceptaciones: tabla nueva `agreement_acceptances` (zona Plataforma). Esta HU la crea y migra `dpa_accepted_version` y `dpa_accepted_at` desde `tenant_legal_profiles`.
 - Prueba gratis: plan marcado con `is_signup_default` y duración `trial_days` (EP-09). El vencimiento lo maneja HU-09.06.

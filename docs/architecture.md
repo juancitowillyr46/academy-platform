@@ -92,7 +92,7 @@ academy-platform/
 │   │   ├── openapi/v1.json          → contrato generado desde el código (CI verifica que esté al día)
 │   │   ├── src/
 │   │   │   ├── Hosts/
-│   │   │   │   ├── AcademyPlatform.Api/        → endpoints, filtros (B3), OpenAPI/Scalar, Dockerfile
+│   │   │   │   ├── AcademyPlatform.Api/        → arranque, registro de los endpoints de cada módulo, filtros (B3), OpenAPI/Scalar, Dockerfile
 │   │   │   │   └── AcademyPlatform.Worker/     → jobs (Hangfire); al inicio, dentro de la API
 │   │   │   ├── Shared/
 │   │   │   │   ├── AcademyPlatform.Shared.Kernel/          → TenantEntity, ITenantContext, Result, IClock

@@ -9,6 +9,51 @@
 - Nombres en la base: `snake_case` (`EFCore.NamingConventions`). Fechas en UTC (`timestamptz`).
 - Configuración: `appsettings.json` sin secretos; User Secrets en local; variables de entorno (`Seccion__Clave`) en Dokploy; patrón Options.
 
+### Diseño
+
+**Principio:** lo más simple que cumpla los criterios y las barreras. Una abstracción nueva necesita una razón concreta de esta tabla; nada "por si acaso". Clean Code y SOLID se aplican a través de estas reglas, no como capas extra (ADR 0001).
+
+| Patrón | Dónde | Regla |
+|---|---|---|
+| Monolito modular | `Modules/<Módulo>/` | Cada módulo es dueño de sus tablas ([3.2](architecture.md#32-módulos)) y habla con otros solo por `*.Contracts` |
+| Vertical slice | `Modules/<Módulo>/Features/<CasoDeUso>/` | Un caso de uso = una carpeta con todo lo suyo (ver anatomía abajo) |
+| Puertos y adaptadores | `Shared.Contracts` + `Providers.*` o `Adapters/` del módulo | Solo para los servicios de la sección [3.3](architecture.md#33-servicios-internos-puertos) |
+| Result | Handlers y dominio | Errores de negocio esperados → `Result` con `Error(Code, Title, Detail, Status)`. Excepciones solo para lo inesperado |
+| Entidad con comportamiento | `Domain/` | Las invariantes de una entidad viven en sus métodos (`charge.Void(reason)`), no sueltas en los handlers |
+| Servicio de dominio | `Domain/` | Solo si la regla involucra varias entidades y no pertenece a ninguna (repartir un pago entre cobros) |
+| Contrato entre módulos | `<Módulo>.Contracts` | Interfaz o evento que otro módulo necesita (Tenancy pide a Platform la suscripción de prueba). Eventos asíncronos por el outbox |
+| Options | Configuración | Una clase por sección, validada al arrancar (`ValidateOnStart`) |
+
+**Lo que no usamos:** repositorios genéricos sobre EF Core (el `DbContext` ya es la unidad de trabajo) · mediador obligatorio (el endpoint llama al handler) · AutoMapper (mapeos manuales o Mapperly) · proyectos Application/Domain/Infrastructure por módulo (Clean estricta) · herencia de más de un nivel en el dominio · clases genéricas `Helper` o `Utils`.
+
+**Anatomía de un slice** (ejemplo: HU-01.08)
+
+```
+Modules/Tenancy/Features/RegisterTenant/
+├── RegisterTenantEndpoint.cs    → ruta, filtro de validación, llama al handler, Result → HTTP (ToProblem)
+├── RegisterTenantRequest.cs     → record de entrada (nunca con tenantId)
+├── RegisterTenantResponse.cs    → record de salida
+├── RegisterTenantValidator.cs   → FluentValidation: forma de los datos
+└── RegisterTenantHandler.cs     → reglas de negocio y persistencia; devuelve Result<RegisterTenantResponse>
+```
+
+Cada módulo expone `Map<Módulo>Endpoints()`; el host de la API solo los registra y aplica los filtros globales (B3, errores).
+
+**Validación (FluentValidation)**
+- **Forma** (obligatorio, longitud, formato, rangos): en el validador del slice. Un filtro de endpoint común la ejecuta antes del handler y responde 400 `VALIDATION_ERROR` con `errors` por campo (camelCase).
+- **Reglas que necesitan la base o el estado** (ya existe, límite alcanzado, en uso): en el handler, con `Result` y su `code` (409, 422…).
+- Validadores registrados por módulo (escaneo del ensamblado); mensajes en español.
+
+### Estilo
+
+Lo verifican las herramientas, no la revisión manual:
+- `Directory.Build.props`: `Nullable` activado, `TreatWarningsAsErrors`, `AnalysisLevel` `latest-recommended`, `EnforceCodeStyleInBuild`.
+- `.editorconfig` en la raíz con las reglas de C# como `warning`. CI ejecuta `dotnet format --verify-no-changes`.
+- C#: espacios de nombres por archivo; clases `sealed` por defecto; `record` para peticiones, respuestas y DTOs de contratos; constructores primarios para inyectar dependencias; `CancellationToken` de punta a punta; nunca `async void`.
+- Nombres: casos de uso con verbo + objeto, igual que el título de la HU (`RegisterTenant`, `VoidCharge`); interfaces con `I`; campos privados `_camelCase`.
+- Métodos cortos con un solo nivel de abstracción. Si un handler crece, sus reglas se mueven a la entidad o a métodos privados con nombre.
+- Comentarios: explican el porqué, no el qué. Sin código comentado. Un `TODO` siempre lleva el código de su HU (`// TODO HU-04.05: …`).
+
 ## 6.2 API REST
 
 **Rutas**

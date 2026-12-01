@@ -18,4 +18,5 @@ HU-NN.MM — <!-- title, as in its epic file in docs/backlog/ -->
 - [ ] "Impacto en arquitectura / documentación" applied in the affected `docs/` files
 - [ ] Story status set to `Hecha` in its epic file (`docs/backlog/epic-NN-*.md`)
 - [ ] Isolation test added for new tenant endpoints (A cannot read or write B)
+- [ ] Design follows 6.1 (`docs/conventions.md`): no new abstractions without a listed reason
 - [ ] No secrets, real personal data or `service_role` keys in the diff
