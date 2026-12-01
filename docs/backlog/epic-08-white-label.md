@@ -1,0 +1,14 @@
+# EP-08 — Marca blanca
+
+**Estado:** Pendiente · **Prioridad:** Post-MVP · *por refinar*
+
+**Descripción**
+Que cada academia vea la plataforma con su identidad.
+- **Incluye:** configurar marca, marca por subdominio. **Futuro:** dominio propio, correos de Auth con la marca.
+
+| HU | Título | Prioridad | Tamaño | Depende de | Estado |
+|---|---|---|---|---|---|
+| HU-08.01 | Configurar marca (logo, colores, nombre visible, WhatsApp, pie de recibos) | Post-MVP | M | EP-01 | Pendiente |
+| HU-08.02 | Marca por subdominio (`GET /api/v1/public/branding?host=`, solo datos públicos) | Post-MVP | S | HU-08.01 | Pendiente |
+| HU-08.03 | Dominio propio | Futuro | — | HU-08.02 | Pendiente |
+| HU-08.04 | Correos de Auth con la marca de la academia (*Send Email Hook*) | Futuro | — | HU-08.01 | Pendiente |
