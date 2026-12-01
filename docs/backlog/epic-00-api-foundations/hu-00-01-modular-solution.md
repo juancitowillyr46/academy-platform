@@ -11,6 +11,7 @@ MVP · M · Depende de: —
 3. `[M]` Existen los proyectos de la [sección 3.4](../../architecture.md#34-estructura-del-proyecto-monorepo), `Directory.Packages.props`, `Directory.Build.props`, `CLAUDE.md`, `.editorconfig`, `README.md` y la documentación de `docs/`.
 4. `[V]` CI (`api.yml`) ejecuta build y pruebas en cada PR.
 5. `[V]` Dado un cambio que no respeta `.editorconfig` o los analizadores, cuando corre CI, entonces falla `dotnet build` (`EnforceCodeStyleInBuild`) o `dotnet format --verify-no-changes`.
+6. `[M]` Existen los subagentes `.claude/agents/story-developer.md` y `.claude/agents/tenant-isolation-reviewer.md` (ADR 0027).
 
 **Contrato:** —
 **Notas técnicas:** solución `apps/api/AcademyPlatform.slnx`; .NET 10, nullable activado. Reglas de diseño y estilo en [6.1](../../conventions.md#61-código-net).

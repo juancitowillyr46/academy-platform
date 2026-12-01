@@ -66,7 +66,7 @@ academy-platform/
 │
 ├── .claude/
 │   ├── commands/                    → comandos propios (por ejemplo /nueva-historia)
-│   └── agents/                      → subagentes (por ejemplo, revisor de aislamiento multi-tenant)
+│   └── agents/                      → story-developer (propone e implementa una HU) · tenant-isolation-reviewer (fugas entre academias)
 │
 ├── docs/
 │   ├── README.md                    → índice de la documentación (única fuente de verdad: toda la carpeta docs/)

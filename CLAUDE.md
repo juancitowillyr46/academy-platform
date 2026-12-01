@@ -25,6 +25,16 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 - **The story is the source.** If a criterion changes while proposing or implementing, fix the story file first, then the change. Never the other way round.
 - OpenSpec project rules and context: `openspec/config.yaml`.
 
+## Iterations and agents (orchestrator)
+
+- Iterations are goal-based and recorded in `docs/backlog/iterations.md`; process in section 7.1 (`docs/backlog/README.md`).
+- The main session is the **orchestrator**: it computes the frontier (ready stories whose dependencies are merged) and launches one `story-developer` subagent per story, each in its own git worktree (`.claude/agents/`).
+- Subagents stop after each phase (PROPOSE, IMPLEMENT) and on any doubt; the orchestrator relays questions to the Product Owner. A subagent never assumes.
+- At most **2** stories in progress; only **one** with a migration at a time.
+- The orchestrator owns push, PRs, the merge queue (one at a time; others update from `main` and regenerate the OpenAPI), the epic status tables and `[E2E]` runs.
+- From HU-00.04, run `tenant-isolation-reviewer` on every branch touching the API, EF Core or `database/` before opening its PR.
+- Subagents never run `supabase start|stop|db reset` and never touch the cloud project.
+
 ## Non-negotiable rules
 
 **Multi-tenancy (barriers B1–B5)**
