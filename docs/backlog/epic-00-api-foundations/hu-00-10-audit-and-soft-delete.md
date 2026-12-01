@@ -1,0 +1,20 @@
+# HU-00.10 Auditoría y borrado lógico
+MVP · M · Depende de: HU-00.05, HU-00.06
+
+Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
+
+**Descripción:** registrar automáticamente quién crea, modifica y borra cada registro, y aplicar el borrado lógico de forma uniforme, para tener trazabilidad sin código repetido en cada funcionalidad.
+
+**Criterios de aceptación**
+1. `[Int]` Dado un usuario que crea y luego modifica un registro, entonces `created_by`, `updated_by`, `created_at` y `updated_at` quedan con su usuario y la hora, sin que el código de la funcionalidad los asigne.
+2. `[Int]` Dado un alta, un cambio o un borrado en una tabla del tenant, entonces `audit_logs` registra la acción, la tabla, el id y los campos antes y después; cuando actúa el worker, `actor_type = SYSTEM`.
+3. `[Int]` Dado un `Remove()` sobre una entidad con borrado lógico, entonces se guardan `deleted_at` y `deleted_by`, la fila sigue en la base y deja de aparecer en listas y búsquedas por id (404).
+4. `[Int]` Dada una consulta que apaga solo el filtro `SoftDelete`, entonces ve los borrados de su academia y nunca los de otra (el filtro `Tenant` sigue activo).
+5. `[Int]` Dado un `DELETE` físico ejecutado con `app_api` sobre una tabla con borrado lógico, financiera o legal, entonces Postgres lo rechaza.
+
+**Contrato:** regla para todos los endpoints `DELETE` de catálogos: 204 y borrado lógico; el recurso borrado responde 404; en uso → 409 `*_IN_USE`.
+**Notas técnicas:** interfaces `IAuditable` y `ISoftDeletable`; filtros con nombre de EF Core 10 (`Tenant`, `SoftDelete`); `revoke delete` en la migración; índices únicos parciales `where deleted_at is null`.
+**Impacto en arquitectura:** ADR 0023; cambia el interceptor de HU-00.04 (ahora también audita) y las migraciones de todas las tablas.
+**Impacto en documentación:** [5.2](../../data-model.md#52-convenciones-de-tablas), [5.4](../../data-model.md#54-diccionario-de-datos) (columnas comunes), 5.5.
+
+**Pruebas de HU-00.01 a HU-00.07 y HU-00.10:** 3 `[Unit]` · 1 `[Arq]` · 21 `[Int]` · 2 `[E2E]` = 27.

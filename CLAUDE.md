@@ -5,7 +5,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Source of truth
 
 - **`docs/`** is the single source of truth (in Spanish). Start from the index, `docs/README.md`. Do not read every file: read only
-  - the epic file of the user story you are working on (`docs/backlog/epic-NN-*.md`), and
+  - the file of the user story you are working on (`docs/backlog/epic-NN-*/hu-NN-MM-*.md`) and, if needed, its epic (`README.md` in the same folder), and
   - the sections that story cites. Section numbers are kept inside each file, for example 5.4 (tables) in `docs/data-model.md`, 6.2 (API conventions) in `docs/conventions.md`.
 - Codes: epics `EP-NN`, user stories `HU-NN.MM` (`NN` = epic). Codes are never reused or renumbered.
 - If the code and the documentation disagree, stop and ask. Do not silently follow either one.
@@ -19,8 +19,8 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
    - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
-   - set the story's status to `Hecha` in its epic file (and in the table of section 7.2 when the epic status changes);
-   - branch `hu-NN.MM-<slug>`, PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
+   - set the story's status to `Hecha` in its epic's table (`README.md` of the epic folder) (and in the table of section 7.2 when the epic status changes);
+   - branch named like the story file (`hu-NN-MM-<slug>`), PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
 
 ## Non-negotiable rules
 
