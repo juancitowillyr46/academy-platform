@@ -1,0 +1,59 @@
+# --- Secrets (never commit) ---
+.env
+.env.*
+!.env.example
+*.pfx
+*.pem
+*.key
+appsettings.*.local.json
+secrets.json
+
+# --- .NET ---
+bin/
+obj/
+*.user
+*.suo
+*.rsuser
+TestResults/
+coverage*/
+*.coverage
+*.coveragexml
+
+# --- Node / pnpm ---
+node_modules/
+.pnpm-store/
+npm-debug.log*
+pnpm-debug.log*
+dist/
+.angular/
+
+# --- Expo / React Native ---
+.expo/
+.expo-shared/
+web-build/
+*.jks
+*.p8
+*.p12
+*.mobileprovision
+android/
+ios/
+
+# --- Supabase local ---
+supabase/.branches/
+supabase/.temp/
+
+# --- Tests ---
+playwright-report/
+test-results/
+
+# --- IDE / OS ---
+.vs/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Claude Code (local settings) ---
+.claude/settings.local.json
