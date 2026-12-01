@@ -14,13 +14,16 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Workflow for every user story
 
 1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4 (`docs/data-model.md`). If not, stop and say what is missing.
-2. **Plan (plan mode):** list the files to create or change, the migration, and one test per acceptance criterion with its marker (`[Unit]`, `[Arq]`, `[Int]`, `[E2E]`). Wait for approval.
-3. **Tests first**, then the code until they pass. Keep tests minimal: only what the criteria ask for.
+2. **Propose (OpenSpec):** `/openspec-propose` with the story file as input. The change is named like the story file (`openspec/changes/hu-NN-MM-<slug>/`): proposal, spec delta (one requirement and one scenario per criterion, with its marker `[Unit]`, `[Arq]`, `[Int]`, `[E2E]`), design (contract, files, migration) and tasks (tests first). Add the line `Cambio: openspec/changes/hu-NN-MM-<slug>` to the story file. Run `openspec validate --strict`. **Wait for approval of the change.**
+3. **Apply:** `/openspec-apply-change`. Tests first, then the code until they pass. Keep tests minimal: only what the criteria ask for.
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
    - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
    - set the story's status to `Hecha` in its epic's table (`README.md` of the epic folder) (and in the table of section 7.2 when the epic status changes);
+   - `/openspec-archive-change` as the last commit of the PR (updates `openspec/specs/`); in the story file, `Cambio:` becomes `Spec: openspec/specs/<capability>`;
    - branch named like the story file (`hu-NN-MM-<slug>`), PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
+- **The story is the source.** If a criterion changes while proposing or implementing, fix the story file first, then the change. Never the other way round.
+- OpenSpec project rules and context: `openspec/config.yaml`.
 
 ## Non-negotiable rules
 

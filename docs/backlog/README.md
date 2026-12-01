@@ -52,7 +52,18 @@ El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el o
 
 **Lista para empezar (todas las historias):** tiene criterios y contrato; sus dependencias están Hechas; sus tablas están en el diccionario ([5.4](../data-model.md#54-diccionario-de-datos)).
 
-**Terminada (todas las historias):** los tests marcados existen y pasan; CI en verde (incluida la verificación del OpenAPI); criterios `[M]` revisados en el PR; contrato visible en Scalar con sus errores; impactos aplicados en `docs/`; Estado actualizado a Hecha.
+**Terminada (todas las historias):** los tests marcados existen y pasan; CI en verde (incluida la verificación del OpenAPI); criterios `[M]` revisados en el PR; contrato visible en Scalar con sus errores; impactos aplicados en `docs/`; cambio de OpenSpec archivado (`openspec/specs/` al día); Estado actualizado a Hecha.
+
+**Con OpenSpec (ADR 0026)**
+
+| Paso | Qué se hace | Resultado |
+|---|---|---|
+| Refinar | Se completa el archivo de la historia en `docs/backlog/` | La historia, lista para empezar |
+| Proponer | `/openspec-propose` con el archivo de la historia como insumo; se revisa y aprueba el cambio | `openspec/changes/hu-NN-MM-<slug>/`: `proposal.md`, `specs/<capacidad>/spec.md` (delta), `design.md`, `tasks.md`. La historia gana la línea `Cambio: …` |
+| Implementar | `/openspec-apply-change`: tests primero, luego el código; se marcan las tareas | Código y tests |
+| Cerrar | OpenAPI regenerado, impactos en `docs/`, Estado `Hecha`, `/openspec-archive-change` | `openspec/specs/<capacidad>/` actualizado; el cambio pasa a `openspec/changes/archive/`; en la historia, `Cambio:` pasa a `Spec: …` |
+
+Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige la historia y después el cambio) · el cambio se llama igual que el archivo de la historia · títulos estructurales y `SHALL`/`MUST` en inglés, el resto en español · `openspec validate --strict` antes de pedir aprobación · reglas del proyecto para OpenSpec en `openspec/config.yaml`.
 
 ## 7.2 Resumen y orden de trabajo (backend)
 
@@ -98,13 +109,14 @@ Móvil (staff)                 API                                   Base
 
 **0. Lista para empezar:** criterios y contrato; dependencias (HU-04.01, EP-02) Hechas; tabla `charges` en [5.4](../data-model.md#54-diccionario-de-datos) (la crea HU-04.03).
 
-**1. Plan (plan mode):**
-- Rama `hu-04-04-add-one-off-charge`.
-- Archivos: `Billing/Features/CreateCharge/*`, `People.Contracts/IGuardianDirectory.cs`, feature `charges` del móvil.
-- Migración: ninguna.
-- Tests: `[Int]` criterio 1 (PENDING y acudiente principal → 201) · `[Int]` criterio 2 (monto vacío → precio de lista) · `[Int]` aislamiento (A no crea un cobro en B → 404).
+**1. Propuesta (`/openspec-propose`):** cambio `openspec/changes/hu-04-04-add-one-off-charge/`, rama con el mismo nombre.
+- `proposal.md`: enlace a la historia, por qué e impacto.
+- `specs/charges/spec.md`: `### Requirement: Agregar un cobro suelto` con `#### Scenario: [Int] Cobro PENDING con el acudiente principal` · `[Int] Monto vacío usa el precio de lista` · `[Int] A no crea un cobro en B → 404`.
+- `design.md`: contrato, archivos (`Billing/Features/CreateCharge/*`, `People.Contracts/IGuardianDirectory.cs`, feature `charges` del móvil), migración: ninguna.
+- `tasks.md`: tests primero, código, cierre.
+- `openspec validate --strict` y aprobación.
 
-**2. Tests primero**, luego el código hasta que pasen.
+**2. Implementación (`/openspec-apply-change`):** tests primero, luego el código hasta que pasen.
 
 **3. Caso de uso en la API** (un slice = un caso de uso; el handler es el caso de uso):
 
@@ -170,4 +182,4 @@ export function useCreateCharge(playerId: string) {
 
 Un error de la API se muestra por su `code` (mensajes de `packages/domain`); los `errors` de validación se marcan en los campos.
 
-**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en la tabla de `epic-04-concepts-enrollments/README.md` · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.
+**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en la tabla de `epic-04-concepts-enrollments/README.md` · `/openspec-archive-change` (crea o actualiza `openspec/specs/charges/`) · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.

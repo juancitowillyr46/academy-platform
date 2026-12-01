@@ -74,6 +74,11 @@ academy-platform/
 │   ├── backlog/                     → README.md (cómo se trabaja y orden) + epic-NN-<nombre>/ (README.md de la épica + hu-NN-MM-<slug>.md por historia)
 │   └── diagrams/                    → modelo_datos, componentes_movil, componentes_web (.png / .svg)
 │
+├── openspec/                        → OpenSpec (ADR 0026)
+│   ├── config.yaml                  → idioma, contexto y reglas del proyecto
+│   ├── changes/                     → un cambio por historia en curso (hu-NN-MM-<slug>/); archive/ al terminar
+│   └── specs/                       → lo que el sistema hace, por capacidad
+│
 ├── database/                        → SQL versionado que no genera EF
 │   ├── policies/                    → 001_helpers.sql (is_member, has_role), 010_core.sql, …
 │   ├── views/                       → v_charge_balances.sql, …

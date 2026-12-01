@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.20 · Última actualización: 2026-12-01
+> Estado: borrador v0.21 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -45,7 +45,8 @@ Los números de sección se conservan en los encabezados de cada archivo, así q
 | Qué | Dónde |
 |---|---|
 | Documentación (decisiones, arquitectura, seguridad, modelo, convenciones, backlog, pendientes) | `docs/` (este índice + un archivo por tema) |
-| Backlog: una épica por archivo | `docs/backlog/` |
+| Backlog: una carpeta por épica y un archivo por historia (el insumo de OpenSpec) | `docs/backlog/` |
+| Cambios en curso y specs de lo construido (OpenSpec, ADR 0026) | `openspec/changes/` · `openspec/specs/` · reglas en `openspec/config.yaml` |
 | Diagramas | `docs/diagrams/` |
 | Reglas permanentes para el agente (resumen que apunta a los archivos de `docs/`) | `CLAUDE.md` en la raíz + `apps/api/CLAUDE.md` + `apps/mobile/CLAUDE.md` + `apps/web/CLAUDE.md` |
 | Contrato de la API | `apps/api/openapi/v1.json` (generado) |
@@ -93,3 +94,4 @@ Reglas:
 - v0.18: ejemplo de referencia de un slice en 6.1 (HU-03.05) y contraste con repositorio por agregado (HU-05.04).
 - v0.19: 7.3 ejemplo de una HU de punta a punta (HU-04.04): plan, caso de uso en la API, contrato, móvil y cierre.
 - v0.20: un archivo por historia (`docs/backlog/epic-NN-*/hu-NN-MM-<slug>.md`) y una carpeta por épica con su `README.md`; el estado vive solo en la tabla de la épica; ramas `hu-NN-MM-<slug>`.
+- v0.21: OpenSpec para desarrollar cada historia (ADR 0026, reemplaza en parte a 0015): la historia es el insumo; `openspec/changes/` y `openspec/specs/`; reglas en `openspec/config.yaml`; flujo nuevo en `CLAUDE.md`, 7.1, 7.3 y la plantilla de PR.

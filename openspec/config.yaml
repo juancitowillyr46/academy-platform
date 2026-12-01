@@ -1,0 +1,38 @@
+schema: spec-driven
+
+context: |
+  Language: es
+  All artifacts must be written in es.
+  Keep OpenSpec structural headings and SHALL/MUST keywords in English.
+
+  Proyecto: SaaS multi-tenant para academias de fútbol (Colombia). Monorepo: API .NET 10
+  (monolito modular, vertical slices), Supabase (PostgreSQL con RLS, Auth), móvil Expo.
+
+  Fuentes (leer solo lo que la historia cite):
+  - Reglas no negociables y flujo de trabajo: CLAUDE.md.
+  - Índice de la documentación: docs/README.md.
+  - La historia de usuario es el INSUMO de cada cambio: docs/backlog/epic-NN-*/hu-NN-MM-<slug>.md.
+    El cambio se llama igual que el archivo de la historia (hu-NN-MM-<slug>).
+  - Tablas: docs/data-model.md (5.4). Convenciones de API: docs/conventions.md (6.2).
+    Diseño y estilo de código: docs/conventions.md (6.1). Pruebas: docs/testing.md.
+
+  La historia es la fuente: si al proponer o implementar cambia un criterio, primero se
+  corrige el archivo de la historia y después el cambio. Nunca al revés.
+
+rules:
+  proposal:
+    - "Enlaza el archivo de la historia (docs/backlog/...) en la primera línea y usa su código HU-NN.MM en el título."
+    - "Why sale de la descripción de la historia; Impact lista módulos, tablas y la sección de docs/ que cambia (de 'Impacto en arquitectura / documentación')."
+    - "No inventes alcance: lo que la historia no pide queda fuera."
+  specs:
+    - "Un requisito por criterio de aceptación; un escenario por criterio, con su marca en el título: '#### Scenario: [Int] ...' ([Unit], [Arq], [Int], [E2E], [V], [M])."
+    - "Escenarios con WHEN/THEN; el texto en español."
+    - "Todo endpoint de tenant incluye un escenario de aislamiento: la academia A no lee ni escribe datos de B → 404."
+    - "Capacidades con nombre en inglés y kebab-case (tenant-isolation, invitations, payments)."
+  design:
+    - "Incluye el contrato completo de la historia: método y ruta, petición, respuesta, códigos de estado y errores con su code."
+    - "Sigue 6.1: slice en Modules/<Módulo>/Features/<CasoDeUso>/; ninguna abstracción nueva sin una razón de 6.1."
+    - "Si toca otro módulo, solo por su *.Contracts."
+  tasks:
+    - "Primero los tests (uno por escenario), después el código."
+    - "Últimas tareas: regenerar apps/api/openapi/v1.json; aplicar los impactos en docs/; marcar la historia como Hecha en la tabla de su épica; openspec validate --strict."
