@@ -44,16 +44,19 @@ MVP · M · Depende de: EP-00 · Pendiente
 **Criterios de aceptación**
 1. `[Int]` Dado un administrador de plataforma, cuando crea una academia con nombre y slug válidos y el correo de un usuario existente, entonces se crean el tenant y la membresía OWNER en una sola operación → 201.
 2. `[Int]` Dado un correo sin cuenta, cuando crea la academia, entonces se crea el tenant y una invitación con rol OWNER (solo la plataforma puede invitar como OWNER).
-3. `[Int]` Dado un slug reservado, usado o con formato inválido, entonces responde 400 `VALIDATION_ERROR`.
+3. `[Int]` Dado un slug enviado que está reservado, usado o con formato inválido, entonces responde 400 `VALIDATION_ERROR`.
 4. `[Int]` Dado un usuario que no es administrador de plataforma, entonces responde 403 `INSUFFICIENT_ROLE`.
+5. `[Unit]` Dada una petición sin slug, cuando el nombre es "Academia Los Pumas F.C.", entonces se genera `academia-los-pumas-fc`; si ese slug está en uso o reservado, `academia-los-pumas-fc-2`.
 
 **Contrato**
 - `POST /api/v1/platform/tenants` → 201 + `Location`
-- Petición: `{ name, slug, businessType, ownerEmail }`
+- Petición: `{ name, slug?, businessType, ownerEmail }` (`slug` opcional: si no viene, se genera)
 - Respuesta: `{ id, name, slug, businessType, status, ownerMemberId | ownerInvitationId }`
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE`
 
 **Notas técnicas:** tablas `tenants`, `tenant_members`, `tenant_invitations`, `platform_admins`. Slug en minúsculas, números y guiones. Queda en `audit_logs`. La función `create_tenant` no se ata al administrador de plataforma: la reutiliza el autorregistro (HU-01.08).
+
+**Generador de slug** (lo reutiliza HU-01.08): quita tildes y eñes y pasa a minúsculas; cambia todo lo que no sea letra o número por un guion, une guiones repetidos y recorta los de los extremos; máximo 40 caracteres, cortando en un guion; si el resultado está reservado o en uso, agrega `-2`, `-3`, … La lista de reservados (`www`, `api`, `app`, `admin`, `mail`, …) vive en la configuración de la API. Si dos altas chocan en el índice único, se reintenta con el siguiente sufijo.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
 
@@ -173,7 +176,7 @@ Post-MVP · M · Depende de: EP-09, HU-03.05 · Pendiente — *por refinar*
 4. **Primer lugar (opcional):** el móvil llama a `POST /api/v1/tenants/{tenantId}/venues` (HU-03.05). Si se omite o falla, la academia ya existe y el lugar se agrega después.
 
 **Criterios de aceptación (iniciales)**
-1. `[Int]` Dado un usuario con correo confirmado que no ha creado academias por autorregistro, cuando registra su academia, entonces se crean el tenant, la membresía OWNER, la suscripción `TRIALING` (con `trial_ends_at` según `trial_days` del plan de autorregistro) y las aceptaciones de términos y contrato de transmisión → 201.
+1. `[Int]` Dado un usuario con correo confirmado que no ha creado academias por autorregistro, cuando registra su academia, entonces se crean el tenant (con el slug generado a partir del nombre, como en HU-01.01), la membresía OWNER, la suscripción `TRIALING` (con `trial_ends_at` según `trial_days` del plan de autorregistro) y las aceptaciones de términos y contrato de transmisión → 201.
 2. `[Int]` Dada una petición sin la versión vigente de los términos o del contrato de transmisión, entonces responde 400 `VALIDATION_ERROR`.
 3. `[Int]` Dado un usuario que ya creó una academia por autorregistro, entonces responde 409 `TENANT_LIMIT_REACHED` (más academias las crea el operador con HU-01.01).
 4. `[Int]` Dado el registro, entonces el owner es siempre el usuario del token; la petición no puede indicar otro.
@@ -187,7 +190,7 @@ Post-MVP · M · Depende de: EP-09, HU-03.05 · Pendiente — *por refinar*
 
 **Notas técnicas:**
 - La "sede principal" es el primer lugar de entrenamiento (`venues`, ADR 0021); no se crean sucursales. El lugar no va en este endpoint para no acoplar el módulo Tenants con Groups: lo crea el endpoint de HU-03.05.
-- Slug: por decidir si lo genera la API a partir del nombre o lo elige el usuario (ver [pendientes](../open-questions.md)).
+- Slug: lo genera la API con el generador de HU-01.01; el usuario no lo ve ni lo elige. Cambiarlo cuando el subdominio sea visible queda para EP-08.
 - Aceptaciones: tabla nueva `agreement_acceptances` (zona Plataforma). Esta HU la crea y migra `dpa_accepted_version` y `dpa_accepted_at` desde `tenant_legal_profiles`.
 - Prueba gratis: plan marcado con `is_signup_default` y duración `trial_days` (EP-09). El vencimiento lo maneja HU-09.06.
 - Contra el abuso: correo confirmado y una academia por autorregistro por usuario. CAPTCHA, en pendientes.

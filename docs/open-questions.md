@@ -16,12 +16,11 @@
 | Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |
 | Migración a Angular 23 | Angular 23 se espera hacia junio de 2027; Angular 22 tiene LTS hasta junio de 2028 | Planificar en 2027 |
 | Proveedor de facturación | Factus, Alegra o Dataico: sandbox, modelo aliado y precio | Antes de HU-06.02 |
-| Cambio de slug | ¿Permitir y redirigir, o bloquear? | EP-08 |
+| Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
 | Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |
 | Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
 | Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
 | Política de privacidad de la plataforma | Owner y staff se registran solos en el móvil (HU-10.03) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
-| SMTP de Supabase Auth | El SMTP por defecto de Supabase es solo para pruebas; los correos de confirmación y recuperación de contraseña necesitan un SMTP propio en producción | Al llegar a HU-00.08 |
-| Slug en el autorregistro | ¿Lo genera la API a partir del nombre (`los-pumas`, `los-pumas-2`) o lo elige el usuario? | Antes de refinar HU-01.08 |
+| SMTP de Supabase Auth | **Resuelto:** SMTP propio configurado en el proyecto de Supabase en la nube; en local, Mailpit captura los correos. Queda revisar el límite de correos por hora de Auth (*Rate Limits*) antes de abrir el autorregistro | Antes de HU-01.08 |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |

@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.14 · Última actualización: 2026-12-01
+> Estado: borrador v0.15 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -84,3 +84,4 @@ Reglas:
 - v0.12: nombre técnico `academy-platform` / `AcademyPlatform` (ADR 0024); el documento vive como `docs/specification.md`; sin archivos de documentación separados.
 - v0.13: documentación dividida en un archivo por tema (`docs/`) y una épica por archivo (`docs/backlog/`); nombres de archivo en inglés; códigos `EP-NN` para épicas y `HU-NN.MM` para historias (antes `E0`, `E0-M`, `E0-W`, `HU-E0-01`, `HU-1.1`).
 - v0.14: HU-01.08 Registrar mi academia (autorregistro, Post-MVP, depende de EP-09): flujo con Supabase Auth en dos pasos, primer lugar de entrenamiento opcional, prueba gratis (`trial_days`, `is_signup_default`, HU-09.06) y tabla `agreement_acceptances`; nuevos pendientes (privacidad de la plataforma, SMTP de Auth, slug, CAPTCHA).
+- v0.15: slug generado por la API a partir del nombre (opcional para el operador en HU-01.01, automático en HU-01.08); SMTP de Auth resuelto en la nube (Mailpit en local).
