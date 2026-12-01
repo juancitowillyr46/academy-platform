@@ -4,22 +4,23 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 
 ## Source of truth
 
-- **`docs/specification.md`** is the single source of truth (in Spanish). It is long: **never read it whole**. Read only:
-  - the user story you are working on (section 7), and
-  - the sections that story cites (for example 5.4 for tables, 6.2 for API conventions).
-- If the code and the specification disagree, stop and ask. Do not silently follow either one.
-- Do not create other documentation files. Changes to docs go into `docs/specification.md`.
+- **`docs/`** is the single source of truth (in Spanish). Start from the index, `docs/README.md`. Do not read every file: read only
+  - the epic file of the user story you are working on (`docs/backlog/epic-NN-*.md`), and
+  - the sections that story cites. Section numbers are kept inside each file, for example 5.4 (tables) in `docs/data-model.md`, 6.2 (API conventions) in `docs/conventions.md`.
+- Codes: epics `EP-NN`, user stories `HU-NN.MM` (`NN` = epic). Codes are never reused or renumbered.
+- If the code and the documentation disagree, stop and ask. Do not silently follow either one.
+- Do not create documentation files outside the structure listed in `docs/README.md`. File names in English, content in Spanish.
 
 ## Workflow for every user story
 
-1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4. If not, stop and say what is missing.
+1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4 (`docs/data-model.md`). If not, stop and say what is missing.
 2. **Plan (plan mode):** list the files to create or change, the migration, and one test per acceptance criterion with its marker (`[Unit]`, `[Arq]`, `[Int]`, `[E2E]`). Wait for approval.
 3. **Tests first**, then the code until they pass. Keep tests minimal: only what the criteria ask for.
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
-   - apply the story's "Impacto en arquitectura / documentación" in `docs/specification.md`;
-   - set the story's status to `Hecha`;
-   - PR titled `HU-x.y Title`, with the `[M]` criteria as a checklist.
+   - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
+   - set the story's status to `Hecha` in its epic file (and in the table of section 7.2 when the epic status changes);
+   - branch `hu-NN.MM-<slug>`, PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
 
 ## Non-negotiable rules
 
@@ -35,6 +36,10 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 **Modules**
 - A module never references another module's internals, only its `*.Contracts` project. Modules never reference `Providers.Supabase`. Architecture tests enforce this.
 - Internal services (email, storage, invoicing, vault) are ports in `Shared.Contracts` with adapters in `Providers.*` or the module's `Adapters/`.
+
+**Code design**
+- Follow section 6.1 in `docs/conventions.md`: the patterns we use and do not use, the anatomy of a slice, FluentValidation for request shape, `Result` for business rules.
+- No new abstraction (interface, repository, base class, helper) without a reason listed in 6.1.
 
 **Data**
 - Table and column names in `snake_case`; `id uuid` (v7, generated in the API); money `numeric(12,2)` / `decimal`.
@@ -58,11 +63,11 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Language
 
 - Code, identifiers, commits, branch names and enum values: **English**.
-- `docs/specification.md` and user-facing messages (mobile and web): **Spanish**.
+- Documentation content in `docs/` and user-facing messages (mobile and web): **Spanish**. File names in `docs/`: English.
 
 ## Commands
 
-Available once E0-01 and E0-02 are done:
+Available once HU-00.01 and HU-00.02 are done:
 
 ```bash
 supabase start

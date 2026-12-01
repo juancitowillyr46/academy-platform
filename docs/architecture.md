@@ -1,0 +1,281 @@
+# 3. Arquitectura de la solución
+
+## 3.1 Componentes y despliegue
+
+| Componente | Tecnología | Despliegue |
+|---|---|---|
+| API REST | .NET 10, Minimal APIs, EF Core | VPS Hostinger con Dokploy (Traefik + HTTPS), en la región de Supabase; se contrata al llegar a HU-00.08. En desarrollo, local |
+| Servicio interno (Worker) | .NET 10, Hangfire | Al inicio, dentro de la API (Hangfire) |
+| Base de datos | PostgreSQL en Supabase (nube) | Supabase; plan Pro cuando haya pilotos |
+| Autenticación | Supabase Auth (JWT) | Supabase |
+| Archivos | Supabase Storage | Supabase |
+| Móvil (MVP) | Expo SDK 57 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
+| Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
+
+Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`supabase start`: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
+
+## 3.2 Módulos
+
+| Módulo | Tablas | Responsabilidad |
+|---|---|---|
+| Tenancy | tenants, tenant_members, tenant_invitations, tenant_branding, tenant_legal_profiles, profiles | Academias, miembros, invitaciones, marca blanca. Barrera B3 |
+| Platform | platform_admins, platform_plans, tenant_subscriptions, platform_payments | Planes, suscripciones, límites y funciones por plan |
+| People | people, guardians, players, player_positions, guardian_links, person_health, data_consents | Personas, roles, autorizaciones de datos |
+| Groups | groups, group_assignments, venues, schedule_templates, schedule_template_slots | Categorías, grupos, camisetas, lugares de entrenamiento y horarios |
+| Billing | billing_concepts, enrollment_packages, package_items, enrollments, enrollment_items, charges, payments, payment_allocations | Inscripciones, cobros, pagos, saldos |
+| Invoicing | invoices | Facturación electrónica con proveedor |
+| Notifications | (por definir) | Recordatorios y correos |
+| Audit | audit_logs | Auditoría transversal |
+
+Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos); ningún módulo referencia el núcleo de otro ni `Providers.Supabase`. Verificado con tests de arquitectura.
+
+## 3.3 Servicios internos (puertos)
+
+| Puerto | Adaptador inicial | Futuro |
+|---|---|---|
+| `IEmailSender` | Resend o Brevo; Mailpit en local | Otro proveedor |
+| `IFileStorage` (ruta con `tenant_id` armada por el adaptador) | Supabase Storage | S3 |
+| `IWhatsAppNotifier` | Enlaces `wa.me` | API de WhatsApp Business |
+| `IInvoiceProvider` (módulo Invoicing) | Falso | Factus, Alegra o Dataico |
+| `IPdfGenerator` | QuestPDF | — |
+| `ISecretStore` | Supabase Vault | — |
+| `ICurrentUser` | Lee el claim `sub` del JWT de Supabase | Otro proveedor de identidad |
+| `IClock` | Reloj del sistema | Reloj fijo en tests |
+
+## 3.4 Estructura del proyecto (monorepo)
+
+Un solo repositorio público con la API, la app móvil y la web. Cada historia se entrega en **un solo PR** que incluye la API y su interfaz (móvil o web).
+
+```
+academy-platform/
+├── CLAUDE.md                        → reglas generales para Claude Code (corto)
+├── README.md                        → qué es, cómo levantar todo en local
+├── .editorconfig  .gitignore  .gitattributes
+├── package.json                     → workspaces JS/TS (web y packages; mobile después)
+├── pnpm-workspace.yaml
+├── docker-compose.yml               → API + Web para probar las imágenes en local
+│
+├── .github/
+│   ├── workflows/
+│   │   ├── api.yml                  → build + tests de la API (si cambia apps/api/** o database/**)
+│   │   ├── mobile.yml               → typecheck + lint + tests del móvil (si cambia apps/mobile/** o packages/**)
+│   │   ├── web.yml                  → build + tests de la web (si cambia apps/web/** o packages/**)
+│   │   ├── e2e.yml                  → E2E de la API (y de la web, cuando exista) con Supabase local
+│   │   └── security.yml             → gitleaks (siempre)
+│   └── pull_request_template.md     → historia (HU-NN.MM) + lista de criterios [M] + impactos aplicados
+│
+├── .claude/
+│   ├── commands/                    → comandos propios (por ejemplo /nueva-historia)
+│   └── agents/                      → subagentes (por ejemplo, revisor de aislamiento multi-tenant)
+│
+├── docs/
+│   ├── README.md                    → índice de la documentación (única fuente de verdad: toda la carpeta docs/)
+│   ├── context.md, decisions.md, architecture.md, security.md, data-model.md, conventions.md, testing.md, open-questions.md
+│   ├── backlog/                     → README.md (cómo se trabaja y orden) + epic-NN-<nombre>.md (una épica por archivo)
+│   └── diagrams/                    → modelo_datos, componentes_movil, componentes_web (.png / .svg)
+│
+├── database/                        → SQL versionado que no genera EF
+│   ├── policies/                    → 001_helpers.sql (is_member, has_role), 010_core.sql, …
+│   ├── views/                       → v_charge_balances.sql, …
+│   ├── functions/                   → create_tenant.sql, …
+│   └── seed/                        → seed_local.sql (solo datos ficticios)
+│
+├── supabase/
+│   └── config.toml                  → Supabase local
+│
+├── apps/
+│   ├── api/                         → .NET 10
+│   │   ├── CLAUDE.md                → reglas propias de la API (módulos, barreras, enums, errores)
+│   │   ├── AcademyPlatform.slnx     → solución en formato SLNX (por defecto en .NET 10)
+│   │   ├── Directory.Build.props
+│   │   ├── Directory.Packages.props
+│   │   ├── openapi/v1.json          → contrato generado desde el código (CI verifica que esté al día)
+│   │   ├── src/
+│   │   │   ├── Hosts/
+│   │   │   │   ├── AcademyPlatform.Api/        → arranque, registro de los endpoints de cada módulo, filtros (B3), OpenAPI/Scalar, Dockerfile
+│   │   │   │   └── AcademyPlatform.Worker/     → jobs (Hangfire); al inicio, dentro de la API
+│   │   │   ├── Shared/
+│   │   │   │   ├── AcademyPlatform.Shared.Kernel/          → TenantEntity, ITenantContext, Result, IClock
+│   │   │   │   ├── AcademyPlatform.Shared.Contracts/       → puertos: IEmailSender, IFileStorage, ICurrentUser, …
+│   │   │   │   └── AcademyPlatform.Shared.Infrastructure/  → AppDbContext, interceptores, conversor de enums, outbox
+│   │   │   ├── Providers/
+│   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, RLS, Storage, Vault, Send Email Hook
+│   │   │   └── Modules/
+│   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Infrastructure/)
+│   │   │       ├── Platform/
+│   │   │       ├── People/
+│   │   │       ├── Groups/
+│   │   │       ├── Billing/
+│   │   │       ├── Invoicing/    (incluye Ports/IInvoiceProvider y Adapters/)
+│   │   │       ├── Notifications/
+│   │   │       └── Audit/
+│   │   └── tests/
+│   │       ├── AcademyPlatform.UnitTests/
+│   │       ├── AcademyPlatform.Architecture.Tests/
+│   │       ├── AcademyPlatform.Integration.Tests/     → Testcontainers (supabase/postgres)
+│   │       └── AcademyPlatform.E2E.Tests/             → requiere `supabase start`
+│   │
+│   ├── web/                         → Angular 22 + PrimeNG 22 + Tailwind CSS v4 (features + shared) — después del piloto
+│   │   ├── CLAUDE.md                → reglas propias de la web (estructura, PrimeNG/Tailwind, errores)
+│   │   ├── angular.json
+│   │   ├── package.json
+│   │   ├── Dockerfile               → build estático servido por nginx
+│   │   ├── nginx.conf
+│   │   ├── .postcssrc.json          → plugin @tailwindcss/postcss (Tailwind v4, sin tailwind.config.js)
+│   │   ├── e2e/                     → Playwright (flujos críticos, más adelante)
+│   │   └── src/
+│   │       ├── styles.css           → @import tailwindcss + tailwindcss-primeui, variante dark, @source
+│   │       ├── environments/        → URL de la API, URL y anon key de Supabase (públicas)
+│   │       └── app/
+│   │           ├── app.config.ts    → providePrimeNG (preset propio sobre Aura), router, HTTP, interceptores
+│   │           ├── app.routes.ts    → rutas raíz: carga diferida de cada feature
+│   │           │
+│   │           ├── features/        → una carpeta por funcionalidad (rutas con carga diferida)
+│   │           │   ├── auth/              login, registro, aceptar invitación
+│   │           │   ├── tenant-selection/  selector de academia, pantalla "sin academia"
+│   │           │   ├── tenancy/           miembros, invitaciones, datos legales, marca
+│   │           │   ├── people/            jugadores, acudientes, autorizaciones
+│   │           │   ├── groups/            grupos, lugares, plantillas de horario
+│   │           │   ├── billing/           conceptos, paquetes, inscripciones, cobros
+│   │           │   ├── payments/          pagos, estado de cuenta
+│   │           │   ├── invoicing/
+│   │           │   └── platform/          panel del administrador de plataforma
+│   │           │
+│   │           └── shared/          → lo transversal, usado por varias features
+│   │               ├── auth/              sesión de Supabase, guard de autenticación
+│   │               ├── tenant/            contexto de academia (/t/:tenantId), guard, marca en tiempo de ejecución
+│   │               ├── http/              interceptores: token, Problem Details, 401
+│   │               ├── errors/            code → mensaje en español; validación → campos del formulario
+│   │               ├── layout/            shell: menú, encabezado con academia y rol
+│   │               ├── ui/                componentes reutilizables sobre PrimeNG (tabla paginada, montos, estados)
+│   │               └── pipes/             pesos COP, fechas en la hora de la academia
+│   │
+│   └── mobile/                      → Expo SDK 57 · React Native · gluestack-ui v5 + NativeWind v5
+│       ├── CLAUDE.md                → reglas propias del móvil (Expo Router, features/shared, estado, estilos)
+│       ├── app.config.ts            → nombre, íconos, esquema de enlaces, variables EXPO_PUBLIC_*
+│       ├── eas.json                 → perfiles de build: development, preview (piloto), production
+│       ├── package.json
+│       ├── metro.config.js          → NativeWind + workspace de pnpm
+│       ├── global.css               → Tailwind CSS v4 (NativeWind v5)
+│       ├── e2e/                     → flujos de Maestro
+│       │
+│       ├── app/                     → RUTAS (Expo Router): delgadas, solo montan la pantalla de la feature
+│       │   ├── _layout.tsx          → proveedores: TanStack Query, tema (gluestack), sesión
+│       │   ├── (auth)/              → login.tsx · register.tsx · invite/[token].tsx
+│       │   ├── select-tenant.tsx    → selector de academia / "sin academia"
+│       │   └── (app)/               → requiere sesión y academia (guard en _layout)
+│       │       └── (tabs)/          → barra inferior
+│       │           ├── index.tsx            → Inicio (indicadores, accesos rápidos)
+│       │           ├── players/             → index (buscar) · [playerId] (ficha) · new (inscribir)
+│       │           ├── payments/new.tsx     → Registrar pago (con comprobante)
+│       │           └── more/                → cobro suelto · recordatorios · cuenta
+│       │
+│       └── src/
+│           ├── features/            → auth · tenant-selection · home · players · payments
+│           │                          charges · account-statement · reminders
+│           │                          (cada una: screens/ · components/ · api.ts · hooks/)
+│           └── shared/
+│               ├── auth/            → cliente Supabase + SecureStore, sesión, renovación
+│               ├── tenant/          → academia activa (Zustand + SecureStore), marca
+│               ├── api/             → TanStack Query + packages/api-client (token + tenantId)
+│               ├── errors/          → code → mensaje (packages/domain)
+│               ├── ui/              → componentes gluestack-ui v5 (copiados y ajustados)
+│               ├── theme/           → tokens; color primario de la academia
+│               └── utils/           → pesos COP, fechas en la hora de la academia
+│
+└── packages/                        → TypeScript compartido entre web y mobile
+    ├── api-client/                  → GENERADO desde el OpenAPI de la API (no se edita a mano)
+    └── domain/                      → enums, códigos de error y sus mensajes, formateo de dinero y fechas
+```
+
+**Reglas del monorepo**
+- La API se maneja con su solución `apps/api/AcademyPlatform.slnx` (dotnet); el móvil, la web y los paquetes, con pnpm. No se mezclan herramientas.
+- El móvil y la web comparten `packages/api-client` y `packages/domain`; no comparten componentes visuales.
+- La solución vive en `apps/api` (no en la raíz) porque solo describe proyectos .NET, y así `Directory.Build.props` y `Directory.Packages.props` aplican únicamente a ese árbol.
+- `packages/api-client` se regenera cuando cambia el OpenAPI; CI verifica que esté al día.
+- Un `CLAUDE.md` en la raíz (reglas generales) y uno corto en `apps/api`, `apps/mobile` y `apps/web`. Claude Code carga el de la carpeta donde trabaja.
+- Cada workflow de CI corre solo si cambian sus carpetas.
+
+## 3.5 Reparto de funcionalidades: móvil y web
+
+- **Móvil (React Native):** la operación diaria en la cancha (STAFF, y el owner cuando está en el campo). MVP.
+- **Web (Angular):** la administración completa (configuración, correcciones, reportes, facturación, panel de plataforma). Después del piloto.
+- **Durante el piloto:** lo que es solo web lo hace el operador de la plataforma con Scalar.
+
+| Área | Funcionalidad | HU | Móvil | Web | Durante el piloto |
+|---|---|---|---|---|---|
+| Acceso | Login, registro, cierre de sesión | HU-10.03 / HU-11.03 | ✅ | ✅ | Móvil |
+| | Selector de academia / "sin academia" | HU-01.02 | ✅ | ✅ | Móvil |
+| | Aceptar invitación (enlace) | HU-01.04 | ✅ | ✅ | Móvil |
+| | Crear academia | HU-01.01 | — | ✅ (plataforma) | Operador (Scalar) |
+| | Registrar mi academia (autorregistro + primer lugar opcional) | HU-01.08 | ✅ | — | Post-MVP |
+| | Invitar, deshabilitar miembros | HU-01.03, HU-01.05 | — | ✅ | Operador |
+| | Datos legales de la academia | HU-01.07 | — | ✅ | Operador |
+| Personas | Registrar jugador con acudiente principal | HU-02.01 | ✅ Rápido (datos mínimos) | ✅ Completo | Móvil |
+| | Autorización de datos | HU-02.02 | ✅ Al registrar | ✅ | Móvil |
+| | Vincular acudiente adicional, cambiar principal | HU-02.03, HU-02.04 | — | ✅ | Operador |
+| | Buscar jugador | HU-02.08 | ✅ Búsqueda | ✅ Tabla con filtros | Móvil |
+| | Ficha del jugador | — | ✅ Resumida (acudientes, qué debe) | ✅ Completa | Móvil |
+| | Posiciones, salud | HU-02.05, HU-02.06 | — | ✅ | Post-MVP |
+| Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | — | ✅ | Operador (crear) / Post-MVP |
+| | Lugares de entrenamiento | HU-03.05 | — | ✅ | Operador (Scalar) |
+| | Plantillas de horario y asignación a grupos | HU-03.06, HU-03.07 | — | ✅ | Operador (Scalar) |
+| | Horario en la ficha del grupo y del jugador | HU-03.06 | ✅ "Mar y jue · La Villa · 3:30–5:30 p. m." | ✅ | Móvil |
+| | Quién entrena hoy (+ mapa del lugar) | HU-03.08 | ✅ En el inicio | ✅ | Post-MVP |
+| Cobros | Conceptos y paquetes | HU-04.01, HU-04.02 | — | ✅ | Operador |
+| | Inscribir con paquete | HU-04.03 | ✅ | ✅ | Móvil |
+| | Inscribir con conceptos sueltos | HU-04.03 | — | ✅ | Operador |
+| | Cobro suelto (uniforme, torneo) | HU-04.04 | ✅ | ✅ | Móvil |
+| | Anular cobro | HU-04.06 | — | ✅ | Operador |
+| Pagos | **Registrar pago con abonos** (y comprobante) | HU-05.01 | ✅ **Principal** | ✅ | Móvil |
+| | Cobros pendientes | HU-05.02 | ✅ | ✅ | Móvil |
+| | Estado de cuenta del acudiente | HU-05.03 | ✅ Resumido + compartir | ✅ Completo | Móvil |
+| | Revertir pago, cambiar pagador | HU-05.04, HU-05.05 | — | ✅ | Operador |
+| | Cartera por antigüedad | HU-05.06 | — | ✅ | Post-MVP (el operador envía un CSV si se pide) |
+| | Recaudo del mes | HU-05.07 | ✅ Indicador | ✅ | Móvil |
+| Facturación | Configurar proveedor | HU-06.01 | — | ✅ | Operador |
+| | Emisión automática | HU-06.02 | (worker) | (worker) | Automática |
+| | Estado de la factura de un pago | HU-06.02 | ✅ | ✅ | Móvil |
+| | Reintentar facturas | HU-06.03 | — | ✅ | Operador (panel de Hangfire) |
+| | PDF de la factura | HU-06.04 | ✅ Compartir | ✅ Descargar | Móvil |
+| Notificaciones | Recordatorio por WhatsApp (`wa.me`) | HU-07.01 | ✅ **Principal** | ✅ | Móvil |
+| Inicio | Panel | — | ✅ Simple (recaudo hoy/mes, cuántos deben) | ✅ Completo | Móvil |
+| Marca | Configurar / aplicar marca blanca | 8.x | Aplicar | Configurar y aplicar | Post-MVP |
+| Plataforma | Planes y suscripciones | 9.x | — | ✅ | Operador |
+
+**Pantallas del móvil en el MVP (10):** login y registro · selector de academia · inicio · buscar jugador · ficha resumida · inscribir (datos mínimos + autorización + paquete) · **registrar pago** · cobro suelto · estado de cuenta resumido · recordatorio por WhatsApp.
+
+## 3.6 Diagramas de componentes
+
+Versiones completas: `docs/diagrams/componentes_movil.png` / `.svg` y `docs/diagrams/componentes_web.png` / `.svg`.
+
+![Componentes del móvil](diagrams/componentes_movil.png)
+
+![Componentes de la web](diagrams/componentes_web.png)
+
+Versión resumida (Mermaid):
+
+```mermaid
+flowchart LR
+  subgraph Movil["apps/mobile · Expo"]
+    MR["app/ · Expo Router<br/>(auth) · select-tenant · (app)/(tabs)"] --> MF["src/features/*<br/>players · payments · charges · …"]
+    MF --> MS["src/shared/*<br/>auth · tenant · api · errors · ui · theme"]
+  end
+  subgraph Web["apps/web · Angular 22"]
+    WR["app.routes.ts<br/>/t/:tenantId/..."] --> WF["features/*<br/>tenancy · people · billing · …"]
+    WF --> WS["shared/*<br/>auth · tenant · http · errors · layout · ui"]
+  end
+  subgraph Pkg["packages/"]
+    AC["api-client<br/>(generado desde OpenAPI)"]
+    DM["domain<br/>(enums · errores · formato)"]
+  end
+  MS --> AC
+  MS --> DM
+  WS --> AC
+  WS --> DM
+  MS --> GS["gluestack-ui v5 + NativeWind v5"]
+  WS --> PN["PrimeNG 22 + Tailwind v4"]
+  AC --> API["API .NET 10"]
+  MS --> SA["Supabase Auth"]
+  WS --> SA
+```

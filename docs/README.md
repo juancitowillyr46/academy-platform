@@ -1,0 +1,91 @@
+# Academy Platform — Documentación
+
+> Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
+> La carpeta `docs/` es la única fuente de verdad del proyecto.
+>
+> Estado: borrador v0.19 · Última actualización: 2026-12-01
+
+## Índice
+
+| Sección | Archivo | Contenido |
+|---|---|---|
+| 1 | [context.md](context.md) | Contexto y alcance: producto, usuarios, fuera de alcance |
+| 2 | [decisions.md](decisions.md) | Decisiones de arquitectura (resumen de ADR) |
+| 3 | [architecture.md](architecture.md) | Componentes, módulos, puertos, estructura del monorepo, reparto móvil/web, diagramas |
+| 4 | [security.md](security.md) | Multi-tenancy (barreras B1–B5), usuarios y membresías, protección de datos, marca blanca |
+| 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
+| 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
+| 6.3 | [testing.md](testing.md) | Estrategia de pruebas y marcas de verificación |
+| 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog, orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
+| 7 | [backlog/epic-NN-*.md](backlog/) | Una épica por archivo, con sus historias |
+| 8 | Este archivo | Ubicación en el repositorio y códigos |
+| 9 | [open-questions.md](open-questions.md) | Pendientes y preguntas abiertas |
+
+Los números de sección se conservan en los encabezados de cada archivo, así que una referencia como "ver 5.4" sigue siendo válida: es la sección 5.4 de [data-model.md](data-model.md).
+
+## Épicas
+
+| Código | Épica | Archivo |
+|---|---|---|
+| EP-00 | Fundaciones técnicas (API) | [epic-00-api-foundations.md](backlog/epic-00-api-foundations.md) |
+| EP-01 | Academias, miembros y acceso | [epic-01-academies-members.md](backlog/epic-01-academies-members.md) |
+| EP-02 | Personas: jugadores y acudientes | [epic-02-players-guardians.md](backlog/epic-02-players-guardians.md) |
+| EP-03 | Grupos y horarios | [epic-03-groups-schedules.md](backlog/epic-03-groups-schedules.md) |
+| EP-04 | Conceptos e inscripciones | [epic-04-concepts-enrollments.md](backlog/epic-04-concepts-enrollments.md) |
+| EP-05 | Pagos y estado de cuenta | [epic-05-payments.md](backlog/epic-05-payments.md) |
+| EP-06 | Facturación electrónica | [epic-06-e-invoicing.md](backlog/epic-06-e-invoicing.md) |
+| EP-07 | Notificaciones | [epic-07-notifications.md](backlog/epic-07-notifications.md) |
+| EP-08 | Marca blanca | [epic-08-white-label.md](backlog/epic-08-white-label.md) |
+| EP-09 | Planes y suscripciones | [epic-09-plans-subscriptions.md](backlog/epic-09-plans-subscriptions.md) |
+| EP-10 | Fundaciones del móvil | [epic-10-mobile-foundations.md](backlog/epic-10-mobile-foundations.md) |
+| EP-11 | Fundaciones de la web | [epic-11-web-foundations.md](backlog/epic-11-web-foundations.md) |
+
+## 8. Ubicación en el repositorio
+
+| Qué | Dónde |
+|---|---|
+| Documentación (decisiones, arquitectura, seguridad, modelo, convenciones, backlog, pendientes) | `docs/` (este índice + un archivo por tema) |
+| Backlog: una épica por archivo | `docs/backlog/` |
+| Diagramas | `docs/diagrams/` |
+| Reglas permanentes para el agente (resumen que apunta a los archivos de `docs/`) | `CLAUDE.md` en la raíz + `apps/api/CLAUDE.md` + `apps/mobile/CLAUDE.md` + `apps/web/CLAUDE.md` |
+| Contrato de la API | `apps/api/openapi/v1.json` (generado) |
+| Qué es y cómo levantarlo | `README.md` |
+
+No se crean archivos de documentación fuera de esta estructura ni issues para el backlog: cada PR actualiza el archivo de su épica (estado de la historia) y los archivos de `docs/` que indiquen sus impactos.
+
+### Códigos
+
+| Elemento | Formato | Ejemplo |
+|---|---|---|
+| Épica | `EP-NN` | `EP-01` |
+| Historia | `HU-NN.MM` (`NN` = épica, `MM` = historia) | `HU-01.03` |
+| Archivo de épica | `docs/backlog/epic-NN-<nombre-en-inglés>.md` | `epic-01-academies-members.md` |
+| Rama | `hu-NN.MM-<slug-en-inglés>` | `hu-01.03-invite-member` |
+| Título del PR | `HU-NN.MM Título` | `HU-01.03 Invitar a un miembro` |
+
+Reglas:
+1. Un código no se reutiliza ni se renumera. Una historia descartada queda con estado `Descartada`.
+2. Una historia nueva recibe el siguiente número libre de su épica, aunque se trabaje antes que otras.
+3. El código identifica; el orden de trabajo vive en [backlog/README.md](backlog/README.md#72-resumen-y-orden-de-trabajo-backend).
+4. Los nombres de archivo van en inglés; el contenido, en español.
+
+## Historial de versiones
+
+- v0.2: diagrama del modelo, diccionario de datos con ejemplos, historias HU-00.01 a HU-00.07 detalladas.
+- v0.3: estrategia de pruebas ([6.3](testing.md#63-estrategia-de-pruebas)); criterios de HU-00.01 a HU-00.07 marcados por tipo de verificación y con nombre de test; repositorio público.
+- v0.4: monorepo (ADR 0016), PrimeNG + Tailwind (ADR 0017), estructura del proyecto ([3.4](architecture.md#34-estructura-del-proyecto-monorepo)), convenciones del frontend ([6.4](conventions.md#64-convenciones-del-frontend-angular)), habilitadores EP-11, EP-01 de punta a punta.
+- v0.5: solución `.slnx`; web organizada en `features/` + `shared/`.
+- v0.6: Angular 22 + PrimeNG 22 (licencia Community) + Tailwind CSS v4 (ADR 0018); especificaciones técnicas del frontend en 6.4.
+- v0.7: pruebas mínimas de la web ([6.3](testing.md#63-estrategia-de-pruebas)).
+- v0.8: app móvil con Expo en el MVP (ADR 0019, 0020); reparto móvil/web ([3.5](architecture.md#35-reparto-de-funcionalidades-móvil-y-web)); diagramas de componentes ([3.6](architecture.md#36-diagramas-de-componentes)); convenciones del móvil ([6.5](conventions.md#65-convenciones-del-móvil-expo--react-native)); habilitadores EP-10; pruebas mínimas del móvil; nuevo orden del MVP (API + móvil primero, web después del piloto).
+- v0.9: lugares de entrenamiento y plantillas de horario (`venues`, `schedule_templates`, `schedule_template_slots`); regla tenant / sucursal / lugar (ADR 0021); HU-03.05 a HU-03.08; modelo de 33 tablas.
+- v0.10: backlog con formato estándar (épica: descripción, criterios, contrato, estado, prioridad, esfuerzo; HU: descripción, criterios, contrato, notas, impactos); contrato como entregable de cada HU con OpenAPI versionado; orden de trabajo del backend; piloto en VPS Hostinger + Dokploy (ADR 0022), contratada al llegar a HU-00.08.
+- v0.11: auditoría (`created_by`, `updated_by` y historial automático en `audit_logs`), borrado lógico (`deleted_at`, `deleted_by`) en catálogos y personas, separación estado de negocio / `is_active` / borrado ([5.2](data-model.md#52-convenciones-de-tablas), ADR 0023); HU-00.10.
+- v0.12: nombre técnico `academy-platform` / `AcademyPlatform` (ADR 0024); el documento vive como `docs/specification.md`; sin archivos de documentación separados.
+- v0.13: documentación dividida en un archivo por tema (`docs/`) y una épica por archivo (`docs/backlog/`); nombres de archivo en inglés; códigos `EP-NN` para épicas y `HU-NN.MM` para historias (antes `E0`, `E0-M`, `E0-W`, `HU-E0-01`, `HU-1.1`).
+- v0.14: HU-01.08 Registrar mi academia (autorregistro, Post-MVP, depende de EP-09): flujo con Supabase Auth en dos pasos, primer lugar de entrenamiento opcional, prueba gratis (`trial_days`, `is_signup_default`, HU-09.06) y tabla `agreement_acceptances`; nuevos pendientes (privacidad de la plataforma, SMTP de Auth, slug, CAPTCHA).
+- v0.15: slug generado por la API a partir del nombre (opcional para el operador en HU-01.01, automático en HU-01.08); SMTP de Auth resuelto en la nube (Mailpit en local).
+- v0.16: reglas de diseño y estilo en 6.1 (ADR 0025): patrones que sí y que no, anatomía del slice, FluentValidation, analizadores y `dotnet format` (nuevo criterio en HU-00.01); Supabase local con puertos por defecto, un proyecto a la vez; HU-01.08 aclara módulos (Tenancy + `Platform.Contracts`).
+- v0.17: 6.1 precisa repositorios: no genéricos ni por tabla; sí por agregado con justificación; consultas reutilizables como extensiones de `IQueryable`.
+- v0.18: ejemplo de referencia de un slice en 6.1 (HU-03.05) y contraste con repositorio por agregado (HU-05.04).
+- v0.19: 7.3 ejemplo de una HU de punta a punta (HU-04.04): plan, caso de uso en la API, contrato, móvil y cierre.

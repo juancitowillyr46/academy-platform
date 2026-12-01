@@ -1,0 +1,26 @@
+# 9. Pendientes y preguntas abiertas
+
+| Tema | Pregunta | Cuándo decidir |
+|---|---|---|
+| Plan de la VPS | Plan (KVM 1 o 2), plazo de pago y región (la misma de Supabase) | Al llegar a HU-00.08 |
+| Worker y RLS | ¿Rol de sistema que salta RLS, o políticas con contexto de sistema (`app.is_system`)? | Al implementar HU-04.05 |
+| Sesiones y excepciones | Sesiones de entrenamiento por día y excepciones (lluvia, cambio de cancha puntual) a partir de las plantillas | Cuando se aborde asistencia |
+| Sucursales (`branches`) | Solo si un cliente necesita vista consolidada o comparte acudientes entre sedes (ADR 0021) | Cuando aparezca el caso |
+| Sesión entre subdominios | ¿Una sesión por academia o cookie compartida en `.tuapp.com`? | EP-08 |
+| Región de Supabase | ¿Estados Unidos (lista de la SIC) o São Paulo (verificar)? | HU-00.02 |
+| Wireframes del móvil | Validar las 10 pantallas con la academia piloto (¿desde dónde registran pagos hoy?, ¿se entiende el pago parcial?) | Antes de EP-10 |
+| Cuentas de desarrollador | Apple (USD 99/año) y Google (USD 25 una vez) a nombre de quién | Antes de HU-10.06 |
+| Acceso del acudiente | Si los acudientes entran a la app: rol (¿`GUARDIAN`?), permisos y qué ven | Después del piloto |
+| Nombre comercial | Marca visible (app, tiendas, dominio); revisar dominio, tiendas y registro de marca. No afecta el código (ADR 0024) | Antes de HU-10.06 |
+| Licencia del repositorio | Público: ¿MIT, otra, o todos los derechos reservados? | Antes del primer release |
+| Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |
+| Migración a Angular 23 | Angular 23 se espera hacia junio de 2027; Angular 22 tiene LTS hasta junio de 2028 | Planificar en 2027 |
+| Proveedor de facturación | Factus, Alegra o Dataico: sandbox, modelo aliado y precio | Antes de HU-06.02 |
+| Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
+| Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |
+| Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
+| Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
+| Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
+| Política de privacidad de la plataforma | Owner y staff se registran solos en el móvil (HU-10.03) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
+| SMTP de Supabase Auth | **Resuelto:** SMTP propio configurado en el proyecto de Supabase en la nube; en local, Mailpit captura los correos. Queda revisar el límite de correos por hora de Auth (*Rate Limits*) antes de abrir el autorregistro | Antes de HU-01.08 |
+| CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |

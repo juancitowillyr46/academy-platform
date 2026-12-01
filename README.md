@@ -2,7 +2,7 @@
 
 Multi-tenant SaaS platform for football academies: players, guardians, enrollments, partial payments and e-invoicing.
 
-> **Status:** specification phase. The first stories (E0 — technical foundations) are next. See [`docs/specification.md`](docs/specification.md).
+> **Status:** specification phase. The first stories (EP-00 — technical foundations) are next. See [`docs/`](docs/README.md).
 
 ## What it does
 
@@ -38,16 +38,18 @@ apps/web        Angular app (after the pilot)
 packages/       api-client (generated from OpenAPI) and domain (shared enums, error codes)
 database/       RLS policies, views and functions (versioned SQL)
 supabase/       local Supabase configuration
-docs/           specification.md (single source of truth) and diagrams
+docs/           documentation (single source of truth): one file per topic, backlog/ with one file per epic, diagrams
 ```
 
 ## Documentation
 
-Everything lives in **[`docs/specification.md`](docs/specification.md)** (written in Spanish): architecture decisions, security, data model and dictionary, conventions, epics and user stories with their API contracts, and open questions.
+Everything lives in **[`docs/`](docs/README.md)** (written in Spanish; start from its index): architecture decisions, security, data model and dictionary, conventions, epics and user stories with their API contracts, and open questions.
+
+Epics are coded `EP-NN` and user stories `HU-NN.MM` (`NN` = epic), for example `HU-01.03`.
 
 ## Getting started
 
-> Available once stories E0-01 and E0-02 are done.
+> Available once stories HU-00.01 and HU-00.02 are done.
 
 Prerequisites: .NET 10 SDK, Docker Desktop, Supabase CLI, Node.js LTS and pnpm.
 
@@ -61,7 +63,7 @@ Secrets (connection strings, provider keys) go in .NET User Secrets locally and 
 
 ## How we work
 
-- One user story = one pull request titled `HU-x.y Title`, with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in the specification.
+- One user story = one pull request titled `HU-NN.MM Title` (branch `hu-NN.MM-<slug>`), with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in its epic file.
 - `main` is protected: merges only through pull requests with green CI.
 
 ## License
