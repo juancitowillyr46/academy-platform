@@ -14,13 +14,26 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Workflow for every user story
 
 1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4 (`docs/data-model.md`). If not, stop and say what is missing.
-2. **Plan (plan mode):** list the files to create or change, the migration, and one test per acceptance criterion with its marker (`[Unit]`, `[Arq]`, `[Int]`, `[E2E]`). Wait for approval.
-3. **Tests first**, then the code until they pass. Keep tests minimal: only what the criteria ask for.
+2. **Propose (OpenSpec):** `/openspec-propose` with the story file as input. The change is named like the story file (`openspec/changes/hu-NN-MM-<slug>/`): proposal, spec delta (one requirement and one scenario per criterion, with its marker `[Unit]`, `[Arq]`, `[Int]`, `[E2E]`), design (contract, files, migration) and tasks (tests first). Add the line `Cambio: openspec/changes/hu-NN-MM-<slug>` to the story file. Run `openspec validate --strict`. **Wait for approval of the change.**
+3. **Apply:** `/openspec-apply-change`. Tests first, then the code until they pass. Keep tests minimal: only what the criteria ask for.
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
    - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
    - set the story's status to `Hecha` in its epic's table (`README.md` of the epic folder) (and in the table of section 7.2 when the epic status changes);
+   - `/openspec-archive-change` as the last commit of the PR (updates `openspec/specs/`); in the story file, `Cambio:` becomes `Spec: openspec/specs/<capability>`;
    - branch named like the story file (`hu-NN-MM-<slug>`), PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
+- **The story is the source.** If a criterion changes while proposing or implementing, fix the story file first, then the change. Never the other way round.
+- OpenSpec project rules and context: `openspec/config.yaml`.
+
+## Iterations and agents (orchestrator)
+
+- Iterations are goal-based and recorded in `docs/backlog/iterations.md`; process in section 7.1 (`docs/backlog/README.md`).
+- The main session is the **orchestrator**: it computes the frontier (ready stories whose dependencies are merged) and launches one `story-developer` subagent per story, each in its own git worktree (`.claude/agents/`).
+- Subagents stop after each phase (PROPOSE, IMPLEMENT) and on any doubt; the orchestrator relays questions to the Product Owner. A subagent never assumes.
+- At most **2** stories in progress; only **one** with a migration at a time.
+- The orchestrator owns push, PRs, the merge queue (one at a time; others update from `main` and regenerate the OpenAPI), the epic status tables and `[E2E]` runs.
+- From HU-00.04, run `tenant-isolation-reviewer` on every branch touching the API, EF Core or `database/` before opening its PR.
+- Subagents never run `supabase start|stop|db reset` and never touch the cloud project.
 
 ## Non-negotiable rules
 

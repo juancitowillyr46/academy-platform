@@ -51,7 +51,7 @@ Epics are coded `EP-NN` and user stories `HU-NN.MM` (`NN` = epic), for example `
 
 > Available once stories HU-00.01 and HU-00.02 are done.
 
-Prerequisites: .NET 10 SDK, Docker Desktop, Supabase CLI, Node.js LTS and pnpm.
+Prerequisites: .NET 10 SDK, Docker Desktop, Supabase CLI, Node.js 22.20+ (24 LTS recommended), pnpm and the OpenSpec CLI (`npm install -g @fission-ai/openspec`). OpenSpec sends anonymous usage stats by default; we turn them off with `openspec config set telemetry.enabled false` (or `OPENSPEC_TELEMETRY=0`).
 
 ```bash
 supabase start                                  # local Postgres, Auth, Storage, Studio
