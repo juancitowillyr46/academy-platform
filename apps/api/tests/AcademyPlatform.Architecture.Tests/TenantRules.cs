@@ -6,7 +6,11 @@ namespace AcademyPlatform.Architecture.Tests;
 internal static partial class TenantRules
 {
     /// <summary>Únicos archivos que pueden tocar <c>TenantId</c>: el interceptor lo asigna y el contexto de la petición lo guarda.</summary>
-    private static readonly string[] Allowed = ["TenantSaveChangesInterceptor.cs", "TenantContext.cs"];
+    private static readonly string[] Allowed =
+    [
+        "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantSaveChangesInterceptor.cs",
+        "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantContext.cs",
+    ];
 
     [GeneratedRegex(@"\bTenantId\s*=(?![=>])")]
     private static partial Regex AssignsTenantId();
@@ -14,22 +18,29 @@ internal static partial class TenantRules
     [GeneratedRegex(@"SetProperty\([^)]*TenantId")]
     private static partial Regex SetsTenantId();
 
-    [GeneratedRegex(@"IgnoreQueryFilters\(\s*\)")]
-    private static partial Regex IgnoresAllFilters();
+    [GeneratedRegex(@"\bTenantId""?\)\s*\.(Current|Original)Value\s*=(?![=>])")]
+    private static partial Regex SetsTenantIdValue();
+
+    [GeneratedRegex(@"IgnoreQueryFilters\(")]
+    private static partial Regex IgnoresFilters();
+
+    /// <summary>Única forma permitida: desactivar solo el filtro <c>SoftDelete</c>.</summary>
+    [GeneratedRegex(@"IgnoreQueryFilters\(\s*(new\s*(string\s*)?\[\]\s*\{\s*""SoftDelete""\s*\}|\[\s*""SoftDelete""\s*\])\s*\)")]
+    private static partial Regex IgnoresOnlySoftDelete();
 
     public static IReadOnlyList<string> Validate(string srcRoot)
     {
         var violations = new List<string>();
         foreach (string file in Directory.EnumerateFiles(srcRoot, "*.cs", SearchOption.AllDirectories))
         {
-            string name = Path.GetFileName(file);
+            string relative = Path.GetRelativePath(srcRoot, file).Replace('\\', '/');
             string separator = Path.DirectorySeparatorChar.ToString();
-            if (Allowed.Contains(name) || file.Contains($"{separator}obj{separator}") || file.Contains($"{separator}bin{separator}"))
+            if (Allowed.Contains(relative, StringComparer.Ordinal) || file.Contains($"{separator}obj{separator}") || file.Contains($"{separator}bin{separator}"))
             {
                 continue;
             }
 
-            violations.AddRange(ValidateSource(Path.GetRelativePath(srcRoot, file), File.ReadAllLines(file)));
+            violations.AddRange(ValidateSource(relative, File.ReadAllLines(file)));
         }
 
         return violations;
@@ -56,9 +67,14 @@ internal static partial class TenantRules
                 yield return $"{path}:{i + 1}: SetProperty sobre TenantId está prohibido.";
             }
 
-            if (IgnoresAllFilters().IsMatch(line))
+            if (SetsTenantIdValue().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: IgnoreQueryFilters() sin argumentos desactiva el filtro Tenant; usa IgnoreQueryFilters([\"SoftDelete\"]).";
+                yield return $"{path}:{i + 1}: CurrentValue/OriginalValue de TenantId no se asignan a mano.";
+            }
+
+            if (IgnoresFilters().IsMatch(line) && !IgnoresOnlySoftDelete().IsMatch(line))
+            {
+                yield return $"{path}:{i + 1}: IgnoreQueryFilters solo admite [\"SoftDelete\"]; cualquier otro uso desactiva el filtro Tenant.";
             }
         }
     }

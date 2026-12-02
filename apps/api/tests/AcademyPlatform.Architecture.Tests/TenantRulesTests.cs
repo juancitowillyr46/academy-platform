@@ -36,4 +36,67 @@ public sealed class TenantRulesTests
         Assert.StartsWith("Feature.cs:4:", found[2], StringComparison.Ordinal);
         Assert.StartsWith("Feature.cs:5:", found[3], StringComparison.Ordinal);
     }
+
+    // [Arq] IgnoreQueryFilters solo admite ["SoftDelete"] (y sus variantes de sintaxis); lo demás falla.
+    [Fact]
+    public void Rule_allows_only_SoftDelete_in_IgnoreQueryFilters()
+    {
+        string[] allowed =
+        [
+            "q.IgnoreQueryFilters([\"SoftDelete\"]);",
+            "q.IgnoreQueryFilters(new[] { \"SoftDelete\" });",
+            "q.IgnoreQueryFilters(new string[] { \"SoftDelete\" });",
+        ];
+        string[] forbidden =
+        [
+            "q.IgnoreQueryFilters();",
+            "q.IgnoreQueryFilters([\"Tenant\"]);",
+            "q.IgnoreQueryFilters([]);",
+            "q.IgnoreQueryFilters([\"SoftDelete\", \"Tenant\"]);",
+            "q.IgnoreQueryFilters(filters);",
+        ];
+
+        Assert.Empty(TenantRules.ValidateSource("F.cs", allowed));
+        Assert.All(forbidden, line => Assert.Single(TenantRules.ValidateSource("F.cs", [line])));
+    }
+
+    // [Arq] Las excepciones son por ruta relativa completa, no por nombre de archivo.
+    [Fact]
+    public void Rule_exceptions_match_the_full_relative_path()
+    {
+        string root = Path.Combine(Path.GetTempPath(), "tenant-rules-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            string allowedDir = Path.Combine(root, "Shared", "AcademyPlatform.Shared.Infrastructure", "Tenancy");
+            string otherDir = Path.Combine(root, "Modules", "Groups");
+            Directory.CreateDirectory(allowedDir);
+            Directory.CreateDirectory(otherDir);
+            File.WriteAllText(Path.Combine(allowedDir, "TenantContext.cs"), "x.TenantId = y;");
+            Assert.Empty(TenantRules.Validate(root));
+
+            File.WriteAllText(Path.Combine(otherDir, "TenantContext.cs"), "x.TenantId = y;");
+            string violation = Assert.Single(TenantRules.Validate(root));
+            Assert.StartsWith("Modules/Groups/TenantContext.cs:1:", violation, StringComparison.Ordinal);
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
+
+    // [Arq] También se detecta la asignación de CurrentValue/OriginalValue de TenantId.
+    [Fact]
+    public void Rule_detects_CurrentValue_and_OriginalValue_assignments()
+    {
+        string[] lines =
+        [
+            "entry.Property(e => e.TenantId).CurrentValue = other;",
+            "entry.Property(e => e.TenantId).OriginalValue = other;",
+            "entry.Property(\"TenantId\").CurrentValue = other;",
+            "var same = entry.Property(e => e.TenantId).CurrentValue == other;",
+            "var read = entry.Property(e => e.TenantId).OriginalValue;",
+        ];
+
+        Assert.Equal(3, TenantRules.ValidateSource("F.cs", lines).Count());
+    }
 }
