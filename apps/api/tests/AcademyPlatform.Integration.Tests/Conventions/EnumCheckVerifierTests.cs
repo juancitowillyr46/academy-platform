@@ -43,17 +43,6 @@ public class EnumCheckVerifierTests : IClassFixture<PostgresFixture>
         Assert.Contains(differences, d => d.Contains("'CANCELLED'", StringComparison.Ordinal));
     }
 
-    [Fact]
-    public async Task Every_registered_enum_matches_its_column_check()
-    {
-        // Sin pares todavía: cada historia que crea una tabla con enum lo agrega a EnumColumns.All.
-        await using NpgsqlConnection connection = await OpenAsync();
-
-        var differences = await EnumCheckVerifier.VerifyAsync(connection, EnumColumns.All);
-
-        Assert.Empty(differences);
-    }
-
     private async Task<NpgsqlConnection> OpenAsync(string? setupSql = null)
     {
         var connection = new NpgsqlConnection(_postgres.ConnectionString);

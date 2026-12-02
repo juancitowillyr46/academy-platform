@@ -1,3 +1,4 @@
+using AcademyPlatform.Api.Configuration;
 using AcademyPlatform.Modules.Audit;
 using AcademyPlatform.Modules.Billing;
 using AcademyPlatform.Modules.Groups;
@@ -9,6 +10,8 @@ using AcademyPlatform.Modules.Tenancy;
 using AcademyPlatform.Shared.Infrastructure.Http;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDatabase();
 
 builder.Services
     .AddApiConventions()
@@ -24,6 +27,7 @@ builder.Services
 WebApplication app = builder.Build();
 
 app.UseApiConventions();
+app.MapDatabaseHealth();
 
 app.MapTenancyEndpoints()
     .MapPlatformEndpoints()

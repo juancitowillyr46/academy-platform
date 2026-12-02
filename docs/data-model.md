@@ -61,7 +61,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 - `id uuid` (v7 generado en la API); `tenant_id` obligatorio en tablas del tenant; `created_at` y `updated_at` en todas.
 - FK compuestas `(tenant_id, …)` hacia las tablas padre (índice único `(tenant_id, id)` en cada padre).
 - Dinero `numeric(12,2)`. Listas cerradas: `text` + `check`, MAYÚSCULAS.
-- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de `SaveChanges` desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` cada alta, cambio y borrado de las tablas del tenant, con los campos modificados.
+- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de `SaveChanges` desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`.
 - **Tres conceptos distintos, sin columna `status` genérica:**
 
 | Concepto | Pregunta | Columna | Ejemplo |

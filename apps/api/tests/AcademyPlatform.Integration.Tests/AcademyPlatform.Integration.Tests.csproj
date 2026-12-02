@@ -13,6 +13,8 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/Hosts/AcademyPlatform.Api/AcademyPlatform.Api.csproj" />
+    <ProjectReference Include="../../src/Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="../../src/Modules/Tenancy/AcademyPlatform.Modules.Tenancy/AcademyPlatform.Modules.Tenancy.csproj" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Xunit" />

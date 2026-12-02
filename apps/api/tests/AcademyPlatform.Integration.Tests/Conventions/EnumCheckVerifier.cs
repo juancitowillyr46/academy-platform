@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AcademyPlatform.Modules.Tenancy.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Npgsql;
 
@@ -10,7 +11,19 @@ public sealed record EnumColumn(Type EnumType, string Table, string Column);
 /// <summary>Pares enum/columna reales. Cada historia que crea una tabla con un enum agrega aquí su par.</summary>
 public static class EnumColumns
 {
-    public static IReadOnlyList<EnumColumn> All { get; } = [];
+    public static IReadOnlyList<EnumColumn> All { get; } =
+    [
+        new(typeof(BusinessType), "tenants", "business_type"),
+        new(typeof(TenantStatus), "tenants", "status"),
+        new(typeof(MemberRole), "tenant_members", "role"),
+        new(typeof(MemberStatus), "tenant_members", "status"),
+        new(typeof(InvitationRole), "tenant_invitations", "role"),
+        new(typeof(AuditActorType), "audit_logs", "actor_type"),
+        new(typeof(AuditAction), "audit_logs", "action"),
+        new(typeof(TaxIdType), "tenant_legal_profiles", "tax_id_type"),
+        new(typeof(TaxRegime), "tenant_legal_profiles", "tax_regime"),
+        new(typeof(InvoicingProvider), "tenant_legal_profiles", "invoicing_provider"),
+    ];
 }
 
 /// <summary>Compara los códigos de cada enum con el <c>check</c> de su columna (<c>pg_get_constraintdef</c>).</summary>

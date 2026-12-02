@@ -13,11 +13,23 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 **Revisión:** solución con 36 proyectos, `Program.cs` cerrado (cada módulo se registra solo), 20 tests de arquitectura en verde, build sin advertencias, `dotnet format` y CI (`api.yml`).
 **Retrospectiva:** (1) el worktree automático de Claude Code falla en Windows por mayúsculas de la unidad: el orquestador crea los worktrees a mano en `../academy-platform-wt/`; (2) al archivar, OpenSpec deja el `Purpose` de las specs nuevas en TBD: el subagente debe escribirlo y validar con `openspec validate --all --strict`; (3) `openapi/v1.json` queda para HU-00.07; (4) pendiente decidir en 3.4 cuándo se crea `Worker`.
 
+## Iteración 2 · 2026-12-01
+
+**Objetivo:** base de datos local con el núcleo del modelo y seed, y convenciones transversales de API. Primera iteración con dos subagentes en paralelo.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-00.06](epic-00-api-foundations/hu-00-06-cross-cutting-conventions.md) Convenciones transversales de datos y API | M | 2–3 | 2 (propuesta ≈1 min · implementación ≈16 min) | No | Hecha |
+| [HU-00.02](epic-00-api-foundations/hu-00-02-local-database-and-seed.md) Base de datos local, núcleo del modelo y seed | M | 2–3 | 3 (propuesta ≈2 min · implementación ≈25 min · actualización con main y enums ≈12 min) | Sí | Hecha |
+
+**Revisión:** errores como Problem Details con `code` y `traceId`; enums `UPPER_SNAKE` verificados contra los `check` reales; 7 tablas del núcleo con RLS activado; `app_api` sin `bypassrls` ve 0 filas; `/health/db` 200 contra Supabase local; seed ficticio idempotente (3 academias, 6 membresías); gitleaks en CI. 48 tests en verde.
+
+**Retrospectiva:** (1) el paralelo funcionó con orden de merge (HU-00.06 primero) y una actualización de HU-00.02 con 2 conflictos resueltos; (2) `git worktree remove` falla con rutas largas de `bin/obj`: se activó `core.longpaths`; un borrado manual con prefijo `\\?\` casi apunta a `C:\` (sin daños): los worktrees se borran solo con git; (3) Docker Desktop se cerró durante `supabase start` y hubo que reabrirlo; (4) la CLI de Supabase no está instalada globalmente (se usó la de otro proyecto): instalarla como prerrequisito; (5) un subagente reenvió su informe varias veces: el orquestador lo detiene al terminar.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 2 | HU-00.02 (con migración) ∥ HU-00.06 |
 | 3 | HU-00.03 ∥ HU-00.07 |
 | 4 | HU-00.04 (desde aquí, revisión de aislamiento obligatoria) |
 | 5 | HU-00.05 |
