@@ -17,7 +17,7 @@ if (!email) {
 }
 
 // shell: true para resolver `supabase` (node_modules/.bin, que pnpm agrega al PATH) también en Windows (.cmd).
-const status = spawnSync('supabase', ['status', '-o', 'env'], { encoding: 'utf8', shell: true });
+const status = spawnSync('supabase status -o env', { encoding: 'utf8', shell: true });
 const anonKey = /^ANON_KEY="?([^"\r\n]+)"?/m.exec(status.stdout ?? '')?.[1];
 if (status.status !== 0 || !anonKey) {
   fail('Supabase local no está encendido o no respondió. Abre Docker Desktop y ejecuta: corepack pnpm db:start');

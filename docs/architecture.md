@@ -348,7 +348,7 @@ Las imágenes de Supabase se descargan de registros remotos. Si cada desarrollad
 
 1. **La versión de la CLI fija las imágenes del entorno local.** Está fijada en `package.json` (versión exacta, sin `^`); todos los desarrolladores y la CI usan las mismas imágenes.
 2. **`[db] major_version` de `supabase/config.toml`** (hoy 17) debe coincidir con la versión mayor de Postgres del proyecto en la nube.
-3. **Las pruebas de integración usan una imagen fijada** de `supabase/postgres` (hoy `ghcr.io/supabase/postgres:17.11.0.002`). Nunca etiquetas flotantes (`latest`, `17-alpine`): una etiqueta flotante cambia sola de versión.
+3. **Las pruebas de integración usan una imagen fijada** de `supabase/postgres` (hoy `public.ecr.aws/supabase/postgres:17.12.0.006`, la misma que usa la CLI 3.5.0 en local; al subir la CLI se actualiza junto con ella). Nunca etiquetas flotantes (`latest`, `17-alpine`): una etiqueta flotante cambia sola de versión.
 4. **Al crear el proyecto en la nube**, se comparan sus versiones (Postgres, Auth) con las locales. `supabase link` permite que la CLI use las versiones de servicios del proyecto remoto; queda por decidir si esos archivos de versión se guardan en el repositorio (ver [pendientes](open-questions.md)).
 5. **Actualizar versiones es un PR propio:** CLI, imagen de las pruebas y `major_version` juntos, con CI en verde.
 
