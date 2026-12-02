@@ -6,6 +6,9 @@
 -- Tarea de HU-00.05: reemplazar p_user_id por el usuario de la sesión (auth.uid() con los claims del JWT
 -- que fija la API) para que la función no pueda consultar a otro usuario.
 --
+-- search_path vacío: todo objeto va cualificado (public.*) y no hay nada que un esquema anterior pueda suplantar;
+-- uuid, text y los operadores son de pg_catalog, que siempre se resuelve.
+--
 -- Fila vacía: la academia no existe. member_* nulos: el usuario no es miembro. La API trata ambos casos,
 -- y el de miembro DISABLED, igual: 404.
 create or replace function public.resolve_tenant_access(p_tenant_id uuid, p_user_id uuid)
@@ -13,7 +16,7 @@ returns table (tenant_status text, member_id uuid, member_role text, member_stat
 language sql
 stable
 security definer
-set search_path = public
+set search_path = ''
 as $$
   select t.status, m.id, m.role, m.status
   from public.tenants t

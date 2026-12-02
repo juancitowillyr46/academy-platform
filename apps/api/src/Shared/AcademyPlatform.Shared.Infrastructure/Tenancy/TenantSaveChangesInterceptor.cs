@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace AcademyPlatform.Shared.Infrastructure.Tenancy;
 
-/// <summary>Barrera B4: asigna <c>TenantId</c> al crear y prohíbe cambiarlo al modificar. El código de las features nunca lo asigna.</summary>
+/// <summary>Barrera B4: asigna <c>TenantId</c> al crear; al modificar o borrar exige que sea el de la academia de la petición y prohíbe cambiarlo. El código de las features nunca lo asigna.</summary>
 public sealed class TenantSaveChangesInterceptor(ITenantContext tenantContext) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -38,11 +38,15 @@ public sealed class TenantSaveChangesInterceptor(ITenantContext tenantContext) :
                     entry.Entity.TenantId = tenantContext.TenantId
                         ?? throw new InvalidOperationException("No hay academia en el contexto: no se puede crear un registro de academia.");
                     break;
-                case EntityState.Modified:
+                case EntityState.Modified or EntityState.Deleted:
+                    // Update/Attach/Remove de una entidad no cargada emiten UPDATE/DELETE sin pasar por el filtro global:
+                    // solo se admite una fila de la academia de la petición, y su TenantId no puede cambiar.
                     PropertyEntry<ITenantEntity, Guid> tenant = entry.Property(e => e.TenantId);
-                    if (tenant.IsModified && tenant.OriginalValue != tenant.CurrentValue)
+                    Guid current = tenantContext.TenantId
+                        ?? throw new InvalidOperationException("No hay academia en el contexto: no se puede modificar un registro de academia.");
+                    if (tenant.OriginalValue != current || tenant.CurrentValue != tenant.OriginalValue)
                     {
-                        throw new InvalidOperationException("TenantId no puede cambiar.");
+                        throw new InvalidOperationException("El registro no pertenece a la academia de la petición o su TenantId cambió.");
                     }
 
                     break;

@@ -175,4 +175,20 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal([PumasWidget], pumas!.Select(w => w.Id));
         Assert.Equal([TigresWidget], tigres!.Select(w => w.Id));
     }
+
+    // [Int] Update/Remove de un registro de B armado a mano desde la ruta de A: el interceptor lo frena y B queda intacto.
+    [Fact]
+    public async Task Forged_update_and_delete_of_B_row_from_A_do_not_modify_it()
+    {
+        using var ana = ClientFor(Ana);
+        var forged = new ForgedWidgetRequest(Tigres, "hackeado");
+
+        using HttpResponseMessage update = await ana.PutAsJsonAsync(Url(Pumas, $"/{TigresWidget}/forged"), forged);
+        Assert.Equal(HttpStatusCode.InternalServerError, update.StatusCode);
+
+        using HttpResponseMessage removed = await ana.DeleteAsync(Url(Pumas, $"/{TigresWidget}/forged?forgedTenantId={Tigres}"));
+        Assert.Equal(HttpStatusCode.InternalServerError, removed.StatusCode);
+
+        Assert.Equal("Balón Tigres", await _db.ScalarAsync<string>($"select name from public.test_widgets where id = '{TigresWidget}'"));
+    }
 }

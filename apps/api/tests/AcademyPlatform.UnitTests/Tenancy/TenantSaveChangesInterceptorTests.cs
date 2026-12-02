@@ -72,4 +72,51 @@ public sealed class TenantSaveChangesInterceptorTests
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
     }
+
+    private static async Task<WidgetDbContext> SeedAsync(string name, Guid tenant, Guid id)
+    {
+        await using var seed = CreateDb(name, tenant);
+        seed.Add(new Widget { Id = id });
+        await seed.SaveChangesAsync();
+        return CreateDb(name, tenant);
+    }
+
+    // [Unit] Update de una entidad no cargada de otra academia (Id y TenantId ajenos) lanza.
+    [Fact]
+    public async Task Update_of_unloaded_entity_from_another_tenant_throws()
+    {
+        var other = Guid.NewGuid();
+        await using var db = CreateDb(nameof(Update_of_unloaded_entity_from_another_tenant_throws), Guid.NewGuid());
+        db.Update(new Widget { TenantId = other });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+    }
+
+    // [Unit] Remove de una entidad de otra academia lanza.
+    [Fact]
+    public async Task Remove_of_entity_from_another_tenant_throws()
+    {
+        await using var db = CreateDb(nameof(Remove_of_entity_from_another_tenant_throws), Guid.NewGuid());
+        db.Remove(new Widget { TenantId = Guid.NewGuid() });
+
+        await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+    }
+
+    // [Unit] Update y Remove de la propia academia funcionan.
+    [Fact]
+    public async Task Update_and_remove_of_own_tenant_entity_work()
+    {
+        var tenant = Guid.NewGuid();
+        var id = Guid.NewGuid();
+        await using (var db = await SeedAsync(nameof(Update_and_remove_of_own_tenant_entity_work), tenant, id))
+        {
+            db.Update(new Widget { Id = id, TenantId = tenant });
+            await db.SaveChangesAsync();
+        }
+
+        await using var other = CreateDb(nameof(Update_and_remove_of_own_tenant_entity_work), tenant);
+        other.Remove(new Widget { Id = id, TenantId = tenant });
+        await other.SaveChangesAsync();
+        Assert.Empty(await other.Widgets.ToListAsync());
+    }
 }

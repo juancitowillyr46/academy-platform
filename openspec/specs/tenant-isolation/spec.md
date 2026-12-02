@@ -28,10 +28,18 @@ Los requests SHALL NOT tener `tenantId`; si el cuerpo trae uno, SHALL ignorarse 
 - **THEN** el campo se ignora y el registro queda en la academia de la ruta (A)
 
 ### Requirement: SaveChanges interceptor assigns and protects TenantId
-El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` al crear una `ITenantEntity` (sin tenant en el contexto, lanza error) y SHALL lanzar error si `TenantId` cambia al modificar. El código de las features SHALL NOT asignar `TenantId`.
+El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` al crear una `ITenantEntity` (sin tenant en el contexto, lanza error) y SHALL lanzar error si `TenantId` cambia al modificar. Al modificar o borrar, el `TenantId` original de la entidad SHALL ser el de `ITenantContext`; si no, lanza error (un `Update`/`Attach`/`Remove` de una entidad no cargada de otra academia no emite `UPDATE`/`DELETE`). El código de las features SHALL NOT asignar `TenantId`.
 
 #### Scenario: [Unit] Asignación y protección de TenantId
 - **WHEN** se crea una entidad de academia y se llama a `SaveChanges`
 - **THEN** su `TenantId` es el de `ITenantContext`
 - **WHEN** se modifica una entidad existente cambiando su `TenantId`
 - **THEN** `SaveChanges` lanza error
+
+#### Scenario: [Unit] Update o Remove de una entidad de otra academia
+- **WHEN** se hace `Update` o `Remove` de una entidad no cargada con el `TenantId` de otra academia y se llama a `SaveChanges`
+- **THEN** lanza error; con una entidad de la propia academia funciona
+
+#### Scenario: [Int] Update y Remove forzados sobre un registro de B desde A
+- **WHEN** código de una feature de A arma a mano la entidad de B y llama a `Update` o `Remove`
+- **THEN** `SaveChanges` falla y el registro de B no se modifica

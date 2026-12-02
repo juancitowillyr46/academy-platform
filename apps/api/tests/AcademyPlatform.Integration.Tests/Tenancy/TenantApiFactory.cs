@@ -17,6 +17,8 @@ namespace AcademyPlatform.Integration.Tests.Tenancy;
 
 public sealed record CreateWidgetRequest(string Name);
 
+public sealed record ForgedWidgetRequest(Guid TenantId, string Name);
+
 public sealed record WidgetResponse(Guid Id, Guid TenantId, string Name);
 
 /// <summary>La API real conectada como <c>app_api</c>, más endpoints de academia SOLO de pruebas sobre <see cref="TestWidget"/>.</summary>
@@ -70,6 +72,19 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
                     db.Add(widget);
                     await db.SaveChangesAsync(ct);
                     return Results.Created($"test-widgets/{widget.Id}", new WidgetResponse(widget.Id, widget.TenantId, widget.Name));
+                });
+                // Simula código de feature que arma la entidad a mano (Update/Remove sin cargarla): el interceptor debe frenarlo.
+                tenant.MapPut("/test-widgets/{id:guid}/forged", async (Guid id, ForgedWidgetRequest request, AppDbContext db, CancellationToken ct) =>
+                {
+                    db.Update(new TestWidget { Id = id, TenantId = request.TenantId, Name = request.Name });
+                    await db.SaveChangesAsync(ct);
+                    return Results.NoContent();
+                });
+                tenant.MapDelete("/test-widgets/{id:guid}/forged", async (Guid id, Guid forgedTenantId, AppDbContext db, CancellationToken ct) =>
+                {
+                    db.Remove(new TestWidget { Id = id, TenantId = forgedTenantId });
+                    await db.SaveChangesAsync(ct);
+                    return Results.NoContent();
                 });
                 tenant.MapPut("/test-widgets/{id:guid}", async (Guid id, CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
                 {
