@@ -2,7 +2,7 @@
 MVP · M · Depende de: HU-00.01
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-00-06-cross-cutting-conventions
+Spec: openspec/specs/api-conventions
 
 **Descripción:** aplicar las convenciones de forma automática, para que todas las funcionalidades respondan igual sin repetir código.
 
@@ -16,4 +16,4 @@ Cambio: openspec/changes/hu-00-06-cross-cutting-conventions
 **Contrato:** formato común de errores (Problem Details, [6.2](../../conventions.md#62-api-rest)) y de listas paginadas (`items`, `page`, `pageSize`, `totalCount`, `totalPages`; `pageSize` máximo 100).
 **Notas técnicas:** un único método `ToProblem` traduce `Result` → Problem Details. Validación con FluentValidation: un filtro de endpoint común ejecuta el validador del slice y responde 400 `VALIDATION_ERROR` con `errors` por campo ([6.1](../../conventions.md#61-código-net)).
 **Impacto en arquitectura:** —
-**Impacto en documentación:** —
+**Impacto en documentación:** [6.2](../../conventions.md#62-api-rest): se agrega `METHOD_NOT_ALLOWED` (405) al catálogo inicial de códigos.

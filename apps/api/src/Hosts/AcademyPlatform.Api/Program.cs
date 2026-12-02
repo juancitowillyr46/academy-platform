@@ -6,10 +6,12 @@ using AcademyPlatform.Modules.Notifications;
 using AcademyPlatform.Modules.People;
 using AcademyPlatform.Modules.Platform;
 using AcademyPlatform.Modules.Tenancy;
+using AcademyPlatform.Shared.Infrastructure.Http;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services
+    .AddApiConventions()
     .AddTenancy(builder.Configuration)
     .AddPlatform(builder.Configuration)
     .AddPeople(builder.Configuration)
@@ -20,6 +22,8 @@ builder.Services
     .AddAudit(builder.Configuration);
 
 WebApplication app = builder.Build();
+
+app.UseApiConventions();
 
 app.MapTenancyEndpoints()
     .MapPlatformEndpoints()

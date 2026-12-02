@@ -17,8 +17,10 @@ Ubicación (sin abstracciones nuevas fuera de 6.1):
 | `UpperSnakeEnumConverter<T>`, `ApplyUpperSnakeEnums` | `Shared.Infrastructure` | `Persistence/UpperSnakeEnumConverter.cs` |
 | `ToProblem`, `ToCreated`, `WithValidation<T>` | `Shared.Infrastructure` | `Http/ResultExtensions.cs`, `Http/ValidationFilter.cs` |
 | Opciones JSON | `Shared.Infrastructure` | `Http/JsonConfiguration.cs` (`UpperSnakeEnumJsonConverterFactory`) |
-| Manejo global de errores | host | `Configuration/ProblemDetailsConfiguration.cs` |
-| Extensión de arranque | host | `Configuration/ApiConventionsExtensions.cs` |
+| Manejo global de errores, extensión de arranque | `Shared.Infrastructure` | `Http/GlobalExceptionHandler.cs`, `Http/ApiConventionsExtensions.cs` |
+| `AddValidatedOptions<T>` | `Shared.Infrastructure` | `Configuration/ValidatedOptionsExtensions.cs` |
+
+Implementación: todo vive en `Shared.Infrastructure` (archivos nuevos, sin tocar los de HU-00.02); el host solo recibe `AddApiConventions()` y `UseApiConventions()` en `Program.cs`.
 
 **UpperSnakeEnumConverter<T>.** `ValueConverter<T,string>` para `T : struct, Enum`. Al construirse (campo estático por `T`) precalcula dos diccionarios `T→string` y `string→T` recorriendo `Enum.GetValues<T>()`; `PastDue` → `PAST_DUE` por inserción de `_` en cada transición minúscula→mayúscula y paso a mayúsculas. Valor desconocido: `InvalidOperationException` con enum y valor ("El valor 'X' no es válido para el enum Y"). Opcionales: EF aplica el conversor sobre `T?` con `null ↔ null`. `ApplyUpperSnakeEnums(this ModelBuilder)` recorre `modelBuilder.Model.GetEntityTypes()` → propiedades cuyo tipo (o su subyacente de `Nullable`) es enum, y asigna el conversor con `HasConversion` en bucle; así ningún enum se configura a mano ni se guarda el número. El método se invoca desde `OnModelCreating` (lo agrega HU-00.02 o su fusión; aquí solo existe la extensión y se prueba con un `DbContext` mínimo de prueba).
 El mismo algoritmo de nombres lo comparte el serializador JSON (`UpperSnakeEnumJsonConverterFactory`) para que base y API usen un único código.

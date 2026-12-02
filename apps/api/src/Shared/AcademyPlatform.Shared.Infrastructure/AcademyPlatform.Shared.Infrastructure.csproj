@@ -1,5 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="../AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
     <ProjectReference Include="../AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
   </ItemGroup>
