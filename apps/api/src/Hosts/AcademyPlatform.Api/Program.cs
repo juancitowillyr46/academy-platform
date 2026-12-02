@@ -12,6 +12,7 @@ using AcademyPlatform.Shared.Infrastructure.Http;
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDatabase();
+builder.Services.AddApiDocumentation();
 
 builder.Services
     .AddApiConventions()
@@ -28,6 +29,7 @@ WebApplication app = builder.Build();
 
 app.UseApiConventions();
 app.MapDatabaseHealth();
+app.MapApiDocumentation();
 
 app.MapTenancyEndpoints()
     .MapPlatformEndpoints()
