@@ -2,7 +2,7 @@
 MVP · M · Depende de: —
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-00-01-modular-solution
+Spec: openspec/specs/solution-structure, openspec/specs/architecture-rules, openspec/specs/ci-pipeline
 
 **Descripción:** crear la solución .NET 10 con la estructura de módulos y sus reglas de dependencia, para que el código crezca ordenado desde el primer commit.
 

@@ -1,7 +1,13 @@
-## ADDED Requirements
+# architecture-rules Specification
+
+## Purpose
+
+TBD - created by archiving change hu-00-01-modular-solution. Update Purpose after archive.
+
+## Requirements
 
 ### Requirement: Dependency rules between projects
-Ningún módulo SHALL referenciar el núcleo de otro módulo (solo su `*.Contracts`) ni `Providers.Supabase`; `Shared.Kernel` SHALL NOT referenciar a ningún otro proyecto de la solución; solo los hosts SHALL referenciar todos los proyectos. Un test de arquitectura SHALL fallar indicando la dependencia prohibida cuando un cambio viola una regla.
+Ningún módulo SHALL referenciar el núcleo de otro módulo (solo su `*.Contracts`) ni `Providers.Supabase`; `Shared.Kernel` SHALL NOT referenciar a ningún otro proyecto de la solución; solo el host SHALL referenciar todos los proyectos. Un test de arquitectura SHALL fallar indicando la dependencia prohibida cuando un cambio viola una regla.
 
 #### Scenario: [Arq] Un módulo referencia el núcleo de otro
 - **WHEN** el proyecto de un módulo referencia el núcleo de otro módulo (no su `*.Contracts`)

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
+    <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
+  </ItemGroup>
+</Project>

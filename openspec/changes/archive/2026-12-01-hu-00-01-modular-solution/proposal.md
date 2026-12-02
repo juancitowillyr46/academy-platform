@@ -8,7 +8,7 @@ Crear la solución .NET 10 con la estructura de módulos y sus reglas de depende
 
 ## What Changes
 
-- Crear `apps/api/AcademyPlatform.slnx` con los proyectos de la sección 3.4 (hosts, `Shared.*`, `Providers.Supabase`, un par `<Módulo>.Contracts` + `<Módulo>` por cada módulo de 3.2, y los proyectos de prueba).
+- Crear `apps/api/AcademyPlatform.slnx` con los proyectos de la sección 3.4 (host `Api`, `Shared.*`, `Providers.Supabase`, un par `<Módulo>.Contracts` + `<Módulo>` por cada módulo de 3.2, y los proyectos de prueba).
 - Crear `Directory.Build.props` (nullable, `TreatWarningsAsErrors`, `EnforceCodeStyleInBuild`) y `Directory.Packages.props` (versiones centralizadas), `global.json` y `.editorconfig`.
 - Crear `apps/api/CLAUDE.md` y `README.md` de la raíz con cómo compilar y probar.
 - Crear tests de arquitectura que hagan cumplir las reglas de dependencia entre proyectos.

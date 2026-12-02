@@ -16,7 +16,6 @@ Ruta física `apps/api/src/...`. Nombre de ensamblado = nombre del proyecto. Un 
 | Proyecto | Carpeta | Contenido en esta historia |
 |---|---|---|
 | `AcademyPlatform.Api` | `src/Hosts/AcademyPlatform.Api` | `Program.cs` mínimo (web SDK) |
-| `AcademyPlatform.Worker` | `src/Hosts/AcademyPlatform.Worker` | `Program.cs` mínimo (worker SDK), proyecto aparte desde ya (ver pregunta 4) |
 | `AcademyPlatform.Shared.Kernel` | `src/Shared/...` | vacío con marcador de ensamblado |
 | `AcademyPlatform.Shared.Contracts` | `src/Shared/...` | vacío |
 | `AcademyPlatform.Shared.Infrastructure` | `src/Shared/...` | vacío |
@@ -40,12 +39,12 @@ Ruta física `apps/api/src/...`. Nombre de ensamblado = nombre del proyecto. Un 
 | `Providers.Supabase` | `Shared.Kernel`, `Shared.Contracts` |
 | `Modules.<M>.Contracts` | `Shared.Kernel`, `Shared.Contracts` |
 | `Modules.<M>` | su propio `<M>.Contracts`, `Shared.Kernel`, `Shared.Contracts`, `Shared.Infrastructure`, `Modules.<X>.Contracts` de otros módulos |
-| Hosts (`Api`, `Worker`) | todos los proyectos de `src/` |
+| Host (`Api`) | todos los proyectos de `src/` |
 | `UnitTests` | cualquier proyecto de `src/` |
-| `Integration.Tests`, `E2E.Tests` | hosts y cualquier proyecto de `src/` |
+| `Integration.Tests`, `E2E.Tests` | el host y cualquier proyecto de `src/` |
 | `Architecture.Tests` | ninguno (lee los `.csproj`) |
 
-Prohibido de forma explícita: núcleo de otro módulo, `Providers.Supabase` desde un módulo o desde `Shared.*`, y cualquier referencia desde `Shared.Kernel`. Los hosts son los únicos que ven todo (incluidos los núcleos de los módulos y `Providers.Supabase`).
+Prohibido de forma explícita: núcleo de otro módulo, `Providers.Supabase` desde un módulo o desde `Shared.*`, y cualquier referencia desde `Shared.Kernel`. El host es el único que ve todo (incluidos los núcleos de los módulos y `Providers.Supabase`).
 
 ### D3. Cada módulo se registra solo (sin choques en `Program.cs`)
 
@@ -64,7 +63,7 @@ Para que el host referencie los módulos, la sección de endpoints de tenant (fi
 
 `AcademyPlatform.Architecture.Tests` con xUnit. Las reglas de esta historia son de **referencias entre proyectos**, que son un hecho del grafo de `.csproj`, no de tipos. Por eso la verificación **lee los `.csproj` de `apps/api/src/**` (XML, `ProjectReference`)**, sin librería de terceros, y compara con la tabla D2. Razón: NetArchTest/ArchUnitNET inspeccionan dependencias entre tipos usados (una referencia de proyecto sin uso real pasaría inadvertida) y suman un paquete sin necesidad. El mensaje de fallo cumple el criterio: `"<ProyectoOrigen> no puede referenciar <ProyectoDestino>: <regla violada>"`.
 
-Un helper privado dentro del proyecto de pruebas carga el grafo y localiza la raíz del repositorio subiendo desde el directorio base. Pruebas (una por regla): módulo→núcleo de otro módulo; módulo o `Shared.*`→`Providers.Supabase`; `Shared.Kernel` sin referencias; allowlist completa de D2 (cubre "solo los hosts referencian todo"); y una prueba que verifica que el verificador detecta una violación sobre un grafo sintético (para probar que el test falla cuando debe). Tests por tipos (p. ej. `Features` sin dependencia de otro módulo, enums con `check`) quedan para historias posteriores con **NetArchTest.Rules**, que se añadirá a `Directory.Packages.props` cuando se use (pregunta 2).
+Un helper privado dentro del proyecto de pruebas carga el grafo y localiza la raíz del repositorio subiendo desde el directorio base. Pruebas (una por regla): módulo→núcleo de otro módulo; módulo o `Shared.*`→`Providers.Supabase`; `Shared.Kernel` sin referencias; allowlist completa de D2 (cubre "solo el host referencian todo"); y una prueba que verifica que el verificador detecta una violación sobre un grafo sintético (para probar que el test falla cuando debe). Tests por tipos (p. ej. `Features` sin dependencia de otro módulo, enums con `check`) quedan para historias posteriores con **NetArchTest.Rules**, que se añadirá a `Directory.Packages.props` cuando se use (pregunta 2).
 
 ### D5. Configuración de compilación
 
@@ -89,8 +88,7 @@ Un helper privado dentro del proyecto de pruebas carga el grafo y localiza la ra
 - El archivo `global.json` fijado a un SDK exacto rompe a quien tenga otro: se mitiga con `rollForward: latestFeature`.
 - `AnalysisMode Recommended` + `TreatWarningsAsErrors` puede ser ruidoso al añadir paquetes; se afina con `.editorconfig` caso por caso, sin desactivar el modo global.
 - Proyectos vacíos aparentan "estructura sin uso"; es lo que pide el criterio 3 y mantiene el grafo estable para las historias paralelas.
-- `Worker` separado desde ya añade un proyecto sin lógica; aun así evita mover referencias después.
 
 ## Open Questions
 
-Ver el informe: 1 SDK/global.json, 2 librería de arquitectura, 3 nombres de proyectos de módulo, 4 Worker, 5 reglas de estilo, 6 protección de rama.
+Resueltas por el Product Owner: global.json en la raíz (SDK 10.0.202, `latestFeature`), tests por `.csproj` sin librería, nombres `AcademyPlatform.Modules.<M>[.Contracts]`, `Worker` no se crea ahora (se crea cuando Hangfire salga de la API; 6.1: nada "por si acaso"), `Contracts` no referencia a otro `Contracts`.

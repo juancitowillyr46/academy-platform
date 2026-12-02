@@ -1,0 +1,51 @@
+name: api
+
+on:
+  pull_request:
+    paths:
+      - "apps/api/**"
+      - "database/**"
+      - "global.json"
+      - ".editorconfig"
+      - ".github/workflows/api.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/api/**"
+      - "database/**"
+      - "global.json"
+      - ".editorconfig"
+      - ".github/workflows/api.yml"
+
+concurrency:
+  group: api-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    env:
+      SLN: apps/api/AcademyPlatform.slnx
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+          cache: true
+          cache-dependency-path: apps/api/Directory.Packages.props
+
+      - name: Restore
+        run: dotnet restore $SLN
+
+      - name: Build (analyzers and code style break the build)
+        run: dotnet build $SLN --no-restore -c Release
+
+      - name: Format
+        run: dotnet format $SLN --verify-no-changes --no-restore
+
+      - name: Test
+        run: dotnet test $SLN --no-build -c Release --filter "Category!=E2E"
