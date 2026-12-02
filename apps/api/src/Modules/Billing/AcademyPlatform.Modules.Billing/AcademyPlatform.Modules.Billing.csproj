@@ -1,0 +1,11 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../AcademyPlatform.Modules.Billing.Contracts/AcademyPlatform.Modules.Billing.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
+    <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
+    <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+</Project>

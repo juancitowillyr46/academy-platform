@@ -1,0 +1,47 @@
+<Solution>
+  <Folder Name="/src/Hosts/"><Project Path="src/Hosts/AcademyPlatform.Api/AcademyPlatform.Api.csproj" /></Folder>
+  <Folder Name="/src/Shared/">
+    <Project Path="src/Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
+    <Project Path="src/Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
+    <Project Path="src/Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+  </Folder>
+  <Folder Name="/src/Providers/"><Project Path="src/Providers/AcademyPlatform.Providers.Supabase/AcademyPlatform.Providers.Supabase.csproj" /></Folder>
+  <Folder Name="/src/Modules/Tenancy/">
+    <Project Path="src/Modules/Tenancy/AcademyPlatform.Modules.Tenancy/AcademyPlatform.Modules.Tenancy.csproj" />
+    <Project Path="src/Modules/Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Platform/">
+    <Project Path="src/Modules/Platform/AcademyPlatform.Modules.Platform/AcademyPlatform.Modules.Platform.csproj" />
+    <Project Path="src/Modules/Platform/AcademyPlatform.Modules.Platform.Contracts/AcademyPlatform.Modules.Platform.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/People/">
+    <Project Path="src/Modules/People/AcademyPlatform.Modules.People/AcademyPlatform.Modules.People.csproj" />
+    <Project Path="src/Modules/People/AcademyPlatform.Modules.People.Contracts/AcademyPlatform.Modules.People.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Groups/">
+    <Project Path="src/Modules/Groups/AcademyPlatform.Modules.Groups/AcademyPlatform.Modules.Groups.csproj" />
+    <Project Path="src/Modules/Groups/AcademyPlatform.Modules.Groups.Contracts/AcademyPlatform.Modules.Groups.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Billing/">
+    <Project Path="src/Modules/Billing/AcademyPlatform.Modules.Billing/AcademyPlatform.Modules.Billing.csproj" />
+    <Project Path="src/Modules/Billing/AcademyPlatform.Modules.Billing.Contracts/AcademyPlatform.Modules.Billing.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Invoicing/">
+    <Project Path="src/Modules/Invoicing/AcademyPlatform.Modules.Invoicing/AcademyPlatform.Modules.Invoicing.csproj" />
+    <Project Path="src/Modules/Invoicing/AcademyPlatform.Modules.Invoicing.Contracts/AcademyPlatform.Modules.Invoicing.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Notifications/">
+    <Project Path="src/Modules/Notifications/AcademyPlatform.Modules.Notifications/AcademyPlatform.Modules.Notifications.csproj" />
+    <Project Path="src/Modules/Notifications/AcademyPlatform.Modules.Notifications.Contracts/AcademyPlatform.Modules.Notifications.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Audit/">
+    <Project Path="src/Modules/Audit/AcademyPlatform.Modules.Audit/AcademyPlatform.Modules.Audit.csproj" />
+    <Project Path="src/Modules/Audit/AcademyPlatform.Modules.Audit.Contracts/AcademyPlatform.Modules.Audit.Contracts.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcademyPlatform.UnitTests/AcademyPlatform.UnitTests.csproj" />
+    <Project Path="tests/AcademyPlatform.Architecture.Tests/AcademyPlatform.Architecture.Tests.csproj" />
+    <Project Path="tests/AcademyPlatform.Integration.Tests/AcademyPlatform.Integration.Tests.csproj" />
+    <Project Path="tests/AcademyPlatform.E2E.Tests/AcademyPlatform.E2E.Tests.csproj" />
+  </Folder>
+</Solution>

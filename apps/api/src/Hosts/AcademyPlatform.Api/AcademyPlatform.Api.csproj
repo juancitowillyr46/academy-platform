@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
+    <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
+    <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="../../Providers/AcademyPlatform.Providers.Supabase/AcademyPlatform.Providers.Supabase.csproj" />
+    <ProjectReference Include="../../Modules/Tenancy/AcademyPlatform.Modules.Tenancy/AcademyPlatform.Modules.Tenancy.csproj" />
+    <ProjectReference Include="../../Modules/Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Platform/AcademyPlatform.Modules.Platform/AcademyPlatform.Modules.Platform.csproj" />
+    <ProjectReference Include="../../Modules/Platform/AcademyPlatform.Modules.Platform.Contracts/AcademyPlatform.Modules.Platform.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/People/AcademyPlatform.Modules.People/AcademyPlatform.Modules.People.csproj" />
+    <ProjectReference Include="../../Modules/People/AcademyPlatform.Modules.People.Contracts/AcademyPlatform.Modules.People.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Groups/AcademyPlatform.Modules.Groups/AcademyPlatform.Modules.Groups.csproj" />
+    <ProjectReference Include="../../Modules/Groups/AcademyPlatform.Modules.Groups.Contracts/AcademyPlatform.Modules.Groups.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Billing/AcademyPlatform.Modules.Billing/AcademyPlatform.Modules.Billing.csproj" />
+    <ProjectReference Include="../../Modules/Billing/AcademyPlatform.Modules.Billing.Contracts/AcademyPlatform.Modules.Billing.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Invoicing/AcademyPlatform.Modules.Invoicing/AcademyPlatform.Modules.Invoicing.csproj" />
+    <ProjectReference Include="../../Modules/Invoicing/AcademyPlatform.Modules.Invoicing.Contracts/AcademyPlatform.Modules.Invoicing.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Notifications/AcademyPlatform.Modules.Notifications/AcademyPlatform.Modules.Notifications.csproj" />
+    <ProjectReference Include="../../Modules/Notifications/AcademyPlatform.Modules.Notifications.Contracts/AcademyPlatform.Modules.Notifications.Contracts.csproj" />
+    <ProjectReference Include="../../Modules/Audit/AcademyPlatform.Modules.Audit/AcademyPlatform.Modules.Audit.csproj" />
+    <ProjectReference Include="../../Modules/Audit/AcademyPlatform.Modules.Audit.Contracts/AcademyPlatform.Modules.Audit.Contracts.csproj" />
+  </ItemGroup>
+</Project>

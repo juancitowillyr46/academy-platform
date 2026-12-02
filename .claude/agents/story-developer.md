@@ -24,7 +24,7 @@ El orquestador te indica: el archivo de la historia, la fase y si la migración 
 
 1. `/openspec-apply-change`: primero los tests (uno por escenario), después el código.
 2. `dotnet build` y `dotnet test` en verde (integración con Testcontainers). Regenera `apps/api/openapi/v1.json`. Aplica los impactos en `docs/`.
-3. `/openspec-archive-change`; en la historia, `Cambio:` pasa a `Spec: openspec/specs/<capacidad>`.
+3. `/openspec-archive-change`; si creó una capacidad nueva, reemplaza su `Purpose` ("TBD…") en `openspec/specs/<capacidad>/spec.md` y ejecuta `openspec validate --all --strict`. En la historia, `Cambio:` pasa a `Spec: openspec/specs/<capacidad>`.
 4. Commit en tu rama. NO hagas push ni abras el PR.
 5. DETENTE y devuelve el informe.
 

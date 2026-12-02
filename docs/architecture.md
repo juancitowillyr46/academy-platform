@@ -50,7 +50,7 @@ Un solo repositorio público con la API, la app móvil y la web. Cada historia s
 academy-platform/
 ├── CLAUDE.md                        → reglas generales para Claude Code (corto)
 ├── README.md                        → qué es, cómo levantar todo en local
-├── .editorconfig  .gitignore  .gitattributes
+├── .editorconfig  .gitignore  .gitattributes  global.json   → global.json fija el SDK de .NET (10.0.202, rollForward latestFeature)
 ├── package.json                     → workspaces JS/TS (web y packages; mobile después)
 ├── pnpm-workspace.yaml
 ├── docker-compose.yml               → API + Web para probar las imágenes en local
@@ -200,6 +200,8 @@ academy-platform/
 - `packages/api-client` se regenera cuando cambia el OpenAPI; CI verifica que esté al día.
 - Un `CLAUDE.md` en la raíz (reglas generales) y uno corto en `apps/api`, `apps/mobile` y `apps/web`. Claude Code carga el de la carpeta donde trabaja.
 - Cada workflow de CI corre solo si cambian sus carpetas.
+- Proyectos de módulo: `AcademyPlatform.Modules.<Módulo>` y `AcademyPlatform.Modules.<Módulo>.Contracts`, en `src/Modules/<Módulo>/`. Cada uno expone `Add<Módulo>` y `Map<Módulo>Endpoints` en `<Módulo>Module.cs`; `Program.cs` del host los llama una sola vez y no se edita al agregar casos de uso.
+- Las reglas de dependencia entre proyectos las verifica `AcademyPlatform.Architecture.Tests` leyendo los `.csproj` (sin librería externa).
 
 ## 3.5 Reparto de funcionalidades: móvil y web
 

@@ -2,7 +2,17 @@
 
 Multi-tenant SaaS platform for football academies: players, guardians, enrollments, partial payments and e-invoicing.
 
-> **Status:** specification phase. The first stories (EP-00 — technical foundations) are next. See [`docs/`](docs/README.md).
+> **Status:** specification phase; the .NET solution skeleton exists (EP-00). See [`docs/`](docs/README.md).
+
+## Build and test (API)
+
+Requires the .NET SDK pinned in [`global.json`](global.json) (10.0.202 or a later 10.0.x feature band).
+
+```bash
+dotnet build  apps/api/AcademyPlatform.slnx
+dotnet test   apps/api/AcademyPlatform.slnx
+dotnet format apps/api/AcademyPlatform.slnx --verify-no-changes
+```
 
 ## What it does
 
