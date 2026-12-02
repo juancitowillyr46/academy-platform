@@ -1,0 +1,24 @@
+## ADDED Requirements
+
+### Requirement: Dependency rules between projects
+Ningún módulo SHALL referenciar el núcleo de otro módulo (solo su `*.Contracts`) ni `Providers.Supabase`; `Shared.Kernel` SHALL NOT referenciar a ningún otro proyecto de la solución; solo los hosts SHALL referenciar todos los proyectos. Un test de arquitectura SHALL fallar indicando la dependencia prohibida cuando un cambio viola una regla.
+
+#### Scenario: [Arq] Un módulo referencia el núcleo de otro
+- **WHEN** el proyecto de un módulo referencia el núcleo de otro módulo (no su `*.Contracts`)
+- **THEN** el test de arquitectura falla y el mensaje nombra el proyecto origen y la dependencia prohibida
+
+#### Scenario: [Arq] Un módulo referencia Providers.Supabase
+- **WHEN** el proyecto de un módulo referencia `AcademyPlatform.Providers.Supabase`
+- **THEN** el test de arquitectura falla y el mensaje nombra la dependencia prohibida
+
+#### Scenario: [Arq] Shared.Kernel referencia a otro proyecto
+- **WHEN** `AcademyPlatform.Shared.Kernel` referencia a otro proyecto de la solución
+- **THEN** el test de arquitectura falla y el mensaje nombra la dependencia prohibida
+
+#### Scenario: [Arq] Un proyecto que no es host referencia todo
+- **WHEN** un proyecto que no es host referencia un proyecto fuera de las reglas permitidas
+- **THEN** el test de arquitectura falla indicando la dependencia
+
+#### Scenario: [Arq] El estado actual cumple las reglas
+- **WHEN** corren los tests de arquitectura sobre la solución sin cambios
+- **THEN** todos pasan
