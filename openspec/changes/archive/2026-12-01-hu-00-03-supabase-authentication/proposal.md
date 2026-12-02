@@ -23,4 +23,4 @@ HU-00.03 Autenticación con Supabase (barrera B2): aceptar solo tokens válidos 
 - Código: `Providers.Supabase`, `Shared.Contracts`, `Hosts/AcademyPlatform.Api/Configuration/Authentication*.cs` (+ una línea por bloque en `Program.cs`), pruebas `[Int]`, `[Arq]` y `[E2E]`.
 - Raíz: `package.json`, lockfile, `.gitignore` si hace falta; `supabase/config.toml`.
 - Docs: `README.md`, `docs/architecture.md` (2, 3.4), `docs/testing.md`.
-- Secretos: URL/emisor/audiencia en User Secrets o variables de entorno; nunca en el repo.
+- Configuración sensible (URL, emisor, audiencia): en User Secrets o variables de entorno, nunca en el repositorio.
