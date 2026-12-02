@@ -7,10 +7,10 @@ Integración continua de la API: en cada PR, restaurar, compilar sin advertencia
 ## Requirements
 
 ### Requirement: API CI runs build and tests on every pull request
-El workflow `.github/workflows/api.yml` SHALL ejecutar `dotnet build` y `dotnet test` en cada pull request que cambie `apps/api/**` o `database/**`, y el archivo del propio workflow.
+El workflow `.github/workflows/api.yml` SHALL ejecutar `dotnet build` y `dotnet test` en cada pull request, también si solo cambia documentación, porque `build-test` es un control obligatorio.
 
 #### Scenario: [V] CI corre build y pruebas en el PR
-- **WHEN** se abre o actualiza un PR que cambia `apps/api/**`
+- **WHEN** se abre o actualiza un PR
 - **THEN** el workflow `api.yml` ejecuta build y pruebas, y el PR no puede integrarse si fallan
 
 ### Requirement: CI enforces code style

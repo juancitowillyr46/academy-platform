@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Estructura de la solución `apps/api/AcademyPlatform.slnx`: proyectos, archivos de configuración compartidos y archivos obligatorios del repositorio (incluidos los subagentes de `.claude/agents/`).
+Estructura de la solución `apps/api/AcademyPlatform.slnx`: proyectos, archivos de configuración compartidos y archivos obligatorios del repositorio (incluidas las listas de control de `.claude/agents/`).
 
 ## Requirements
 
@@ -21,9 +21,9 @@ El repositorio SHALL contener los proyectos de la sección 3.4 de `docs/architec
 - **THEN** existen los proyectos de host `Api`, `Shared.*`, `Providers.Supabase`, cada módulo con su `*.Contracts` y los cuatro proyectos de prueba
 - **AND** existen `Directory.Build.props`, `Directory.Packages.props`, `.editorconfig`, `README.md`, `CLAUDE.md` y `docs/`
 
-### Requirement: Claude Code subagents exist
-El repositorio SHALL contener los subagentes `.claude/agents/story-developer.md` y `.claude/agents/tenant-isolation-reviewer.md` (ADR 0027).
+### Requirement: Claude Code checklists exist
+El repositorio SHALL contener `.claude/agents/story-developer.md` y `.claude/agents/tenant-isolation-reviewer.md` como listas de control; no se lanzan como subagentes (ADR 0028).
 
-#### Scenario: [M] Existen los subagentes
+#### Scenario: [M] Existen las listas de control
 - **WHEN** reviso `.claude/agents/`
 - **THEN** existen `story-developer.md` y `tenant-isolation-reviewer.md`
