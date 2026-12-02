@@ -28,7 +28,7 @@ Los requests SHALL NOT tener `tenantId`; si el cuerpo trae uno, SHALL ignorarse 
 - **THEN** el campo se ignora y el registro queda en la academia de la ruta (A)
 
 ### Requirement: SaveChanges interceptor assigns and protects TenantId
-El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` al crear una `ITenantEntity` (sin tenant en el contexto, lanza error) y SHALL lanzar error si `TenantId` cambia al modificar. Al modificar o borrar, el `TenantId` original de la entidad SHALL ser el de `ITenantContext`; si no, lanza error (un `Update`/`Attach`/`Remove` de una entidad no cargada de otra academia no emite `UPDATE`/`DELETE`). El código de las features SHALL NOT asignar `TenantId`.
+El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` al crear una `ITenantEntity` (sin tenant en el contexto, lanza error) y SHALL lanzar error si `TenantId` cambia al modificar. Al modificar o borrar, el `TenantId` original de la entidad SHALL ser el de `ITenantContext`; si no, lanza error; además `TenantId` SHALL ser token de concurrencia, de modo que `UPDATE`/`DELETE` lleven `AND tenant_id = @original` y una entidad armada a mano con el `Id` de otra academia y el `TenantId` de la propia afecte 0 filas (`DbUpdateConcurrencyException`, 500 genérico sin detalle interno). El código de `src/` SHALL NOT asignar `TenantId` fuera del interceptor, usar `SetProperty` sobre `TenantId` ni llamar `IgnoreQueryFilters()` sin argumentos. (Un `Update`/`Attach`/`Remove` de una entidad no cargada de otra academia no emite `UPDATE`/`DELETE`). El código de las features SHALL NOT asignar `TenantId`.
 
 #### Scenario: [Unit] Asignación y protección de TenantId
 - **WHEN** se crea una entidad de academia y se llama a `SaveChanges`
@@ -43,3 +43,11 @@ El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` 
 #### Scenario: [Int] Update y Remove forzados sobre un registro de B desde A
 - **WHEN** código de una feature de A arma a mano la entidad de B y llama a `Update` o `Remove`
 - **THEN** `SaveChanges` falla y el registro de B no se modifica
+
+#### Scenario: [Int] Id de B con el TenantId de A
+- **WHEN** código de una feature de A arma una entidad con el `Id` de B y el `TenantId` de A y llama a `Update` o `Remove`
+- **THEN** la fila de B no se modifica ni se mueve a A y la respuesta es un 500 genérico sin SQL ni nombres internos
+
+#### Scenario: [Arq] Código que salta el aislamiento
+- **WHEN** una prueba analiza el código de `src/` (salvo el interceptor y `TenantContext`)
+- **THEN** falla, con archivo y línea, si asigna `TenantId`, usa `SetProperty` sobre `TenantId` o llama `IgnoreQueryFilters()` sin argumentos

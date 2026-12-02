@@ -26,6 +26,10 @@ public sealed class TenantSaveChangesInterceptorTests
     private sealed class WidgetDbContext(DbContextOptions<WidgetDbContext> options) : DbContext(options)
     {
         public DbSet<Widget> Widgets => Set<Widget>();
+
+        // Igual que AppDbContext: TenantId es token de concurrencia, así UPDATE/DELETE no afectan filas de otra academia.
+        protected override void OnModelCreating(ModelBuilder modelBuilder) =>
+            modelBuilder.Entity<Widget>().Property(w => w.TenantId).IsConcurrencyToken();
     }
 
     private static WidgetDbContext CreateDb(string name, Guid? tenantId) =>
@@ -118,5 +122,35 @@ public sealed class TenantSaveChangesInterceptorTests
         other.Remove(new Widget { Id = id, TenantId = tenant });
         await other.SaveChangesAsync();
         Assert.Empty(await other.Widgets.ToListAsync());
+    }
+
+    // [Unit] Update/Remove con el Id de otra academia pero el TenantId de la propia: el token de concurrencia lo frena y la fila ajena queda intacta.
+    [Fact]
+    public async Task Update_and_remove_with_foreign_Id_and_own_TenantId_do_not_touch_the_foreign_row()
+    {
+        string name = nameof(Update_and_remove_with_foreign_Id_and_own_TenantId_do_not_touch_the_foreign_row);
+        var mine = Guid.NewGuid();
+        var foreignTenant = Guid.NewGuid();
+        var foreignId = Guid.NewGuid();
+        await using (var seed = CreateDb(name, foreignTenant))
+        {
+            seed.Add(new Widget { Id = foreignId });
+            await seed.SaveChangesAsync();
+        }
+
+        await using (var db = CreateDb(name, mine))
+        {
+            db.Update(new Widget { Id = foreignId, TenantId = mine });
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync());
+        }
+
+        await using (var db = CreateDb(name, mine))
+        {
+            db.Remove(new Widget { Id = foreignId, TenantId = mine });
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync());
+        }
+
+        await using var check = CreateDb(name, foreignTenant);
+        Assert.Equal(foreignTenant, (await check.Widgets.SingleAsync(w => w.Id == foreignId)).TenantId);
     }
 }

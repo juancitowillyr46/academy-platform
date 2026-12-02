@@ -191,4 +191,28 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
 
         Assert.Equal("Balón Tigres", await _db.ScalarAsync<string>($"select name from public.test_widgets where id = '{TigresWidget}'"));
     }
+
+    // [Int] Id de B con el TenantId de A: UPDATE/DELETE llevan AND tenant_id = A, afectan 0 filas y B no se modifica ni se mueve a A.
+    [Fact]
+    public async Task Forged_update_and_delete_with_B_id_and_A_tenant_do_not_touch_B_and_leak_nothing()
+    {
+        using var ana = ClientFor(Ana);
+
+        using HttpResponseMessage update = await ana.PutAsJsonAsync(Url(Pumas, $"/{TigresWidget}/forged"), new ForgedWidgetRequest(Pumas, "hackeado"));
+        using HttpResponseMessage removed = await ana.DeleteAsync(Url(Pumas, $"/{TigresWidget}/forged?forgedTenantId={Pumas}"));
+
+        foreach (HttpResponseMessage response in new[] { update, removed })
+        {
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            string body = await response.Content.ReadAsStringAsync();
+            Assert.Equal("INTERNAL_ERROR", await CodeAsync(response));
+            foreach (string leak in new[] { "UPDATE", "DELETE", "test_widgets", "tenant_id", "Concurrency", "Exception", "   at " })
+            {
+                Assert.DoesNotContain(leak, body, StringComparison.OrdinalIgnoreCase);
+            }
+        }
+
+        Assert.Equal("Balón Tigres", await _db.ScalarAsync<string>($"select name from public.test_widgets where id = '{TigresWidget}'"));
+        Assert.Equal(Tigres, await _db.ScalarAsync<Guid>($"select tenant_id from public.test_widgets where id = '{TigresWidget}'"));
+    }
 }

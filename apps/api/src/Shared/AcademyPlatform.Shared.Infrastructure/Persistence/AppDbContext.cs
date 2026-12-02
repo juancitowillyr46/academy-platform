@@ -35,7 +35,12 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
             ParameterExpression entity = Expression.Parameter(entityType.ClrType, "e");
             Expression tenantId = Expression.Convert(Expression.Property(entity, nameof(ITenantEntity.TenantId)), typeof(Guid?));
             Expression current = Expression.Property(Expression.Constant(this), nameof(CurrentTenantId));
-            modelBuilder.Entity(entityType.ClrType).HasQueryFilter(TenantFilter, Expression.Lambda(Expression.Equal(tenantId, current), entity));
+            var builder = modelBuilder.Entity(entityType.ClrType);
+            builder.HasQueryFilter(TenantFilter, Expression.Lambda(Expression.Equal(tenantId, current), entity));
+
+            // UPDATE/DELETE llevan "AND tenant_id = @original": si la fila es de otra academia afectan 0 filas y EF lanza
+            // DbUpdateConcurrencyException (cubre Update/Attach/Remove de entidades armadas a mano con el Id de otra academia).
+            builder.Property(nameof(ITenantEntity.TenantId)).IsConcurrencyToken();
         }
     }
 }
