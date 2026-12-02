@@ -19,6 +19,8 @@ alter default privileges in schema public grant select, insert, update on tables
 -- Explícito (HU-00.10): ningún privilegio DELETE, ni heredado ni por defecto.
 revoke delete on all tables in schema public from app_api;
 alter default privileges in schema public revoke delete on tables from app_api;
+-- audit_logs es inmutable (HU-00.10): el grant general de arriba no puede devolverle UPDATE.
+revoke update, delete, truncate on table public.audit_logs from app_api;
 
 -- Las tablas con RLS solo devuelven filas si hay políticas (database/policies/) y la sesión trae usuario y academia
 -- (la API los fija por conexión). La base nunca se salta: app_api no es propietario.

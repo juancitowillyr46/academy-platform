@@ -277,6 +277,42 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // [Int] Cambiar el TenantId (la clave) de TenantBranding o TenantLegalProfile se rechaza por EF/interceptor y por la base como app_api; la fila no cambia.
+    [Theory]
+    [InlineData("tenant_branding")]
+    [InlineData("tenant_legal_profiles")]
+    public async Task Changing_the_TenantId_key_is_rejected_by_ef_and_by_the_database(string table)
+    {
+        string snapshotSql = $"select count(*) from public.{table} where tenant_id = '{Pumas}'";
+        Assert.Equal(1L, await _db.ScalarAsync<long>(snapshotSql));
+        string before = (await _db.ScalarAsync<string>($"select t::text from public.{table} t where tenant_id = '{Pumas}'"))!;
+
+        await using (AppDbContext db = ContextFor(Ana, Pumas))
+        {
+            if (table == "tenant_branding")
+            {
+                (await db.Set<TenantBranding>().SingleAsync()).TenantId = Tigres;
+            }
+            else
+            {
+                (await db.Set<TenantLegalProfile>().SingleAsync()).TenantId = Tigres;
+            }
+
+            await Assert.ThrowsAnyAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        }
+
+        await using var connection = new NpgsqlConnection(_db.AppApiConnectionString);
+        await connection.OpenAsync();
+        await using var set = new NpgsqlCommand(
+            $"select set_config('request.jwt.claims', '{{\"sub\":\"{Ana}\"}}', false), set_config('request.jwt.claim.sub', '{Ana}', false), set_config('app.tenant_id', '{Pumas}', false)", connection);
+        await set.ExecuteNonQueryAsync();
+        await using var update = new NpgsqlCommand($"update public.{table} set tenant_id = '{Tigres}' where tenant_id = '{Pumas}'", connection);
+        await Assert.ThrowsAsync<PostgresException>(() => update.ExecuteNonQueryAsync());
+
+        Assert.Equal(before, await _db.ScalarAsync<string>($"select t::text from public.{table} t where tenant_id = '{Pumas}'"));
+        Assert.Equal(1L, await _db.ScalarAsync<long>(snapshotSql));
+    }
+
     private sealed class FixedUser(Guid? userId) : ICurrentUser
     {
         public Guid? UserId { get; } = userId;

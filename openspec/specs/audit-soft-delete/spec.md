@@ -90,3 +90,31 @@ Quien no es miembro de una academia SHALL NOT leer su `audit_logs`, ni por la AP
 #### Scenario: [Int] No miembro no lee audit_logs
 - **WHEN** un usuario sin membresía en la academia A consulta su `audit_logs` por la API y por SQL como `app_api`
 - **THEN** recibe 404 y cero filas
+
+### Requirement: audit_logs is immutable in two layers
+`app_api` SHALL NOT tener privilegio `UPDATE`, `DELETE` ni `TRUNCATE` sobre `audit_logs` con los permisos finales (migraciones y `database/roles/app_api.sql`), y EF SHALL lanzar `InvalidOperationException` si una fila `AuditLog` queda `Modified` o `Deleted`, también en `SaveChanges` síncrono.
+
+#### Scenario: [Int] Historial inmutable
+- **WHEN** `app_api` ejecuta `UPDATE` o `DELETE` sobre `audit_logs`, o EF intenta guardar un `AuditLog` modificado o borrado
+- **THEN** Postgres responde 42501 y EF lanza `InvalidOperationException`
+
+### Requirement: A forged Remove cannot reach another academy's row
+Un `Remove()` armado a mano con el id de B y el `TenantId` de A, desde la ruta de A, SHALL fallar sin tocar la fila de B ni escribir filas en `audit_logs`.
+
+#### Scenario: [Int] Remove forjado
+- **WHEN** se hace `Remove(new X { Id = idDeB, TenantId = A })` desde la ruta de A
+- **THEN** `SaveChanges` falla, B queda sin `deleted_at` y `audit_logs` no recibe filas
+
+### Requirement: The TenantId key cannot change
+Cambiar el `TenantId` de una entidad donde es la clave (`TenantBranding`, `TenantLegalProfile`) SHALL ser rechazado por EF o por el interceptor y por la base como `app_api`, y la fila no cambia.
+
+#### Scenario: [Int] Cambio de clave TenantId
+- **WHEN** se intenta cambiar el `TenantId` de esas entidades, por EF y por SQL como `app_api`
+- **THEN** ambos lo rechazan y la fila queda igual
+
+### Requirement: The audit interceptor is exempt only from the TenantId assignment rule
+En la regla `[Arq]` de aislamiento, `AuditSaveChangesInterceptor` SHALL quedar exento solo de la regla de asignar `TenantId`; `IgnoreQueryFilters`, `SetProperty` y las demás reglas le siguen aplicando.
+
+#### Scenario: [Arq] Exención acotada
+- **WHEN** se valida el archivo del interceptor de auditoría
+- **THEN** una asignación de `TenantId` se permite y cualquier otra infracción se reporta

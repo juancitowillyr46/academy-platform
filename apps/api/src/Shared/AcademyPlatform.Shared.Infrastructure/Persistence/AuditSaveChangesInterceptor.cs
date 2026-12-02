@@ -52,6 +52,11 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
         {
             if (entry.Entity is AuditLog)
             {
+                if (entry.State is EntityState.Modified or EntityState.Deleted)
+                {
+                    throw new InvalidOperationException("audit_logs es inmutable: una fila AuditLog no se modifica ni se borra.");
+                }
+
                 continue;
             }
 

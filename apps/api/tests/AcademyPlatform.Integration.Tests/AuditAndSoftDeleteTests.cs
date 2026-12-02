@@ -268,6 +268,76 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal("42501", error.SqlState);
     }
 
+    private AppDbContext ContextFor(Guid user, Guid tenantId)
+    {
+        var tenant = new TenantContext();
+        typeof(TenantContext).GetMethod("Set", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!.Invoke(tenant, [tenantId, Guid.NewGuid(), "OWNER"]);
+        var modelOptions = new ModelConfigurationOptions();
+        modelOptions.Assemblies.Add(typeof(TestItem).Assembly);
+        var builder = new DbContextOptionsBuilder<AppDbContext>().EnableServiceProviderCaching(false);
+        builder.UseAppDatabase(_db.AppApiConnectionString).AddInterceptors(
+            new TenantSaveChangesInterceptor(tenant), new AuditSaveChangesInterceptor(new FixedUser(user)), new RlsSessionInterceptor(new FixedUser(user), tenant));
+        return new AppDbContext(builder.Options, Options.Create(modelOptions), tenant);
+    }
+
+    // [Int] Remove() armado a mano con el id de B y el TenantId de A (desde la ruta de A): B intacta y sin filas nuevas en audit_logs.
+    [Fact]
+    public async Task Forged_remove_with_B_id_and_A_tenant_leaves_B_intact_and_writes_no_audit_row()
+    {
+        using HttpClient gloria = ClientFor(Gloria);
+        ItemResponse theirs = await CreateAsync(gloria, Tigres, "De Tigres");
+        long logsBefore = await _db.ScalarAsync<long>("select count(*) from public.audit_logs");
+
+        await using (AppDbContext db = ContextFor(Ana, Pumas))
+        {
+            db.Remove(new TestItem { Id = theirs.Id, TenantId = Pumas });
+            await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => db.SaveChangesAsync());
+        }
+
+        Assert.Null(await _db.ScalarAsync<DateTime?>($"select deleted_at from public.test_items where id = '{theirs.Id}'"));
+        Assert.Equal(Tigres, await _db.ScalarAsync<Guid>($"select tenant_id from public.test_items where id = '{theirs.Id}'"));
+        Assert.Equal(logsBefore, await _db.ScalarAsync<long>("select count(*) from public.audit_logs"));
+    }
+
+    // [Int] audit_logs es inmutable en la base: app_api no puede UPDATE ni DELETE (permisos finales: migraciones + app_api.sql).
+    [Theory]
+    [InlineData("update public.audit_logs set entity = 'x'")]
+    [InlineData("delete from public.audit_logs")]
+    public async Task App_api_cannot_update_or_delete_audit_logs(string sql)
+    {
+        await using var connection = new NpgsqlConnection(_db.AppApiConnectionString);
+        await connection.OpenAsync();
+        await using var command = new NpgsqlCommand(sql, connection);
+        PostgresException error = await Assert.ThrowsAsync<PostgresException>(() => command.ExecuteNonQueryAsync());
+        Assert.Equal("42501", error.SqlState);
+    }
+
+    // [Int] audit_logs es inmutable en EF: una fila AuditLog Modified o Deleted lanza, también en SaveChanges síncrono.
+    [Theory]
+    [InlineData(true, false)]
+    [InlineData(true, true)]
+    [InlineData(false, false)]
+    [InlineData(false, true)]
+    public async Task EF_rejects_modified_or_deleted_AuditLog(bool modify, bool sync)
+    {
+        await using AppDbContext db = ContextFor(Ana, Pumas);
+        var log = new AuditLog { Id = Guid.CreateVersion7(), TenantId = Pumas, Entity = "x" };
+        if (modify)
+        {
+            db.Attach(log).State = EntityState.Modified;
+        }
+        else
+        {
+            db.Attach(log);
+            db.Remove(log);
+        }
+
+        InvalidOperationException error = sync
+            ? Assert.Throws<InvalidOperationException>(() => db.SaveChanges())
+            : await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
+        Assert.Contains("audit_logs", error.Message, StringComparison.Ordinal);
+    }
+
     private sealed class FixedUser(Guid? userId) : ICurrentUser
     {
         public Guid? UserId { get; } = userId;

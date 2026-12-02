@@ -17,6 +17,9 @@ Spec: openspec/specs/audit-soft-delete
 7. `[Int]` Dado un cambio que solo toca columnas sensibles (`[AuditIgnore]`), entonces `audit_logs` guarda igualmente la fila con el nombre de la columna y el valor `[REDACTED]`, nunca el valor real.
 8. `[Arq]` Dado el código de `src/`, entonces toda entidad con propiedad `TenantId` es `ITenantEntity`, y no hay operaciones masivas (`ExecuteUpdate`/`ExecuteDelete`), SQL directo ni acceso ADO.NET (`NpgsqlCommand`, `CreateCommand`, `ExecuteNonQuery`…) fuera de los archivos justificados.
 9. `[Int]` Dado un usuario que no es miembro de una academia, entonces no lee su `audit_logs`, ni por la API ni en sesión SQL como `app_api`.
+10. `[Int]` Dado `audit_logs`, entonces es inmutable en dos capas: `app_api` no puede hacer `UPDATE` ni `DELETE` (Postgres lo rechaza con los permisos finales) y EF lanza `InvalidOperationException` si una fila `AuditLog` queda `Modified` o `Deleted`, también en `SaveChanges` síncrono.
+11. `[Int]` Dado un `Remove()` armado a mano con el id de B y el `TenantId` de A (desde la ruta de A), entonces la fila de B queda intacta, sin `deleted_at`, y no se escribe ninguna fila nueva en `audit_logs`.
+12. `[Int]` Dado un cambio del `TenantId` de `TenantBranding` o `TenantLegalProfile` (donde es la clave), entonces EF o el interceptor lo rechazan y también la base como `app_api`; la fila no cambia.
 
 **Contrato:** regla para todos los endpoints `DELETE` de catálogos: 204 y borrado lógico; el recurso borrado responde 404; en uso → 409 `*_IN_USE`.
 **Notas técnicas:** interfaces `IAuditable` y `ISoftDeletable`; filtros con nombre de EF Core 10 (`Tenant`, `SoftDelete`); `revoke delete` en la migración; índices únicos parciales `where deleted_at is null`.

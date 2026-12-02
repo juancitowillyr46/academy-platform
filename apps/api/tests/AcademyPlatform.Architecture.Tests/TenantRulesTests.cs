@@ -99,4 +99,22 @@ public sealed class TenantRulesTests
 
         Assert.Equal(3, TenantRules.ValidateSource("F.cs", lines).Count());
     }
+
+    // [Arq] El interceptor de auditoría queda exento SOLO de asignar TenantId: IgnoreQueryFilters, SetProperty y el resto le siguen aplicando.
+    [Fact]
+    public void Audit_interceptor_is_exempt_only_from_the_TenantId_assignment_rule()
+    {
+        string[] lines =
+        [
+            "var log = new AuditLog { TenantId = row.TenantId };",
+            "db.Set<X>().IgnoreQueryFilters().ToList();",
+            "db.Set<X>().ExecuteUpdate(s => s.SetProperty(w => w.TenantId, other));",
+            "entry.Property(\"TenantId\").CurrentValue = other;",
+        ];
+
+        Assert.Empty(TenantRules.ValidateSource("Audit.cs", lines.Take(1).ToArray(), allowTenantIdAssignment: true));
+        Assert.Single(TenantRules.ValidateSource("Audit.cs", lines.Take(1).ToArray()));
+        string[] stillForbidden = [.. TenantRules.ValidateSource("Audit.cs", lines.Skip(1).ToArray(), allowTenantIdAssignment: true)];
+        Assert.Equal(3, stillForbidden.Length);
+    }
 }
