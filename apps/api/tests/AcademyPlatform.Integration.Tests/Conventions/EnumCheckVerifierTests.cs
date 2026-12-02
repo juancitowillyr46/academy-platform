@@ -5,11 +5,35 @@ namespace AcademyPlatform.Integration.Tests.Conventions;
 
 public sealed class PostgresFixture : IAsyncLifetime
 {
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("postgres:17-alpine").Build();
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(TestImages.SupabasePostgres)
+        .WithCommand("-D", "/etc/postgresql")
+        .WithUsername("supabase_admin")
+        .WithPassword("supabase_test_pw")
+        .Build();
 
     public string ConnectionString => _container.GetConnectionString();
 
-    public async Task InitializeAsync() => await _container.StartAsync();
+    public async Task InitializeAsync()
+    {
+        await _container.StartAsync();
+
+        // La imagen de Supabase reinicia Postgres durante su arranque: se espera a que acepte conexiones estables.
+        for (int attempt = 0; ; attempt++)
+        {
+            try
+            {
+                await using var connection = new NpgsqlConnection(ConnectionString);
+                await connection.OpenAsync();
+                await using var command = new NpgsqlCommand("select count(*) from auth.users", connection);
+                await command.ExecuteScalarAsync();
+                return;
+            }
+            catch (Exception ex) when (attempt < 60 && ex is NpgsqlException or InvalidOperationException)
+            {
+                await Task.Delay(1000);
+            }
+        }
+    }
 
     async Task IAsyncLifetime.DisposeAsync() => await _container.DisposeAsync();
 }
