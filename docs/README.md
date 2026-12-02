@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.22 · Última actualización: 2026-12-01
+> Estado: borrador v0.23 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -97,3 +97,4 @@ Reglas:
 - v0.20: un archivo por historia (`docs/backlog/epic-NN-*/hu-NN-MM-<slug>.md`) y una carpeta por épica con su `README.md`; el estado vive solo en la tabla de la épica; ramas `hu-NN-MM-<slug>`.
 - v0.21: OpenSpec para desarrollar cada historia (ADR 0026, reemplaza en parte a 0015): la historia es el insumo; `openspec/changes/` y `openspec/specs/`; reglas en `openspec/config.yaml`; flujo nuevo en `CLAUDE.md`, 7.1, 7.3 y la plantilla de PR.
 - v0.22: iteraciones por objetivo con orquestador y subagentes (ADR 0027): `story-developer` y `tenant-isolation-reviewer` en `.claude/agents/`, reglas de paralelo y de Supabase local, `iterations.md` con la iteración 1 (HU-00.01, piloto).
+- v0.23: 3.4 aclara que el proyecto `Worker` se crea cuando Hangfire salga de la API; `api.yml` corre en todos los PR (check obligatorio `build-test` en `main`).
