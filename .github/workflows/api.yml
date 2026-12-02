@@ -1,13 +1,9 @@
 name: api
 
 on:
+  # Every PR runs this workflow: build-test is a required check on main,
+  # so a docs-only PR must also report it.
   pull_request:
-    paths:
-      - "apps/api/**"
-      - "database/**"
-      - "global.json"
-      - ".editorconfig"
-      - ".github/workflows/api.yml"
   push:
     branches: [main]
     paths:

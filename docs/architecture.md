@@ -5,7 +5,7 @@
 | Componente | Tecnología | Despliegue |
 |---|---|---|
 | API REST | .NET 10, Minimal APIs, EF Core | VPS Hostinger con Dokploy (Traefik + HTTPS), en la región de Supabase; se contrata al llegar a HU-00.08. En desarrollo, local |
-| Servicio interno (Worker) | .NET 10, Hangfire | Al inicio, dentro de la API (Hangfire) |
+| Servicio interno (Worker) | .NET 10, Hangfire | Al inicio, dentro de la API (Hangfire); el proyecto `Worker` se crea cuando Hangfire salga de la API |
 | Base de datos | PostgreSQL en Supabase (nube) | Supabase; plan Pro cuando haya pilotos |
 | Autenticación | Supabase Auth (JWT) | Supabase |
 | Archivos | Supabase Storage | Supabase |
@@ -98,7 +98,7 @@ academy-platform/
 │   │   ├── src/
 │   │   │   ├── Hosts/
 │   │   │   │   ├── AcademyPlatform.Api/        → arranque, registro de los endpoints de cada módulo, filtros (B3), OpenAPI/Scalar, Dockerfile
-│   │   │   │   └── AcademyPlatform.Worker/     → jobs (Hangfire); al inicio, dentro de la API
+│   │   │   │   └── AcademyPlatform.Worker/     → jobs (Hangfire). Todavía no existe: se crea cuando Hangfire salga de la API
 │   │   │   ├── Shared/
 │   │   │   │   ├── AcademyPlatform.Shared.Kernel/          → TenantEntity, ITenantContext, Result, IClock
 │   │   │   │   ├── AcademyPlatform.Shared.Contracts/       → puertos: IEmailSender, IFileStorage, ICurrentUser, …
