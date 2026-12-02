@@ -29,7 +29,7 @@ El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el o
 | Impacto en arquitectura | Solo si agrega un módulo, un puerto o una tabla, cambia una barrera o pide un ADR. Si no, "—" |
 | Impacto en documentación | Qué archivos de `docs/` se actualizan (diccionario, ADR, convenciones, `CLAUDE.md`). Si no, "—" |
 
-**Tamaño:** **S** = una sesión de Claude Code (un subagente cierra la historia) · **M** = 2 o 3 sesiones · **L** = se divide antes de empezar. La capacidad de una iteración la marcan las revisiones del Product Owner, no las horas de código. Los tamaños son una primera estimación y se corrigen con las sesiones reales de [iterations.md](iterations.md).
+**Tamaño:** **S** = una sesión de Claude Code · **M** = 2 o 3 sesiones · **L** = se divide antes de empezar. La capacidad de una iteración la marcan las revisiones del Product Owner, no las horas de código. Los tamaños son una primera estimación y se corrigen con las sesiones reales de [iterations.md](iterations.md).
 
 **Prioridad:** **MVP** = necesario para el piloto · **Post-MVP** = después del piloto · **Futuro** = cuando se pida. Las historias Post-MVP y Futuro están *por refinar*: tienen solo descripción y criterios iniciales.
 
@@ -65,21 +65,15 @@ El backlog vive en `docs/backlog/`: este archivo explica cómo se trabaja y el o
 
 Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige la historia y después el cambio) · el cambio se llama igual que el archivo de la historia · títulos estructurales y `SHALL`/`MUST` en inglés, el resto en español · `openspec validate --strict` antes de pedir aprobación · reglas del proyecto para OpenSpec en `openspec/config.yaml`.
 
-**Iteraciones, orquestador y subagentes (ADR 0027)**
+**Iteraciones (ADR 0028)**
 
-- **Iteración por objetivo:** un objetivo y un conjunto de historias; termina cuando todas están fusionadas (pueden ser horas). Se registran en [iterations.md](iterations.md) con sesiones estimadas y reales.
-- **Equipo:**
-
-| Quién | Rol | Responsabilidad |
-|---|---|---|
-| Product Owner (persona) | Product Owner y Tech Lead | Refina las historias · fija el objetivo de la iteración · **aprueba las propuestas** (los escenarios son los tests) · responde dudas · **revisa y aprueba los PR** · comprueba los `[M]` · decide en la retrospectiva |
-| Orquestador (sesión principal de Claude Code) | Coordinación | Calcula la frontera (historias listas con dependencias fusionadas) · lanza los subagentes y les pasa las respuestas · lanza al revisor · push y PR · cola de merge · tabla de estados · pruebas `[E2E]` · registro de la iteración |
-| `story-developer` (una instancia por historia; [definición](../../.claude/agents/story-developer.md)) | Analista y desarrollador | Propone e implementa **su** historia en su worktree; se detiene al final de cada fase y ante cualquier duda |
-| `tenant-isolation-reviewer` ([definición](../../.claude/agents/tenant-isolation-reviewer.md)) | Auditor multi-tenant | Revisa cada rama antes del PR (obligatorio desde HU-00.04 si toca API, EF Core o `database/`); solo señala, no edita |
-
-- **Ciclo:** 1) frontera → 2) un `story-developer` por historia, fase PROPONER, en paralelo → 3) el Product Owner aprueba el lote y responde dudas → 4) fase IMPLEMENTAR en paralelo → 5) revisor de aislamiento → 6) push y PR → 7) revisión del Product Owner → 8) cola de merge de uno en uno (las demás ramas se actualizan con `main`, regeneran el OpenAPI y repiten los tests; el orquestador marca `Hecha`) → 9) nota de la iteración y nueva frontera.
-- **Reglas de paralelo:** máximo **2** historias de código a la vez (se sube a 3 cuando el flujo esté probado) · **una sola migración** en vuelo · la tabla de estados y el push los maneja el orquestador · un subagente **nunca supone**: ante una duda se detiene y la devuelve.
-- **Supabase local:** los subagentes no ejecutan `supabase start`, `supabase stop` ni `supabase db reset`; sus pruebas de integración usan Testcontainers. Las `[E2E]` las corre el orquestador, de una en una. Supabase en la nube no lo toca ningún agente.
+- **Iteración por objetivo:** un objetivo y una historia a la vez; termina cuando está fusionada. Se registra en [iterations.md](iterations.md).
+- **Sin subagentes:** Claude hace todo en la conversación principal. El Product Owner aprueba la evaluación técnica, la propuesta y el PR.
+- **Ciclo:** 1) evaluación técnica → 2) aprobación → 3) propuesta de OpenSpec → 4) aprobación → 5) pruebas y código → 6) revisión propia y E2E → 7) PR → 8) aprobación y fusión → 9) nota en `iterations.md`.
+- **Evaluación técnica (una página, antes de programar):** se revisan la historia, el código y la base sin cambiarlos, y se prueban las dudas importantes sin dejar cambios. Dice qué partes cambian, qué puede fallar, qué se comprobó y qué no, y qué decisiones faltan. Si después aparece algo nuevo, Claude se detiene y pregunta.
+- **Revisión propia:** desde HU-00.04, todo cambio en API, EF Core o `database/` se compara con los 8 puntos de [la lista de aislamiento](../../.claude/agents/tenant-isolation-reviewer.md). No es una revisión independiente: en seguridad, aislamiento, dinero, permisos o datos sensibles, también revisa el Product Owner.
+- **Uso de tokens:** una conversación nueva por iteración, salidas filtradas y correcciones juntas. Las pruebas no se reducen.
+- **Supabase local:** se enciende para las `[E2E]` y se apaga al terminar. Supabase en la nube no se toca.
 
 ## 7.2 Resumen y orden de trabajo (backend)
 
