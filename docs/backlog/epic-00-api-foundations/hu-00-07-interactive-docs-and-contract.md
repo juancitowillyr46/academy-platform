@@ -2,6 +2,7 @@
 MVP · M · Depende de: HU-00.06
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
+Spec: openspec/specs/api-docs
 
 **Descripción:** probar la API desde Scalar con un token de Supabase y tener el contrato OpenAPI versionado, para verificar endpoints y revisar cada cambio de contrato en el PR.
 

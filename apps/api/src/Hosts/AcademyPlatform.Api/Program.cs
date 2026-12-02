@@ -14,6 +14,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDatabase();
 builder.Services.AddSupabaseAuthentication();
+builder.Services.AddApiDocumentation();
 
 builder.Services
     .AddApiConventions()
@@ -32,6 +33,7 @@ app.UseApiConventions();
 app.UseApiAuthentication();
 app.MapDatabaseHealth();
 app.MapDevEndpoints();
+app.MapApiDocumentation();
 
 app.MapTenancyEndpoints()
     .MapPlatformEndpoints()

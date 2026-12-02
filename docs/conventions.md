@@ -147,7 +147,8 @@ Lo verifican las herramientas, no la revisión manual:
 
 **Contratos**
 - El contrato de la API es el OpenAPI que genera el código (Minimal APIs); no se escribe YAML a mano.
-- Se versiona en `apps/api/openapi/v1.json`. CI lo regenera y falla si no coincide: todo cambio de contrato se ve en el diff del PR.
+- Se versiona en `apps/api/openapi/v1.json`. Una prueba de integración (`OpenApiContractTests`, dentro de `build-test`) compara el documento que genera la API con ese archivo y falla si no coincide: todo cambio de contrato se ve en el diff del PR. Para regenerarlo: `UPDATE_OPENAPI=1 dotnet test apps/api/AcademyPlatform.slnx --filter OpenApiContract` y commitear el archivo.
+- `/openapi/v1.json` y `/scalar` existen solo en Development (en Production responden 404).
 - Cada historia entrega su contrato (endpoint, petición, respuesta, errores) y cada épica tiene su mapa de endpoints (ver [7.1](backlog/README.md#71-cómo-se-trabaja-el-backlog)).
 - Los clientes del móvil y de la web (`packages/api-client`) se generan desde ese archivo.
 - Un cambio que rompe un contrato entregado se anota en *Impacto en arquitectura* de la historia.
