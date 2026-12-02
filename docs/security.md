@@ -6,7 +6,7 @@
 |---|---|---|
 | B1 Acceso a la base | ¿Quién puede hablar con la base? | RLS activo en todas las tablas; contraseña de Postgres solo en la API |
 | B2 Autenticación | ¿Quién eres? | `JwtBearer` valida firma (JWKS), emisor, audiencia, expiración. `MapInboundClaims = false` |
-| B3 Contexto del tenant | ¿A qué academia entras y tienes derecho? | Filtro en el grupo de rutas `/tenants/{tenantId}`: membresía activa + tenant activo → `ITenantContext`. Si no: 404 |
+| B3 Contexto del tenant | ¿A qué academia entras y tienes derecho? | Filtro en el grupo de rutas `/tenants/{tenantId}`: membresía activa + tenant activo → `ITenantContext`. Si no: 404. Hasta HU-00.05 la membresía se lee con la función `resolve_tenant_access` (`security definer`, `database/functions/`), porque `app_api` no ve filas sin políticas |
 | B4 Filtro en la aplicación | ¿Cada consulta respeta el tenant? | Filtro global de EF Core para toda `ITenantEntity` + interceptor de `SaveChanges` (asigna y protege `TenantId`) |
 | B5 Políticas en la base | Si la aplicación falla, ¿la base protege? | Políticas RLS con `is_member` / `has_role`; interceptor de conexión fija `request.jwt.claims`, `app.tenant_id` y `set role authenticated` |
 

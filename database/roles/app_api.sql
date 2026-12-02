@@ -18,3 +18,6 @@ grant select, insert, update on all tables in schema public to app_api;
 alter default privileges in schema public grant select, insert, update on tables to app_api;
 
 -- Las tablas con RLS activada y sin políticas no devuelven filas a app_api (la base nunca la saltan: no es propietario).
+
+-- B3 (HU-00.04): única lectura de membresía permitida a la API mientras no existan las políticas (HU-00.05).
+grant execute on function public.resolve_tenant_access(uuid, uuid) to app_api;

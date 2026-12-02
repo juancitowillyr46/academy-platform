@@ -1,0 +1,91 @@
+using AcademyPlatform.Shared.Infrastructure.Http;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Tenancy;
+using AcademyPlatform.Shared.Kernel.Results;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.Routing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.JsonWebTokens;
+using Microsoft.IdentityModel.Tokens;
+
+namespace AcademyPlatform.Integration.Tests.Tenancy;
+
+public sealed record CreateWidgetRequest(string Name);
+
+public sealed record WidgetResponse(Guid Id, Guid TenantId, string Name);
+
+/// <summary>La API real conectada como <c>app_api</c>, más endpoints de academia SOLO de pruebas sobre <see cref="TestWidget"/>.</summary>
+public sealed class TenantApiFactory(string connectionString) : WebApplicationFactory<Program>
+{
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        ArgumentNullException.ThrowIfNull(builder);
+        builder.UseEnvironment("Development");
+        builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.ConfigureServices(services =>
+        {
+            services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
+                options.TokenValidationParameters.IssuerSigningKeyResolver = (_, _, _, _) => [AuthApiFactory.SigningKey]);
+            services.Configure<ModelConfigurationOptions>(o => o.Assemblies.Add(typeof(TestWidget).Assembly));
+            services.AddTransient<IStartupFilter, WidgetEndpointsStartupFilter>();
+        });
+    }
+
+    public static string Token(Guid userId)
+    {
+        DateTime now = DateTime.UtcNow;
+        return new JsonWebTokenHandler().CreateToken(new SecurityTokenDescriptor
+        {
+            Issuer = AuthApiFactory.Issuer,
+            Audience = AuthApiFactory.Audience,
+            NotBefore = now.AddMinutes(-10),
+            IssuedAt = now.AddMinutes(-10),
+            Expires = now.AddMinutes(10),
+            Claims = new Dictionary<string, object> { ["sub"] = userId.ToString(), ["role"] = "authenticated" },
+            SigningCredentials = new SigningCredentials(AuthApiFactory.SigningKey, SecurityAlgorithms.RsaSha256),
+        });
+    }
+
+    private sealed class WidgetEndpointsStartupFilter : IStartupFilter
+    {
+        public Action<IApplicationBuilder> Configure(Action<IApplicationBuilder> next) => app =>
+        {
+            next(app);
+            app.UseEndpoints(endpoints =>
+            {
+                RouteGroupBuilder tenant = endpoints.MapTenantGroup();
+                tenant.MapGet("/test-widgets", async (AppDbContext db, CancellationToken ct) =>
+                    Results.Ok(await db.Set<TestWidget>().OrderBy(w => w.Name).Select(w => new WidgetResponse(w.Id, w.TenantId, w.Name)).ToListAsync(ct)));
+                tenant.MapGet("/test-widgets/{id:guid}", async (Guid id, AppDbContext db, CancellationToken ct) =>
+                    await db.Set<TestWidget>().Where(w => w.Id == id).Select(w => new WidgetResponse(w.Id, w.TenantId, w.Name)).FirstOrDefaultAsync(ct)
+                        is { } widget ? Results.Ok(widget) : NotFound().ToProblem());
+                tenant.MapPost("/test-widgets", async (CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
+                {
+                    var widget = new TestWidget { Name = request.Name };
+                    db.Add(widget);
+                    await db.SaveChangesAsync(ct);
+                    return Results.Created($"test-widgets/{widget.Id}", new WidgetResponse(widget.Id, widget.TenantId, widget.Name));
+                });
+                tenant.MapPut("/test-widgets/{id:guid}", async (Guid id, CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
+                {
+                    TestWidget? widget = await db.Set<TestWidget>().FirstOrDefaultAsync(w => w.Id == id, ct);
+                    if (widget is null)
+                    {
+                        return NotFound().ToProblem();
+                    }
+
+                    widget.Name = request.Name;
+                    await db.SaveChangesAsync(ct);
+                    return Results.Ok(new WidgetResponse(widget.Id, widget.TenantId, widget.Name));
+                });
+            });
+        };
+
+        private static Error NotFound() => new("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe.", StatusCodes.Status404NotFound);
+    }
+}

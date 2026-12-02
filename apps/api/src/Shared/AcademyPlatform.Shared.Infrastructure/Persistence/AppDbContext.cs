@@ -1,19 +1,41 @@
+using System.Linq.Expressions;
+using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.Extensions.Options;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
 /// <summary>Contexto único de la API. Cada módulo aporta su configuración de entidades (ver <see cref="ModelConfigurationOptions"/>).</summary>
-public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOptions<ModelConfigurationOptions> modelOptions)
+public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOptions<ModelConfigurationOptions> modelOptions, ITenantContext tenantContext)
     : DbContext(options)
 {
+    /// <summary>Nombre del filtro global de academia (B4). Nunca se desactiva.</summary>
+    public const string TenantFilter = "Tenant";
+
+    /// <summary>Academia de la petición; sin academia el filtro no devuelve filas.</summary>
+    internal Guid? CurrentTenantId => tenantContext.TenantId;
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        ArgumentNullException.ThrowIfNull(modelBuilder);
         foreach (var assembly in modelOptions.Value.Assemblies)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
         }
 
         modelBuilder.ApplyUpperSnakeEnums();
+        ApplyTenantFilter(modelBuilder);
+    }
+
+    private void ApplyTenantFilter(ModelBuilder modelBuilder)
+    {
+        foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes().Where(t => typeof(ITenantEntity).IsAssignableFrom(t.ClrType)))
+        {
+            ParameterExpression entity = Expression.Parameter(entityType.ClrType, "e");
+            Expression tenantId = Expression.Convert(Expression.Property(entity, nameof(ITenantEntity.TenantId)), typeof(Guid?));
+            Expression current = Expression.Property(Expression.Constant(this), nameof(CurrentTenantId));
+            modelBuilder.Entity(entityType.ClrType).HasQueryFilter(TenantFilter, Expression.Lambda(Expression.Equal(tenantId, current), entity));
+        }
     }
 }

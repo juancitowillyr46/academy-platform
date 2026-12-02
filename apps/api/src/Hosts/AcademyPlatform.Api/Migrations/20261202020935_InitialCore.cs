@@ -285,7 +285,7 @@ namespace AcademyPlatform.Api.Migrations
             migrationBuilder.Sql("alter table public.tenant_legal_profiles add constraint fk_tenant_legal_profiles_users_created_by foreign key (created_by) references auth.users (id);");
             migrationBuilder.Sql("alter table public.tenant_legal_profiles add constraint fk_tenant_legal_profiles_users_updated_by foreign key (updated_by) references auth.users (id);");
 
-            // RLS activada sin politicas: deny-all para app_api hasta HU-00.04.
+            // RLS activada sin politicas: deny-all para app_api hasta HU-00.05.
             migrationBuilder.Sql("alter table public.profiles enable row level security;");
             migrationBuilder.Sql("alter table public.tenants enable row level security;");
             migrationBuilder.Sql("alter table public.tenant_members enable row level security;");
