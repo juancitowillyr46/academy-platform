@@ -286,3 +286,70 @@ flowchart LR
   MS --> SA["Supabase Auth"]
   WS --> SA
 ```
+
+## 3.7 Entorno de desarrollo local
+
+Todo lo que no es código .NET corre en **contenedores de Docker**. En Windows no se instala nada más que Docker Desktop, Node.js 24 y el SDK de .NET 10 (fijado en `global.json`).
+
+### corepack y pnpm
+
+| Pieza | Qué es |
+|---|---|
+| **pnpm** | Gestor de paquetes de Node, alternativo a npm: más rápido, ocupa menos disco y maneja bien un monorepo (`apps/`, `packages/`). |
+| **corepack** | Viene con Node.js 24. Lee `"packageManager": "pnpm@x.y.z"` del `package.json` de la raíz, descarga **esa versión exacta** de pnpm a una caché del usuario (una sola vez) y la ejecuta. Es el equivalente a `global.json` para el SDK de .NET. |
+
+- Se usa siempre como `corepack pnpm <comando>`. No se ejecuta `corepack enable` ni se instala pnpm de forma global: no se toca el PATH.
+- La CLI de Supabase es una dependencia de desarrollo del repositorio (versión exacta en `package.json`); vive en `node_modules`, no en el sistema.
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `corepack pnpm install` | Trae las dependencias de Node del repositorio, incluida la CLI de Supabase. La primera vez y cuando cambien. |
+| `corepack pnpm db:start` | Crea y enciende los contenedores de Supabase de este proyecto (`supabase_*_academy-platform`) con la configuración de `supabase/config.toml`. |
+| `corepack pnpm db:status` | Muestra URLs y claves locales (`anon`, `service_role`, solo de desarrollo). |
+| `corepack pnpm db:stop` | Apaga y **borra los contenedores**; los datos quedan en el volumen. |
+
+En el día a día también sirven los botones de Docker Desktop (▶ y ■), que equivalen a `docker start` y `docker stop`: dejan los contenedores creados. Tras cambiar `supabase/config.toml` hay que usar `db:stop` y `db:start` para que los contenedores se recreen con la configuración nueva.
+
+### Accesos
+
+| Qué | Dónde |
+|---|---|
+| Studio (panel web: tablas, editor SQL, usuarios de Auth) | `http://localhost:54323` |
+| API de Supabase (Auth, REST) | `http://localhost:54321` |
+| Base de datos (DBeaver, pgAdmin, `psql`) | `localhost:54322`, usuario `postgres`, contraseña `postgres` |
+| Mailpit (correos de Auth, no salen de la máquina) | `http://localhost:54324` |
+
+### Dónde se configura cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Ajustes de Supabase (puertos, Auth, plantillas de correo) | `supabase/config.toml` y después `db:stop` + `db:start` |
+| Tablas y columnas | Migraciones de EF Core |
+| Políticas RLS, vistas, funciones | `database/`, aplicadas por migración |
+| Datos de prueba (ficticios) | `database/seed/seed_local.sql` |
+| Explorar y probar | Studio o el editor SQL, libremente. Lo que deba quedarse pasa a un archivo del repositorio |
+
+### Versiones de las imágenes
+
+Las imágenes de Supabase se descargan de registros remotos. Si cada desarrollador usara una versión distinta, o si lo local se separara de la nube, aparecerían incompatibilidades (un tipo, una función o un comportamiento de Auth que existe en un lado y no en el otro). Reglas:
+
+1. **La versión de la CLI fija las imágenes del entorno local.** Está fijada en `package.json` (versión exacta, sin `^`); todos los desarrolladores y la CI usan las mismas imágenes.
+2. **`[db] major_version` de `supabase/config.toml`** (hoy 17) debe coincidir con la versión mayor de Postgres del proyecto en la nube.
+3. **Las pruebas de integración usan una imagen fijada** de `supabase/postgres` (hoy `ghcr.io/supabase/postgres:17.11.0.002`). Nunca etiquetas flotantes (`latest`, `17-alpine`): una etiqueta flotante cambia sola de versión.
+4. **Al crear el proyecto en la nube**, se comparan sus versiones (Postgres, Auth) con las locales. `supabase link` permite que la CLI use las versiones de servicios del proyecto remoto; queda por decidir si esos archivos de versión se guardan en el repositorio (ver [pendientes](open-questions.md)).
+5. **Actualizar versiones es un PR propio:** CLI, imagen de las pruebas y `major_version` juntos, con CI en verde.
+
+### Volumen de datos
+
+Un **volumen de Docker** es una carpeta que administra Docker, separada de los contenedores. La base de datos local guarda ahí sus archivos: `supabase_db_academy-platform` contiene todo lo de Postgres (tablas, datos del seed, usuarios de Auth, migraciones aplicadas).
+
+| Situación | Qué pasa con los datos |
+|---|---|
+| `db:stop` (los contenedores se borran) | Se **conservan** en el volumen; `db:start` crea contenedores nuevos que vuelven a usarlo |
+| Botón ■ de Docker Desktop (`docker stop`) | Se conservan |
+| Borrar el volumen (`supabase stop --no-backup` o `docker volume rm supabase_db_academy-platform`) | **Se pierden**: el siguiente `db:start` crea una base vacía; hay que aplicar las migraciones y cargar el seed de nuevo |
+
+- Cada proyecto tiene sus propios volúmenes (el nombre termina en el `project_id` de `config.toml`), así que otros proyectos locales de Supabase no se mezclan con este.
+- El volumen no está en el repositorio ni se comparte: cada desarrollador tiene el suyo. Solo contiene datos ficticios.

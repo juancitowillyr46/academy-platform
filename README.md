@@ -78,6 +78,7 @@ Local Supabase (ports 54321 API/Auth, 54322 Postgres, 54323 Studio, 54324 Mailpi
 - **Turn on:** open Docker Desktop and wait until the engine is running, then `corepack pnpm db:start`. `corepack pnpm db:status` shows the URLs and keys (the *anon key* is what the `[E2E]` tests read from `SUPABASE_ANON_KEY`).
 - **Turn off:** `corepack pnpm db:stop`, or stop the `supabase_*_academy-platform` containers from Docker Desktop. If another local Supabase project is running, stop it first (the ports are the defaults).
 - Do not run `supabase db reset` on a database you want to keep.
+- Details (corepack and pnpm, access URLs, where each setting lives, pinned image versions, the data volume): [`docs/architecture.md` section 3.7](docs/architecture.md#37-entorno-de-desarrollo-local).
 
 Secrets (connection strings, provider keys) go in .NET User Secrets locally and in environment variables on the server. **Never commit secrets**; CI runs gitleaks on every push.
 

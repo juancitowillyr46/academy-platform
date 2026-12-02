@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.23 · Última actualización: 2026-12-01
+> Estado: borrador v0.24 · Última actualización: 2026-12-01
 
 ## Índice
 
@@ -11,7 +11,7 @@
 |---|---|---|
 | 1 | [context.md](context.md) | Contexto y alcance: producto, usuarios, fuera de alcance |
 | 2 | [decisions.md](decisions.md) | Decisiones de arquitectura (resumen de ADR) |
-| 3 | [architecture.md](architecture.md) | Componentes, módulos, puertos, estructura del monorepo, reparto móvil/web, diagramas |
+| 3 | [architecture.md](architecture.md) | Componentes, módulos, puertos, estructura del monorepo, reparto móvil/web, diagramas, entorno de desarrollo local (3.7) |
 | 4 | [security.md](security.md) | Multi-tenancy (barreras B1–B5), usuarios y membresías, protección de datos, marca blanca |
 | 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
@@ -98,3 +98,4 @@ Reglas:
 - v0.21: OpenSpec para desarrollar cada historia (ADR 0026, reemplaza en parte a 0015): la historia es el insumo; `openspec/changes/` y `openspec/specs/`; reglas en `openspec/config.yaml`; flujo nuevo en `CLAUDE.md`, 7.1, 7.3 y la plantilla de PR.
 - v0.22: iteraciones por objetivo con orquestador y subagentes (ADR 0027): `story-developer` y `tenant-isolation-reviewer` en `.claude/agents/`, reglas de paralelo y de Supabase local, `iterations.md` con la iteración 1 (HU-00.01, piloto).
 - v0.23: 3.4 aclara que el proyecto `Worker` se crea cuando Hangfire salga de la API; `api.yml` corre en todos los PR (check obligatorio `build-test` en `main`).
+- v0.24: 3.7 Entorno de desarrollo local: corepack y pnpm, comandos de Supabase local, accesos, dónde se configura cada cosa, versiones de imágenes fijadas y volumen de datos.
