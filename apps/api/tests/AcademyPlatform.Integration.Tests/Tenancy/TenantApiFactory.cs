@@ -21,6 +21,8 @@ public sealed record ForgedWidgetRequest(Guid TenantId, string Name);
 
 public sealed record WidgetResponse(Guid Id, Guid TenantId, string Name);
 
+public sealed record DbSession(string? UserId, string? TenantId, int Pid);
+
 /// <summary>La API real conectada como <c>app_api</c>, más endpoints de academia SOLO de pruebas sobre <see cref="TestWidget"/>.</summary>
 public sealed class TenantApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
@@ -61,6 +63,11 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
             app.UseEndpoints(endpoints =>
             {
                 RouteGroupBuilder tenant = endpoints.MapTenantGroup();
+                // Lo que la base ve de la sesión de esta petición (criterio 5 de HU-00.05).
+                tenant.MapGet("/db-session", async (AppDbContext db, CancellationToken ct) =>
+                    Results.Ok((await db.Database.SqlQuery<DbSession>(
+                        $"select nullif(current_setting('request.jwt.claim.sub', true), '') as user_id, nullif(current_setting('app.tenant_id', true), '') as tenant_id, pg_backend_pid() as pid")
+                        .ToListAsync(ct))[0]));
                 tenant.MapGet("/test-widgets", async (AppDbContext db, CancellationToken ct) =>
                     Results.Ok(await db.Set<TestWidget>().OrderBy(w => w.Name).Select(w => new WidgetResponse(w.Id, w.TenantId, w.Name)).ToListAsync(ct)));
                 tenant.MapGet("/test-widgets/{id:guid}", async (Guid id, AppDbContext db, CancellationToken ct) =>

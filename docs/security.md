@@ -6,9 +6,9 @@
 |---|---|---|
 | B1 Acceso a la base | ¿Quién puede hablar con la base? | RLS activo en todas las tablas; contraseña de Postgres solo en la API |
 | B2 Autenticación | ¿Quién eres? | `JwtBearer` valida firma (JWKS), emisor, audiencia, expiración. `MapInboundClaims = false` |
-| B3 Contexto del tenant | ¿A qué academia entras y tienes derecho? | Filtro en el grupo de rutas `/tenants/{tenantId}`: membresía activa + tenant activo → `ITenantContext`. Si no: 404. Hasta HU-00.05 la membresía se lee con la función `resolve_tenant_access` (`security definer`, `database/functions/`), porque `app_api` no ve filas sin políticas |
+| B3 Contexto del tenant | ¿A qué academia entras y tienes derecho? | Filtro en el grupo de rutas `/tenants/{tenantId}`: membresía activa + tenant activo → `ITenantContext`. Si no: 404. La membresía se lee con la función `resolve_tenant_access(p_tenant_id)` (`security definer`, `database/functions/`), que toma el usuario de la sesión (`auth.uid()`), no de un parámetro; B3 corre antes de conocer la academia de la sesión |
 | B4 Filtro en la aplicación | ¿Cada consulta respeta el tenant? | Filtro global de EF Core para toda `ITenantEntity` + interceptor de `SaveChanges` (asigna y protege `TenantId`) |
-| B5 Políticas en la base | Si la aplicación falla, ¿la base protege? | Políticas RLS con `is_member` / `has_role`; interceptor de conexión fija `request.jwt.claims`, `app.tenant_id` y `set role authenticated` |
+| B5 Políticas en la base | Si la aplicación falla, ¿la base protege? | Políticas RLS (`database/policies/`, solo `to app_api`) con `is_member` / `has_role`, la academia de la ruta (`app.tenant_id`) y el usuario de la sesión (`auth.uid()`). Un interceptor de conexión fija `request.jwt.claims`, `request.jwt.claim.sub` y `app.tenant_id` al abrir cada conexión y los borra al cerrarla; no cambia de rol (`app_api` conserva sus privilegios mínimos) |
 
 Principios: una sola puerta; identidad y tenant desde el servidor; una sola fuente del tenant por request; fallar cerrado; seguro por defecto; defensa en profundidad; probarlo con tests de aislamiento.
 
@@ -17,7 +17,9 @@ Puntos de fuga a vigilar: archivos (carpeta por tenant), caché (clave con tenan
 ## 4.2 Requisitos de conexión
 
 - La API se conecta con un rol propio (`app_api`, `noinherit`, `grant authenticated`), nunca con `postgres`.
-- Conexión directa o pooler en *session mode* (no *transaction mode*).
+- Conexión directa o pooler en *session mode* (no *transaction mode*). Motivo: la API fija el usuario (`request.jwt.claims`) y la academia de la ruta (`app.tenant_id`) en la sesión de Postgres al abrir cada conexión (HU-00.05); en *transaction mode* (Supavisor, puerto 6543) esos valores podrían quedar en otra conexión del servidor.
+- La cadena de conexión nunca lleva `No Reset On Close=true`: la API se niega a arrancar si la tiene, porque el reset de Npgsql al devolver la conexión al pool es el respaldo de la limpieza del contexto de sesión.
+- Si una conexión o una transacción se abre antes del filtro de membresía (B3), la sesión no tiene academia y las políticas devuelven cero filas: falla cerrado, sin fuga. El código de las funcionalidades accede a la base solo después de B3.
 - Migraciones con un usuario distinto al de ejecución.
 
 ## 4.3 Usuarios, tenants y membresías

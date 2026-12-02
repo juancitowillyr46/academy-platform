@@ -1,4 +1,5 @@
 using AcademyPlatform.Shared.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
@@ -17,6 +18,7 @@ public static class TenancyExtensions
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
         services.AddScoped<TenantSaveChangesInterceptor>();
+        services.AddScoped<RlsSessionInterceptor>();
         return services;
     }
 

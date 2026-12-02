@@ -2,6 +2,7 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
 
 namespace AcademyPlatform.Api.Configuration;
 
@@ -14,9 +15,23 @@ public static class DatabaseConfiguration
     public static DbContextOptionsBuilder UseAppDatabase(this DbContextOptionsBuilder options, string connectionString)
     {
         ArgumentNullException.ThrowIfNull(options);
+        EnsureConnectionResetsOnClose(connectionString);
         return options
             .UseNpgsql(connectionString, npgsql => npgsql.MigrationsAssembly(typeof(DatabaseConfiguration).Assembly.GetName().Name))
             .UseSnakeCaseNamingConvention();
+    }
+
+    /// <summary>
+    /// B5: el borrado del usuario y la academia de la sesión al devolver la conexión al pool lo respalda el reset de Npgsql;
+    /// <c>No Reset On Close=true</c> lo desactivaría, así que la API se niega a arrancar con esa opción.
+    /// </summary>
+    public static void EnsureConnectionResetsOnClose(string connectionString)
+    {
+        if (new NpgsqlConnectionStringBuilder(connectionString).NoResetOnClose)
+        {
+            throw new InvalidOperationException(
+                $"ConnectionStrings:{ConnectionStringName} no puede usar 'No Reset On Close=true': la sesión de la base (usuario y academia) podría pasar de una petición a otra.");
+        }
     }
 
     public static IServiceCollection AddDatabase(this IServiceCollection services)
@@ -30,7 +45,8 @@ public static class DatabaseConfiguration
                 sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
                     ?? throw new InvalidOperationException(
                         $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor)."))
-            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>()));
+            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>(), sp.GetRequiredService<RlsSessionInterceptor>()));
+        services.AddHostedService<ConnectionStringValidator>(); // falla al arrancar, no en la primera consulta
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db", tags: ["db"]);
         return services;
     }
@@ -45,4 +61,19 @@ public static class DatabaseConfiguration
         });
         return app;
     }
+}
+
+internal sealed class ConnectionStringValidator(IConfiguration configuration) : IHostedService
+{
+    public Task StartAsync(CancellationToken cancellationToken)
+    {
+        if (configuration.GetConnectionString(DatabaseConfiguration.ConnectionStringName) is { } connectionString)
+        {
+            DatabaseConfiguration.EnsureConnectionResetsOnClose(connectionString);
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task StopAsync(CancellationToken cancellationToken) => Task.CompletedTask;
 }

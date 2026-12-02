@@ -15,7 +15,8 @@
   </ItemGroup>
   <ItemGroup>
     <!-- El SQL de database/ viaja dentro de las migraciones: una sola fuente, sin copiarlo a mano. -->
-    <EmbeddedResource Include="../../../../../database/functions/resolve_tenant_access.sql" LogicalName="database.functions.resolve_tenant_access.sql" />
+    <EmbeddedResource Include="../../../../../database/functions/*.sql" LogicalName="database.functions.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="../../../../../database/policies/*.sql" LogicalName="database.policies.%(Filename)%(Extension)" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />

@@ -21,3 +21,4 @@ MVP · M · Depende de: HU-00.04
 - Las políticas de `UPDATE` y `DELETE` llevan `using (tenant_id = current_setting('app.tenant_id')::uuid ...)` además de `with check`: es la segunda barrera si una entidad se arma a mano o si se usa SQL directo (HU-00.04 ya usa `TenantId` como token de concurrencia en la aplicación).
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
+Spec: openspec/specs/database-rls

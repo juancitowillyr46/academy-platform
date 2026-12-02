@@ -1,0 +1,50 @@
+# database-rls Specification
+
+## Purpose
+
+Defensa en profundidad en la base (barreras B1 y B5): RLS activo en todo `public`, políticas por operación con `is_member` / `has_role`, y sesión de base (usuario y academia) fijada y borrada por conexión.
+
+## Requirements
+
+### Requirement: Every public table has RLS enabled (B1)
+Toda tabla de `public` SHALL tener RLS activo (`pg_tables.rowsecurity = true`). La *anon key* SHALL NOT leer filas por la API REST de Supabase.
+
+#### Scenario: [Int] RLS activo en todas las tablas
+- **WHEN** se consulta `pg_tables` para el esquema `public`
+- **THEN** todas las tablas tienen `rowsecurity = true`
+
+#### Scenario: [E2E] La anon key no lee nada
+- **WHEN** se llama `GET /rest/v1/tenants` con la *anon key* pública
+- **THEN** no devuelve filas (lista vacía o 401/403)
+
+### Requirement: Policies isolate academies in the database (B5)
+Las políticas SHALL permitir leer y escribir una fila de academia solo si el usuario de la sesión (`auth.uid()`) es miembro `ACTIVE` de esa academia y la fila pertenece a la academia de la ruta (`app.tenant_id`). Sin usuario o sin `app.tenant_id` en la sesión, las políticas SHALL devolver cero filas. `is_member` y `has_role` SHALL ser `security definer`, `stable`, `set search_path = ''` con referencias cualificadas.
+
+#### Scenario: [Int] IgnoreQueryFilters no cruza academias
+- **WHEN** un miembro de A, con la ruta de A, ejecuta una consulta con `IgnoreQueryFilters()` que busca filas de B
+- **THEN** Postgres no devuelve filas de B
+- **WHEN** una persona miembro de A y de B, con la ruta de A, intenta insertar, actualizar o borrar filas de B
+- **THEN** la base lo rechaza o no afecta filas
+- **WHEN** la sesión no tiene usuario o no tiene `app.tenant_id`
+- **THEN** ninguna tabla devuelve filas
+
+### Requirement: Role-restricted operations are enforced by policies
+Las operaciones reservadas a OWNER o ADMIN SHALL estar protegidas por `has_role` en la política; un STAFF o VIEWER no SHALL modificarlas ni borrarlas.
+
+#### Scenario: [Int] STAFF no borra lo reservado a OWNER o ADMIN
+- **WHEN** un STAFF de la academia de la ruta intenta un `delete` reservado a OWNER o ADMIN
+- **THEN** no se borra ninguna fila
+
+### Requirement: Database session does not leak between requests
+La API SHALL fijar `request.jwt.claims` y `app.tenant_id` al abrir cada conexión y SHALL borrarlos al devolverla al pool; dos peticiones seguidas sobre la misma conexión física no SHALL compartir usuario ni academia.
+
+#### Scenario: [Int] Dos peticiones seguidas sobre el mismo pool
+- **WHEN** el usuario U1 (academia A) y luego el usuario U2 (academia B) hacen peticiones sobre un pool de una sola conexión
+- **THEN** cada petición ve solo su usuario y su academia, y una conexión recién tomada sin contexto no ve usuario ni academia
+
+### Requirement: resolve_tenant_access uses the session user
+`resolve_tenant_access(p_tenant_id)` SHALL tomar el usuario de `auth.uid()`; SHALL NOT aceptar el usuario como parámetro.
+
+#### Scenario: [Int] Membresía del usuario de la sesión
+- **WHEN** se llama la función con los claims de un usuario fijados en la sesión
+- **THEN** devuelve la membresía de ese usuario; sin claims, devuelve el estado del tenant con `member_*` nulos
