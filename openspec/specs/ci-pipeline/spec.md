@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change hu-00-01-modular-solution. Update Purpose after archive.
+Integración continua de la API: en cada PR, restaurar, compilar sin advertencias, verificar el formato y ejecutar las pruebas no E2E.
 
 ## Requirements
 

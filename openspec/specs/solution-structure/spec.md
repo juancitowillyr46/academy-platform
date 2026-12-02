@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change hu-00-01-modular-solution. Update Purpose after archive.
+Estructura de la solución `apps/api/AcademyPlatform.slnx`: proyectos, archivos de configuración compartidos y archivos obligatorios del repositorio (incluidos los subagentes de `.claude/agents/`).
 
 ## Requirements
 

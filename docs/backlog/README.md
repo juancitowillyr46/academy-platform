@@ -85,7 +85,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 
 | Orden | Épica | Nombre | Prioridad | Historias MVP | Esfuerzo MVP | Estado |
 |---|---|---|---|---|---|---|
-| 1 | EP-00 | Fundaciones técnicas (API) | MVP | HU-00.01 a HU-00.07, HU-00.10 | 8 M | Pendiente |
+| 1 | EP-00 | Fundaciones técnicas (API) | MVP | HU-00.01 a HU-00.07, HU-00.10 | 8 M | En curso |
 | 2 | EP-01 | Academias, miembros y acceso | MVP | HU-01.01, HU-01.02, HU-01.03, HU-01.04, HU-01.05, HU-01.07 | 3 S + 3 M | Pendiente |
 | 3 | EP-02 | Personas: jugadores y acudientes | MVP | HU-02.01, HU-02.02, HU-02.08, HU-02.03, HU-02.04 | 4 S + 1 M | Pendiente |
 | 4 | EP-04 | Conceptos e inscripciones | MVP | HU-04.01, HU-04.02, HU-04.03, HU-04.04, HU-04.06, HU-04.05 | 3 S + 3 M | Pendiente |

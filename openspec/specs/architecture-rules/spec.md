@@ -2,7 +2,7 @@
 
 ## Purpose
 
-TBD - created by archiving change hu-00-01-modular-solution. Update Purpose after archive.
+Reglas de dependencia entre proyectos de la solución .NET (módulos, `*.Contracts`, `Shared.*`, `Providers.*` y hosts), verificadas con tests de arquitectura para que el monolito modular no se acople con el tiempo.
 
 ## Requirements
 
