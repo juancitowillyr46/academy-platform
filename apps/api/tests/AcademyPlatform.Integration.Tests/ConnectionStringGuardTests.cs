@@ -1,4 +1,7 @@
 using AcademyPlatform.Api.Configuration;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 
 namespace AcademyPlatform.Integration.Tests;
 
@@ -19,11 +22,30 @@ public sealed class ConnectionStringGuardTests
     public void Accepts_default_or_explicit_false(string connectionString) =>
         DatabaseConfiguration.EnsureConnectionResetsOnClose(connectionString);
 
-    // La API no arranca con la opción prohibida (no llega a conectarse: falla al iniciar el host).
+    // El arranque real ejecuta los IHostedService registrados por AddDatabase: uno de ellos rechaza la opción.
+    [Theory]
+    [InlineData("Host=h;Username=app_api;No Reset On Close=true", true)]
+    [InlineData("Host=h;Username=app_api", false)]
+    public async Task Startup_services_validate_the_connection_string(string connectionString, bool rejected)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration["ConnectionStrings:Default"] = connectionString;
+        builder.Services.AddDatabase();
+        await using ServiceProvider services = builder.Services.BuildServiceProvider();
+        IHostedService validator = Assert.Single(
+            services.GetServices<IHostedService>(), service => service.GetType().Name == "ConnectionStringValidator");
+
+        Exception? error = await Record.ExceptionAsync(() => validator.StartAsync(CancellationToken.None));
+
+        Assert.Equal(rejected, error is InvalidOperationException);
+        Assert.Equal(rejected, error is not null);
+    }
+
+    // La API completa no arranca. El tipo de excepción no es estable: WebApplicationFactory puede desechar el host antes de propagarla.
     [Fact]
     public void Api_refuses_to_start_with_no_reset_on_close()
     {
         using var factory = new ApiFactory("Host=127.0.0.1;Username=app_api;Password=x;No Reset On Close=true");
-        Assert.Throws<InvalidOperationException>(() => factory.CreateClient());
+        Assert.ThrowsAny<Exception>(() => factory.CreateClient());
     }
 }
