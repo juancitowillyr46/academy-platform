@@ -75,6 +75,12 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) B4 no cubría cuatro tablas con `tenant_id` desde HU-00.04 y se había dado por completa: ahora una prueba recorre el modelo y lo impide; (2) la API podía vaciar tablas cambiando al rol `authenticated`: ni las pruebas ni cuatro revisiones lo habían demostrado, salió al comprobar una duda marcada como "no comprobado"; (3) los informes separan lo comprobado de lo supuesto; un revisor corrigió errores de su propio informe y por eso se usó otro; (4) el desarrollador acumuló ≈250k tokens en esta historia: el ahorro anotado en la iteración 5 no se mantuvo.
 
+## Medición de tokens
+
+Desde la iteración 7, cada iteración anota el contador del subagente al final de cada etapa: propuesta, revisión de diseño, implementación, correcciones y revisión de código. El contador parece acumulado.
+
+Referencia (HU-00.10, desarrollador): propuesta 68k · primera versión 142k · correcciones 159k, 207k, 230k y 254k.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |

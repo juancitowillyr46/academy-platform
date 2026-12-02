@@ -46,6 +46,7 @@ Usa la skill `token-efficiency` en todo el trabajo: filtra las salidas (`dotnet 
 - Historia y fase · estado: TERMINADA / BLOQUEADA · commit
 - Resumen (máximo 3 líneas)
 - Tests: totales por proyecto y si están en verde
+- COMPROBADO (con prueba o comando) y NO COMPROBADO / SUPUESTO
 - Dudas o decisiones que necesito del Product Owner (o "ninguna")
 
 No listes archivos tocados ni repitas el diseño: el orquestador los ve en el commit y en OpenSpec.

@@ -78,6 +78,12 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 | `tenant-isolation-reviewer` ([definición](../../.claude/agents/tenant-isolation-reviewer.md)) | Auditor multi-tenant | Revisa cada rama antes del PR (obligatorio desde HU-00.04 si toca API, EF Core o `database/`); solo señala, no edita |
 
 - **Ciclo:** 1) frontera → 2) un `story-developer` por historia, fase PROPONER, en paralelo → 3) el Product Owner aprueba el lote y responde dudas → 4) fase IMPLEMENTAR en paralelo → 5) revisor de aislamiento → 6) push y PR → 7) revisión del Product Owner → 8) cola de merge de uno en uno (las demás ramas se actualizan con `main`, regeneran el OpenAPI y repiten los tests; el orquestador marca `Hecha`) → 9) nota de la iteración y nueva frontera.
+- **Uso de tokens:**
+  1. Una conversación nueva por iteración. El punto de partida es [iterations.md](iterations.md), no la conversación anterior.
+  2. En historias de riesgo alto, el revisor de aislamiento mira el diseño antes de programar.
+  3. Las correcciones se juntan: se espera a tener todos los hallazgos y se envían en una sola ronda.
+  4. La revisión depende del riesgo. **Alto** (seguridad, aislamiento, dinero, permisos o datos sensibles): diseño y código. **Normal** (otro cambio en API, EF Core o `database/`): solo código. **Bajo** (sin esos cambios): sin revisor. Las pruebas no se reducen. Tras corregir un fallo de aislamiento, el revisor mira otra vez esa corrección.
+  5. Al cerrar cada etapa se anota en `iterations.md` el contador de tokens del subagente. El contador parece acumulado y no equivale necesariamente al costo.
 - **Reglas de paralelo:** máximo **2** historias de código a la vez (se sube a 3 cuando el flujo esté probado) · **una sola migración** en vuelo · la tabla de estados y el push los maneja el orquestador · un subagente **nunca supone**: ante una duda se detiene y la devuelve.
 - **Supabase local:** los subagentes no ejecutan `supabase start`, `supabase stop` ni `supabase db reset`; sus pruebas de integración usan Testcontainers. Las `[E2E]` las corre el orquestador, de una en una. Supabase en la nube no lo toca ningún agente.
 

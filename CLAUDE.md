@@ -34,6 +34,8 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 - At most **2** stories in progress; only **one** with a migration at a time.
 - The orchestrator owns push, PRs, the merge queue (one at a time; others update from `main` and regenerate the OpenAPI), the epic status tables and `[E2E]` runs.
 - From HU-00.04, run `tenant-isolation-reviewer` on every branch touching the API, EF Core or `database/` before opening its PR.
+- Token use (section 7.1): start a new conversation per iteration from `iterations.md`; batch all findings into one correction round; record subagent token counters per phase.
+- Review by risk: high (security, isolation, money, permissions, sensitive data) = reviewer on the design before coding and on the code; normal (other API, EF Core or `database/` changes) = code only; low = no reviewer. Never reduce tests. Re-review any fix to an isolation failure.
 - Subagents never run `supabase start|stop|db reset` and never touch the cloud project.
 
 ## Non-negotiable rules
