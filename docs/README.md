@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.25 · Última actualización: 2026-12-01
+> Estado: borrador v0.26 · Última actualización: 2026-12-02
 
 ## Índice
 
@@ -100,3 +100,4 @@ Reglas:
 - v0.23: 3.4 aclara que el proyecto `Worker` se crea cuando Hangfire salga de la API; `api.yml` corre en todos los PR (check obligatorio `build-test` en `main`).
 - v0.24: 3.7 Entorno de desarrollo local: corepack y pnpm, comandos de Supabase local, accesos, dónde se configura cada cosa, versiones de imágenes fijadas y volumen de datos.
 - v0.25: Conventional Commits en inglés para commits y títulos de PR (6.1 "Commits y PR").
+- v0.26: HU-00.10 cerrada (historial, borrado lógico, B4 en las tablas de Tenancy, permisos de `anon` y `authenticated` retirados); notas en HU-00.08, HU-00.09, HU-01.02 y HU-01.04.
