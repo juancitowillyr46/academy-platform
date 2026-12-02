@@ -61,19 +61,33 @@ Epics are coded `EP-NN` and user stories `HU-NN.MM` (`NN` = epic), for example `
 
 > Available once stories HU-00.01 and HU-00.02 are done.
 
-Prerequisites: .NET 10 SDK, Docker Desktop, Supabase CLI, Node.js 22.20+ (24 LTS recommended), pnpm and the OpenSpec CLI (`npm install -g @fission-ai/openspec`). OpenSpec sends anonymous usage stats by default; we turn them off with `openspec config set telemetry.enabled false` (or `OPENSPEC_TELEMETRY=0`).
+Prerequisites: .NET 10 SDK, Docker Desktop, Node.js 22.20+ (24 LTS recommended) and the OpenSpec CLI (`npm install -g @fission-ai/openspec`). OpenSpec sends anonymous usage stats by default; we turn them off with `openspec config set telemetry.enabled false` (or `OPENSPEC_TELEMETRY=0`).
+
+Do **not** install the Supabase CLI or pnpm globally: the Supabase CLI is a dev dependency of the repo (exact version in the root `package.json`) and pnpm comes with Node through Corepack (`packageManager` in `package.json`). Install the tools once with `corepack pnpm install`.
 
 ```bash
-supabase start                                  # local Postgres, Auth, Storage, Studio
+corepack pnpm install                           # once: installs the pinned Supabase CLI
+corepack pnpm db:start                          # local Postgres, Auth, Storage, Studio, Mailpit (needs Docker Desktop running)
+corepack pnpm db:reset                          # EF migrations + app_api role + seed on the local database (wipes the public schema)
 dotnet build apps/api/AcademyPlatform.slnx
 dotnet test  apps/api/AcademyPlatform.slnx
+corepack pnpm db:stop                           # stops the containers; data is kept
 ```
+
+Local Supabase (ports 54321 API/Auth, 54322 Postgres, 54323 Studio, 54324 Mailpit):
+
+- **Turn on:** open Docker Desktop and wait until the engine is running, then `corepack pnpm db:start`. On a fresh clone the flow is `corepack pnpm install` → `corepack pnpm db:start` → `corepack pnpm db:reset`. `corepack pnpm db:status` shows the URLs and keys (the *anon key* is what the `[E2E]` tests read from `SUPABASE_ANON_KEY`).
+- **Turn off:** `corepack pnpm db:stop`, or stop the `supabase_*_academy-platform` containers from Docker Desktop. If another local Supabase project is running, stop it first (the ports are the defaults).
+Try the API from Scalar: `corepack pnpm db:start` → `corepack pnpm db:reset` → set the connection string in User Secrets (`dotnet user-secrets set "ConnectionStrings:Default" "<the string db:reset prints>" --project apps/api/src/Hosts/AcademyPlatform.Api`) → `dotnet run --project apps/api/src/Hosts/AcademyPlatform.Api` (Development, `http://localhost:5080`) → open `http://localhost:5080/scalar` → `corepack pnpm db:token ana.owner@test.com` (prints only the JWT; optional second argument: another password, default `Test1234!`) → paste it as the Bearer token in Scalar → `GET /dev/me`.
+
+- Do not run `supabase db reset` on a database you want to keep.
+- Details (corepack and pnpm, access URLs, where each setting lives, pinned image versions, the data volume): [`docs/architecture.md` section 3.7](docs/architecture.md#37-entorno-de-desarrollo-local).
 
 Secrets (connection strings, provider keys) go in .NET User Secrets locally and in environment variables on the server. **Never commit secrets**; CI runs gitleaks on every push.
 
 ## How we work
 
-- One user story = one pull request titled `HU-NN.MM Title` (branch `hu-NN-MM-<slug>`, same name as the story file), with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in its epic's table.
+- One user story = one pull request titled as a Conventional Commit in English, e.g. `feat(tenancy): invite a member by email (HU-01.03)` (branch `hu-NN-MM-<slug>`, same name as the story file), with code, tests, the regenerated `apps/api/openapi/v1.json` and the story's status updated in its epic's table.
 - `main` is protected: merges only through pull requests with green CI.
 
 ## License

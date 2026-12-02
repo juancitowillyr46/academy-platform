@@ -14,4 +14,6 @@ MVP · M · Depende de: HU-00.02
 **Contrato:** `GET /dev/me` → 200 `{ sub, role, aud, iss, exp }` · 401 `UNAUTHENTICATED`.
 **Notas técnicas:** `JwtBearer` valida firma, emisor, audiencia y expiración; `MapInboundClaims = false`.
 **Impacto en arquitectura:** —
-**Impacto en documentación:** —
+**Impacto en documentación:** `README.md` (prerrequisitos y cómo encender y apagar Supabase local con Docker Desktop), `docs/architecture.md` 2 y 3.4 (CLI de Supabase como dependencia de desarrollo del repo), `docs/testing.md` (comandos para E2E).
+**Herramientas del repo (tarea adicional, sin criterio propio):** la CLI de Supabase no se instala globalmente: es dependencia de desarrollo con versión fijada en un `package.json` de la raíz, con los scripts `db:start` y `db:stop` (más los que pidan las pruebas E2E). En `supabase/config.toml` la sección obsoleta `[inbucket]` pasa a su nombre actual (Mailpit).
+Spec: openspec/specs/supabase-authentication

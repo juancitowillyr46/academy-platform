@@ -16,7 +16,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
 {
     private const string AppApiPassword = "app_api_test_password";
 
-    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder("ghcr.io/supabase/postgres:17.11.0.002")
+    private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(TestImages.SupabasePostgres)
         .WithDatabase("postgres")
         .WithCommand("-D", "/etc/postgresql") // la imagen necesita su directorio de configuración (listen_addresses)
         .WithPassword("supabase_test_pw")

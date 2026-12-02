@@ -12,7 +12,7 @@
 | Móvil (MVP) | Expo SDK 57 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
 | Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
 
-Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`supabase start`: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
+Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
 
 ## 3.2 Módulos
 
@@ -51,7 +51,7 @@ academy-platform/
 ├── CLAUDE.md                        → reglas generales para Claude Code (corto)
 ├── README.md                        → qué es, cómo levantar todo en local
 ├── .editorconfig  .gitignore  .gitattributes  global.json   → global.json fija el SDK de .NET (10.0.202, rollForward latestFeature)
-├── package.json                     → workspaces JS/TS (web y packages; mobile después)
+├── package.json                     → herramientas de desarrollo (CLI de Supabase fijada, scripts `db:start`/`db:stop`) y workspaces JS/TS (web y packages; mobile después)
 ├── pnpm-workspace.yaml
 ├── docker-compose.yml               → API + Web para probar las imágenes en local
 │
@@ -118,7 +118,7 @@ academy-platform/
 │   │       ├── AcademyPlatform.UnitTests/
 │   │       ├── AcademyPlatform.Architecture.Tests/
 │   │       ├── AcademyPlatform.Integration.Tests/     → Testcontainers (supabase/postgres)
-│   │       └── AcademyPlatform.E2E.Tests/             → requiere `supabase start`
+│   │       └── AcademyPlatform.E2E.Tests/             → requiere `corepack pnpm db:start`
 │   │
 │   ├── web/                         → Angular 22 + PrimeNG 22 + Tailwind CSS v4 (features + shared) — después del piloto
 │   │   ├── CLAUDE.md                → reglas propias de la web (estructura, PrimeNG/Tailwind, errores)
@@ -286,3 +286,83 @@ flowchart LR
   MS --> SA["Supabase Auth"]
   WS --> SA
 ```
+
+## 3.7 Entorno de desarrollo local
+
+Todo lo que no es código .NET corre en **contenedores de Docker**. En Windows no se instala nada más que Docker Desktop, Node.js 24 y el SDK de .NET 10 (fijado en `global.json`).
+
+### corepack y pnpm
+
+| Pieza | Qué es |
+|---|---|
+| **pnpm** | Gestor de paquetes de Node, alternativo a npm: más rápido, ocupa menos disco y maneja bien un monorepo (`apps/`, `packages/`). |
+| **corepack** | Viene con Node.js 24. Lee `"packageManager": "pnpm@x.y.z"` del `package.json` de la raíz, descarga **esa versión exacta** de pnpm a una caché del usuario (una sola vez) y la ejecuta. Es el equivalente a `global.json` para el SDK de .NET. |
+
+- Se usa siempre como `corepack pnpm <comando>`. No se ejecuta `corepack enable` ni se instala pnpm de forma global: no se toca el PATH.
+- La CLI de Supabase es una dependencia de desarrollo del repositorio (versión exacta en `package.json`); vive en `node_modules`, no en el sistema.
+
+### Comandos
+
+| Comando | Qué hace |
+|---|---|
+| `corepack pnpm install` | Trae las dependencias de Node del repositorio, incluida la CLI de Supabase. La primera vez y cuando cambien. |
+| `corepack pnpm db:start` | Crea y enciende los contenedores de Supabase de este proyecto (`supabase_*_academy-platform`) con la configuración de `supabase/config.toml`. |
+| `corepack pnpm db:status` | Muestra URLs y claves locales (`anon`, `service_role`, solo de desarrollo). |
+| `corepack pnpm db:reset` | Deja la base local lista desde cero, sin `supabase db reset` (no usamos `supabase/migrations`): recrea el esquema `public`, aplica las migraciones de EF Core (usuario `postgres`), `database/roles/app_api.sql` (contraseña local de `app_api`, `APP_API_PASSWORD` opcional) y `database/seed/seed_local.sql`. Requiere `db:start`, Docker y el SDK de .NET; borra los datos del esquema `public` (el esquema `auth` no se toca). Flujo de un clon nuevo: `install` → `db:start` → `db:reset`. |
+| `corepack pnpm db:token <correo> [contraseña]` | Imprime solo el `access_token` (JWT) de un usuario del seed (contraseña por defecto `Test1234!`) para pegarlo como Bearer en Scalar. La anon key se lee de la CLI fijada (`supabase status -o env`). Falla con mensaje claro y código distinto de 0 si Supabase local no está encendido o el login falla. |
+| `corepack pnpm db:stop` | Apaga y **borra los contenedores**; los datos quedan en el volumen. |
+
+**Servicios encendidos (7):** `db` (Postgres), `auth`, `kong` (entrada por el puerto 54321), `rest`, `inbucket` (Mailpit), `studio` y `pg_meta`. Realtime, Storage, Edge Functions y Analytics están apagados en `supabase/config.toml` porque hoy no se usan; la historia que necesite uno lo activa ahí, en su PR. La primera vez, `db:start` descarga las imágenes de la versión fijada de la CLI (puede tardar minutos); después arranca en segundos.
+
+En el día a día también sirven los botones de Docker Desktop (▶ y ■), que equivalen a `docker start` y `docker stop`: dejan los contenedores creados. Tras cambiar `supabase/config.toml` hay que usar `db:stop` y `db:start` para que los contenedores se recreen con la configuración nueva.
+
+### Probar la API desde Scalar
+
+1. `corepack pnpm db:start` y `corepack pnpm db:reset` (base local con migraciones y seed).
+2. Cadena de conexión de `app_api` en User Secrets (`ConnectionStrings:Default`; la imprime `db:reset`).
+3. `dotnet run --project apps/api/src/Hosts/AcademyPlatform.Api`: perfil `http` de `launchSettings.json`, entorno Development, **`http://localhost:5080`**.
+4. Abrir `http://localhost:5080/scalar`.
+5. `corepack pnpm db:token ana.owner@test.com` y pegar el resultado como Bearer en Scalar.
+6. Probar `GET /dev/me`: devuelve `sub`, `role`, `aud`, `iss`, `exp` del token.
+
+### Accesos
+
+| Qué | Dónde |
+|---|---|
+| Studio (panel web: tablas, editor SQL, usuarios de Auth) | `http://localhost:54323` |
+| API de Supabase (Auth, REST) | `http://localhost:54321` |
+| Base de datos (DBeaver, pgAdmin, `psql`) | `localhost:54322`, usuario `postgres`, contraseña `postgres` |
+| Mailpit (correos de Auth, no salen de la máquina) | `http://localhost:54324` |
+
+### Dónde se configura cada cosa
+
+| Qué | Dónde |
+|---|---|
+| Ajustes de Supabase (puertos, Auth, plantillas de correo) | `supabase/config.toml` y después `db:stop` + `db:start` |
+| Tablas y columnas | Migraciones de EF Core |
+| Políticas RLS, vistas, funciones | `database/`, aplicadas por migración |
+| Datos de prueba (ficticios) | `database/seed/seed_local.sql` |
+| Explorar y probar | Studio o el editor SQL, libremente. Lo que deba quedarse pasa a un archivo del repositorio |
+
+### Versiones de las imágenes
+
+Las imágenes de Supabase se descargan de registros remotos. Si cada desarrollador usara una versión distinta, o si lo local se separara de la nube, aparecerían incompatibilidades (un tipo, una función o un comportamiento de Auth que existe en un lado y no en el otro). Reglas:
+
+1. **La versión de la CLI fija las imágenes del entorno local.** Está fijada en `package.json` (versión exacta, sin `^`); todos los desarrolladores y la CI usan las mismas imágenes.
+2. **`[db] major_version` de `supabase/config.toml`** (hoy 17) debe coincidir con la versión mayor de Postgres del proyecto en la nube.
+3. **Las pruebas de integración usan una imagen fijada** de `supabase/postgres` (hoy `public.ecr.aws/supabase/postgres:17.12.0.006`, la misma que usa la CLI 3.5.0 en local; al subir la CLI se actualiza junto con ella). Nunca etiquetas flotantes (`latest`, `17-alpine`): una etiqueta flotante cambia sola de versión.
+4. **Al crear el proyecto en la nube**, se comparan sus versiones (Postgres, Auth) con las locales. `supabase link` permite que la CLI use las versiones de servicios del proyecto remoto; queda por decidir si esos archivos de versión se guardan en el repositorio (ver [pendientes](open-questions.md)).
+5. **Actualizar versiones es un PR propio:** CLI, imagen de las pruebas y `major_version` juntos, con CI en verde.
+
+### Volumen de datos
+
+Un **volumen de Docker** es una carpeta que administra Docker, separada de los contenedores. La base de datos local guarda ahí sus archivos: `supabase_db_academy-platform` contiene todo lo de Postgres (tablas, datos del seed, usuarios de Auth, migraciones aplicadas).
+
+| Situación | Qué pasa con los datos |
+|---|---|
+| `db:stop` (los contenedores se borran) | Se **conservan** en el volumen; `db:start` crea contenedores nuevos que vuelven a usarlo |
+| Botón ■ de Docker Desktop (`docker stop`) | Se conservan |
+| Borrar el volumen (`supabase stop --no-backup` o `docker volume rm supabase_db_academy-platform`) | **Se pierden**: el siguiente `db:start` crea una base vacía; hay que aplicar las migraciones y cargar el seed de nuevo |
+
+- Cada proyecto tiene sus propios volúmenes (el nombre termina en el `project_id` de `config.toml`), así que otros proyectos locales de Supabase no se mezclan con este.
+- El volumen no está en el repositorio ni se comparte: cada desarrollador tiene el suyo. Solo contiene datos ficticios.

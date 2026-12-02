@@ -45,4 +45,18 @@ public sealed class OpenApiDocsTests
         Assert.False(publicGet.TryGetProperty("security", out _));
         Assert.True(publicGet.GetProperty("responses").GetProperty("500").GetProperty("content").TryGetProperty("application/problem+json", out _));
     }
+
+    // [Int] Criterio 2 (HU-00.07) con HU-00.03: /dev/me aparece protegido con Bearer y su 401 es Problem Details.
+    [Fact]
+    public async Task Dev_me_is_documented_as_protected_with_bearer_and_401_problem_details()
+    {
+        await using var factory = new OpenApiFactory("Development");
+        using var client = factory.CreateClient();
+
+        using var doc = JsonDocument.Parse(await client.GetStringAsync(new Uri("/openapi/v1.json", UriKind.Relative)));
+        JsonElement me = doc.RootElement.GetProperty("paths").GetProperty("/dev/me").GetProperty("get");
+
+        Assert.Contains(me.GetProperty("security").EnumerateArray(), r => r.TryGetProperty("Bearer", out _));
+        Assert.True(me.GetProperty("responses").GetProperty("401").GetProperty("content").TryGetProperty("application/problem+json", out _));
+    }
 }

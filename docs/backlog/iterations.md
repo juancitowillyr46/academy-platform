@@ -26,11 +26,23 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) el paralelo funcionó con orden de merge (HU-00.06 primero) y una actualización de HU-00.02 con 2 conflictos resueltos; (2) `git worktree remove` falla con rutas largas de `bin/obj`: se activó `core.longpaths`; un borrado manual con prefijo `\\?\` casi apunta a `C:\` (sin daños): los worktrees se borran solo con git; (3) Docker Desktop se cerró durante `supabase start` y hubo que reabrirlo; (4) la CLI de Supabase no está instalada globalmente (se usó la de otro proyecto): instalarla como prerrequisito; (5) un subagente reenvió su informe varias veces: el orquestador lo detiene al terminar.
 
+## Iteración 3 · 2026-12-01
+
+**Objetivo:** contrato OpenAPI generado y autenticación con Supabase (barrera B2), con la CLI de Supabase dentro del repositorio.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-00.07](epic-00-api-foundations/hu-00-07-interactive-docs-and-contract.md) Documentación interactiva y contrato versionado | M | 2–3 | 2 (propuesta ≈1,5 min · implementación ≈10 min) | No | Hecha |
+| [HU-00.03](epic-00-api-foundations/hu-00-03-supabase-authentication.md) Autenticación con Supabase (B2) | M | 2–3 | 3 (propuesta ≈1,5 min · implementación ≈13 min · cierre ≈6 min) + verificación E2E del orquestador | No | Hecha |
+
+**Revisión:** `apps/api/openapi/v1.json` generado y verificado por una prueba; `/scalar` y `/openapi` solo en Development; JWT de Supabase validado por JWKS (el Auth local firma con ES256); `/dev/me` protegido y documentado con Bearer; E2E con token real en verde; CLI de Supabase 3.5.0 en el repositorio (`corepack pnpm`) con `db:start`, `db:stop`, `db:status`, `db:reset` y `db:token`; imagen de las pruebas alineada con la CLI (`postgres:17.12.0.006`). 61 tests en verde (60 + 1 E2E).
+
+**Retrospectiva:** (1) el primer `db:start` con la CLI 3.5.0 descargó imágenes nuevas (≈15 min) y reveló que las pruebas usaban otra versión de Postgres: se alinearon; (2) la E2E con login real encontró dos fallos del seed de HU-00.02 (identidades no idempotentes y columnas de tokens en NULL que tumbaban Auth): sin E2E no se habrían visto; (3) la convención Conventional Commits en inglés se adoptó a mitad de iteración: algunos commits de rama mezclan español, pero el título del PR (squash) la cumple; (4) la CLI sugiere su "local stack" experimental (un proyecto por worktree, sin puertos fijos): queda como decisión del Product Owner; (5) el contenedor `vector` (solo logs) se reinicia en bucle, sin efecto.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 3 | HU-00.03 ∥ HU-00.07 |
 | 4 | HU-00.04 (desde aquí, revisión de aislamiento obligatoria) |
 | 5 | HU-00.05 |
 | 6 | HU-00.10 · al cerrar EP-00 se reevalúa OpenSpec (ADR 0026) |

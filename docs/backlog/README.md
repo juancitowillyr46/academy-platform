@@ -198,4 +198,4 @@ export function useCreateCharge(playerId: string) {
 
 Un error de la API se muestra por su `code` (mensajes de `packages/domain`); los `errors` de validación se marcan en los campos.
 
-**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en la tabla de `epic-04-concepts-enrollments/README.md` · `/openspec-archive-change` (crea o actualiza `openspec/specs/charges/`) · PR "HU-04.04 Agregar un cobro suelto" con la plantilla.
+**6. Cierre:** CI en verde (build, analizadores, `dotnet format`, tests, OpenAPI) · impactos "—" · estado `Hecha` en la tabla de `epic-04-concepts-enrollments/README.md` · `/openspec-archive-change` (crea o actualiza `openspec/specs/charges/`) · PR "feat(billing): add a one-off charge (HU-04.04)" con la plantilla.

@@ -85,6 +85,28 @@ internal static class CreateVenueEndpoint
 
 Contraste (HU-05.04): revertir un pago exige cargarlo con todos sus abonos, así que ahí sí hay un repositorio del agregado (`IPaymentRepository.GetWithAllocations`) y la regla vive en la entidad (`payment.Reverse(reason, now)`).
 
+### Commits y PR
+
+**Conventional Commits, en inglés** (mensajes, cuerpo y títulos de PR):
+
+```
+<tipo>(<ámbito>): <descripción en inglés, imperativo, minúsculas> (HU-NN.MM)
+```
+
+| Tipo | Cuándo |
+|---|---|
+| `feat` | Funcionalidad nueva |
+| `fix` | Corrección |
+| `test` | Solo pruebas |
+| `refactor` | Cambio interno sin cambiar el comportamiento |
+| `docs` | Documentación, specs, OpenSpec |
+| `ci` · `build` · `chore` | Workflows, paquetes, herramientas |
+
+- **Ámbito:** el módulo o el área (`api`, `auth`, `tenancy`, `db`, `openspec`, `docs`, `ci`).
+- **Código de la historia al final** cuando aplica: `feat(auth): validate Supabase JWT with JWKS (HU-00.03)`.
+- **Título del PR:** con el mismo formato, porque al fusionar con *squash* GitHub lo usa como mensaje del commit en `main`. El título en español de la historia va en la descripción del PR.
+- Cuerpo opcional, en inglés, para explicar el porqué.
+
 ### Estilo
 
 Lo verifican las herramientas, no la revisión manual:

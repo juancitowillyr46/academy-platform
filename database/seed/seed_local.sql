@@ -27,6 +27,18 @@ from (values
 ) as u(id, email)
 on conflict (id) do nothing;
 
+-- Auth (GoTrue) no admite NULL en sus columnas de tokens: sin esto, el login responde 500.
+do $$
+declare c text;
+begin
+  foreach c in array array['confirmation_token', 'recovery_token', 'email_change', 'email_change_token_new',
+                          'email_change_token_current', 'phone_change', 'phone_change_token', 'reauthentication_token'] loop
+    if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = c) then
+      execute format('update auth.users set %I = coalesce(%I, '''') where id::text like ''10000000-0000-0000-0000-00000000000%%''', c, c);
+    end if;
+  end loop;
+end $$;
+
 -- Solo existen en el stack local completo (GoTrue crea su esquema): correo confirmado e identidades para poder iniciar sesión.
 do $$
 begin
@@ -43,7 +55,7 @@ begin
                       'email', now(), now(), now()
                from auth.users u
                where u.id::text like '10000000-0000-0000-0000-00000000000%'
-               on conflict (id) do nothing$q$;
+               on conflict do nothing$q$;
   end if;
 end
 $$;
