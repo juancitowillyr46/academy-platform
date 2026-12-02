@@ -15,3 +15,4 @@ MVP · M · Depende de: HU-00.03
 **Notas técnicas:** `IgnoreQueryFilters()` solo en el filtro de membresía.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
+Cambio: openspec/changes/hu-00-04-tenant-context-and-global-filter
