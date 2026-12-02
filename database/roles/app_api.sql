@@ -1,6 +1,9 @@
 -- Rol con el que se conecta la API (docs/security.md 4.2): nunca postgres.
 -- Idempotente. Se ejecuta DESPUÉS de las migraciones, con el usuario de migraciones (no app_api).
+-- Una sola transacción: el permiso de audit_logs nunca queda a medias (el grant general de abajo le daría UPDATE hasta el revoke).
 -- La contraseña no vive aquí: se asigna aparte (alter role app_api password '...') desde un secreto.
+
+begin;
 
 do $$
 begin
@@ -29,3 +32,10 @@ revoke update, delete, truncate on table public.audit_logs from app_api;
 grant execute on function public.resolve_tenant_access(uuid) to app_api;
 grant execute on function public.is_member(uuid) to app_api;
 grant execute on function public.has_role(uuid, text[]) to app_api;
+
+-- B1 (HU-00.10): anon y authenticated (API REST de Supabase) no tienen ningún privilegio sobre public; RLS no frena TRUNCATE.
+-- La migración RevokeClientRolePrivileges revoca también los privilegios por defecto; aquí se repite lo ya existente por si algo se creó después.
+revoke all on all tables in schema public from anon, authenticated;
+revoke all on all sequences in schema public from anon, authenticated;
+
+commit;

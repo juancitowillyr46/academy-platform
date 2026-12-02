@@ -118,3 +118,10 @@ En la regla `[Arq]` de aislamiento, `AuditSaveChangesInterceptor` SHALL quedar e
 #### Scenario: [Arq] Exención acotada
 - **WHEN** se valida el archivo del interceptor de auditoría
 - **THEN** una asignación de `TenantId` se permite y cualquier otra infracción se reporta
+
+### Requirement: Supabase client roles have no privileges on public
+`anon` y `authenticated` SHALL NOT tener ningún privilegio sobre ninguna tabla ni secuencia de `public`, incluidas las creadas después por el migrador, porque RLS no frena `TRUNCATE`; `app_api`, con o sin `set role authenticated`, SHALL NOT poder vaciar ni borrar tablas y conserva solo `select`, `insert` y `update`. El estado final tras recrear `public`, migrar y ejecutar `database/roles/app_api.sql` (una sola transacción) SHALL cumplirlo.
+
+#### Scenario: [Int] Sin privilegios para los roles de cliente de Supabase
+- **WHEN** se recorren las tablas y secuencias de `public` con los permisos reales de la imagen, y se prueba una tabla creada después
+- **THEN** `anon` y `authenticated` no tienen ningún privilegio, `app_api` con `set role authenticated` recibe 42501 en TRUNCATE, SELECT, INSERT, UPDATE y DELETE, y `app_api` directo conserva sus permisos legítimos
