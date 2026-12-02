@@ -18,9 +18,6 @@ HU-00.03 Autenticación con Supabase (barrera B2): aceptar solo tokens válidos 
 ### New Capabilities
 - `supabase-authentication`: validación de JWT de Supabase, `ICurrentUser` y el endpoint de desarrollo `/dev/me`.
 
-### Modified Capabilities
-- `solution-structure`: solo si el spec vigente describe prerrequisitos de herramientas; se confirma al aplicar (por ahora ninguna).
-
 ## Impact
 
 - Código: `Providers.Supabase`, `Shared.Contracts`, `Hosts/AcademyPlatform.Api/Configuration/Authentication*.cs` (+ una línea por bloque en `Program.cs`), pruebas `[Int]`, `[Arq]` y `[E2E]`.

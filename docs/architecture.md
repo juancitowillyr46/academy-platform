@@ -12,7 +12,7 @@
 | Móvil (MVP) | Expo SDK 57 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
 | Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
 
-Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`supabase start`: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
+Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
 
 ## 3.2 Módulos
 
@@ -51,7 +51,7 @@ academy-platform/
 ├── CLAUDE.md                        → reglas generales para Claude Code (corto)
 ├── README.md                        → qué es, cómo levantar todo en local
 ├── .editorconfig  .gitignore  .gitattributes  global.json   → global.json fija el SDK de .NET (10.0.202, rollForward latestFeature)
-├── package.json                     → workspaces JS/TS (web y packages; mobile después)
+├── package.json                     → herramientas de desarrollo (CLI de Supabase fijada, scripts `db:start`/`db:stop`) y workspaces JS/TS (web y packages; mobile después)
 ├── pnpm-workspace.yaml
 ├── docker-compose.yml               → API + Web para probar las imágenes en local
 │
@@ -118,7 +118,7 @@ academy-platform/
 │   │       ├── AcademyPlatform.UnitTests/
 │   │       ├── AcademyPlatform.Architecture.Tests/
 │   │       ├── AcademyPlatform.Integration.Tests/     → Testcontainers (supabase/postgres)
-│   │       └── AcademyPlatform.E2E.Tests/             → requiere `supabase start`
+│   │       └── AcademyPlatform.E2E.Tests/             → requiere `corepack pnpm db:start`
 │   │
 │   ├── web/                         → Angular 22 + PrimeNG 22 + Tailwind CSS v4 (features + shared) — después del piloto
 │   │   ├── CLAUDE.md                → reglas propias de la web (estructura, PrimeNG/Tailwind, errores)

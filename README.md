@@ -61,13 +61,23 @@ Epics are coded `EP-NN` and user stories `HU-NN.MM` (`NN` = epic), for example `
 
 > Available once stories HU-00.01 and HU-00.02 are done.
 
-Prerequisites: .NET 10 SDK, Docker Desktop, Supabase CLI, Node.js 22.20+ (24 LTS recommended), pnpm and the OpenSpec CLI (`npm install -g @fission-ai/openspec`). OpenSpec sends anonymous usage stats by default; we turn them off with `openspec config set telemetry.enabled false` (or `OPENSPEC_TELEMETRY=0`).
+Prerequisites: .NET 10 SDK, Docker Desktop, Node.js 22.20+ (24 LTS recommended) and the OpenSpec CLI (`npm install -g @fission-ai/openspec`). OpenSpec sends anonymous usage stats by default; we turn them off with `openspec config set telemetry.enabled false` (or `OPENSPEC_TELEMETRY=0`).
+
+Do **not** install the Supabase CLI or pnpm globally: the Supabase CLI is a dev dependency of the repo (exact version in the root `package.json`) and pnpm comes with Node through Corepack (`packageManager` in `package.json`). Install the tools once with `corepack pnpm install`.
 
 ```bash
-supabase start                                  # local Postgres, Auth, Storage, Studio
+corepack pnpm install                           # once: installs the pinned Supabase CLI
+corepack pnpm db:start                          # local Postgres, Auth, Storage, Studio, Mailpit (needs Docker Desktop running)
 dotnet build apps/api/AcademyPlatform.slnx
 dotnet test  apps/api/AcademyPlatform.slnx
+corepack pnpm db:stop                           # stops the containers; data is kept
 ```
+
+Local Supabase (ports 54321 API/Auth, 54322 Postgres, 54323 Studio, 54324 Mailpit):
+
+- **Turn on:** open Docker Desktop and wait until the engine is running, then `corepack pnpm db:start`. `corepack pnpm db:status` shows the URLs and keys (the *anon key* is what the `[E2E]` tests read from `SUPABASE_ANON_KEY`).
+- **Turn off:** `corepack pnpm db:stop`, or stop the `supabase_*_academy-platform` containers from Docker Desktop. If another local Supabase project is running, stop it first (the ports are the defaults).
+- Do not run `supabase db reset` on a database you want to keep.
 
 Secrets (connection strings, provider keys) go in .NET User Secrets locally and in environment variables on the server. **Never commit secrets**; CI runs gitleaks on every push.
 

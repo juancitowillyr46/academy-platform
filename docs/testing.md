@@ -7,7 +7,7 @@
 | `[Unit]` | Unitaria | Una pieza aislada (conversor, interceptor, regla) | Ninguna |
 | `[Arq]` | Arquitectura | Reglas de dependencias entre proyectos (NetArchTest) | Ninguna |
 | `[Int]` | Integración | La API en memoria (`WebApplicationFactory`) con su configuración real, contra PostgreSQL real | PostgreSQL de prueba (Testcontainers) |
-| `[E2E]` | Punta a punta | Lo que requiere los servicios de Supabase (Auth real, API REST con *anon key*) | Supabase local completo (`supabase start`) |
+| `[E2E]` | Punta a punta | Lo que requiere los servicios de Supabase (Auth real, API REST con *anon key*) | Supabase local completo (`corepack pnpm db:start`) |
 | `[V]` | Verificación ejecutable | Build, migraciones, escáner de secretos en CI | — |
 | `[M]` | Revisión manual | Archivos, documentación, configuración inicial; una vez, en el PR | — |
 
@@ -28,7 +28,7 @@ tests/
 ├── AcademyPlatform.UnitTests/            → sin Docker
 ├── AcademyPlatform.Architecture.Tests/   → sin Docker
 ├── AcademyPlatform.Integration.Tests/    → Testcontainers (supabase/postgres)
-└── AcademyPlatform.E2E.Tests/            → requiere `supabase start`
+└── AcademyPlatform.E2E.Tests/            → requiere `corepack pnpm db:start`; lee `SUPABASE_ANON_KEY` (la muestra `corepack pnpm db:status`) y opcionalmente `SUPABASE_URL`
 ```
 
 Nombres de test que se leen como criterios: `MiembroDeshabilitado_RecibeNotFound`, `Rls_BlocksCrossTenantRead_WhenQueryFilterIsBypassed`.
@@ -82,7 +82,7 @@ Organización: unitarias junto al archivo (`*.spec.ts`), HTTP simulado con `Http
 - `mobile.yml` (si cambia `apps/mobile/**` o `packages/**`): typecheck, lint (incluye límites de importación), tests unitarios, verificación del cliente generado.
 - `web.yml` (si cambia `apps/web/**` o `packages/**`; cuando exista la web): build, lint, tests unitarios.
 - `security.yml` (siempre): gitleaks.
-- `e2e.yml` al fusionar a `main` o a mano: instala la CLI de Supabase, `supabase start`, seed, E2E.
+- `e2e.yml` al fusionar a `main` o a mano: `corepack pnpm install` (CLI de Supabase fijada), `corepack pnpm db:start`, seed, E2E.
 - Caché de paquetes NuGet; `concurrency` para cancelar ejecuciones viejas; filtro de rutas para no correr tests si solo cambian `docs/**` o `*.md`.
 
 **Consideraciones por ser un repositorio público**
