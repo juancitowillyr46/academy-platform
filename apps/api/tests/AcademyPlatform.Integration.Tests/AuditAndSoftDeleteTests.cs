@@ -189,7 +189,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
 
         AuditEntry log = Assert.Single(await ItemLogsAsync(ana, Pumas));
         Assert.Contains("Con secreto", log.Changes, StringComparison.Ordinal);
-        Assert.DoesNotContain("secret", log.Changes, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("\"secret\"", log.Changes, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("s3cr3t-value", log.Changes, StringComparison.Ordinal);
     }
 
