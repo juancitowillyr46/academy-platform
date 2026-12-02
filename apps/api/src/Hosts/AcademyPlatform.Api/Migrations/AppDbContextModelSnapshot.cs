@@ -22,67 +22,6 @@ namespace AcademyPlatform.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.AuditLog", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid")
-                        .HasColumnName("id");
-
-                    b.Property<string>("Action")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("action");
-
-                    b.Property<string>("ActorType")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("actor_type");
-
-                    b.Property<string>("Changes")
-                        .HasColumnType("jsonb")
-                        .HasColumnName("changes");
-
-                    b.Property<DateTimeOffset>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone")
-                        .HasColumnName("created_at")
-                        .HasDefaultValueSql("now()");
-
-                    b.Property<string>("Entity")
-                        .IsRequired()
-                        .HasColumnType("text")
-                        .HasColumnName("entity");
-
-                    b.Property<Guid?>("EntityId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("entity_id");
-
-                    b.Property<string>("RequestId")
-                        .HasColumnType("text")
-                        .HasColumnName("request_id");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("tenant_id");
-
-                    b.Property<Guid?>("UserId")
-                        .HasColumnType("uuid")
-                        .HasColumnName("user_id");
-
-                    b.HasKey("Id")
-                        .HasName("pk_audit_logs");
-
-                    b.HasIndex("TenantId", "CreatedAt")
-                        .HasDatabaseName("ix_audit_logs_tenant_id_created_at");
-
-                    b.ToTable("audit_logs", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_audit_logs_action", "action in ('CREATE', 'UPDATE', 'DELETE', 'RESTORE', 'LOGIN', 'INVITE')");
-
-                            t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
-                        });
-                });
-
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.Profile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -563,14 +502,66 @@ namespace AcademyPlatform.Api.Migrations
                         });
                 });
 
-            modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.AuditLog", b =>
+            modelBuilder.Entity("AcademyPlatform.Shared.Infrastructure.Persistence.AuditLog", b =>
                 {
-                    b.HasOne("AcademyPlatform.Modules.Tenancy.Persistence.Tenant", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Action")
                         .IsRequired()
-                        .HasConstraintName("fk_audit_logs_tenant_tenant_id");
+                        .HasColumnType("text")
+                        .HasColumnName("action");
+
+                    b.Property<string>("ActorType")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("actor_type");
+
+                    b.Property<string>("Changes")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("changes");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Entity")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("entity");
+
+                    b.Property<Guid?>("EntityId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("entity_id");
+
+                    b.Property<string>("RequestId")
+                        .HasColumnType("text")
+                        .HasColumnName("request_id");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_audit_logs");
+
+                    b.HasIndex("TenantId", "CreatedAt")
+                        .HasDatabaseName("ix_audit_logs_tenant_id_created_at");
+
+                    b.ToTable("audit_logs", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_audit_logs_action", "action in ('CREATE', 'UPDATE', 'DELETE', 'RESTORE', 'LOGIN', 'INVITE')");
+
+                            t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
+                        });
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.Profile", b =>
@@ -620,6 +611,16 @@ namespace AcademyPlatform.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_tenant_members_tenants_tenant_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Shared.Infrastructure.Persistence.AuditLog", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Tenancy.Persistence.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_audit_logs_tenant_tenant_id");
                 });
 #pragma warning restore 612, 618
         }

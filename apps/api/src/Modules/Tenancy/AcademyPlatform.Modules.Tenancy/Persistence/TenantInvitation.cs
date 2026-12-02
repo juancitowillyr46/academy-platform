@@ -1,9 +1,10 @@
+using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-public sealed class TenantInvitation
+public sealed class TenantInvitation : IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }

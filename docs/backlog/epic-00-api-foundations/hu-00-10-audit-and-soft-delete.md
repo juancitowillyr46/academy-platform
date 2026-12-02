@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-00.05, HU-00.06
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-00-10-audit-and-soft-delete
+Spec: openspec/specs/audit-soft-delete
 
 **Descripción:** registrar automáticamente quién crea, modifica y borra cada registro, y aplicar el borrado lógico de forma uniforme, para tener trazabilidad sin código repetido en cada funcionalidad.
 

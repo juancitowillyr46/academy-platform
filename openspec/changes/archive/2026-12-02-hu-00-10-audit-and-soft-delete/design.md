@@ -8,6 +8,14 @@
 - **Índices únicos parciales**: convención `where deleted_at is null`; se cubre con la prueba usando una tabla de prueba.
 - Sin endpoints: `v1.json` no cambia.
 
+## Decisiones del Product Owner
+
+- `AuditLog` y sus enums pasan a `Shared.Infrastructure/Persistence` (FK a `tenants` declarada por Tenancy) y `AuditLog` es `ITenantEntity`: el interceptor de auditoría va antes que el de tenant, que le asigna el `TenantId`.
+- `created_by`/`updated_by` se manejan por nombre (propiedades reales o sombra) con el marcador `IAuditable`; `tenants` y `profiles` solo auditan columnas.
+- El worker no tiene sesión de usuario: la RLS exige membresía, así que la prueba de `SYSTEM` simula la membresía y la vía real del worker queda en el pendiente "Worker y RLS" (HU-04.05).
+- Regla [Arq] `AuditRules`: solo el interceptor crea `AuditLog`.
+- El historial no cubre `ExecuteUpdate`/`ExecuteDelete` (no pasan por `SaveChanges`); la base ya impide el borrado físico.
+
 ## Pruebas
 
 Una por escenario, todas `[Int]` con Testcontainers y una entidad de prueba `ISoftDeletable`/`IAuditable` en un contexto de prueba; la de `DELETE` físico se ejecuta contra una tabla financiera/legal real del núcleo.

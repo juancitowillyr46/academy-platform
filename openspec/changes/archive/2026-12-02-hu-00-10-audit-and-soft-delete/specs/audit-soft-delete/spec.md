@@ -38,3 +38,10 @@ Apagar solo el filtro `SoftDelete` SHALL mostrar los borrados de la academia de 
 #### Scenario: [Int] DELETE físico rechazado
 - **WHEN** `app_api` ejecuta un `DELETE` sobre una de esas tablas
 - **THEN** Postgres lo rechaza por falta de privilegio
+
+### Requirement: Only the audit interceptor writes audit_logs
+En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`.
+
+#### Scenario: [Arq] Nadie escribe audit_logs fuera del interceptor
+- **WHEN** se revisa el código de `src/`
+- **THEN** ningún archivo distinto del interceptor de auditoría crea `AuditLog` ni lo añade a un `DbSet`

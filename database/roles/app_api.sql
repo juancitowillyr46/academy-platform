@@ -16,6 +16,9 @@ grant usage on schema public to app_api;
 -- Sin DELETE: las tablas con borrado lógico, financieras y legales nunca se borran (docs/data-model.md 5.2).
 grant select, insert, update on all tables in schema public to app_api;
 alter default privileges in schema public grant select, insert, update on tables to app_api;
+-- Explícito (HU-00.10): ningún privilegio DELETE, ni heredado ni por defecto.
+revoke delete on all tables in schema public from app_api;
+alter default privileges in schema public revoke delete on tables from app_api;
 
 -- Las tablas con RLS solo devuelven filas si hay políticas (database/policies/) y la sesión trae usuario y academia
 -- (la API los fija por conexión). La base nunca se salta: app_api no es propietario.

@@ -45,7 +45,9 @@ public static class DatabaseConfiguration
                 sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
                     ?? throw new InvalidOperationException(
                         $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor)."))
-            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>(), sp.GetRequiredService<RlsSessionInterceptor>()));
+            .AddInterceptors(
+                sp.GetRequiredService<AuditSaveChangesInterceptor>(), // antes que el de tenant: este asigna el TenantId de las filas de audit_logs
+                sp.GetRequiredService<TenantSaveChangesInterceptor>(), sp.GetRequiredService<RlsSessionInterceptor>()));
         services.AddHostedService<ConnectionStringValidator>(); // falla al arrancar, no en la primera consulta
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db", tags: ["db"]);
         return services;

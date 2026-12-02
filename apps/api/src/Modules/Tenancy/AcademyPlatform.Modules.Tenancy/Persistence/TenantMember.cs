@@ -1,10 +1,11 @@
+using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
 /// <summary>Membresía usuario–academia (barrera B3).</summary>
-public sealed class TenantMember
+public sealed class TenantMember : IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
