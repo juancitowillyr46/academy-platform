@@ -37,10 +37,15 @@ El orquestador te indica: el archivo de la historia, la fase y si la migración 
 - Ejecutes `supabase start`, `supabase stop` ni `supabase db reset`, ni pruebas `[E2E]` (las corre el orquestador).
 - Uses la `service_role` o toques Supabase en la nube.
 
-## Informe (siempre este formato)
+## Tokens
 
-- Historia y fase · estado: TERMINADA / BLOQUEADA
-- Resumen (3 líneas)
-- Archivos tocados
-- Tests: cuántos y si están en verde
-- Dudas o decisiones que necesito del Product Owner
+Usa la skill `token-efficiency` en todo el trabajo: filtra las salidas (`dotnet test` → solo las líneas `Passed!`/`Failed!`; build → solo advertencias y errores), lee archivos por rangos o con `grep`, y no vuelques archivos completos ni logs en tu contexto.
+
+## Informe (máximo 12 líneas, siempre este formato)
+
+- Historia y fase · estado: TERMINADA / BLOQUEADA · commit
+- Resumen (máximo 3 líneas)
+- Tests: totales por proyecto y si están en verde
+- Dudas o decisiones que necesito del Product Owner (o "ninguna")
+
+No listes archivos tocados ni repitas el diseño: el orquestador los ve en el commit y en OpenSpec.
