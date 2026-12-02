@@ -2,6 +2,7 @@
 MVP · M · Depende de: HU-00.01
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
+Cambio: openspec/changes/hu-00-06-cross-cutting-conventions
 
 **Descripción:** aplicar las convenciones de forma automática, para que todas las funcionalidades respondan igual sin repetir código.
 
