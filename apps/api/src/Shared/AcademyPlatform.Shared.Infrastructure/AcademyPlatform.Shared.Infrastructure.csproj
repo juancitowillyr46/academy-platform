@@ -3,4 +3,7 @@
     <ProjectReference Include="../AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
     <ProjectReference Include="../AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Relational" />
+  </ItemGroup>
 </Project>

@@ -7,7 +7,7 @@
 | Sesiones y excepciones | Sesiones de entrenamiento por día y excepciones (lluvia, cambio de cancha puntual) a partir de las plantillas | Cuando se aborde asistencia |
 | Sucursales (`branches`) | Solo si un cliente necesita vista consolidada o comparte acudientes entre sedes (ADR 0021) | Cuando aparezca el caso |
 | Sesión entre subdominios | ¿Una sesión por academia o cookie compartida en `.tuapp.com`? | EP-08 |
-| Región de Supabase | ¿Estados Unidos (lista de la SIC) o São Paulo (verificar)? | HU-00.02 |
+| Región de Supabase | **Resuelto:** us-east-1 (Estados Unidos, lista de la SIC); el proyecto en la nube se crea con esa región | HU-00.02 |
 | Wireframes del móvil | Validar las 10 pantallas con la academia piloto (¿desde dónde registran pagos hoy?, ¿se entiende el pago parcial?) | Antes de EP-10 |
 | Cuentas de desarrollador | Apple (USD 99/año) y Google (USD 25 una vez) a nombre de quién | Antes de HU-10.06 |
 | Acceso del acudiente | Si los acudientes entran a la app: rol (¿`GUARDIAN`?), permisos y qué ven | Después del piloto |

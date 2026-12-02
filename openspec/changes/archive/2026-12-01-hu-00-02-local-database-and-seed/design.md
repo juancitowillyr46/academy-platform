@@ -10,7 +10,7 @@ HU-00.01 dejó la solución modular. Esta historia añade la base: esquema del n
 - Listas cerradas como `text` + `check` con códigos UPPER_SNAKE (`tenants.status`, `business_type`, `tenant_members.role`/`status`, `tenant_invitations.role`, `audit_logs.actor_type`/`action`, `tenant_legal_profiles.tax_id_type`/`tax_regime`/`invoicing_provider`). Los `check` van en la configuración de EF; el mapeo C# enum ↔ texto (`UpperSnakeEnumConverter<T>`) es de HU-00.06: aquí las columnas se mapean como `string` y la integración con el convertidor se hace cuando exista (ver dudas).
 - Índices únicos: `tenants.slug`, `(tenant_id, user_id)` en `tenant_members`, `tenant_invitations.token_hash`, `tenant_branding.custom_domain` (parcial `where custom_domain is not null`), y `(tenant_id, id)` en `tenants`-hijos que serán padres de FK compuestas (`tenant_members`).
 - `tenant_members.person_id` queda como columna `uuid` nula sin FK: `people` llega en EP-02 y la FK compuesta se agrega en su migración.
-- Sin RLS, políticas ni interceptores: son de HU-00.04/00.05. Las tablas quedan creadas, pero el cierre de RLS de la regla "toda tabla en `public` con RLS" se completa en HU-00.04 (ver dudas).
+- La migración ejecuta `alter table ... enable row level security` en las siete tablas, sin políticas (deny-all para `app_api`, que no es propietario). Las políticas y los interceptores son de HU-00.04/00.05.
 - Entidades y `IEntityTypeConfiguration` en el módulo Tenancy (`Modules/Tenancy/Persistence/`); `AppDbContext` en `Shared.Infrastructure` no referencia módulos: cada módulo aporta su ensamblado de configuración mediante una extensión de registro (`AddTenancy` llama a un método que agrega el ensamblado a las opciones del contexto). Sin repositorios (6.1).
 - La migración vive en el host (`AcademyPlatform.Api/Migrations`) porque es el único proyecto que ve todos los módulos. Se ejecuta con el usuario de migraciones (`postgres`/propietario local, distinto de `app_api`) mediante `dotnet ef database update --connection ...` o el paso de migración del fixture; la API nunca migra al arrancar.
 
@@ -39,10 +39,19 @@ HU-00.01 dejó la solución modular. Esta historia añade la base: esquema del n
 - Paquetes nuevos (versión central en `Directory.Packages.props`): Npgsql EF provider, EF Core Design/Tools, Testcontainers.PostgreSql, Microsoft.AspNetCore.Mvc.Testing.
 
 ### Región de Supabase (decisión de la pregunta abierta)
-Se propone **Estados Unidos (us-east)**: está en la lista de países adecuados de la SIC para transferencia internacional (Ley 1581), mientras que São Paulo requiere verificar. Pendiente de confirmación del Product Owner (ver dudas); la VPS usará la misma región.
+**us-east-1** (Estados Unidos, lista de la SIC), aprobada por el Product Owner. El proyecto en la nube todavía no existe: se crea con esa región. La VPS usará la misma.
 
 ## Risks / Trade-offs
 
-- Sin RLS en las tablas hasta HU-00.04: la API solo se conecta en local y sin endpoints de datos, riesgo aceptado hasta esa historia.
+- Con RLS activada y sin políticas, `app_api` no ve filas hasta HU-00.04; es lo esperado.
 - Los `check` se escriben a mano en la configuración: si HU-00.06 define otra convención de convertidor, se ajusta sin cambiar el esquema.
 - El puerto 54322 por defecto choca con otro proyecto Supabase local encendido: se documenta `supabase stop` en el otro proyecto (nota de la historia).
+
+## Notas de implementación
+
+- `audit_logs` solo lleva `created_at` (sin `created_by`/`updated_by`): su `user_id` ya identifica al actor y la tabla es inmutable.
+- Las FK hacia `auth.users` y el `enable row level security` van como `migrationBuilder.Sql` en la migración (fuera del modelo de EF).
+- La cadena se lee de forma diferida (al crear el contexto) para que las pruebas puedan sustituirla; por eso `AddDatabase()` no recibe `IConfiguration`. `Program.cs` suma dos líneas (`AddDatabase`, `MapDatabaseHealth`) y `public partial class Program;` para `WebApplicationFactory`.
+- La imagen `supabase/postgres` solo trae el esquema `auth` mínimo (sin `email_confirmed_at` ni `identities`); el seed usa columnas comunes y completa lo demás solo si existe (stack local completo).
+- Testcontainers: superusuario `supabase_admin`, migraciones con `postgres`, y comando `-D /etc/postgresql` para que el servidor escuche en todas las interfaces.
+- Seed: seis usuarios (Ana, Elena, Diego, Felipe, Gloria, Hugo) y tres academias (Los Pumas, Tigres FC, Los Halcones suspendida).

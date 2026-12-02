@@ -13,7 +13,8 @@ Hay que tener Supabase local funcionando, la API conectada con un rol propio (`a
 - Endpoint `GET /health/db`.
 - Fixture de Testcontainers (imagen `supabase/postgres`) que aplica migraciones, SQL de `database/` y el rol `app_api`.
 - gitleaks en CI (`api.yml`).
-- Se decide la pregunta abierta "Región de Supabase" (ver `design.md`).
+- La migración activa RLS en las siete tablas, sin políticas (llegan con HU-00.04).
+- Se resuelve la pregunta abierta "Región de Supabase": us-east-1.
 
 ## Capabilities
 
@@ -28,6 +29,6 @@ Hay que tener Supabase local funcionando, la API conectada con un rol propio (`a
 ## Impact
 
 - Módulos: Tenancy (entidades y configuración del núcleo), Shared.Infrastructure (`AppDbContext`, registro de la base), host `AcademyPlatform.Api` (extensión de configuración y una línea en `Program.cs`).
-- Tablas: las 7 del núcleo (sin RLS ni políticas: llegan con HU-00.04).
-- Docs: la historia declara "Impacto en arquitectura / documentación: —". Si se decide la región de Supabase, se actualiza `docs/open-questions.md` (fila resuelta).
-- Fuera de alcance: RLS y políticas, interceptores de `SaveChanges`, autenticación, convertidor de enums, Problem Details y JSON (HU-00.06).
+- Tablas: las 7 del núcleo (con RLS activada y sin políticas; las políticas llegan con HU-00.04).
+- Docs: la historia declara "Impacto en arquitectura / documentación: —". Se marca resuelta la fila "Región de Supabase" de `docs/open-questions.md`.
+- Fuera de alcance: políticas de RLS, interceptores de `SaveChanges`, autenticación, convertidor de enums, Problem Details y JSON (HU-00.06).

@@ -16,4 +16,4 @@ MVP · M · Depende de: HU-00.01
 **Notas técnicas:** `supabase start` (Postgres 54322, Auth 54321, Studio 54323, Mailpit 54324). Se usan los puertos por defecto: si otro proyecto de Supabase local está encendido, se detiene antes con `supabase stop` en su carpeta (sus datos se conservan); migraciones con un usuario distinto al de ejecución; pooler en *session mode* con `Maximum Pool Size` limitado. El seed usa solo datos ficticios.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
-Cambio: openspec/changes/hu-00-02-local-database-and-seed
+Spec: openspec/specs/core-database, openspec/specs/database-health, openspec/specs/dev-seed
