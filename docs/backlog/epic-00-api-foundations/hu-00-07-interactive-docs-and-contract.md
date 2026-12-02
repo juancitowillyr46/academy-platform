@@ -15,3 +15,4 @@ MVP · M · Depende de: HU-00.06
 **Notas técnicas:** el OpenAPI se genera desde el código (Minimal APIs); no se escribe a mano.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** [6.2](../../conventions.md#62-api-rest) (contrato versionado).
+Cambio: openspec/changes/hu-00-07-interactive-docs-and-contract
