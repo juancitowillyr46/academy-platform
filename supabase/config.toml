@@ -17,3 +17,17 @@ port = 54324
 
 [auth]
 site_url = "http://127.0.0.1:3000"
+
+# Servicios que hoy no usamos: se apagan para levantar 7 contenedores en vez de 12 (docs/architecture.md 3.7).
+# La historia que necesite uno lo activa aquí, en su PR.
+[realtime]
+enabled = false
+
+[storage]
+enabled = false
+
+[edge_runtime]
+enabled = false
+
+[analytics]
+enabled = false

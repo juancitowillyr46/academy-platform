@@ -312,6 +312,8 @@ Todo lo que no es código .NET corre en **contenedores de Docker**. En Windows n
 | `corepack pnpm db:token <correo> [contraseña]` | Imprime solo el `access_token` (JWT) de un usuario del seed (contraseña por defecto `Test1234!`) para pegarlo como Bearer en Scalar. La anon key se lee de la CLI fijada (`supabase status -o env`). Falla con mensaje claro y código distinto de 0 si Supabase local no está encendido o el login falla. |
 | `corepack pnpm db:stop` | Apaga y **borra los contenedores**; los datos quedan en el volumen. |
 
+**Servicios encendidos (7):** `db` (Postgres), `auth`, `kong` (entrada por el puerto 54321), `rest`, `inbucket` (Mailpit), `studio` y `pg_meta`. Realtime, Storage, Edge Functions y Analytics están apagados en `supabase/config.toml` porque hoy no se usan; la historia que necesite uno lo activa ahí, en su PR. La primera vez, `db:start` descarga las imágenes de la versión fijada de la CLI (puede tardar minutos); después arranca en segundos.
+
 En el día a día también sirven los botones de Docker Desktop (▶ y ■), que equivalen a `docker start` y `docker stop`: dejan los contenedores creados. Tras cambiar `supabase/config.toml` hay que usar `db:stop` y `db:start` para que los contenedores se recreen con la configuración nueva.
 
 ### Probar la API desde Scalar
