@@ -110,7 +110,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
     {
         var before = new SortedDictionary<string, object?>(StringComparer.Ordinal);
         var after = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-        foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
+        foreach (PropertyEntry property in entry.Properties.Where(IsAudited))
         {
             string column = property.Metadata.GetColumnName();
             switch (entry.State)
@@ -137,7 +137,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
             // Borrado lógico: el "antes" es la fila como estaba; el "después" no existe.
             before.Clear();
             after.Clear();
-            foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
+            foreach (PropertyEntry property in entry.Properties.Where(IsAudited))
             {
                 before[property.Metadata.GetColumnName()] = Provider(property.Metadata, property.OriginalValue);
             }
@@ -150,6 +150,11 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 
         return JsonSerializer.Serialize(new { before = before.Count == 0 ? null : before, after = after.Count == 0 ? null : after });
     }
+
+    /// <summary>Se audita toda columna salvo las de auditoría y las marcadas con <see cref="AuditIgnoreAttribute"/>.</summary>
+    private static bool IsAudited(PropertyEntry property) =>
+        !AuditColumns.Contains(property.Metadata.Name)
+        && property.Metadata.PropertyInfo?.IsDefined(typeof(AuditIgnoreAttribute), inherit: true) != true;
 
     private static object? Provider(IProperty property, object? value) =>
         value is null ? null : property.GetValueConverter()?.ConvertToProvider(value) ?? value;

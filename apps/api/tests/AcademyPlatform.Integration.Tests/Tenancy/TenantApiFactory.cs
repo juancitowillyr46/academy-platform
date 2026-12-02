@@ -81,7 +81,7 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
                         is { } item ? Results.Ok(item) : NotFound().ToProblem());
                 tenant.MapPost("/test-items", async (CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
                 {
-                    var item = new TestItem { Name = request.Name };
+                    var item = new TestItem { Name = request.Name, Secret = "s3cr3t-value" };
                     db.Add(item);
                     await db.SaveChangesAsync(ct);
                     return Results.Created($"test-items/{item.Id}", new ItemResponse(item.Id, item.TenantId, item.Name, item.DeletedAt, item.DeletedBy));

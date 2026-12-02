@@ -51,3 +51,24 @@ En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`.
 #### Scenario: [Arq] Nadie escribe audit_logs fuera del interceptor
 - **WHEN** se revisa el código de `src/`
 - **THEN** ningún archivo distinto del interceptor de auditoría crea `AuditLog` ni lo añade a un `DbSet`
+
+### Requirement: Sensitive columns are left out of the audit
+Una columna marcada como sensible (hashes, referencias a credenciales) SHALL NOT aparecer en el antes/después de `audit_logs`.
+
+#### Scenario: [Int] Columna sensible fuera del historial
+- **WHEN** se crea o modifica un registro con una columna sensible
+- **THEN** `audit_logs` guarda los demás campos y no el valor ni el nombre de la columna sensible
+
+### Requirement: A academy cannot modify or delete another academy's rows by id
+Un miembro de la academia A SHALL NOT poder modificar ni borrar por id un registro de B, ni por la ruta de A ni por la de B.
+
+#### Scenario: [Int] PUT y DELETE de un registro de B
+- **WHEN** un miembro de A hace PUT o DELETE sobre un registro de B por la ruta de A y por la de B
+- **THEN** recibe 404 y la fila de B queda intacta, sin `deleted_at`
+
+### Requirement: No bulk operations or raw SQL outside the audit path
+En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, salvo en los archivos justificados por ruta relativa completa (hoy solo `TenantRouteFilter`), porque se saltan el interceptor de auditoría.
+
+#### Scenario: [Arq] Sin operaciones masivas ni SQL directo
+- **WHEN** se revisa el código de `src/`
+- **THEN** ningún archivo fuera de la lista de excepciones los usa

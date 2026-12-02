@@ -13,9 +13,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
     /// <summary>Nombre del filtro global de academia (B4). Nunca se desactiva.</summary>
     public const string TenantFilter = "Tenant";
 
-    /// <summary>Academia de la petición; sin academia el filtro no devuelve filas.</summary>
     /// <summary>Nombre del filtro global de borrado lógico (<see cref="ISoftDeletable"/>). Es el único que se puede desactivar.</summary>
     public const string SoftDeleteFilter = "SoftDelete";
+
+    /// <summary>Academia de la petición; sin academia el filtro no devuelve filas.</summary>
 
     internal Guid? CurrentTenantId => tenantContext.TenantId;
 

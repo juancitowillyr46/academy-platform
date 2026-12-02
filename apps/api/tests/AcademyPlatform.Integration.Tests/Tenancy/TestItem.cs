@@ -13,6 +13,9 @@ public sealed class TestItem : ITenantEntity, IAuditable, ISoftDeletable
 
     public string Name { get; set; } = "";
 
+    [AuditIgnore]
+    public string? Secret { get; set; }
+
     public DateTimeOffset CreatedAt { get; set; }
 
     public Guid? CreatedBy { get; set; }

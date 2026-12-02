@@ -20,7 +20,8 @@ namespace AcademyPlatform.Api.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-
+            // Sin reversa: volver a conceder DELETE a app_api reabriría el borrado físico (ADR 0023) y la migración no sabe qué tablas lo tenían antes.
+            // Una tabla de relación pura recibe su "grant delete" en la migración de su propia historia.
         }
     }
 }

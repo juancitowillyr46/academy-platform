@@ -21,6 +21,7 @@ public sealed class TenantLegalProfile : IAuditable
     public string? DpaAcceptedVersion { get; set; }
     public DateTimeOffset? DpaAcceptedAt { get; set; }
     public InvoicingProvider? InvoicingProvider { get; set; }
+    [AuditIgnore]
     public string? InvoicingCredentialsRef { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }

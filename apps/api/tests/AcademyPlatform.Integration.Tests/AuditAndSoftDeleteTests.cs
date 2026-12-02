@@ -36,7 +36,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
     public Task InitializeAsync() => _db.ExecuteAsync("""
         drop table if exists public.test_items;
         create table public.test_items (
-          id uuid primary key, tenant_id uuid not null references public.tenants (id), name text not null,
+          id uuid primary key, tenant_id uuid not null references public.tenants (id), name text not null, secret text,
           created_at timestamptz not null default now(), created_by uuid, updated_at timestamptz not null default now(), updated_by uuid,
           deleted_at timestamptz, deleted_by uuid);
         create unique index ux_test_items_name on public.test_items (tenant_id, name) where deleted_at is null;
@@ -177,6 +177,40 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
             $"insert into public.audit_logs (id, tenant_id, actor_type, action, entity) values ('{Guid.CreateVersion7()}', '{Tigres}', 'USER', 'CREATE', 'x')", connection);
         PostgresException error = await Assert.ThrowsAsync<PostgresException>(() => insert.ExecuteNonQueryAsync());
         Assert.Equal("42501", error.SqlState);
+    }
+
+    // [Int] Una columna con [AuditIgnore] no aparece en el antes/después de audit_logs.
+    [Fact]
+    public async Task Columns_marked_AuditIgnore_are_left_out_of_audit_logs()
+    {
+        using HttpClient ana = ClientFor(Ana);
+        ItemResponse item = await CreateAsync(ana, Pumas, "Con secreto");
+        Assert.Equal("s3cr3t-value", await _db.ScalarAsync<string>($"select secret from public.test_items where id = '{item.Id}'"));
+
+        AuditEntry log = Assert.Single(await ItemLogsAsync(ana, Pumas));
+        Assert.Contains("Con secreto", log.Changes, StringComparison.Ordinal);
+        Assert.DoesNotContain("secret", log.Changes, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("s3cr3t-value", log.Changes, StringComparison.Ordinal);
+    }
+
+    // [Int] A no puede modificar ni borrar por id un registro de B, ni por la ruta de A ni por la de B.
+    [Fact]
+    public async Task Member_of_A_cannot_update_or_delete_a_row_of_B_by_id()
+    {
+        using HttpClient ana = ClientFor(Ana);
+        using HttpClient gloria = ClientFor(Gloria);
+        ItemResponse theirs = await CreateAsync(gloria, Tigres, "Intocable");
+
+        foreach (Guid route in new[] { Pumas, Tigres })
+        {
+            using HttpResponseMessage put = await ana.PutAsJsonAsync(Url(route, $"test-items/{theirs.Id}"), new CreateWidgetRequest("hackeado"));
+            Assert.Equal(HttpStatusCode.NotFound, put.StatusCode);
+            using HttpResponseMessage delete = await ana.DeleteAsync(Url(route, $"test-items/{theirs.Id}"));
+            Assert.Equal(HttpStatusCode.NotFound, delete.StatusCode);
+        }
+
+        Assert.Equal("Intocable", await _db.ScalarAsync<string>($"select name from public.test_items where id = '{theirs.Id}'"));
+        Assert.Null(await _db.ScalarAsync<DateTime?>($"select deleted_at from public.test_items where id = '{theirs.Id}'"));
     }
 
     // [Int] Criterio 3: Remove() es borrado lógico; la fila queda y desaparece de listas y de la búsqueda por id.

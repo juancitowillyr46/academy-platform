@@ -10,6 +10,7 @@ public sealed class TenantInvitation : IAuditable
     public Guid TenantId { get; set; }
     public string Email { get; set; } = "";
     public InvitationRole Role { get; set; }
+    [AuditIgnore]
     public string TokenHash { get; set; } = "";
     public Guid? InvitedBy { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
