@@ -39,10 +39,21 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) el primer `db:start` con la CLI 3.5.0 descargó imágenes nuevas (≈15 min) y reveló que las pruebas usaban otra versión de Postgres: se alinearon; (2) la E2E con login real encontró dos fallos del seed de HU-00.02 (identidades no idempotentes y columnas de tokens en NULL que tumbaban Auth): sin E2E no se habrían visto; (3) la convención Conventional Commits en inglés se adoptó a mitad de iteración: algunos commits de rama mezclan español, pero el título del PR (squash) la cumple; (4) la CLI sugiere su "local stack" experimental (un proyecto por worktree, sin puertos fijos): queda como decisión del Product Owner; (5) el contenedor `vector` (solo logs) se reinicia en bucle, sin efecto.
 
+## Iteración 4 · 2026-12-01 → 2026-12-02
+
+**Objetivo:** cada petición trabaja solo con la academia validada (barreras B3 y B4). Primera iteración con el revisor de aislamiento obligatorio.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-00.04](epic-00-api-foundations/hu-00-04-tenant-context-and-global-filter.md) Contexto del tenant y filtro global | M | 2–3 | 5 (propuesta · implementación · 3 correcciones del revisor) + 3 pasadas del revisor | Sí (solo la función) | Hecha |
+
+**Revisión:** filtro de membresía en `/api/v1/tenants/{tenantId}` (404 indistinguibles, 403 `TENANT_SUSPENDED` solo para miembros) con la función `resolve_tenant_access` (`security definer`, `search_path = ''`); filtro global `Tenant` que falla cerrado; interceptor que asigna `TenantId` y rechaza cambios; `TenantId` como token de concurrencia en `UPDATE`/`DELETE`; regla `[Arq]` que prohíbe en `src/` asignar `TenantId`, moverlo con `ExecuteUpdate` o desactivar el filtro `Tenant`. 81 tests en verde.
+
+**Retrospectiva:** (1) el revisor de aislamiento aportó lo que ni las pruebas ni la verificación vieron: en la segunda pasada encontró que la primera corrección del interceptor se saltaba armando la entidad con el `TenantId` propio y el id ajeno; (2) cada corrección pasa otra vez por el revisor: tres pasadas hasta APROBADO; (3) las notas para historias futuras (HU-00.05, HU-00.08) se escriben en la propia historia, que es la fuente; (4) para ahorrar tokens, los subagentes usan `token-efficiency` y entregan informes cortos.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 4 | HU-00.04 (desde aquí, revisión de aislamiento obligatoria) |
 | 5 | HU-00.05 |
 | 6 | HU-00.10 · al cerrar EP-00 se reevalúa OpenSpec (ADR 0026) |

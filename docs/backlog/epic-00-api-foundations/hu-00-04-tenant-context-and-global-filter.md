@@ -15,3 +15,4 @@ MVP · M · Depende de: HU-00.03
 **Notas técnicas:** `IgnoreQueryFilters()` solo en el filtro de membresía.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
+Spec: openspec/specs/tenant-isolation

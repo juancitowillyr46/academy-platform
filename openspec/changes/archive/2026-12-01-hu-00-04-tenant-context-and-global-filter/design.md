@@ -1,0 +1,19 @@
+Historia: docs/backlog/epic-00-api-foundations/hu-00-04-tenant-context-and-global-filter.md
+
+## Contexto
+
+`app_api` no ve filas de `tenants` ni `tenant_members` (RLS activada, sin políticas hasta HU-00.05), pero B3 necesita leerlas. `AppDbContext` aún no tiene filtros ni interceptores.
+
+## Decisiones
+
+1. **Membresía vía función `security definer`** (migración necesaria: es SQL en `database/functions/resolve_tenant_access.sql`, aplicado por migración). `resolve_tenant_access(p_tenant_id uuid, p_user_id uuid)` devuelve a lo sumo una fila `(tenant_status, member_id, member_role, member_status)`; `stable`, `security definer`, `set search_path = public`, `revoke ... from public`, `grant execute ... to app_api`. Solo expone la membresía del usuario pedido, nunca listas. Alternativa descartada: adelantar políticas mínimas (duplica HU-00.05 y las dejaría a medias). HU-00.05 podrá reemplazar el parámetro `p_user_id` por `auth.uid()`. Sin tablas nuevas.
+2. **Filtro de endpoint (B3)** en `Shared.Infrastructure/Tenancy/`: `MapTenantGroup()` crea el grupo `/api/v1/tenants/{tenantId:guid}` con `RequireAuthorization()` y el filtro. El filtro lee `tenantId` de la ruta y `ICurrentUser.UserId`, llama a la función por la conexión del `AppDbContext` (SQL directo, sin entidades) y fija `TenantContext` (scoped, implementa `ITenantContext { TenantId, MemberId, Role }`). Orden: sin fila / `DISABLED` → 404; `SUSPENDED` (miembro ACTIVE) → 403 `TENANT_SUSPENDED`; si no, continúa. Un `tenantId` no-guid → 404. Los errores salen por `Result`/`ToProblem` (HU-00.06). No hay abstracción nueva más allá de `ITenantContext` e `ITenantEntity` (necesarias para B4 según security.md 4.1).
+3. **Filtro global (B4):** `ITenantEntity { Guid TenantId }` en `Shared.Contracts`. `AppDbContext` recibe `ITenantContext` y, para todo tipo que implemente `ITenantEntity`, aplica `HasQueryFilter("Tenant", e => e.TenantId == CurrentTenantId)`; `CurrentTenantId` es `Guid?` y sin tenant no coincide con nada (falla cerrado). El filtro `Tenant` nunca se desactiva; `IgnoreQueryFilters(["SoftDelete"])` es lo único permitido. `tenants`/`tenant_members` no son `ITenantEntity` (se leen por la función).
+4. **Interceptor (B4):** `TenantSaveChangesInterceptor` (`SaveChangesInterceptor`, sync y async): `Added` → asigna `TenantId`; sin tenant → `InvalidOperationException`. `Modified` con `TenantId` modificado → `InvalidOperationException`. Se sobrescribe cualquier `TenantId` que traiga la entidad creada. La auditoría llega en HU-00.05/00.08, fuera de alcance.
+5. **Contrato:** no se añaden endpoints públicos; `v1.json` no cambia. Código de error 404 `RESOURCE_NOT_FOUND` y 403 `TENANT_SUSPENDED` ya existen en el catálogo (6.2).
+6. **Pruebas:** `[Int]` con Testcontainers y la API real conectada como `app_api` (valida el `grant` de la función y que el filtro funciona sin RLS permisiva). Entidad de prueba `TestWidget` (`ITenantEntity`) y tabla `test_widgets` creada por DDL en el fixture de pruebas (RLS activada con política permisiva solo para esa tabla; B5 es de HU-00.05), endpoints `GET/GET{id}/POST /api/v1/tenants/{tenantId}/test-widgets` registrados solo por la fábrica de pruebas con `MapTenantGroup()`. Nada de esto existe en producción ni en migraciones. `[Unit]` del interceptor con proveedor InMemory solo en el proyecto de pruebas unitarias.
+7. **Isolation review:** cada punto del revisor (sin `tenantId` en DTO, 404 no 403, sin `IgnoreQueryFilters` de `Tenant`, `TenantId` solo por interceptor, sin `service_role`/`bypassrls`, función sin RLS bypass más allá de su lectura acotada) queda cubierto por estas decisiones y pruebas.
+
+## Riesgos
+
+- La función `security definer` acepta `p_user_id`; solo la invoca el código de la API con el `sub` validado, y `app_api` es el único rol con `execute`. Se revisa en HU-00.05.

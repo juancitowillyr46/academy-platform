@@ -1,0 +1,31 @@
+## ADDED Requirements
+
+### Requirement: Tenant route resolves membership (B3)
+Todo endpoint bajo `/api/v1/tenants/{tenantId}/...` SHALL ejecutarse solo si el usuario autenticado es miembro `ACTIVE` de un tenant `ACTIVE`; el `tenantId` SHALL salir únicamente de la ruta y publicarse en `ITenantContext`. Un no miembro, un miembro `DISABLED` y un tenant inexistente SHALL ser indistinguibles: 404 `RESOURCE_NOT_FOUND`. Un miembro `ACTIVE` de un tenant `SUSPENDED` SHALL recibir 403 `TENANT_SUSPENDED`.
+
+#### Scenario: [Int] Membresía y estado del tenant en la ruta
+- **WHEN** un usuario llama a un endpoint de academia con el `tenantId` de la ruta
+- **THEN** miembro ACTIVE de tenant ACTIVE continúa; no miembro, miembro DISABLED o tenant inexistente responden 404 `RESOURCE_NOT_FOUND` con el mismo cuerpo; tenant SUSPENDED responde 403 `TENANT_SUSPENDED`
+
+### Requirement: Global tenant filter hides other academies' rows (B4)
+Toda entidad `ITenantEntity` SHALL tener un filtro global de EF Core con nombre `Tenant` que limita las consultas al tenant de `ITenantContext`; sin tenant en el contexto el filtro SHALL devolver cero filas. Pedir por id un registro de otra academia SHALL responder 404.
+
+#### Scenario: [Int] Aislamiento entre dos academias (A no lee ni escribe B)
+- **WHEN** un miembro de la academia A lista o pide por id un registro de la academia B
+- **THEN** solo recibe filas de A y 404 `RESOURCE_NOT_FOUND` para el registro de B
+
+### Requirement: TenantId comes only from the route
+Los requests SHALL NOT tener `tenantId`; si el cuerpo trae uno, SHALL ignorarse y el registro SHALL quedar en la academia de la ruta.
+
+#### Scenario: [Int] Request manipulado con tenantId de otra academia
+- **WHEN** un miembro de A crea un registro con un campo `tenantId` de B en el cuerpo
+- **THEN** el campo se ignora y el registro queda en la academia de la ruta (A)
+
+### Requirement: SaveChanges interceptor assigns and protects TenantId
+El interceptor de `SaveChanges` SHALL asignar `TenantId` desde `ITenantContext` al crear una `ITenantEntity` (sin tenant en el contexto, lanza error) y SHALL lanzar error si `TenantId` cambia al modificar. El código de las features SHALL NOT asignar `TenantId`.
+
+#### Scenario: [Unit] Asignación y protección de TenantId
+- **WHEN** se crea una entidad de academia y se llama a `SaveChanges`
+- **THEN** su `TenantId` es el de `ITenantContext`
+- **WHEN** se modifica una entidad existente cambiando su `TenantId`
+- **THEN** `SaveChanges` lanza error

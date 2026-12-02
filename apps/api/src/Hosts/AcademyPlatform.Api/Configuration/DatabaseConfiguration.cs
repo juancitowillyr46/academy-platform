@@ -1,4 +1,5 @@
 using AcademyPlatform.Shared.Infrastructure.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
 using Microsoft.EntityFrameworkCore;
 
@@ -23,10 +24,13 @@ public static class DatabaseConfiguration
         ArgumentNullException.ThrowIfNull(services);
 
         // Lazy: la cadena se lee al crear el contexto, así las pruebas pueden sustituirla.
-        services.AddDbContext<AppDbContext>((sp, options) => options.UseAppDatabase(
-            sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
-                ?? throw new InvalidOperationException(
-                    $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor).")));
+        services.AddTenantContext();
+        services.AddDbContext<AppDbContext>((sp, options) => options
+            .UseAppDatabase(
+                sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
+                    ?? throw new InvalidOperationException(
+                        $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor)."))
+            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>()));
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db", tags: ["db"]);
         return services;
     }

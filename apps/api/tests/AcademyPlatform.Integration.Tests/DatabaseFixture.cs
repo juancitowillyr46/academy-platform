@@ -1,6 +1,7 @@
 using AcademyPlatform.Api.Configuration;
 using AcademyPlatform.Modules.Tenancy;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
 using Npgsql;
@@ -62,7 +63,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         modelOptions.Assemblies.Add(typeof(TenancyModule).Assembly);
         var builder = new DbContextOptionsBuilder<AppDbContext>();
         builder.UseAppDatabase(AdminConnectionString);
-        await using (var db = new AppDbContext(builder.Options, Options.Create(modelOptions)))
+        await using (var db = new AppDbContext(builder.Options, Options.Create(modelOptions), new TenantContext()))
         {
             await db.Database.MigrateAsync();
         }

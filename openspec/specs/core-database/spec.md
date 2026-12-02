@@ -7,7 +7,7 @@ Esquema del núcleo del modelo (tablas, convenciones y RLS activada) y rol `app_
 ## Requirements
 
 ### Requirement: Core tables follow table conventions
-La migración inicial SHALL crear las tablas del núcleo (`profiles`, `tenants`, `tenant_members`, `tenant_invitations`, `audit_logs`, `tenant_branding`, `tenant_legal_profiles`) en `snake_case`, con `id uuid`, `created_at`, `updated_at` (salvo `audit_logs`, sin `updated_at`), listas cerradas como `text` + `check` en MAYÚSCULAS e índices únicos de 5.4, con RLS activada y sin políticas (las políticas llegan con HU-00.04).
+La migración inicial SHALL crear las tablas del núcleo (`profiles`, `tenants`, `tenant_members`, `tenant_invitations`, `audit_logs`, `tenant_branding`, `tenant_legal_profiles`) en `snake_case`, con `id uuid`, `created_at`, `updated_at` (salvo `audit_logs`, sin `updated_at`), listas cerradas como `text` + `check` en MAYÚSCULAS e índices únicos de 5.4, con RLS activada y sin políticas (las políticas llegan con HU-00.05).
 
 #### Scenario: [V] La migración inicial se aplica en el contenedor de pruebas
 - **WHEN** se aplica la migración inicial sobre el contenedor `supabase/postgres` en CI
