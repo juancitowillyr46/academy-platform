@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.27 · Última actualización: 2026-12-02
+> Estado: borrador v0.28 · Última actualización: 2026-12-02
 
 ## Índice
 
@@ -102,3 +102,4 @@ Reglas:
 - v0.25: Conventional Commits en inglés para commits y títulos de PR (6.1 "Commits y PR").
 - v0.26: HU-00.10 cerrada (historial, borrado lógico, B4 en las tablas de Tenancy, permisos de `anon` y `authenticated` retirados); notas en HU-00.08, HU-00.09, HU-01.02 y HU-01.04.
 - v0.27: sin subagentes y con evaluación técnica antes de programar (ADR 0028, reemplaza a 0027).
+- v0.28: se mantiene OpenSpec, con una aprobación normal y dos en temas delicados (ADR 0029, cambia en parte a 0028).

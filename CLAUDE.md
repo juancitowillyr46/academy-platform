@@ -14,7 +14,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Workflow for every user story
 
 1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4 (`docs/data-model.md`). If not, stop and say what is missing.
-2. **Evaluate, then propose (OpenSpec):** first the technical evaluation (see Iterations), approved by the Product Owner. Then `/openspec-propose` with the story file as input. The change is named like the story file (`openspec/changes/hu-NN-MM-<slug>/`): proposal, spec delta (one requirement and one scenario per criterion, with its marker `[Unit]`, `[Arq]`, `[Int]`, `[E2E]`), design (contract, files, migration) and tasks (tests first). Add the line `Cambio: openspec/changes/hu-NN-MM-<slug>` to the story file. Run `openspec validate --strict`. **Wait for approval of the change.**
+2. **Evaluate, then propose (OpenSpec):** first the technical evaluation (see Iterations). Then `/openspec-propose` with the story file as input. The change is named like the story file (`openspec/changes/hu-NN-MM-<slug>/`): proposal, spec delta (one requirement and one scenario per criterion, with its marker `[Unit]`, `[Arq]`, `[Int]`, `[E2E]`), design (contract, files, migration) and tasks (tests first). Add the line `Cambio: openspec/changes/hu-NN-MM-<slug>` to the story file. Run `openspec validate --strict`. Hand over the evaluation and the change together and **wait for approval before writing any test or code** (ADR 0029).
 3. **Apply:** `/openspec-apply-change`. Tests first, then the code until they pass. Keep tests minimal: only what the criteria ask for.
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
@@ -29,7 +29,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 ## Iterations
 
 - No subagents: all the work happens in the main session, one story at a time (ADR 0028). Process in section 7.1 (`docs/backlog/README.md`); record in `docs/backlog/iterations.md`.
-- **Technical evaluation first:** before proposing or coding, inspect the story, code and database without changing them, test the important doubts leaving nothing behind, and give the Product Owner one page: what changes, what can fail, what was verified and what was not, and the decisions needed. **Wait for approval.** If something new appears later, stop and ask.
+- **Technical evaluation first:** before proposing or coding, inspect the story, code and database without changing them, test the important doubts leaving nothing behind, and give the Product Owner one page: what changes, what can fail, what was verified and what was not, and the decisions needed. **Stop for approval before proposing** if there is an important doubt or decision, or if the story touches security, isolation, money, permissions or sensitive data; otherwise continue with the proposal and ask for one approval of both. If something new appears later, stop and ask.
 - Always separate what was verified from what is assumed. Never assume.
 - From HU-00.04, check every branch touching the API, EF Core or `database/` against the 8 points in `.claude/agents/tenant-isolation-reviewer.md` before its PR. It is a self-review: for security, isolation, money, permissions or sensitive data, say so in the PR and ask the Product Owner to review too.
 - Run `[E2E]` on local Supabase and stop it afterwards. Never touch the cloud project.
