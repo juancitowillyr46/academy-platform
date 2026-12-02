@@ -23,8 +23,8 @@
 - [x] 3.2 Aplicar impactos en `docs/` (fila "Región de Supabase" en `open-questions.md` si se decide)
 - [x] 3.3 `dotnet build` y `dotnet test` en verde (sin `[E2E]`)
 - [x] 3.4 `openspec validate --strict`
-- [ ] 3.5 **Verificación del orquestador:** `supabase start` con puertos por defecto, cargar `seed_local.sql` en 54322, comprobar `GET /health/db` contra Supabase local y el job gitleaks en CI
+- [x] 3.5 **Verificación del orquestador:** `supabase start` con puertos por defecto, cargar `seed_local.sql` en 54322, comprobar `GET /health/db` contra Supabase local y el job gitleaks en CI
 
 ## 4. Marcado de la historia
 
-- [ ] 4.1 Marcar la historia como Hecha en la tabla de su épica (lo hace el orquestador)
+- [x] 4.1 Marcar la historia como Hecha en la tabla de su épica (lo hace el orquestador)

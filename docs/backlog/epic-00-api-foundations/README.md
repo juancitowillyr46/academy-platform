@@ -24,7 +24,7 @@ Dejar lista la base técnica, segura y verificable, para construir las funcional
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
 | [HU-00.01](hu-00-01-modular-solution.md) | Repositorio y solución con estructura modular | MVP | M | — | Hecha |
-| [HU-00.02](hu-00-02-local-database-and-seed.md) | Base de datos local, núcleo del modelo y seed | MVP | M | HU-00.01 | Pendiente |
+| [HU-00.02](hu-00-02-local-database-and-seed.md) | Base de datos local, núcleo del modelo y seed | MVP | M | HU-00.01 | Hecha |
 | [HU-00.03](hu-00-03-supabase-authentication.md) | Autenticación con Supabase (B2) | MVP | M | HU-00.02 | Pendiente |
 | [HU-00.04](hu-00-04-tenant-context-and-global-filter.md) | Contexto del tenant y filtro global (B3, B4) | MVP | M | HU-00.03 | Pendiente |
 | [HU-00.05](hu-00-05-database-rls.md) | Seguridad en la base: RLS (B1, B5) | MVP | M | HU-00.04 | Pendiente |

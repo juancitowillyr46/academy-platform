@@ -22,5 +22,5 @@
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
 | Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
 | Política de privacidad de la plataforma | Owner y staff se registran solos en el móvil (HU-10.03) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
-| SMTP de Supabase Auth | **Resuelto:** SMTP propio configurado en el proyecto de Supabase en la nube; en local, Mailpit captura los correos. Queda revisar el límite de correos por hora de Auth (*Rate Limits*) antes de abrir el autorregistro | Antes de HU-01.08 |
+| SMTP de Supabase Auth | Pendiente: el proyecto en la nube (us-east-1) todavía no existe. Al crearlo, configurar un SMTP propio y revisar el límite de correos por hora de Auth (*Rate Limits*). En local, Mailpit captura los correos | Al crear el proyecto en la nube, antes de HU-00.08 |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
