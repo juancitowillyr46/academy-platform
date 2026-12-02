@@ -16,7 +16,7 @@
 | 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
 | 6.3 | [testing.md](testing.md) | Estrategia de pruebas y marcas de verificación |
-| 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog (OpenSpec, iteraciones, orquestador y subagentes), orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
+| 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog (OpenSpec e iteraciones), orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
 | 7 | [backlog/iterations.md](backlog/iterations.md) | Registro de iteraciones: objetivo, historias, sesiones estimadas y reales, revisión y retrospectiva |
 | 7 | [backlog/epic-NN-*/](backlog/) | Una carpeta por épica: `README.md` con la épica y su tabla de historias, y un archivo por historia |
 | 8 | Este archivo | Ubicación en el repositorio y códigos |
@@ -101,4 +101,4 @@ Reglas:
 - v0.24: 3.7 Entorno de desarrollo local: corepack y pnpm, comandos de Supabase local, accesos, dónde se configura cada cosa, versiones de imágenes fijadas y volumen de datos.
 - v0.25: Conventional Commits en inglés para commits y títulos de PR (6.1 "Commits y PR").
 - v0.26: HU-00.10 cerrada (historial, borrado lógico, B4 en las tablas de Tenancy, permisos de `anon` y `authenticated` retirados); notas en HU-00.08, HU-00.09, HU-01.02 y HU-01.04.
-- v0.27: reglas de uso de tokens y revisión según el riesgo (7.1, `CLAUDE.md`, subagentes).
+- v0.27: sin subagentes y con evaluación técnica antes de programar (ADR 0028, reemplaza a 0027).
