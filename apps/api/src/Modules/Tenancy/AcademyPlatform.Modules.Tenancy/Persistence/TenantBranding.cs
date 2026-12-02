@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
 /// <summary>Marca blanca (1 a 1 con <c>tenants</c>).</summary>
-public sealed class TenantBranding : IAuditable
+public sealed class TenantBranding : ITenantEntity, IAuditable
 {
     public Guid TenantId { get; set; }
     public string DisplayName { get; set; } = "";

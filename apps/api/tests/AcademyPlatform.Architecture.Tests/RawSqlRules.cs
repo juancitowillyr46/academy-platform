@@ -12,6 +12,9 @@ internal static partial class RawSqlRules
     [
         // Lee la membresía con la función resolve_tenant_access (solo lectura, B3).
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantRouteFilter.cs",
+
+        // Fija y borra usuario y academia en la sesión de Postgres de cada conexión (B5); no toca tablas.
+        "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/RlsSessionInterceptor.cs",
     ];
 
     [GeneratedRegex(@"\b(ExecuteUpdate|ExecuteDelete)(Async)?\s*\(")]
@@ -19,6 +22,9 @@ internal static partial class RawSqlRules
 
     [GeneratedRegex(@"\b(ExecuteSql|FromSql|SqlQuery)\w*\s*[(<]")]
     private static partial Regex RawSql();
+
+    [GeneratedRegex(@"\b(CreateCommand|GetDbConnection|NpgsqlCommand|NpgsqlConnection|NpgsqlDataSource)\b|\bExecute(NonQuery|Scalar|Reader)\w*\s*\(")]
+    private static partial Regex AdoNet();
 
     public static IReadOnlyList<string> Validate(string srcRoot)
     {
@@ -57,6 +63,11 @@ internal static partial class RawSqlRules
             if (RawSql().IsMatch(line))
             {
                 yield return $"{path}:{i + 1}: el SQL directo (ExecuteSql/FromSql/SqlQuery) se salta el interceptor de auditoría y los filtros.";
+            }
+
+            if (AdoNet().IsMatch(line))
+            {
+                yield return $"{path}:{i + 1}: el acceso ADO.NET directo (CreateCommand/Npgsql*/ExecuteNonQuery...) se salta el interceptor de auditoría y los filtros.";
             }
         }
     }

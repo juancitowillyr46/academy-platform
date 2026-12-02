@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-public sealed class TenantInvitation : IAuditable
+public sealed class TenantInvitation : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }

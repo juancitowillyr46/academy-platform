@@ -165,6 +165,7 @@ namespace AcademyPlatform.Api.Migrations
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.TenantBranding", b =>
                 {
                     b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
@@ -292,6 +293,7 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnName("role");
 
                     b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
@@ -331,6 +333,7 @@ namespace AcademyPlatform.Api.Migrations
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.TenantLegalProfile", b =>
                 {
                     b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 
@@ -467,6 +470,7 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnName("status");
 
                     b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
                         .HasColumnType("uuid")
                         .HasColumnName("tenant_id");
 

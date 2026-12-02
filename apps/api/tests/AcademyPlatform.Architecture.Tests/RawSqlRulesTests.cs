@@ -24,6 +24,15 @@ public sealed class RawSqlRulesTests
     [InlineData("db.Set<X>().FromSql($\"select * from x\");")]
     [InlineData("db.Set<X>().FromSqlRaw(\"select * from x\");")]
     [InlineData("db.Database.SqlQuery<int>($\"select 1\");")]
+    [InlineData("using var command = connection.CreateCommand();")]
+    [InlineData("var connection = db.Database.GetDbConnection();")]
+    [InlineData("await using var command = new NpgsqlCommand(sql, connection);")]
+    [InlineData("await using var connection = new NpgsqlConnection(cs);")]
+    [InlineData("await using var source = NpgsqlDataSource.Create(cs);")]
+    [InlineData("command.ExecuteNonQuery();")]
+    [InlineData("await command.ExecuteNonQueryAsync(ct);")]
+    [InlineData("var n = await command.ExecuteScalarAsync(ct);")]
+    [InlineData("await using var reader = await command.ExecuteReaderAsync(ct);")]
     public void Rule_reports_each_forbidden_pattern(string line)
     {
         string violation = Assert.Single(RawSqlRules.ValidateSource("Feature.cs", [line]));
@@ -34,7 +43,7 @@ public sealed class RawSqlRulesTests
     [Fact]
     public void Rule_ignores_comments_and_regular_queries()
     {
-        string[] lines = ["// db.Set<X>().ExecuteDelete();", "var x = await db.Set<X>().Where(i => i.Id == id).ToListAsync(ct);"];
+        string[] lines = ["// db.Set<X>().ExecuteDelete();", "var b = new NpgsqlConnectionStringBuilder(cs);", "var x = await db.Set<X>().Where(i => i.Id == id).ToListAsync(ct);"];
         Assert.Empty(RawSqlRules.ValidateSource("F.cs", lines));
     }
 }

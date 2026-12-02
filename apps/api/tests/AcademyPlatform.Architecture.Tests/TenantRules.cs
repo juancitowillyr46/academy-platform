@@ -5,11 +5,12 @@ namespace AcademyPlatform.Architecture.Tests;
 /// <summary>Reglas de aislamiento que se verifican leyendo el código de <c>src/</c> (barrera B4, docs/security.md 4.1).</summary>
 internal static partial class TenantRules
 {
-    /// <summary>Únicos archivos que pueden tocar <c>TenantId</c>: el interceptor lo asigna y el contexto de la petición lo guarda.</summary>
+    /// <summary>Únicos archivos que pueden tocar <c>TenantId</c>: los interceptores lo asignan (el de tenant a las filas; el de auditoría copia el de la fila auditada a audit_logs) y el contexto de la petición lo guarda.</summary>
     private static readonly string[] Allowed =
     [
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantSaveChangesInterceptor.cs",
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantContext.cs",
+        "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs", // audit_logs copia el TenantId de la fila auditada
     ];
 
     [GeneratedRegex(@"\bTenantId\s*=(?![=>])")]

@@ -52,12 +52,12 @@ En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`.
 - **WHEN** se revisa el código de `src/`
 - **THEN** ningún archivo distinto del interceptor de auditoría crea `AuditLog` ni lo añade a un `DbSet`
 
-### Requirement: Sensitive columns are left out of the audit
-Una columna marcada como sensible (hashes, referencias a credenciales) SHALL NOT aparecer en el antes/después de `audit_logs`.
+### Requirement: Sensitive columns are redacted in the audit
+Una columna marcada como sensible (hashes, referencias a credenciales) SHALL constar en el antes/después de `audit_logs` por su nombre con el valor `[REDACTED]`, nunca con su valor real; un cambio que solo toca columnas sensibles SHALL escribir igualmente la fila.
 
-#### Scenario: [Int] Columna sensible fuera del historial
-- **WHEN** se crea o modifica un registro con una columna sensible
-- **THEN** `audit_logs` guarda los demás campos y no el valor ni el nombre de la columna sensible
+#### Scenario: [Int] Columna sensible redactada
+- **WHEN** se crea o modifica un registro con una columna sensible, sola o junto a columnas normales
+- **THEN** `audit_logs` guarda las columnas normales con su valor y la sensible como `[REDACTED]`, y el valor real no aparece en ninguna fila
 
 ### Requirement: A academy cannot modify or delete another academy's rows by id
 Un miembro de la academia A SHALL NOT poder modificar ni borrar por id un registro de B, ni por la ruta de A ni por la de B.
@@ -72,3 +72,21 @@ En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `Fro
 #### Scenario: [Arq] Sin operaciones masivas ni SQL directo
 - **WHEN** se revisa el código de `src/`
 - **THEN** ningún archivo fuera de la lista de excepciones los usa
+
+#### Scenario: [Arq] Sin acceso ADO.NET directo
+- **WHEN** se revisa el código de `src/`
+- **THEN** `CreateCommand`, `GetDbConnection`, `NpgsqlCommand`, `NpgsqlConnection`, `NpgsqlDataSource` y `ExecuteNonQuery/Scalar/Reader` solo aparecen en `RlsSessionInterceptor` y `TenantRouteFilter`
+
+### Requirement: Core entities with tenant_id are tenant entities
+Toda entidad del modelo con propiedad `TenantId` SHALL ser entidad de academia (filtro `Tenant`, `TenantId` asignado y protegido por el interceptor), incluidas `TenantMember`, `TenantInvitation`, `TenantLegalProfile` y `TenantBranding`, y sus altas y cambios SHALL generar `audit_logs`, también donde `TenantId` es la clave.
+
+#### Scenario: [Int] Entidades del núcleo de academia
+- **WHEN** se recorre el modelo y se opera con las cuatro entidades en el contexto de A
+- **THEN** toda entidad con `TenantId` es de academia, no se ve ninguna fila de B y cada alta y cambio queda en `audit_logs` con su academia
+
+### Requirement: Non-members cannot read an academy's audit_logs
+Quien no es miembro de una academia SHALL NOT leer su `audit_logs`, ni por la API (404) ni en una sesión SQL como `app_api` (cero filas).
+
+#### Scenario: [Int] No miembro no lee audit_logs
+- **WHEN** un usuario sin membresía en la academia A consulta su `audit_logs` por la API y por SQL como `app_api`
+- **THEN** recibe 404 y cero filas

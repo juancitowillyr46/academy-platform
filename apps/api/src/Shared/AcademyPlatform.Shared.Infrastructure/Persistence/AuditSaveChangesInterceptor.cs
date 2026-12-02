@@ -12,10 +12,12 @@ namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 /// Auditoría (ADR 0023): llena <c>created_*</c>/<c>updated_*</c> de las entidades <see cref="IAuditable"/>, convierte <c>Remove()</c> en
 /// <c>deleted_at</c>/<c>deleted_by</c> para <see cref="ISoftDeletable"/> y escribe en <c>audit_logs</c> cada alta, cambio y borrado de las tablas
 /// de la academia (<see cref="ITenantEntity"/>), en la misma transacción. Sin usuario (worker) los campos <c>*_by</c> quedan vacíos y el actor es <c>SYSTEM</c>.
-/// Debe registrarse ANTES que el interceptor de tenant: este asigna el <c>TenantId</c> de las filas de <c>audit_logs</c> que se añaden aquí.
+/// Debe registrarse DESPUÉS del interceptor de tenant: la fila de <c>audit_logs</c> toma el <c>TenantId</c> ya validado de la fila auditada (nunca de la petición).
 /// </summary>
 public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
+    private const string Redacted = "[REDACTED]";
+
     private static readonly HashSet<string> AuditColumns = new(StringComparer.Ordinal)
     {
         "CreatedAt", "CreatedBy", "UpdatedAt", "UpdatedBy", nameof(ISoftDeletable.DeletedAt), nameof(ISoftDeletable.DeletedBy),
@@ -60,6 +62,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
                 logs.Add(new AuditLog
                 {
                     Id = Guid.CreateVersion7(),
+                    TenantId = ((ITenantEntity)entry.Entity).TenantId,
                     UserId = user,
                     ActorType = user is null ? AuditActorType.System : AuditActorType.User,
                     Action = audited,
@@ -110,22 +113,22 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
     {
         var before = new SortedDictionary<string, object?>(StringComparer.Ordinal);
         var after = new SortedDictionary<string, object?>(StringComparer.Ordinal);
-        foreach (PropertyEntry property in entry.Properties.Where(IsAudited))
+        foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
         {
             string column = property.Metadata.GetColumnName();
             switch (entry.State)
             {
                 case EntityState.Added:
-                    after[column] = Provider(property.Metadata, property.CurrentValue);
+                    after[column] = Value(property, original: false);
                     break;
                 case EntityState.Deleted:
-                    before[column] = Provider(property.Metadata, property.OriginalValue);
+                    before[column] = Value(property, original: true);
                     break;
                 default:
                     if (property.IsModified && !property.Metadata.IsPrimaryKey())
                     {
-                        before[column] = Provider(property.Metadata, property.OriginalValue);
-                        after[column] = Provider(property.Metadata, property.CurrentValue);
+                        before[column] = Value(property, original: true);
+                        after[column] = Value(property, original: false);
                     }
 
                     break;
@@ -137,9 +140,9 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
             // Borrado lógico: el "antes" es la fila como estaba; el "después" no existe.
             before.Clear();
             after.Clear();
-            foreach (PropertyEntry property in entry.Properties.Where(IsAudited))
+            foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
             {
-                before[property.Metadata.GetColumnName()] = Provider(property.Metadata, property.OriginalValue);
+                before[property.Metadata.GetColumnName()] = Value(property, original: true);
             }
         }
 
@@ -151,10 +154,16 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
         return JsonSerializer.Serialize(new { before = before.Count == 0 ? null : before, after = after.Count == 0 ? null : after });
     }
 
-    /// <summary>Se audita toda columna salvo las de auditoría y las marcadas con <see cref="AuditIgnoreAttribute"/>.</summary>
-    private static bool IsAudited(PropertyEntry property) =>
-        !AuditColumns.Contains(property.Metadata.Name)
-        && property.Metadata.PropertyInfo?.IsDefined(typeof(AuditIgnoreAttribute), inherit: true) != true;
+    /// <summary>Valor para el antes/después; las columnas marcadas con <see cref="AuditIgnoreAttribute"/> constan por su nombre, nunca con su valor.</summary>
+    private static object? Value(PropertyEntry property, bool original)
+    {
+        if (property.Metadata.PropertyInfo?.IsDefined(typeof(AuditIgnoreAttribute), inherit: true) == true)
+        {
+            return Redacted;
+        }
+
+        return Provider(property.Metadata, original ? property.OriginalValue : property.CurrentValue);
+    }
 
     private static object? Provider(IProperty property, object? value) =>
         value is null ? null : property.GetValueConverter()?.ConvertToProvider(value) ?? value;

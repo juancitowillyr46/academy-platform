@@ -13,6 +13,10 @@ Spec: openspec/specs/audit-soft-delete
 3. `[Int]` Dado un `Remove()` sobre una entidad con borrado lógico, entonces se guardan `deleted_at` y `deleted_by`, la fila sigue en la base y deja de aparecer en listas y búsquedas por id (404).
 4. `[Int]` Dada una consulta que apaga solo el filtro `SoftDelete`, entonces ve los borrados de su academia y nunca los de otra (el filtro `Tenant` sigue activo).
 5. `[Int]` Dado un `DELETE` físico ejecutado con `app_api` sobre una tabla con borrado lógico, financiera o legal, entonces Postgres lo rechaza.
+6. `[Int]` Dadas las entidades del núcleo con `tenant_id` (`TenantMember`, `TenantInvitation`, `TenantLegalProfile`, `TenantBranding`), entonces son entidades de academia: con el contexto de A no se ve B, sus altas y cambios generan `audit_logs` (también donde `TenantId` es la clave), y `TokenHash` e `InvoicingCredentialsRef` nunca aparecen con su valor.
+7. `[Int]` Dado un cambio que solo toca columnas sensibles (`[AuditIgnore]`), entonces `audit_logs` guarda igualmente la fila con el nombre de la columna y el valor `[REDACTED]`, nunca el valor real.
+8. `[Arq]` Dado el código de `src/`, entonces toda entidad con propiedad `TenantId` es `ITenantEntity`, y no hay operaciones masivas (`ExecuteUpdate`/`ExecuteDelete`), SQL directo ni acceso ADO.NET (`NpgsqlCommand`, `CreateCommand`, `ExecuteNonQuery`…) fuera de los archivos justificados.
+9. `[Int]` Dado un usuario que no es miembro de una academia, entonces no lee su `audit_logs`, ni por la API ni en sesión SQL como `app_api`.
 
 **Contrato:** regla para todos los endpoints `DELETE` de catálogos: 204 y borrado lógico; el recurso borrado responde 404; en uso → 409 `*_IN_USE`.
 **Notas técnicas:** interfaces `IAuditable` y `ISoftDeletable`; filtros con nombre de EF Core 10 (`Tenant`, `SoftDelete`); `revoke delete` en la migración; índices únicos parciales `where deleted_at is null`.

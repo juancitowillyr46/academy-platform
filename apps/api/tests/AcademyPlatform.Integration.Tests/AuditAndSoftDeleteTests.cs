@@ -130,8 +130,8 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         modelOptions.Assemblies.Add(typeof(TestItem).Assembly);
         var builder = new DbContextOptionsBuilder<AppDbContext>().EnableServiceProviderCaching(false); // el modelo con TestItem no debe compartir caché con el del fixture
         builder.UseAppDatabase(_db.AppApiConnectionString).AddInterceptors(
-            new AuditSaveChangesInterceptor(new FixedUser(null)),
             new TenantSaveChangesInterceptor(tenant),
+            new AuditSaveChangesInterceptor(new FixedUser(null)),
             new RlsSessionInterceptor(new FixedUser(Ana), tenant));
         DbContextOptions<AppDbContext> options = builder.Options;
         await using (var db = new AppDbContext(options, Options.Create(modelOptions), tenant))
@@ -179,9 +179,9 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal("42501", error.SqlState);
     }
 
-    // [Int] Una columna con [AuditIgnore] no aparece en el antes/después de audit_logs.
+    // [Int] Una columna con [AuditIgnore] consta por su nombre con [REDACTED], nunca con su valor.
     [Fact]
-    public async Task Columns_marked_AuditIgnore_are_left_out_of_audit_logs()
+    public async Task Columns_marked_AuditIgnore_are_redacted_in_audit_logs()
     {
         using HttpClient ana = ClientFor(Ana);
         ItemResponse item = await CreateAsync(ana, Pumas, "Con secreto");
@@ -189,7 +189,8 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
 
         AuditEntry log = Assert.Single(await ItemLogsAsync(ana, Pumas));
         Assert.Contains("Con secreto", log.Changes, StringComparison.Ordinal);
-        Assert.DoesNotContain("\"secret\"", log.Changes, StringComparison.OrdinalIgnoreCase);
+        using var changes = JsonDocument.Parse(log.Changes!);
+        Assert.Equal("[REDACTED]", changes.RootElement.GetProperty("after").GetProperty("secret").GetString());
         Assert.DoesNotContain("s3cr3t-value", log.Changes, StringComparison.Ordinal);
     }
 
