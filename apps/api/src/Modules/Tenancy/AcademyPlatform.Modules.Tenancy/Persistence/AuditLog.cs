@@ -9,8 +9,8 @@ public sealed class AuditLog
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
     public Guid? UserId { get; set; }
-    public string ActorType { get; set; } = "";
-    public string Action { get; set; } = "";
+    public AuditActorType ActorType { get; set; }
+    public AuditAction Action { get; set; }
     public string Entity { get; set; } = "";
     public Guid? EntityId { get; set; }
     public string? Changes { get; set; }
@@ -25,8 +25,8 @@ public sealed class AuditLogConfiguration : IEntityTypeConfiguration<AuditLog>
         ArgumentNullException.ThrowIfNull(builder);
         builder.ToTable("audit_logs", t =>
         {
-            t.HasCheckConstraint("ck_audit_logs_actor_type", AuditColumns.InList("actor_type", "USER", "SYSTEM"));
-            t.HasCheckConstraint("ck_audit_logs_action", AuditColumns.InList("action", "CREATE", "UPDATE", "DELETE", "RESTORE", "LOGIN", "INVITE"));
+            t.HasCheckConstraint("ck_audit_logs_actor_type", AuditColumns.InList<AuditActorType>("actor_type"));
+            t.HasCheckConstraint("ck_audit_logs_action", AuditColumns.InList<AuditAction>("action"));
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();

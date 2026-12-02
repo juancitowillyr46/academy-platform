@@ -1,3 +1,4 @@
+using AcademyPlatform.Integration.Tests.Conventions;
 using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests;
@@ -49,6 +50,17 @@ public sealed class CoreSchemaTests(DatabaseFixture db)
             "insert into public.tenants (id, name, slug, business_type, status) " +
             "values (gen_random_uuid(), 'X', 'x-bad', 'ACADEMY', 'active')"));
         Assert.Equal(PostgresErrorCodes.CheckViolation, ex.SqlState);
+    }
+
+    [Fact]
+    public async Task Every_registered_enum_matches_its_column_check()
+    {
+        await using var connection = new NpgsqlConnection(db.AdminConnectionString);
+        await connection.OpenAsync();
+
+        var differences = await EnumCheckVerifier.VerifyAsync(connection, EnumColumns.All);
+
+        Assert.Empty(differences);
     }
 
     [Fact]

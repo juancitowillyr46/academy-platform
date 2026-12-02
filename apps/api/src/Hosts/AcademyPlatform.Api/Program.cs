@@ -7,12 +7,14 @@ using AcademyPlatform.Modules.Notifications;
 using AcademyPlatform.Modules.People;
 using AcademyPlatform.Modules.Platform;
 using AcademyPlatform.Modules.Tenancy;
+using AcademyPlatform.Shared.Infrastructure.Http;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDatabase();
 
 builder.Services
+    .AddApiConventions()
     .AddTenancy(builder.Configuration)
     .AddPlatform(builder.Configuration)
     .AddPeople(builder.Configuration)
@@ -24,6 +26,7 @@ builder.Services
 
 WebApplication app = builder.Build();
 
+app.UseApiConventions();
 app.MapDatabaseHealth();
 
 app.MapTenancyEndpoints()
@@ -36,6 +39,3 @@ app.MapTenancyEndpoints()
     .MapAuditEndpoints();
 
 await app.RunAsync();
-
-/// <summary>Punto de entrada visible para WebApplicationFactory en las pruebas de integración.</summary>
-public partial class Program;

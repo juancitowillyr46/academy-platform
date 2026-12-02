@@ -12,7 +12,7 @@ using Npgsql.EntityFrameworkCore.PostgreSQL.Metadata;
 namespace AcademyPlatform.Api.Migrations
 {
     [DbContext(typeof(AppDbContext))]
-    [Migration("20261202012002_InitialCore")]
+    [Migration("20261202020935_InitialCore")]
     partial class InitialCore
     {
         /// <inheritdoc />

@@ -13,5 +13,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
         {
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
         }
+
+        modelBuilder.ApplyUpperSnakeEnums();
     }
 }

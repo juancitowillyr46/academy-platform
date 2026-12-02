@@ -8,8 +8,8 @@ public sealed class Tenant
     public Guid Id { get; set; }
     public string Name { get; set; } = "";
     public string Slug { get; set; } = "";
-    public string BusinessType { get; set; } = "ACADEMY";
-    public string Status { get; set; } = "ACTIVE";
+    public BusinessType BusinessType { get; set; } = BusinessType.Academy;
+    public TenantStatus Status { get; set; } = TenantStatus.Active;
     public string? SuspendedReason { get; set; }
     public string Timezone { get; set; } = "America/Bogota";
     public string Currency { get; set; } = "COP";
@@ -27,8 +27,8 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
         ArgumentNullException.ThrowIfNull(builder);
         builder.ToTable("tenants", t =>
         {
-            t.HasCheckConstraint("ck_tenants_business_type", AuditColumns.InList("business_type", "ACADEMY", "GYM", "DAYCARE", "OTHER"));
-            t.HasCheckConstraint("ck_tenants_status", AuditColumns.InList("status", "ACTIVE", "SUSPENDED"));
+            t.HasCheckConstraint("ck_tenants_business_type", AuditColumns.InList<BusinessType>("business_type"));
+            t.HasCheckConstraint("ck_tenants_status", AuditColumns.InList<TenantStatus>("status"));
             t.HasCheckConstraint("ck_tenants_slug", "slug ~ '^[a-z0-9]+(-[a-z0-9]+)*$'");
         });
         builder.HasKey(x => x.Id);

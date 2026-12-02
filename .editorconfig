@@ -33,8 +33,9 @@ csharp_style_prefer_primary_constructors = true:suggestion
 dotnet_diagnostic.IDE0005.severity = warning
 dotnet_diagnostic.IDE0161.severity = warning
 dotnet_diagnostic.IDE0160.severity = none
-# Los proyectos Shared.* vienen de la arquitectura (docs/architecture.md); VB no es un destino.
+# Solo C#: palabras reservadas de VB (Shared, Error) y fábricas estáticas en tipos genéricos (Result<T>.Success)
 dotnet_diagnostic.CA1716.severity = none
+dotnet_diagnostic.CA1000.severity = none
 
 # Naming
 dotnet_naming_rule.interfaces_start_with_i.severity = warning

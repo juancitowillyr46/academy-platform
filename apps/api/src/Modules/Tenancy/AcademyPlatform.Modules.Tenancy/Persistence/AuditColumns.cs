@@ -1,3 +1,4 @@
+using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -16,7 +17,8 @@ internal static class AuditColumns
         }
     }
 
-    /// <summary>Lista cerrada: <c>text</c> + <c>check</c> en MAYÚSCULAS (el convertidor llega con HU-00.06).</summary>
-    public static string InList(string column, params string[] values) =>
-        $"{column} in ({string.Join(", ", values.Select(v => $"'{v}'"))})";
+    /// <summary>Lista cerrada: <c>text</c> + <c>check</c> en MAYÚSCULAS (el convertidor mapea el enum C# al código).</summary>
+    public static string InList<TEnum>(string column)
+        where TEnum : struct, Enum =>
+        $"{column} in ({string.Join(", ", UpperSnake.GetCodes(typeof(TEnum)).Select(v => $"'{v}'"))})";
 }

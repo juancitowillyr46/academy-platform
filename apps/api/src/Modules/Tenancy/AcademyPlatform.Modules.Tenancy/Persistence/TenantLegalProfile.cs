@@ -8,10 +8,10 @@ public sealed class TenantLegalProfile
 {
     public Guid TenantId { get; set; }
     public string LegalName { get; set; } = "";
-    public string TaxIdType { get; set; } = "";
+    public TaxIdType TaxIdType { get; set; }
     public string TaxId { get; set; } = "";
     public string? TaxIdDv { get; set; }
-    public string TaxRegime { get; set; } = "";
+    public TaxRegime TaxRegime { get; set; }
     public string Address { get; set; } = "";
     public string CityCode { get; set; } = "";
     public string? Phone { get; set; }
@@ -19,7 +19,7 @@ public sealed class TenantLegalProfile
     public string? DataPolicyVersion { get; set; }
     public string? DpaAcceptedVersion { get; set; }
     public DateTimeOffset? DpaAcceptedAt { get; set; }
-    public string? InvoicingProvider { get; set; }
+    public InvoicingProvider? InvoicingProvider { get; set; }
     public string? InvoicingCredentialsRef { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
@@ -34,9 +34,9 @@ public sealed class TenantLegalProfileConfiguration : IEntityTypeConfiguration<T
         ArgumentNullException.ThrowIfNull(builder);
         builder.ToTable("tenant_legal_profiles", t =>
         {
-            t.HasCheckConstraint("ck_tenant_legal_profiles_tax_id_type", AuditColumns.InList("tax_id_type", "NIT", "CC"));
-            t.HasCheckConstraint("ck_tenant_legal_profiles_tax_regime", AuditColumns.InList("tax_regime", "VAT_RESPONSIBLE", "NOT_VAT_RESPONSIBLE", "SIMPLE_REGIME"));
-            t.HasCheckConstraint("ck_tenant_legal_profiles_invoicing_provider", AuditColumns.InList("invoicing_provider", "ALEGRA", "FACTUS", "DATAICO"));
+            t.HasCheckConstraint("ck_tenant_legal_profiles_tax_id_type", AuditColumns.InList<TaxIdType>("tax_id_type"));
+            t.HasCheckConstraint("ck_tenant_legal_profiles_tax_regime", AuditColumns.InList<TaxRegime>("tax_regime"));
+            t.HasCheckConstraint("ck_tenant_legal_profiles_invoicing_provider", AuditColumns.InList<InvoicingProvider>("invoicing_provider"));
         });
         builder.HasKey(x => x.TenantId);
         builder.HasOne<Tenant>().WithOne().HasForeignKey<TenantLegalProfile>(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);

@@ -8,7 +8,7 @@ public sealed class TenantInvitation
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
     public string Email { get; set; } = "";
-    public string Role { get; set; } = "";
+    public InvitationRole Role { get; set; }
     public string TokenHash { get; set; } = "";
     public Guid? InvitedBy { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
@@ -27,7 +27,7 @@ public sealed class TenantInvitationConfiguration : IEntityTypeConfiguration<Ten
         ArgumentNullException.ThrowIfNull(builder);
         builder.ToTable("tenant_invitations", t =>
         {
-            t.HasCheckConstraint("ck_tenant_invitations_role", AuditColumns.InList("role", "ADMIN", "STAFF", "VIEWER"));
+            t.HasCheckConstraint("ck_tenant_invitations_role", AuditColumns.InList<InvitationRole>("role"));
             t.HasCheckConstraint("ck_tenant_invitations_email", "email = lower(email)");
         });
         builder.HasKey(x => x.Id);

@@ -10,8 +10,8 @@ public sealed class TenantMember
     public Guid TenantId { get; set; }
     public Guid UserId { get; set; }
     public Guid? PersonId { get; set; }
-    public string Role { get; set; } = "";
-    public string Status { get; set; } = "ACTIVE";
+    public MemberRole Role { get; set; }
+    public MemberStatus Status { get; set; } = MemberStatus.Active;
     public DateTimeOffset JoinedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
@@ -26,8 +26,8 @@ public sealed class TenantMemberConfiguration : IEntityTypeConfiguration<TenantM
         ArgumentNullException.ThrowIfNull(builder);
         builder.ToTable("tenant_members", t =>
         {
-            t.HasCheckConstraint("ck_tenant_members_role", AuditColumns.InList("role", "OWNER", "ADMIN", "STAFF", "VIEWER"));
-            t.HasCheckConstraint("ck_tenant_members_status", AuditColumns.InList("status", "ACTIVE", "DISABLED"));
+            t.HasCheckConstraint("ck_tenant_members_role", AuditColumns.InList<MemberRole>("role"));
+            t.HasCheckConstraint("ck_tenant_members_status", AuditColumns.InList<MemberStatus>("status"));
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
