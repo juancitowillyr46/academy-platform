@@ -22,7 +22,8 @@ public static class AuthenticationDevEndpoints
                 user.FindFirstValue("aud"),
                 user.FindFirstValue("iss"),
                 long.TryParse(user.FindFirstValue("exp"), out long exp) ? exp : null)))
-            .RequireAuthorization();
+            .RequireAuthorization()
+            .Produces<DevMeResponse>();
         return app;
     }
 }
