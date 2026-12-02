@@ -16,5 +16,6 @@ MVP · S · Depende de: HU-01.04
 - Petición: `{ status }` (`ACTIVE`, `DISABLED`)
 - Errores: 403 `INSUFFICIENT_ROLE` · 404 · 409 `LAST_OWNER`
 
+**Notas de HU-00.05 (revisor de aislamiento):** las políticas RLS de `tenant_members` aíslan por academia, pero dentro de la misma academia no impiden que un OWNER se degrade a sí mismo (lo cubre el criterio `LAST_OWNER`) ni que un ADMIN cambie el `user_id` de una membresía: el caso de uso no debe permitir cambiar `user_id` y conviene una restricción en la base.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** catálogo de errores ([6.2](../../conventions.md#62-api-rest)): `LAST_OWNER`.

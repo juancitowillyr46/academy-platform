@@ -51,9 +51,20 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) el revisor de aislamiento aportó lo que ni las pruebas ni la verificación vieron: en la segunda pasada encontró que la primera corrección del interceptor se saltaba armando la entidad con el `TenantId` propio y el id ajeno; (2) cada corrección pasa otra vez por el revisor: tres pasadas hasta APROBADO; (3) las notas para historias futuras (HU-00.05, HU-00.08) se escriben en la propia historia, que es la fuente; (4) para ahorrar tokens, los subagentes usan `token-efficiency` y entregan informes cortos.
 
+## Iteración 5 · 2026-12-02
+
+**Objetivo:** la base de datos aísla por sí misma (barreras B1 y B5): RLS con políticas por academia y por rol.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-00.05](epic-00-api-foundations/hu-00-05-database-rls.md) Seguridad en la base: RLS | M | 2–3 | 3 (propuesta ≈2 min · implementación ≈8 min · ajuste ≈3 min) + E2E del orquestador + 1 pasada del revisor | Sí (funciones y políticas) | Hecha |
+
+**Revisión:** políticas `to app_api` por operación en las 7 tablas (academia de la ruta + membresía ACTIVE; `using` y `with check` en `UPDATE`/`DELETE`); `resolve_tenant_access` con `auth.uid()`; contexto de sesión fijado y borrado por conexión; la API no arranca con `No Reset On Close`; E2E: la *anon key* no lee nada por REST y el login real funciona. 95 tests en verde (93 + 2 E2E).
+
+**Retrospectiva:** (1) las condiciones que el revisor dejó en HU-00.04 llegaron escritas en la historia y se cumplieron a la primera: aprobado en una sola pasada; (2) el informe corto de los subagentes y `token-efficiency` redujeron el consumo (≈70k a 130k tokens por fase frente a 150k a 230k antes); (3) dos reglas de negocio de `tenant_members` quedaron anotadas en HU-01.05.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 5 | HU-00.05 |
 | 6 | HU-00.10 · al cerrar EP-00 se reevalúa OpenSpec (ADR 0026) |

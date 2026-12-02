@@ -17,7 +17,9 @@ Puntos de fuga a vigilar: archivos (carpeta por tenant), caché (clave con tenan
 ## 4.2 Requisitos de conexión
 
 - La API se conecta con un rol propio (`app_api`, `noinherit`, `grant authenticated`), nunca con `postgres`.
-- Conexión directa o pooler en *session mode* (no *transaction mode*).
+- Conexión directa o pooler en *session mode* (no *transaction mode*). Motivo: la API fija el usuario (`request.jwt.claims`) y la academia de la ruta (`app.tenant_id`) en la sesión de Postgres al abrir cada conexión (HU-00.05); en *transaction mode* (Supavisor, puerto 6543) esos valores podrían quedar en otra conexión del servidor.
+- La cadena de conexión nunca lleva `No Reset On Close=true`: la API se niega a arrancar si la tiene, porque el reset de Npgsql al devolver la conexión al pool es el respaldo de la limpieza del contexto de sesión.
+- Si una conexión o una transacción se abre antes del filtro de membresía (B3), la sesión no tiene academia y las políticas devuelven cero filas: falla cerrado, sin fuga. El código de las funcionalidades accede a la base solo después de B3.
 - Migraciones con un usuario distinto al de ejecución.
 
 ## 4.3 Usuarios, tenants y membresías
