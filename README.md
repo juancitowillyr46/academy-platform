@@ -68,6 +68,7 @@ Do **not** install the Supabase CLI or pnpm globally: the Supabase CLI is a dev 
 ```bash
 corepack pnpm install                           # once: installs the pinned Supabase CLI
 corepack pnpm db:start                          # local Postgres, Auth, Storage, Studio, Mailpit (needs Docker Desktop running)
+corepack pnpm db:reset                          # EF migrations + app_api role + seed on the local database (wipes the public schema)
 dotnet build apps/api/AcademyPlatform.slnx
 dotnet test  apps/api/AcademyPlatform.slnx
 corepack pnpm db:stop                           # stops the containers; data is kept
@@ -75,8 +76,10 @@ corepack pnpm db:stop                           # stops the containers; data is 
 
 Local Supabase (ports 54321 API/Auth, 54322 Postgres, 54323 Studio, 54324 Mailpit):
 
-- **Turn on:** open Docker Desktop and wait until the engine is running, then `corepack pnpm db:start`. `corepack pnpm db:status` shows the URLs and keys (the *anon key* is what the `[E2E]` tests read from `SUPABASE_ANON_KEY`).
+- **Turn on:** open Docker Desktop and wait until the engine is running, then `corepack pnpm db:start`. On a fresh clone the flow is `corepack pnpm install` → `corepack pnpm db:start` → `corepack pnpm db:reset`. `corepack pnpm db:status` shows the URLs and keys (the *anon key* is what the `[E2E]` tests read from `SUPABASE_ANON_KEY`).
 - **Turn off:** `corepack pnpm db:stop`, or stop the `supabase_*_academy-platform` containers from Docker Desktop. If another local Supabase project is running, stop it first (the ports are the defaults).
+Try the API from Scalar: `corepack pnpm db:start` → `corepack pnpm db:reset` → set the connection string in User Secrets (`dotnet user-secrets set "ConnectionStrings:Default" "<the string db:reset prints>" --project apps/api/src/Hosts/AcademyPlatform.Api`) → `dotnet run --project apps/api/src/Hosts/AcademyPlatform.Api` (Development, `http://localhost:5080`) → open `http://localhost:5080/scalar` → `corepack pnpm db:token ana.owner@test.com` (prints only the JWT; optional second argument: another password, default `Test1234!`) → paste it as the Bearer token in Scalar → `GET /dev/me`.
+
 - Do not run `supabase db reset` on a database you want to keep.
 - Details (corepack and pnpm, access URLs, where each setting lives, pinned image versions, the data volume): [`docs/architecture.md` section 3.7](docs/architecture.md#37-entorno-de-desarrollo-local).
 

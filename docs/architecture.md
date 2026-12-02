@@ -308,9 +308,20 @@ Todo lo que no es código .NET corre en **contenedores de Docker**. En Windows n
 | `corepack pnpm install` | Trae las dependencias de Node del repositorio, incluida la CLI de Supabase. La primera vez y cuando cambien. |
 | `corepack pnpm db:start` | Crea y enciende los contenedores de Supabase de este proyecto (`supabase_*_academy-platform`) con la configuración de `supabase/config.toml`. |
 | `corepack pnpm db:status` | Muestra URLs y claves locales (`anon`, `service_role`, solo de desarrollo). |
+| `corepack pnpm db:reset` | Deja la base local lista desde cero, sin `supabase db reset` (no usamos `supabase/migrations`): recrea el esquema `public`, aplica las migraciones de EF Core (usuario `postgres`), `database/roles/app_api.sql` (contraseña local de `app_api`, `APP_API_PASSWORD` opcional) y `database/seed/seed_local.sql`. Requiere `db:start`, Docker y el SDK de .NET; borra los datos del esquema `public` (el esquema `auth` no se toca). Flujo de un clon nuevo: `install` → `db:start` → `db:reset`. |
+| `corepack pnpm db:token <correo> [contraseña]` | Imprime solo el `access_token` (JWT) de un usuario del seed (contraseña por defecto `Test1234!`) para pegarlo como Bearer en Scalar. La anon key se lee de la CLI fijada (`supabase status -o env`). Falla con mensaje claro y código distinto de 0 si Supabase local no está encendido o el login falla. |
 | `corepack pnpm db:stop` | Apaga y **borra los contenedores**; los datos quedan en el volumen. |
 
 En el día a día también sirven los botones de Docker Desktop (▶ y ■), que equivalen a `docker start` y `docker stop`: dejan los contenedores creados. Tras cambiar `supabase/config.toml` hay que usar `db:stop` y `db:start` para que los contenedores se recreen con la configuración nueva.
+
+### Probar la API desde Scalar
+
+1. `corepack pnpm db:start` y `corepack pnpm db:reset` (base local con migraciones y seed).
+2. Cadena de conexión de `app_api` en User Secrets (`ConnectionStrings:Default`; la imprime `db:reset`).
+3. `dotnet run --project apps/api/src/Hosts/AcademyPlatform.Api`: perfil `http` de `launchSettings.json`, entorno Development, **`http://localhost:5080`**.
+4. Abrir `http://localhost:5080/scalar`.
+5. `corepack pnpm db:token ana.owner@test.com` y pegar el resultado como Bearer en Scalar.
+6. Probar `GET /dev/me`: devuelve `sub`, `role`, `aud`, `iss`, `exp` del token.
 
 ### Accesos
 
