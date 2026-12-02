@@ -61,7 +61,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 - `id uuid` (v7 generado en la API); `tenant_id` obligatorio en tablas del tenant; `created_at` y `updated_at` en todas.
 - FK compuestas `(tenant_id, …)` hacia las tablas padre (índice único `(tenant_id, id)` en cada padre).
 - Dinero `numeric(12,2)`. Listas cerradas: `text` + `check`, MAYÚSCULAS.
-- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de `SaveChanges` desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`.
+- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de auditoría (`AuditSaveChangesInterceptor`, distinto del de tenant y registrado antes) desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` (con `actor_type = SYSTEM` si no hay usuario) cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`.
 - **Tres conceptos distintos, sin columna `status` genérica:**
 
 | Concepto | Pregunta | Columna | Ejemplo |
@@ -81,8 +81,8 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 | Personas | **Borrado lógico** si se registró por error y no tiene cobros; **anonimización** (`anonymized_at`) ante una solicitud legal, porque el borrado lógico no cumple una solicitud de supresión | `people`, `guardians`, `players` |
 | Relaciones puras | Borrado físico, registrado en `audit_logs` | `guardian_links`, `package_items`, `player_positions` |
 
-- **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor.
-- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales.
+- **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor de auditoría. Los índices únicos de estas tablas son parciales (`where deleted_at is null`). `tenants` y `profiles` solo llevan columnas de auditoría, sin filas en `audit_logs`.
+- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales, y `audit_logs` es inmutable (sin `UPDATE`). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
 - Normalizado hasta FNBC, salvo excepciones conscientes: `tenant_id` repetido, montos y responsables históricos en `charges`, `charges.status`, campos jsonb (`settings`, `attributes`, `limits`, `features`).
 
 ## 5.3 Tablas por zona
@@ -579,6 +579,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | Jugador una vez por grupo (vigente) | Único parcial `(group_id, player_id) where end_date is null` |
 | Una plantilla de horario por defecto por tenant | Único parcial `schedule_templates (tenant_id) where is_default` |
 | Franjas de una plantilla sin cruces el mismo día | Restricción de exclusión (`btree_gist`): `template_id =`, `weekday =`, rango de horas `&&`, rango de vigencia `&&` |
+| Borrado físico imposible para la API | `app_api` sin `DELETE` en todas las tablas (HU-00.10); una relación pura lo recibe con `grant delete` en su migración |
 | Lugar con franjas vigentes no se desactiva | API (409 `VENUE_IN_USE`) |
 | Plantilla usada por grupos activos no se desactiva | API (409 `SCHEDULE_TEMPLATE_IN_USE`) |
 | Una mensualidad por concepto recurrente y periodo | Único `(enrollment_item_id, period)` |

@@ -17,6 +17,7 @@ public static class TenancyExtensions
         ArgumentNullException.ThrowIfNull(services);
         services.AddScoped<TenantContext>();
         services.AddScoped<ITenantContext>(sp => sp.GetRequiredService<TenantContext>());
+        services.AddScoped<AuditSaveChangesInterceptor>();
         services.AddScoped<TenantSaveChangesInterceptor>();
         services.AddScoped<RlsSessionInterceptor>();
         return services;

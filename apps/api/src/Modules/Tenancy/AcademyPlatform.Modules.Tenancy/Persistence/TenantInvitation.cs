@@ -1,14 +1,16 @@
+using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-public sealed class TenantInvitation
+public sealed class TenantInvitation : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }
     public Guid TenantId { get; set; }
     public string Email { get; set; } = "";
     public InvitationRole Role { get; set; }
+    [AuditIgnore]
     public string TokenHash { get; set; } = "";
     public Guid? InvitedBy { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }

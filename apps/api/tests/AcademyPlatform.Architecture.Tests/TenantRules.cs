@@ -12,6 +12,9 @@ internal static partial class TenantRules
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantContext.cs",
     ];
 
+    /// <summary>Exento SOLO de la regla de asignar <c>TenantId</c> (copia el de la fila auditada a <c>audit_logs</c>); el resto de reglas le aplican.</summary>
+    private const string AuditInterceptor = "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs";
+
     [GeneratedRegex(@"\bTenantId\s*=(?![=>])")]
     private static partial Regex AssignsTenantId();
 
@@ -40,13 +43,13 @@ internal static partial class TenantRules
                 continue;
             }
 
-            violations.AddRange(ValidateSource(relative, File.ReadAllLines(file)));
+            violations.AddRange(ValidateSource(relative, File.ReadAllLines(file), allowTenantIdAssignment: relative == AuditInterceptor));
         }
 
         return violations;
     }
 
-    public static IEnumerable<string> ValidateSource(string path, IReadOnlyList<string> lines)
+    public static IEnumerable<string> ValidateSource(string path, IReadOnlyList<string> lines, bool allowTenantIdAssignment = false)
     {
         ArgumentNullException.ThrowIfNull(lines);
         for (int i = 0; i < lines.Count; i++)
@@ -57,7 +60,7 @@ internal static partial class TenantRules
                 continue;
             }
 
-            if (AssignsTenantId().IsMatch(line))
+            if (!allowTenantIdAssignment && AssignsTenantId().IsMatch(line))
             {
                 yield return $"{path}:{i + 1}: TenantId solo lo asigna el interceptor de SaveChanges.";
             }

@@ -28,7 +28,8 @@ public sealed class AnonKeyE2ETests
         }
         else
         {
-            Assert.True(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden or HttpStatusCode.NotFound);
+            // Sin privilegios sobre public (HU-00.10), PostgREST niega de forma explícita.
+            Assert.True(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden, $"La API REST respondió {(int)response.StatusCode}.");
         }
     }
 }

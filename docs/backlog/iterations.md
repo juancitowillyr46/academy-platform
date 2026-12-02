@@ -63,8 +63,20 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) las condiciones que el revisor dejó en HU-00.04 llegaron escritas en la historia y se cumplieron a la primera: aprobado en una sola pasada; (2) el informe corto de los subagentes y `token-efficiency` redujeron el consumo (≈70k a 130k tokens por fase frente a 150k a 230k antes); (3) dos reglas de negocio de `tenant_members` quedaron anotadas en HU-01.05.
 
+## Iteración 6 · 2026-12-02
+
+**Objetivo:** todo cambio en tablas de academia queda en el historial y nada se borra físicamente por error.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-00.10](epic-00-api-foundations/hu-00-10-audit-and-soft-delete.md) Auditoría y borrado lógico | M | 2–3 | 6 (propuesta · implementación · 4 rondas de correcciones) + E2E del orquestador + 5 revisiones de aislamiento (2 revisores) | Sí (permisos) | Hecha |
+
+**Revisión:** historial automático que no se puede modificar ni borrar; borrado lógico; columnas sensibles ocultas; `tenant_members`, `tenant_invitations`, `tenant_branding` y `tenant_legal_profiles` entran en la barrera B4; `anon` y `authenticated` sin permisos sobre las tablas de `public`. 157 tests en verde (155 + 2 E2E).
+
+**Retrospectiva:** (1) B4 no cubría cuatro tablas con `tenant_id` desde HU-00.04 y se había dado por completa: ahora una prueba recorre el modelo y lo impide; (2) la API podía vaciar tablas cambiando al rol `authenticated`: ni las pruebas ni cuatro revisiones lo habían demostrado, salió al comprobar una duda marcada como "no comprobado"; (3) los informes separan lo comprobado de lo supuesto; un revisor corrigió errores de su propio informe y por eso se usó otro; (4) el desarrollador acumuló ≈250k tokens en esta historia: el ahorro anotado en la iteración 5 no se mantuvo.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 6 | HU-00.10 · al cerrar EP-00 se reevalúa OpenSpec (ADR 0026) |
+| 7 | Por calcular (EP-01), después de reevaluar OpenSpec (ADR 0026) y refinar dependencias |

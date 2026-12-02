@@ -16,5 +16,6 @@ MVP · S · Depende de: HU-01.01
 - Errores: 401 `UNAUTHENTICATED`
 
 **Notas técnicas:** no lleva `tenantId` en la ruta; es la única consulta que cruza tenants y solo devuelve las membresías del propio usuario.
+**Nota de HU-00.10:** desde HU-00.10, `tenant_members`, `tenant_invitations`, `tenant_branding` y `tenant_legal_profiles` llevan el filtro `Tenant`, y RLS exige la academia de la ruta. Como este caso de uso no tiene academia en la ruta, necesita una función propia en `database/functions/` (como `resolve_tenant_access`), acotada al usuario de la sesión y sin permisos para `anon` ni `authenticated`.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —

@@ -45,9 +45,10 @@ psql(`
 drop schema if exists public cascade;
 create schema public;
 grant usage on schema public to postgres, anon, authenticated, service_role;
-alter default privileges in schema public grant all on tables to postgres, anon, authenticated, service_role;
-alter default privileges in schema public grant all on functions to postgres, anon, authenticated, service_role;
-alter default privileges in schema public grant all on sequences to postgres, anon, authenticated, service_role;
+-- Sin privilegios por defecto para anon ni authenticated (B1, HU-00.10): la API REST de Supabase no debe tocar las tablas de la app.
+alter default privileges in schema public grant all on tables to postgres, service_role;
+alter default privileges in schema public grant all on functions to postgres, service_role;
+alter default privileges in schema public grant all on sequences to postgres, service_role;
 `);
 
 console.log('2/4 Aplicando las migraciones de EF Core...');

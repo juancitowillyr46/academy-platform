@@ -21,6 +21,10 @@ public sealed record ForgedWidgetRequest(Guid TenantId, string Name);
 
 public sealed record WidgetResponse(Guid Id, Guid TenantId, string Name);
 
+public sealed record ItemResponse(Guid Id, Guid TenantId, string Name, DateTimeOffset? DeletedAt, Guid? DeletedBy);
+
+public sealed record AuditEntry(string Action, string Entity, Guid? EntityId, string ActorType, Guid? UserId, string? Changes);
+
 public sealed record DbSession(string? UserId, string? TenantId, int Pid);
 
 /// <summary>La API real conectada como <c>app_api</c>, más endpoints de academia SOLO de pruebas sobre <see cref="TestWidget"/>.</summary>
@@ -68,6 +72,47 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
                     Results.Ok((await db.Database.SqlQuery<DbSession>(
                         $"select nullif(current_setting('request.jwt.claim.sub', true), '') as user_id, nullif(current_setting('app.tenant_id', true), '') as tenant_id, pg_backend_pid() as pid")
                         .ToListAsync(ct))[0]));
+                tenant.MapGet("/test-items", async (AppDbContext db, CancellationToken ct) =>
+                    Results.Ok(await db.Set<TestItem>().OrderBy(i => i.Name).Select(i => new ItemResponse(i.Id, i.TenantId, i.Name, i.DeletedAt, i.DeletedBy)).ToListAsync(ct)));
+                tenant.MapGet("/test-items/with-deleted", async (AppDbContext db, CancellationToken ct) =>
+                    Results.Ok(await db.Set<TestItem>().IgnoreQueryFilters(["SoftDelete"]).OrderBy(i => i.Name).Select(i => new ItemResponse(i.Id, i.TenantId, i.Name, i.DeletedAt, i.DeletedBy)).ToListAsync(ct)));
+                tenant.MapGet("/test-items/{id:guid}", async (Guid id, AppDbContext db, CancellationToken ct) =>
+                    await db.Set<TestItem>().Where(i => i.Id == id).Select(i => new ItemResponse(i.Id, i.TenantId, i.Name, i.DeletedAt, i.DeletedBy)).FirstOrDefaultAsync(ct)
+                        is { } item ? Results.Ok(item) : NotFound().ToProblem());
+                tenant.MapPost("/test-items", async (CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
+                {
+                    var item = new TestItem { Name = request.Name, Secret = "s3cr3t-value" };
+                    db.Add(item);
+                    await db.SaveChangesAsync(ct);
+                    return Results.Created($"test-items/{item.Id}", new ItemResponse(item.Id, item.TenantId, item.Name, item.DeletedAt, item.DeletedBy));
+                });
+                tenant.MapPut("/test-items/{id:guid}", async (Guid id, CreateWidgetRequest request, AppDbContext db, CancellationToken ct) =>
+                {
+                    TestItem? item = await db.Set<TestItem>().FirstOrDefaultAsync(i => i.Id == id, ct);
+                    if (item is null)
+                    {
+                        return NotFound().ToProblem();
+                    }
+
+                    item.Name = request.Name;
+                    await db.SaveChangesAsync(ct);
+                    return Results.NoContent();
+                });
+                tenant.MapDelete("/test-items/{id:guid}", async (Guid id, AppDbContext db, CancellationToken ct) =>
+                {
+                    TestItem? item = await db.Set<TestItem>().FirstOrDefaultAsync(i => i.Id == id, ct);
+                    if (item is null)
+                    {
+                        return NotFound().ToProblem();
+                    }
+
+                    db.Remove(item);
+                    await db.SaveChangesAsync(ct);
+                    return Results.NoContent();
+                });
+                tenant.MapGet("/audit-logs", async (AppDbContext db, CancellationToken ct) =>
+                    Results.Ok((await db.Set<AuditLog>().OrderBy(a => a.Id).ToListAsync(ct))
+                        .Select(a => new AuditEntry(a.Action.ToString(), a.Entity, a.EntityId, a.ActorType.ToString(), a.UserId, a.Changes))));
                 tenant.MapGet("/test-widgets", async (AppDbContext db, CancellationToken ct) =>
                     Results.Ok(await db.Set<TestWidget>().OrderBy(w => w.Name).Select(w => new WidgetResponse(w.Id, w.TenantId, w.Name)).ToListAsync(ct)));
                 tenant.MapGet("/test-widgets/{id:guid}", async (Guid id, AppDbContext db, CancellationToken ct) =>

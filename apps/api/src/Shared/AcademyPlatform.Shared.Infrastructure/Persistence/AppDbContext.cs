@@ -13,12 +13,17 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
     /// <summary>Nombre del filtro global de academia (B4). Nunca se desactiva.</summary>
     public const string TenantFilter = "Tenant";
 
+    /// <summary>Nombre del filtro global de borrado lógico (<see cref="ISoftDeletable"/>). Es el único que se puede desactivar.</summary>
+    public const string SoftDeleteFilter = "SoftDelete";
+
     /// <summary>Academia de la petición; sin academia el filtro no devuelve filas.</summary>
+
     internal Guid? CurrentTenantId => tenantContext.TenantId;
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
+        modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
         foreach (var assembly in modelOptions.Value.Assemblies)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);
@@ -26,6 +31,18 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
 
         modelBuilder.ApplyUpperSnakeEnums();
         ApplyTenantFilter(modelBuilder);
+        ApplySoftDeleteFilter(modelBuilder);
+    }
+
+    private static void ApplySoftDeleteFilter(ModelBuilder modelBuilder)
+    {
+        foreach (IMutableEntityType entityType in modelBuilder.Model.GetEntityTypes().Where(t => typeof(ISoftDeletable).IsAssignableFrom(t.ClrType)))
+        {
+            ParameterExpression entity = Expression.Parameter(entityType.ClrType, "e");
+            Expression deletedAt = Expression.Property(entity, nameof(ISoftDeletable.DeletedAt));
+            modelBuilder.Entity(entityType.ClrType).HasQueryFilter(
+                SoftDeleteFilter, Expression.Lambda(Expression.Equal(deletedAt, Expression.Constant(null, typeof(DateTimeOffset?))), entity));
+        }
     }
 
     private void ApplyTenantFilter(ModelBuilder modelBuilder)

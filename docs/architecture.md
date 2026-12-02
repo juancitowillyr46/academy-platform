@@ -25,7 +25,7 @@ Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docke
 | Billing | billing_concepts, enrollment_packages, package_items, enrollments, enrollment_items, charges, payments, payment_allocations | Inscripciones, cobros, pagos, saldos |
 | Invoicing | invoices | Facturación electrónica con proveedor |
 | Notifications | (por definir) | Recordatorios y correos |
-| Audit | audit_logs | Auditoría transversal |
+| Audit | audit_logs | Consulta de la auditoría. `audit_logs` la escribe la infraestructura común (`Shared.Infrastructure`, interceptor de auditoría); el módulo solo la consultará |
 
 Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos); ningún módulo referencia el núcleo de otro ni `Providers.Supabase`. Verificado con tests de arquitectura.
 

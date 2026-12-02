@@ -1,10 +1,11 @@
+using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
 /// <summary>Emisor de facturas y responsable de datos (1 a 1 con <c>tenants</c>).</summary>
-public sealed class TenantLegalProfile
+public sealed class TenantLegalProfile : ITenantEntity, IAuditable
 {
     public Guid TenantId { get; set; }
     public string LegalName { get; set; } = "";
@@ -20,6 +21,7 @@ public sealed class TenantLegalProfile
     public string? DpaAcceptedVersion { get; set; }
     public DateTimeOffset? DpaAcceptedAt { get; set; }
     public InvoicingProvider? InvoicingProvider { get; set; }
+    [AuditIgnore]
     public string? InvoicingCredentialsRef { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
