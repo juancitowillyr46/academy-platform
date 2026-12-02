@@ -21,7 +21,8 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
    - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
    - set the story's status to `Hecha` in its epic's table (`README.md` of the epic folder) (and in the table of section 7.2 when the epic status changes);
    - `/openspec-archive-change` as the last commit of the PR (updates `openspec/specs/`); in the story file, `Cambio:` becomes `Spec: openspec/specs/<capability>`;
-   - branch named like the story file (`hu-NN-MM-<slug>`), PR titled `HU-NN.MM Title`, with the `[M]` criteria as a checklist.
+   - branch named like the story file (`hu-NN-MM-<slug>`), PR titled as a Conventional Commit in English (`feat(auth): validate Supabase JWT (HU-00.03)`; the Spanish story title goes in the PR body), with the `[M]` criteria as a checklist.
+- **Commits:** Conventional Commits in English (`<type>(<scope>): <description> (HU-NN.MM)`), see 6.1 "Commits y PR" in `docs/conventions.md`.
 - **The story is the source.** If a criterion changes while proposing or implementing, fix the story file first, then the change. Never the other way round.
 - OpenSpec project rules and context: `openspec/config.yaml`.
 
