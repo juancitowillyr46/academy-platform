@@ -30,7 +30,7 @@ public static class DatabaseConfiguration
                 sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
                     ?? throw new InvalidOperationException(
                         $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor)."))
-            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>()));
+            .AddInterceptors(sp.GetRequiredService<TenantSaveChangesInterceptor>(), sp.GetRequiredService<RlsSessionInterceptor>()));
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db", tags: ["db"]);
         return services;
     }

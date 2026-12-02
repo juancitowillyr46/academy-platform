@@ -24,7 +24,7 @@ internal sealed class TenantRouteFilter(AppDbContext db, ICurrentUser currentUse
         ArgumentNullException.ThrowIfNull(next);
         HttpContext http = context.HttpContext;
 
-        if (!Guid.TryParse(http.Request.RouteValues[RouteKey]?.ToString(), out Guid tenantId) || currentUser.UserId is not Guid userId)
+        if (!Guid.TryParse(http.Request.RouteValues[RouteKey]?.ToString(), out Guid tenantId) || currentUser.UserId is null)
         {
             return NotFound.ToProblem();
         }
@@ -32,7 +32,7 @@ internal sealed class TenantRouteFilter(AppDbContext db, ICurrentUser currentUse
         TenantAccess? access = (await db.Database
             .SqlQuery<TenantAccess>($"""
                 select tenant_status, member_id, member_role, member_status
-                from public.resolve_tenant_access({tenantId}, {userId})
+                from public.resolve_tenant_access({tenantId})
                 """)
             .ToListAsync(http.RequestAborted)).FirstOrDefault();
 
