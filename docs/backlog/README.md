@@ -69,8 +69,9 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 
 - **Iteración por objetivo:** un objetivo y una historia a la vez; termina cuando está fusionada. Se registra en [iterations.md](iterations.md).
 - **Sin subagentes:** Claude hace todo en la conversación principal. El Product Owner aprueba la evaluación técnica, la propuesta y el PR.
-- **Ciclo:** 1) evaluación técnica → 2) aprobación → 3) propuesta de OpenSpec → 4) aprobación → 5) pruebas y código → 6) revisión propia y E2E → 7) PR → 8) aprobación y fusión → 9) nota en `iterations.md`.
+- **Ciclo:** 1) evaluación técnica → 2) aprobación, solo en los casos de abajo → 3) propuesta de OpenSpec → 4) aprobación de la evaluación y la propuesta → 5) pruebas y código → 6) revisión propia y E2E → 7) PR → 8) aprobación y fusión → 9) nota en `iterations.md`.
 - **Evaluación técnica (una página, antes de programar):** se revisan la historia, el código y la base sin cambiarlos, y se prueban las dudas importantes sin dejar cambios. Dice qué partes cambian, qué puede fallar, qué se comprobó y qué no, y qué decisiones faltan. Si después aparece algo nuevo, Claude se detiene y pregunta.
+- **Una aprobación normal, dos en temas delicados (ADR 0029):** la evaluación y la propuesta se entregan juntas y se aprueban una vez. La evaluación se aprueba antes de escribir la propuesta si hay una duda o decisión importante, o si la historia toca seguridad, aislamiento, dinero, permisos o datos sensibles. Nunca se escriben pruebas ni código sin aprobación.
 - **Revisión propia:** desde HU-00.04, todo cambio en API, EF Core o `database/` se compara con los 8 puntos de [la lista de aislamiento](../../.claude/agents/tenant-isolation-reviewer.md). No es una revisión independiente: en seguridad, aislamiento, dinero, permisos o datos sensibles, también revisa el Product Owner.
 - **Uso de tokens:** una conversación nueva por iteración, salidas filtradas y correcciones juntas. Las pruebas no se reducen.
 - **Supabase local:** se enciende para las `[E2E]` y se apaga al terminar. Supabase en la nube no se toca.
