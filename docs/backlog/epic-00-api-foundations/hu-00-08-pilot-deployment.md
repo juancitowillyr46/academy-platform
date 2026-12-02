@@ -4,3 +4,6 @@ MVP · M · Depende de: EP-06 — *por refinar*
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
 
 **Descripción:** publicar la API en una VPS de Hostinger con Dokploy, siempre encendida (Hangfire corre los jobs) y en la región de Supabase, con HTTPS y variables de entorno, para que la app móvil la use en el piloto. La VPS se contrata al llegar a esta historia.
+
+**Notas técnicas (iniciales):**
+- Después de aplicar las migraciones (con un usuario distinto de `app_api`) se ejecuta `database/roles/app_api.sql`: contiene los permisos de `app_api`, incluido `execute` sobre `resolve_tenant_access` (HU-00.04). Sin ese paso, todas las rutas de academia responden 500 por permiso denegado.
