@@ -19,6 +19,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | POST | `/api/v1/platform/tenants` | HU-01.01 |
 | GET | `/api/v1/me/tenants` | HU-01.02 |
 | GET · POST | `/api/v1/tenants/{tenantId}/invitations` | HU-01.03 |
+| POST | `/api/v1/platform/tenants/{id}/owner-invitation/send` | HU-01.09 |
 | POST | `/api/v1/invitations/{token}/accept` | HU-01.04 |
 | GET | `/api/v1/tenants/{tenantId}/members` | HU-01.05 |
 | PATCH | `/api/v1/tenants/{tenantId}/members/{memberId}` | HU-01.05 |

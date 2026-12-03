@@ -25,5 +25,6 @@
 | SMTP de Supabase Auth | Pendiente: el proyecto en la nube (us-east-1) todavía no existe. Al crearlo, configurar un SMTP propio y revisar el límite de correos por hora de Auth (*Rate Limits*). En local, Mailpit captura los correos | Al crear el proyecto en la nube, antes de HU-00.08 |
 | Proveedor de correo | Resend es el candidato. Confirmar precio, dominio verificado y envío por SMTP o por su API | Antes de HU-00.08 |
 | Límite de correos de invitación | Un owner o admin puede enviar muchos. En el piloto no hay límite (HU-01.03) | Antes de abrir el autorregistro (HU-01.08) |
+| Correo del owner mal escrito | No se puede corregir desde la API; mientras tanto se corrige a mano en la base y no se envía la invitación (HU-01.09) | Antes de crear la primera academia real |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |
