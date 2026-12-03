@@ -330,6 +330,150 @@
           }
         ]
       }
+    },
+    "/api/v1/me/tenants": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
+        "operationId": "ListMyTenants",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/MyTenantResponse"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "URI del tipo de error."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Título corto."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "Código HTTP.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detalle en español."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Ruta de la petición."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Código de error en UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Identificador de traza."
+                    }
+                  },
+                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "URI del tipo de error."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Título corto."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "Código HTTP.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detalle en español."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Ruta de la petición."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Código de error en UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Identificador de traza."
+                    }
+                  },
+                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -459,6 +603,61 @@
         },
         "description": "Respuesta de `GET /dev/me`: lo que dice el token."
       },
+      "MemberRole": { },
+      "MyTenantBranding": {
+        "required": [
+          "displayName",
+          "primaryColor",
+          "logoUrl"
+        ],
+        "type": "object",
+        "properties": {
+          "displayName": {
+            "type": "string"
+          },
+          "primaryColor": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "logoUrl": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        },
+        "description": "LogoUrl es nulo hasta que se active el almacenamiento de archivos."
+      },
+      "MyTenantResponse": {
+        "required": [
+          "tenantId",
+          "name",
+          "slug",
+          "role",
+          "branding"
+        ],
+        "type": "object",
+        "properties": {
+          "tenantId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/MemberRole"
+          },
+          "branding": {
+            "$ref": "#/components/schemas/MyTenantBranding"
+          }
+        }
+      },
       "ProblemDetails": {
         "type": "object",
         "properties": {
@@ -514,6 +713,9 @@
     },
     {
       "name": "Platform"
+    },
+    {
+      "name": "Me"
     }
   ]
 }

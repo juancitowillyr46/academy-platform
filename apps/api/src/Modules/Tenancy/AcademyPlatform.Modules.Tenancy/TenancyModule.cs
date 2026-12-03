@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
+using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 using AcademyPlatform.Shared.Infrastructure.Configuration;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using FluentValidation;
@@ -14,11 +15,13 @@ public static class TenancyModule
         services.AddModelConfigurations(typeof(TenancyModule).Assembly)
             .AddValidatedOptions<SlugOptions>(SlugOptions.SectionName)
             .AddValidatorsFromAssembly(typeof(TenancyModule).Assembly)
-            .AddScoped<CreateTenantHandler>();
+            .AddScoped<CreateTenantHandler>()
+            .AddScoped<ListMyTenantsHandler>();
 
     public static IEndpointRouteBuilder MapTenancyEndpoints(this IEndpointRouteBuilder app)
     {
         CreateTenantEndpoint.Map(app);
+        ListMyTenantsEndpoint.Map(app);
         return app;
     }
 }

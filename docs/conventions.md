@@ -133,7 +133,7 @@ Lo verifican las herramientas, no la revisión manual:
 
 **Métodos y códigos:** GET 200; POST 201 + `Location` (crea) o 200/202 (acción); PUT/PATCH 200; DELETE 204.
 
-**Respuestas:** recurso directo sin envoltorio; listas `{ items, page, pageSize, totalCount, totalPages }`; `?page&pageSize` (máx. 100), filtros con coma, `?sort=-campo`, `?search=`.
+**Respuestas:** recurso directo sin envoltorio; listas `{ items, page, pageSize, totalCount, totalPages }`; `?page&pageSize` (máx. 100; excepción: `GET /me/tenants` devuelve una lista simple, porque una persona pertenece a pocas academias), filtros con coma, `?sort=-campo`, `?search=`.
 
 **JSON:** propiedades camelCase; enums `SnakeCaseUpper`; ids uuid; fechas ISO 8601 (`2026-12-05`, `2026-12-04T00:10:00Z`); dinero número + `currency`; `null` explícito; booleanos `is/has/can`.
 
