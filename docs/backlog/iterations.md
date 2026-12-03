@@ -85,8 +85,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** alta comprobada en la API y en la base, en una sola transacción y con historial; el administrador no obtiene acceso a las academias. Probado a mano con Supabase local.
 
+## Iteración 8 · desde 2026-12-02
+
+**Objetivo:** el usuario ve las academias a las que pertenece, con su rol.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.02](epic-01-academies-members/hu-01-02-list-my-academies.md) Ver mis academias | S | 1 | 1 (misma conversación que HU-01.01) | Sí (función) | Hecha |
+
+**Revisión:** lista acotada al usuario de la sesión, con una función sin parámetros. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 8 | HU-01.02: ver mis academias. Orden de EP-01: HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 9 | HU-01.03: invitar a un miembro. Orden de EP-01: HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |

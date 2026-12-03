@@ -36,6 +36,8 @@ grant execute on function public.is_member(uuid) to app_api;
 grant execute on function public.has_role(uuid, text[]) to app_api;
 -- HU-01.01: alta de academia; create_tenant (interna) no se concede.
 grant execute on function public.create_platform_tenant(uuid, uuid, text, text, text, text, text, text) to app_api;
+-- HU-01.02: academias del usuario de la sesión.
+grant execute on function public.list_my_tenants() to app_api;
 
 -- B1 (HU-00.10): anon y authenticated (API REST de Supabase) no tienen ningún privilegio sobre public; RLS no frena TRUNCATE.
 -- La migración RevokeClientRolePrivileges revoca también los privilegios por defecto; aquí se repite lo ya existente por si algo se creó después.
