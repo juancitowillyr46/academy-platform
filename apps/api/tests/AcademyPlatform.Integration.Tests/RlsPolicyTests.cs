@@ -133,7 +133,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
     [Fact]
     public async Task Admin_cannot_promote_to_owner()
     {
-        await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(Gloria, Pumas, $"update public.tenant_members set role = 'OWNER' where tenant_id = '{Pumas}' and user_id = '{Gloria}'"));
+        Assert.Equal(0, await ExecuteAsync(Gloria, Pumas, $"update public.tenant_members set role = 'OWNER' where tenant_id = '{Pumas}' and user_id = '{Gloria}'"));
     }
 
     // [Int] Criterion 5: two requests in a row over a pool of ONE connection share neither user nor academy.

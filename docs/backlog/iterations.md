@@ -125,8 +125,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** el invitado entra a la academia con su enlace, una sola vez. Probado a mano con Supabase local.
 
+## Iteración 12 · desde 2026-12-03
+
+**Objetivo:** que el owner controle quién entra a su academia.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.05](epic-01-academies-members/hu-01-05-disable-or-reactivate-member.md) Deshabilitar o reactivar un miembro | S | 1 | 1 (misma conversación que HU-01.04) | Sí (función, trigger y política) | Hecha |
+
+**Revisión:** el owner ve a sus miembros y quita o devuelve el acceso; la academia nunca queda sin owner activo. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 12 | HU-01.05: deshabilitar o reactivar un miembro (evaluar; decidir quién crea `profiles`). Orden de EP-01: HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 13 | HU-01.07: gestionar datos legales (evaluar; última de EP-01). OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
