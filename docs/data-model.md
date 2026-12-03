@@ -178,7 +178,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | tenant_id | uuid | No | FK → tenants | Academia | `2000…0001` |
-| email | text | No | En minúsculas | Invitado | `nuevo.entrenador@test.com` |
+| email | text | No | En minúsculas; único por academia entre las pendientes que no son OWNER (único parcial) | Invitado | `nuevo.entrenador@test.com` |
 | role | text | No | OWNER, ADMIN, STAFF, VIEWER; OWNER solo lo crea `create_tenant` | Rol al aceptar | `STAFF` |
 | token_hash | text | No | Único; SHA-256 | Hash del token enviado | `9f2c…e81b` |
 | invited_by | uuid | Sí | FK → auth.users | Quién invitó | `1000…0001` (Ana) |

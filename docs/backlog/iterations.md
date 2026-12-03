@@ -95,8 +95,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** lista acotada al usuario de la sesión, con una función sin parámetros. Probado a mano con Supabase local.
 
+## Iteración 9 · desde 2026-12-02
+
+**Objetivo:** el owner o el admin invita a su equipo por correo.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.03](epic-01-academies-members/hu-01-03-invite-member.md) Invitar a un miembro | M | 2–3 | 1 conversación | Sí (índice y función) | Hecha |
+
+**Revisión:** invitar, renovar y ver pendientes; el correo sale por SMTP y llega a Mailpit. Probado a mano con Supabase local. Antes se pasaron los comentarios del código a inglés (PR 22).
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 9 | HU-01.03: invitar a un miembro. Orden de EP-01: HU-01.03 → HU-01.09 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 10 | HU-01.09: enviar la invitación del owner (evaluar). Orden de EP-01: HU-01.09 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |

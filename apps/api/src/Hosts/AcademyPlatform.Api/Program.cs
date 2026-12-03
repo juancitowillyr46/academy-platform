@@ -7,6 +7,7 @@ using AcademyPlatform.Modules.Notifications;
 using AcademyPlatform.Modules.People;
 using AcademyPlatform.Modules.Platform;
 using AcademyPlatform.Modules.Tenancy;
+using AcademyPlatform.Providers.Email;
 using AcademyPlatform.Providers.Supabase;
 using AcademyPlatform.Shared.Infrastructure.Http;
 
@@ -14,6 +15,7 @@ WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDatabase();
 builder.Services.AddSupabaseAuthentication();
+builder.Services.AddEmail();
 builder.Services.AddApiDocumentation();
 
 builder.Services

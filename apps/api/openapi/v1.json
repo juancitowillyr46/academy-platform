@@ -474,6 +474,525 @@
           }
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/invitations": {
+      "post": {
+        "tags": [
+          "Invitations"
+        ],
+        "operationId": "InviteMember",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/InviteMemberRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/InviteMemberResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Invitations"
+        ],
+        "operationId": "ListInvitations",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfInvitationListItem"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -603,6 +1122,81 @@
         },
         "description": "Response of `GET /dev/me`: what the token says."
       },
+      "InvitationListItem": {
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InvitationRole"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "InvitationRole": {
+        "description": "Role granted when an invitation is accepted. Only academy creation makes OWNER (HU-01.01); the database rejects it for members."
+      },
+      "InviteMemberRequest": {
+        "required": [
+          "email",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/InvitationRole"
+              }
+            ]
+          }
+        }
+      },
+      "InviteMemberResponse": {
+        "required": [
+          "id",
+          "email",
+          "role",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/InvitationRole"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "MemberRole": { },
       "MyTenantBranding": {
         "required": [
@@ -657,6 +1251,57 @@
             "$ref": "#/components/schemas/MyTenantBranding"
           }
         }
+      },
+      "PagedResultOfInvitationListItem": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/InvitationListItem"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "ProblemDetails": {
         "type": "object",
@@ -716,6 +1361,9 @@
     },
     {
       "name": "Me"
+    },
+    {
+      "name": "Invitations"
     }
   ]
 }

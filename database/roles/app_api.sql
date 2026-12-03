@@ -38,6 +38,8 @@ grant execute on function public.has_role(uuid, text[]) to app_api;
 grant execute on function public.create_platform_tenant(uuid, uuid, text, text, text, text, text, text) to app_api;
 -- HU-01.02: academies of the session user.
 grant execute on function public.list_my_tenants() to app_api;
+-- HU-01.03: membership status by email, in the academy of the session.
+grant execute on function public.member_status_by_email(text) to app_api;
 
 -- B1 (HU-00.10): anon and authenticated (Supabase REST API) have no privilege on public; RLS does not stop TRUNCATE.
 -- The RevokeClientRolePrivileges migration also revokes the default privileges; what already exists is repeated here in case something was created later.

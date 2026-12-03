@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-01.01
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-03-invite-member
+Spec: openspec/specs/invitations
 
 **Descripción:** como owner o admin, quiero invitar a una persona por correo con un rol, para que se una a mi academia.
 

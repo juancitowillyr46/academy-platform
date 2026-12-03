@@ -22,6 +22,7 @@
     <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
     <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
     <ProjectReference Include="../../Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+    <ProjectReference Include="../../Providers/AcademyPlatform.Providers.Email/AcademyPlatform.Providers.Email.csproj" />
     <ProjectReference Include="../../Providers/AcademyPlatform.Providers.Supabase/AcademyPlatform.Providers.Supabase.csproj" />
     <ProjectReference Include="../../Modules/Tenancy/AcademyPlatform.Modules.Tenancy/AcademyPlatform.Modules.Tenancy.csproj" />
     <ProjectReference Include="../../Modules/Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />
