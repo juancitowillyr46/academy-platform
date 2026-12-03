@@ -332,30 +332,4 @@ public sealed partial class InvitationTests : IAsyncLifetime, IDisposable
         await _db.ExecuteAsync($"insert into public.tenant_invitations (id, tenant_id, email, role, token_hash, expires_at) values ('{id}', '{tenant}', '{email}', '{role}', '{id}', now() + interval '{days} days')");
         return id;
     }
-
-    private sealed class FakeEmailSender : IEmailSender
-    {
-        private readonly List<EmailMessage> _sent = [];
-
-        public bool Fails { get; set; }
-
-        public TimeSpan Delay { get; set; }
-
-        public IReadOnlyList<EmailMessage> Sent => _sent;
-
-        public async Task SendAsync(EmailMessage message, CancellationToken ct)
-        {
-            if (Fails)
-            {
-                throw new EmailDeliveryException("Fake failure.");
-            }
-
-            lock (_sent)
-            {
-                _sent.Add(message);
-            }
-
-            await Task.Delay(Delay, ct);
-        }
-    }
 }

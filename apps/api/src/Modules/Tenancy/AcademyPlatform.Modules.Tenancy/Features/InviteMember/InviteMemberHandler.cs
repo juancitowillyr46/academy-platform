@@ -1,7 +1,5 @@
-using System.Buffers.Text;
 using System.Data.Common;
-using System.Security.Cryptography;
-using System.Text;
+using AcademyPlatform.Modules.Tenancy.Domain;
 using AcademyPlatform.Modules.Tenancy.Persistence;
 using AcademyPlatform.Shared.Contracts;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
@@ -17,7 +15,6 @@ public sealed class InviteMemberHandler(
     AppDbContext db, ITenantContext tenant, ICurrentUser currentUser, IEmailSender emails, IOptions<InvitationOptions> options)
 {
     private const string UniqueViolation = "23505";
-    private const int ValidDays = 7;
 
     private static readonly Error AlreadyMember = new("ALREADY_MEMBER", "Ya es miembro", "Esa persona ya es miembro de la academia.", StatusCodes.Status409Conflict);
     private static readonly Error MemberDisabled = new("MEMBER_DISABLED", "Miembro deshabilitado", "Esa persona es un miembro deshabilitado. Reactívala para devolverle el acceso.", StatusCodes.Status409Conflict);
@@ -57,7 +54,7 @@ public sealed class InviteMemberHandler(
     // The email goes out before the commit: if it fails, nothing is saved and the previous link still works.
     private async Task<Result<InviteMemberResponse>> SaveAndSendAsync(string email, InvitationRole role, string tenantName, CancellationToken ct)
     {
-        string token = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
+        var token = InvitationToken.Create();
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
 
         TenantInvitation? invitation = await db.Set<TenantInvitation>()
@@ -69,14 +66,14 @@ public sealed class InviteMemberHandler(
         }
 
         invitation.Role = role;
-        invitation.TokenHash = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(token)));
+        invitation.TokenHash = token.Hash;
         invitation.InvitedBy = currentUser.UserId;
-        invitation.ExpiresAt = DateTimeOffset.UtcNow.AddDays(ValidDays);
+        invitation.ExpiresAt = DateTimeOffset.UtcNow.AddDays(InvitationEmail.ValidDays);
         await db.SaveChangesAsync(ct);
 
         try
         {
-            await emails.SendAsync(BuildEmail(email, tenantName, token), ct);
+            await emails.SendAsync(InvitationEmail.Build(email, tenantName, options.Value.AcceptUrl, token), ct);
         }
         catch (EmailDeliveryException)
         {
@@ -85,20 +82,5 @@ public sealed class InviteMemberHandler(
 
         await transaction.CommitAsync(CancellationToken.None); // the email is already out, even if the client leaves
         return new InviteMemberResponse(invitation.Id, invitation.Email, invitation.Role, invitation.ExpiresAt);
-    }
-
-    private EmailMessage BuildEmail(string to, string tenantName, string token)
-    {
-        string name = string.Concat(tenantName.Select(c => char.IsControl(c) ? ' ' : c)); // it goes in a header
-        string link = $"{options.Value.AcceptUrl.TrimEnd('/')}/{token}";
-        return new EmailMessage(to, $"Invitación a {name}", $"""
-            Hola:
-
-            Te invitaron a unirte a {name}. Abre este enlace para aceptar:
-
-            {link}
-
-            El enlace vence en {ValidDays} días. Si no esperabas este correo, ignóralo.
-            """);
     }
 }
