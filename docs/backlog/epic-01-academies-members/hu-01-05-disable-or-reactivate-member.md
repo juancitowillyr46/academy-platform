@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-01.04
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-05-disable-or-reactivate-member
+Spec: openspec/specs/members
 
 **Descripción:** como owner, quiero quitarle o devolverle el acceso a un miembro, para controlar quién ve la academia.
 
