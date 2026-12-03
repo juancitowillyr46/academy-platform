@@ -106,7 +106,7 @@ academy-platform/
 │   │   │   ├── Providers/
 │   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, RLS, Storage, Vault, Send Email Hook
 │   │   │   └── Modules/
-│   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Infrastructure/)
+│   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Persistence/)
 │   │   │       ├── Platform/
 │   │   │       ├── People/
 │   │   │       ├── Groups/
