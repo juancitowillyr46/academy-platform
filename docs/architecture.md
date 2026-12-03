@@ -12,7 +12,7 @@
 | Móvil (MVP) | Expo SDK 57 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
 | Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
 
-Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324).
+Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324 y su SMTP 54325).
 
 ## 3.2 Módulos
 
@@ -27,13 +27,13 @@ Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docke
 | Notifications | (por definir) | Recordatorios y correos |
 | Audit | audit_logs | Consulta de la auditoría. `audit_logs` la escribe la infraestructura común (`Shared.Infrastructure`, interceptor de auditoría), salvo el alta de una academia (`create_tenant`, en la base); el módulo solo la consultará |
 
-Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos); ningún módulo referencia el núcleo de otro ni `Providers.Supabase`. Verificado con tests de arquitectura.
+Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos); ningún módulo referencia el núcleo de otro ni `Providers.*`. Verificado con tests de arquitectura.
 
 ## 3.3 Servicios internos (puertos)
 
 | Puerto | Adaptador inicial | Futuro |
 |---|---|---|
-| `IEmailSender` | Resend o Brevo; Mailpit en local | Otro proveedor |
+| `IEmailSender` | SMTP (`Providers.Email`, MailKit); Mailpit en local | Resend (candidato), por SMTP o con otro adaptador |
 | `IFileStorage` (ruta con `tenant_id` armada por el adaptador) | Supabase Storage | S3 |
 | `IWhatsAppNotifier` | Enlaces `wa.me` | API de WhatsApp Business |
 | `IInvoiceProvider` (módulo Invoicing) | Falso | Factus, Alegra o Dataico |
@@ -104,6 +104,7 @@ academy-platform/
 │   │   │   │   ├── AcademyPlatform.Shared.Contracts/       → puertos: IEmailSender, IFileStorage, ICurrentUser, …
 │   │   │   │   └── AcademyPlatform.Shared.Infrastructure/  → AppDbContext, interceptores, conversor de enums, outbox
 │   │   │   ├── Providers/
+│   │   │   │   ├── AcademyPlatform.Providers.Email/        → correo por SMTP
 │   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, RLS, Storage, Vault, Send Email Hook
 │   │   │   └── Modules/
 │   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Persistence/)
@@ -332,7 +333,7 @@ En el día a día también sirven los botones de Docker Desktop (▶ y ■), que
 | Studio (panel web: tablas, editor SQL, usuarios de Auth) | `http://localhost:54323` |
 | API de Supabase (Auth, REST) | `http://localhost:54321` |
 | Base de datos (DBeaver, pgAdmin, `psql`) | `localhost:54322`, usuario `postgres`, contraseña `postgres` |
-| Mailpit (correos de Auth, no salen de la máquina) | `http://localhost:54324` |
+| Mailpit (correos de Auth y de la API, no salen de la máquina) | `http://localhost:54324` (SMTP en 54325) |
 
 ### Dónde se configura cada cosa
 

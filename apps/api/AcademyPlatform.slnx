@@ -5,7 +5,7 @@
     <Project Path="src/Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
     <Project Path="src/Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
   </Folder>
-  <Folder Name="/src/Providers/"><Project Path="src/Providers/AcademyPlatform.Providers.Supabase/AcademyPlatform.Providers.Supabase.csproj" /></Folder>
+  <Folder Name="/src/Providers/"><Project Path="src/Providers/AcademyPlatform.Providers.Email/AcademyPlatform.Providers.Email.csproj" /><Project Path="src/Providers/AcademyPlatform.Providers.Supabase/AcademyPlatform.Providers.Supabase.csproj" /></Folder>
   <Folder Name="/src/Modules/Tenancy/">
     <Project Path="src/Modules/Tenancy/AcademyPlatform.Modules.Tenancy/AcademyPlatform.Modules.Tenancy.csproj" />
     <Project Path="src/Modules/Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />

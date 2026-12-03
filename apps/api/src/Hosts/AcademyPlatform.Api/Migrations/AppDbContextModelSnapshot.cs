@@ -354,6 +354,11 @@ namespace AcademyPlatform.Api.Migrations
                         .IsUnique()
                         .HasDatabaseName("ix_tenant_invitations_token_hash");
 
+                    b.HasIndex("TenantId", "Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_invitations_tenant_id_email")
+                        .HasFilter("accepted_at is null and revoked_at is null and role <> 'OWNER'");
+
                     b.ToTable("tenant_invitations", null, t =>
                         {
                             t.HasCheckConstraint("ck_tenant_invitations_email", "email = lower(email)");

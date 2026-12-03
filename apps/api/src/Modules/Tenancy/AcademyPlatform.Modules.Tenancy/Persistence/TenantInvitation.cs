@@ -35,6 +35,8 @@ public sealed class TenantInvitationConfiguration : IEntityTypeConfiguration<Ten
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
+        builder.HasIndex(x => x.TenantId); // explicit: EF would drop it because the next index starts with the same column
+        builder.HasIndex(x => new { x.TenantId, x.Email }).IsUnique().HasFilter("accepted_at is null and revoked_at is null and role <> 'OWNER'");
         builder.HasIndex(x => x.TokenHash).IsUnique();
         builder.ConfigureAudit();
     }
