@@ -331,6 +331,198 @@
         ]
       }
     },
+    "/api/v1/platform/tenants/{id}/owner-invitation/send": {
+      "post": {
+        "tags": [
+          "Platform"
+        ],
+        "operationId": "SendOwnerInvitation",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SendOwnerInvitationResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Service Unavailable",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/me/tenants": {
       "get": {
         "tags": [
@@ -1338,6 +1530,27 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "SendOwnerInvitationResponse": {
+        "required": [
+          "id",
+          "email",
+          "expiresAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },

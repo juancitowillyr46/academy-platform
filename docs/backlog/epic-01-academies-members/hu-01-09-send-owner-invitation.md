@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-01.03
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-09-send-owner-invitation
+Spec: openspec/specs/invitations
 
 **Descripción:** como administrador de plataforma, quiero enviar la invitación OWNER de una academia nueva, para que su owner pueda entrar.
 

@@ -61,7 +61,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 - `id uuid` (v7 generado en la API); `tenant_id` obligatorio en tablas del tenant; `created_at` y `updated_at` en todas.
 - FK compuestas `(tenant_id, …)` hacia las tablas padre (índice único `(tenant_id, id)` en cada padre).
 - Dinero `numeric(12,2)`. Listas cerradas: `text` + `check`, MAYÚSCULAS.
-- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de auditoría (`AuditSaveChangesInterceptor`, distinto del de tenant y registrado antes) desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` (con `actor_type = SYSTEM` si no hay usuario) cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`. Única excepción al interceptor: la función `create_tenant` escribe las filas CREATE del alta de una academia, con el mismo formato y en la misma transacción, porque el administrador de plataforma no es miembro y RLS rechazaría su fila.
+- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de auditoría (`AuditSaveChangesInterceptor`, distinto del de tenant y registrado antes) desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` (con `actor_type = SYSTEM` si no hay usuario) cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`. Únicas excepciones al interceptor: las funciones `create_tenant` (filas CREATE del alta de una academia) y `renew_owner_invitation` (fila UPDATE al enviar la invitación OWNER), con el mismo formato y en la misma transacción, porque el administrador de plataforma no es miembro y RLS rechazaría su fila.
 - **Tres conceptos distintos, sin columna `status` genérica:**
 
 | Concepto | Pregunta | Columna | Ejemplo |
@@ -179,14 +179,14 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 |---|---|---|---|---|---|
 | tenant_id | uuid | No | FK → tenants | Academia | `2000…0001` |
 | email | text | No | En minúsculas; único por academia entre las pendientes que no son OWNER (único parcial) | Invitado | `nuevo.entrenador@test.com` |
-| role | text | No | OWNER, ADMIN, STAFF, VIEWER; OWNER solo lo crea `create_tenant` | Rol al aceptar | `STAFF` |
+| role | text | No | OWNER, ADMIN, STAFF, VIEWER; OWNER solo lo crea `create_tenant` y solo lo renueva `renew_owner_invitation` | Rol al aceptar | `STAFF` |
 | token_hash | text | No | Único; SHA-256 | Hash del token enviado | `9f2c…e81b` |
 | invited_by | uuid | Sí | FK → auth.users | Quién invitó | `1000…0001` (Ana) |
 | expires_at | timestamptz | No | — | Vencimiento | `2026-12-04 23:59-05` |
 | accepted_at | timestamptz | Sí | — | Vacío = pendiente | `null` |
 | revoked_at | timestamptz | Sí | — | Cancelada | `null` |
 
-**`audit_logs`** — historial inmutable (sin updated_at); lo escribe el interceptor en cada alta, cambio y borrado (excepción: alta de academia, 5.2)
+**`audit_logs`** — historial inmutable (sin updated_at); lo escribe el interceptor en cada alta, cambio y borrado (excepciones: alta de academia y envío de la invitación OWNER, 5.2)
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
