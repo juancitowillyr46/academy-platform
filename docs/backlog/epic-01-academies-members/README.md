@@ -27,7 +27,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
-| [HU-01.01](hu-01-01-create-academy.md) | Crear academia con su owner | MVP | M | EP-00 | Pendiente |
+| [HU-01.01](hu-01-01-create-academy.md) | Crear academia con su owner | MVP | M | HU-00.01 a HU-00.07, HU-00.10 | Pendiente |
 | [HU-01.02](hu-01-02-list-my-academies.md) | Ver mis academias | MVP | S | HU-01.01 | Pendiente |
 | [HU-01.03](hu-01-03-invite-member.md) | Invitar a un miembro | MVP | M | HU-01.01 | Pendiente |
 | [HU-01.04](hu-01-04-accept-invitation.md) | Aceptar una invitación | MVP | M | HU-01.03 | Pendiente |
