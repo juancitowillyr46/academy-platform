@@ -135,8 +135,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** el owner ve a sus miembros y quita o devuelve el acceso; la academia nunca queda sin owner activo. Probado a mano con Supabase local.
 
+## Iteración 13 · desde 2026-12-03
+
+**Objetivo:** que el owner registre los datos legales de su academia.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.07](epic-01-academies-members/hu-01-07-manage-legal-profile.md) Gestionar datos legales | S | 1 | 1 (misma conversación que HU-01.05) | Sí (trigger y políticas) | Hecha |
+
+**Revisión:** el owner guarda los datos legales; no puede escribir el contrato firmado; dos guardados a la vez no se mezclan. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 13 | HU-01.07: gestionar datos legales (evaluar; última de EP-01). OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 14 | Cierre de EP-01: pruebas de aceptación manuales y revisión del uso de OpenSpec (ADR 0029) |

@@ -216,23 +216,23 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | whatsapp_number | text | Sí | Formato internacional | WhatsApp de la academia | `+573101234567` |
 | receipt_footer | text | Sí | — | Pie de recibos | `Gracias por confiar en nosotros` |
 
-**`tenant_legal_profiles`** — emisor de facturas y responsable de datos (1 a 1 con tenants)
+**`tenant_legal_profiles`** — emisor de facturas y responsable de datos (1 a 1 con tenants); RLS: leen OWNER y ADMIN, escribe solo OWNER
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | tenant_id | uuid | No | PK, FK → tenants | Academia | `2000…0001` |
 | legal_name | text | No | — | Razón social | `Club Deportivo Los Pumas` |
 | tax_id_type | text | No | NIT, CC | Tipo de identificación | `NIT` |
-| tax_id | text | No | — | Número | `901234567` |
-| tax_id_dv | text | Sí | — | Dígito de verificación | `8` |
+| tax_id | text | No | 5 a 10 dígitos (API) | Número | `901234567` |
+| tax_id_dv | text | Sí | NIT: obligatorio y correcto (módulo 11); CC: vacío (API) | Dígito de verificación | `7` |
 | tax_regime | text | No | VAT_RESPONSIBLE, NOT_VAT_RESPONSIBLE, SIMPLE_REGIME | Régimen | `NOT_VAT_RESPONSIBLE` |
 | address | text | No | — | Dirección | `Cra 10 # 20-30` |
-| city_code | text | No | Código DANE | Municipio | `66001` (Pereira) |
+| city_code | text | No | Código DANE, 5 dígitos (API) | Municipio | `66001` (Pereira) |
 | phone | text | Sí | — | Teléfono | `+573101234567` |
 | email | text | No | — | Correo de facturación | `facturacion@lospumas.co` |
 | data_policy_version | text | Sí | — | Versión de su política de datos | `1.0` |
-| dpa_accepted_version | text | Sí | — | Contrato de transmisión aceptado (MVP: contrato firmado; con HU-01.08 pasa a `agreement_acceptances`) | `2026-11` |
-| dpa_accepted_at | timestamptz | Sí | — | Aceptación | `2026-11-15 10:00-05` |
+| dpa_accepted_version | text | Sí | `app_api` no la escribe (trigger `guard_tenant_legal_profile`) | Contrato de transmisión aceptado (MVP: contrato firmado; con HU-01.08 pasa a `agreement_acceptances`) | `2026-11` |
+| dpa_accepted_at | timestamptz | Sí | `app_api` no la escribe (mismo trigger) | Aceptación | `2026-11-15 10:00-05` |
 | invoicing_provider | text | Sí | ALEGRA, FACTUS, DATAICO | Proveedor | `FACTUS` |
 | invoicing_credentials_ref | text | Sí | Referencia a Vault, nunca la llave | Credenciales | `vault:factus_2000_0001` |
 

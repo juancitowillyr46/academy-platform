@@ -1869,6 +1869,464 @@
           }
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/legal-profile": {
+      "get": {
+        "tags": [
+          "LegalProfile"
+        ],
+        "operationId": "GetLegalProfile",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalProfileResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "LegalProfile"
+        ],
+        "operationId": "SaveLegalProfile",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaveLegalProfileRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LegalProfileResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2127,6 +2585,71 @@
           }
         }
       },
+      "LegalProfileResponse": {
+        "required": [
+          "legalName",
+          "taxIdType",
+          "taxId",
+          "taxIdDv",
+          "taxRegime",
+          "address",
+          "cityCode",
+          "phone",
+          "email",
+          "dpaAcceptedVersion",
+          "dpaAcceptedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string"
+          },
+          "taxIdType": {
+            "$ref": "#/components/schemas/TaxIdType"
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "taxIdDv": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "taxRegime": {
+            "$ref": "#/components/schemas/TaxRegime"
+          },
+          "address": {
+            "type": "string"
+          },
+          "cityCode": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": "string"
+          },
+          "dpaAcceptedVersion": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "dpaAcceptedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "Answer of both legal profile slices. Without the invoicing data."
+      },
       "MemberListItem": {
         "required": [
           "id",
@@ -2363,6 +2886,69 @@
           }
         }
       },
+      "SaveLegalProfileRequest": {
+        "required": [
+          "legalName",
+          "taxIdType",
+          "taxId",
+          "taxIdDv",
+          "taxRegime",
+          "address",
+          "cityCode",
+          "phone",
+          "email"
+        ],
+        "type": "object",
+        "properties": {
+          "legalName": {
+            "type": "string"
+          },
+          "taxIdType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TaxIdType"
+              }
+            ]
+          },
+          "taxId": {
+            "type": "string"
+          },
+          "taxIdDv": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "taxRegime": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TaxRegime"
+              }
+            ]
+          },
+          "address": {
+            "type": "string"
+          },
+          "cityCode": {
+            "type": "string"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": "string"
+          }
+        }
+      },
       "SendOwnerInvitationResponse": {
         "required": [
           "id",
@@ -2384,6 +2970,8 @@
           }
         }
       },
+      "TaxIdType": { },
+      "TaxRegime": { },
       "TenantStatus": { }
     },
     "securitySchemes": {
@@ -2410,6 +2998,9 @@
     },
     {
       "name": "Members"
+    },
+    {
+      "name": "LegalProfile"
     }
   ]
 }

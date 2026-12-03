@@ -98,7 +98,7 @@ insert into public.tenant_branding (tenant_id, display_name, primary_color, seco
 on conflict (tenant_id) do nothing;
 
 insert into public.tenant_legal_profiles (tenant_id, legal_name, tax_id_type, tax_id, tax_id_dv, tax_regime, address, city_code, email) values
-  ('20000000-0000-0000-0000-000000000001', 'Club Deportivo Los Pumas', 'NIT', '900000001', '1', 'NOT_VAT_RESPONSIBLE', 'Cra 10 # 20-30', '66001', 'facturacion@lospumas.test'),
-  ('20000000-0000-0000-0000-000000000002', 'Club Tigres FC',           'NIT', '900000002', '2', 'NOT_VAT_RESPONSIBLE', 'Cl 5 # 6-7',      '66001', 'facturacion@tigres.test'),
-  ('20000000-0000-0000-0000-000000000003', 'Club Los Halcones',        'NIT', '900000003', '3', 'NOT_VAT_RESPONSIBLE', 'Cl 8 # 9-10',     '66001', 'facturacion@halcones.test')
+  ('20000000-0000-0000-0000-000000000001', 'Club Deportivo Los Pumas', 'NIT', '900000001', '2', 'NOT_VAT_RESPONSIBLE', 'Cra 10 # 20-30', '66001', 'facturacion@lospumas.test'),
+  ('20000000-0000-0000-0000-000000000002', 'Club Tigres FC',           'NIT', '900000002', '1', 'NOT_VAT_RESPONSIBLE', 'Cl 5 # 6-7',      '66001', 'facturacion@tigres.test'),
+  ('20000000-0000-0000-0000-000000000003', 'Club Los Halcones',        'NIT', '900000003', '7', 'NOT_VAT_RESPONSIBLE', 'Cl 8 # 9-10',     '66001', 'facturacion@halcones.test')
 on conflict (tenant_id) do nothing;
