@@ -31,7 +31,8 @@ public sealed class SupabaseAuthE2ETests
         Assert.Equal(HttpStatusCode.OK, loginResponse.StatusCode);
         string accessToken = (await loginResponse.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("access_token").GetString()!;
 
-        await using var factory = new WebApplicationFactory<Program>();
+        await using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
+            builder.UseSetting("ConnectionStrings:Default", "Host=127.0.0.1;Port=1;Database=unused;Username=unused;Password=unused"));
         using var client = factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
 

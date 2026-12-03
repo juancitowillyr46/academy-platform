@@ -22,20 +22,25 @@ public sealed class ConnectionStringGuardTests
     public void Accepts_default_or_explicit_false(string connectionString) =>
         DatabaseConfiguration.EnsureConnectionResetsOnClose(connectionString);
 
+    // [Unit] HU-00.06, criterio 5: sin cadena de conexión la API no arranca e indica cuál falta.
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Startup_fails_naming_the_missing_connection_string(string? connectionString)
+    {
+        InvalidOperationException error = Assert.IsType<InvalidOperationException>(await StartValidatorAsync(connectionString));
+
+        Assert.Contains("ConnectionStrings:Default", error.Message, StringComparison.Ordinal);
+    }
+
     // El arranque real ejecuta los IHostedService registrados por AddDatabase: uno de ellos rechaza la opción.
     [Theory]
     [InlineData("Host=h;Username=app_api;No Reset On Close=true", true)]
     [InlineData("Host=h;Username=app_api", false)]
     public async Task Startup_services_validate_the_connection_string(string connectionString, bool rejected)
     {
-        var builder = WebApplication.CreateBuilder();
-        builder.Configuration["ConnectionStrings:Default"] = connectionString;
-        builder.Services.AddDatabase();
-        await using ServiceProvider services = builder.Services.BuildServiceProvider();
-        IHostedService validator = Assert.Single(
-            services.GetServices<IHostedService>(), service => service.GetType().Name == "ConnectionStringValidator");
-
-        Exception? error = await Record.ExceptionAsync(() => validator.StartAsync(CancellationToken.None));
+        Exception? error = await StartValidatorAsync(connectionString);
 
         Assert.Equal(rejected, error is InvalidOperationException);
         Assert.Equal(rejected, error is not null);
@@ -47,5 +52,24 @@ public sealed class ConnectionStringGuardTests
     {
         using var factory = new ApiFactory("Host=127.0.0.1;Username=app_api;Password=x;No Reset On Close=true");
         Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+    }
+
+    [Fact]
+    public void Api_refuses_to_start_without_connection_string()
+    {
+        using var factory = new ApiFactory("");
+        Assert.ThrowsAny<Exception>(() => factory.CreateClient());
+    }
+
+    private static async Task<Exception?> StartValidatorAsync(string? connectionString)
+    {
+        var builder = WebApplication.CreateBuilder();
+        builder.Configuration["ConnectionStrings:Default"] = connectionString;
+        builder.Services.AddDatabase();
+        await using ServiceProvider services = builder.Services.BuildServiceProvider();
+        IHostedService validator = Assert.Single(
+            services.GetServices<IHostedService>(), service => service.GetType().Name == "ConnectionStringValidator");
+
+        return await Record.ExceptionAsync(() => validator.StartAsync(CancellationToken.None));
     }
 }

@@ -18,6 +18,7 @@ public sealed class AuthApiFactory(string environment = "Development") : WebAppl
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment(environment);
+        builder.UseSetting("ConnectionStrings:Default", "Host=127.0.0.1;Port=1;Database=unused;Username=unused;Password=unused"); // obligatoria para arrancar; estas pruebas no tocan la base
         builder.ConfigureServices(services => services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
         {
             options.TokenValidationParameters.IssuerSigningKeyResolver = (_, _, _, _) => [SigningKey];
