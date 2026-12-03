@@ -28,6 +28,6 @@
 | Correo del owner mal escrito | No se puede corregir desde la API; mientras tanto se corrige a mano en la base y no se envía la invitación (HU-01.09) | Antes de crear la primera academia real |
 | Confirmación de correo en la nube | El proyecto en la nube debe exigir confirmar el correo. En local se confirma solo, y así la regla `EMAIL_NOT_CONFIRMED` (HU-01.04) no protege | Al crear el proyecto en la nube, antes de HU-00.08 |
 | Token de invitación en el proxy | El token va en la URL de aceptar (HU-01.04): el proxy no debe guardar esa ruta en sus registros | En HU-00.08 |
-| Creación de `profiles` | Nada crea el perfil de un usuario nuevo y HU-01.05 lista `fullName` | Al evaluar HU-01.05 |
+| Creación de `profiles` | **Decidido:** lo crea el registro en el móvil (HU-10.03). Falta definir cómo, porque RLS no permite insertar. Hasta entonces la lista de miembros muestra el correo y `fullName` en null (HU-01.05) | Al evaluar HU-10.03 |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |

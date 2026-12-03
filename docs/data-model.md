@@ -139,7 +139,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 
 ### Núcleo
 
-**`profiles`** — datos del usuario de la app (1 a 1 con auth.users)
+**`profiles`** — datos del usuario de la app (1 a 1 con auth.users). Lo creará el registro (HU-10.03); hasta entonces un usuario nuevo puede no tenerlo
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -167,10 +167,10 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | tenant_id | uuid | No | FK → tenants | Academia | `2000…0001` |
-| user_id | uuid | No | FK → auth.users; único `(tenant_id, user_id)` | Usuario | `1000…0003` (Diego) |
+| user_id | uuid | No | FK → auth.users; único `(tenant_id, user_id)`; no cambia (trigger) | Usuario | `1000…0003` (Diego) |
 | person_id | uuid | Sí | FK compuesta → people | Ficha de la persona en la academia | `9000…0010` |
 | role | text | No | OWNER, ADMIN, STAFF, VIEWER | Rol | `STAFF` |
-| status | text | No | ACTIVE, DISABLED | Estado | `ACTIVE` |
+| status | text | No | ACTIVE, DISABLED; siempre queda un OWNER `ACTIVE` (trigger `guard_tenant_member`) | Estado | `ACTIVE` |
 | joined_at | timestamptz | No | — | Ingreso | `2026-11-02 16:40-05` |
 
 **`tenant_invitations`**

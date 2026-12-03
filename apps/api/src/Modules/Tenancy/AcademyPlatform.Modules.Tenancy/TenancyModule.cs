@@ -1,7 +1,9 @@
 using AcademyPlatform.Modules.Tenancy.Features.AcceptInvitation;
+using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 using AcademyPlatform.Modules.Tenancy.Features.InviteMember;
 using AcademyPlatform.Modules.Tenancy.Features.ListInvitations;
+using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
 using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 using AcademyPlatform.Modules.Tenancy.Features.SendOwnerInvitation;
 using AcademyPlatform.Shared.Infrastructure.Configuration;
@@ -26,7 +28,9 @@ public static class TenancyModule
             .AddScoped<InviteMemberHandler>()
             .AddScoped<ListInvitationsHandler>()
             .AddScoped<SendOwnerInvitationHandler>()
-            .AddScoped<AcceptInvitationHandler>();
+            .AddScoped<AcceptInvitationHandler>()
+            .AddScoped<ListMembersHandler>()
+            .AddScoped<ChangeMemberStatusHandler>();
 
     public static IEndpointRouteBuilder MapTenancyEndpoints(this IEndpointRouteBuilder app)
     {
@@ -38,6 +42,8 @@ public static class TenancyModule
         RouteGroupBuilder tenant = app.MapTenantGroup();
         InviteMemberEndpoint.Map(tenant);
         ListInvitationsEndpoint.Map(tenant);
+        ListMembersEndpoint.Map(tenant);
+        ChangeMemberStatusEndpoint.Map(tenant);
         return app;
     }
 }
