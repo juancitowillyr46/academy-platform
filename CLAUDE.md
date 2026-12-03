@@ -57,7 +57,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 **Data**
 - Table and column names in `snake_case`; `id uuid` (v7, generated in the API); money `numeric(12,2)` / `decimal`.
 - Closed lists: C# enums (PascalCase) stored as `text` + `check` with **UPPER_SNAKE English codes** through `UpperSnakeEnumConverter<T>`.
-- Audit: `created_by` / `updated_by` and `audit_logs` are written by the interceptor, never by hand. Only exceptions: the database functions `create_tenant` (HU-01.01) and `renew_owner_invitation` (HU-01.09), because their author is not a member of the academy.
+- Audit: `created_by` / `updated_by` and `audit_logs` are written by the interceptor, never by hand. Only exceptions: the database functions `create_tenant` (HU-01.01), `renew_owner_invitation` (HU-01.09) and `accept_invitation` (HU-01.04), because their author is not yet a member of the academy.
 - Soft delete (`deleted_at`, `deleted_by`) only on catalogs and people. Financial and legal records are **never deleted**: they are voided or reversed (`VOID`, `REVERSED`) or revoked/closed with a date. Unique indexes on soft-deleted tables are partial (`where deleted_at is null`).
 - Dates and times are interpreted in the academy's time zone (`tenants.timezone`).
 

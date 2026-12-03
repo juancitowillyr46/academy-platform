@@ -10,8 +10,10 @@ internal sealed record InvitationToken(string Value, string Hash)
     public static InvitationToken Create()
     {
         string value = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(32));
-        return new InvitationToken(value, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value))));
+        return new InvitationToken(value, HashOf(value));
     }
+
+    public static string HashOf(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
     // A record prints its members: keep the secret out of logs.
     public override string ToString() => nameof(InvitationToken);

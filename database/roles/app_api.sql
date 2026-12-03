@@ -42,6 +42,8 @@ grant execute on function public.list_my_tenants() to app_api;
 grant execute on function public.member_status_by_email(text) to app_api;
 -- HU-01.09: the platform admin sends the OWNER invitation.
 grant execute on function public.renew_owner_invitation(uuid, text, text) to app_api;
+-- HU-01.04: an invited user accepts the invitation.
+grant execute on function public.accept_invitation(text, uuid, text) to app_api;
 
 -- B1 (HU-00.10): anon and authenticated (Supabase REST API) have no privilege on public; RLS does not stop TRUNCATE.
 -- The RevokeClientRolePrivileges migration also revokes the default privileges; what already exists is repeated here in case something was created later.

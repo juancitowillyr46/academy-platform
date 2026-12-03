@@ -46,7 +46,7 @@ Apagar solo el filtro `SoftDelete` SHALL mostrar los borrados de la academia de 
 - **THEN** Postgres lo rechaza por falta de privilegio
 
 ### Requirement: Only the audit interceptor writes audit_logs
-En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`. Fuera de `src/`, las únicas excepciones SHALL ser las funciones de la base que crean una academia y que renuevan su invitación OWNER, porque el administrador de plataforma no es miembro de ella.
+En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`. Fuera de `src/`, las únicas excepciones SHALL ser las funciones de la base que crean una academia, que renuevan su invitación OWNER y que aceptan una invitación, porque su autor todavía no es miembro de ella.
 
 #### Scenario: [Arq] Nadie escribe audit_logs fuera del interceptor
 - **WHEN** se revisa el código de `src/`
@@ -67,7 +67,7 @@ Un miembro de la academia A SHALL NOT poder modificar ni borrar por id un regist
 - **THEN** recibe 404 y la fila de B queda intacta, sin `deleted_at`
 
 ### Requirement: No bulk operations or raw SQL outside the audit path
-En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, salvo en los archivos justificados por ruta relativa completa (`TenantRouteFilter`, el handler que llama a la función de alta de academias y el handler que llama a la función de solo lectura que lista las academias propias, y el handler que invita miembros, que solo lee, y el handler que envía la invitación OWNER, cuya función audita el cambio), porque se saltan el interceptor de auditoría.
+En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, porque se saltan el interceptor de auditoría. Las únicas excepciones SHALL ser archivos justificados por ruta relativa completa: `TenantRouteFilter`, los handlers que solo leen (listar academias propias e invitar) y los que llaman a una función que audita el cambio (crear academia, enviar la invitación OWNER y aceptar una invitación).
 
 #### Scenario: [Arq] Sin operaciones masivas ni SQL directo
 - **WHEN** se revisa el código de `src/`

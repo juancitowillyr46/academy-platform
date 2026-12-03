@@ -25,6 +25,9 @@ internal static partial class RawSqlRules
         // Calls renew_owner_invitation (HU-01.09): the admin is not a member and RLS blocks EF; the function audits the change.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/SendOwnerInvitation/SendOwnerInvitationHandler.cs",
 
+        // Calls accept_invitation (HU-01.04): with no academy in the route RLS blocks EF; the function audits the change.
+        "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/AcceptInvitation/AcceptInvitationHandler.cs",
+
         // Sets and clears user and academy in the Postgres session of each connection (B5); touches no tables.
         "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/RlsSessionInterceptor.cs",
     ];
