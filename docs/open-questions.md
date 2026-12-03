@@ -19,6 +19,8 @@
 | Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
 | Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |
 | Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
+| Registro del contrato firmado | El operador lo escribe a mano en la base y ese cambio no queda en `audit_logs` (HU-01.07). ¿Hacer una operación de plataforma? | Antes de crear la primera academia real |
+| Lista de municipios | HU-01.07 solo revisa que el código DANE tenga 5 dígitos. ¿Validar contra la lista oficial? | HU-06.01 |
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
 | Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
 | Política de privacidad de la plataforma | Owner y staff se registran solos en el móvil (HU-10.03) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
