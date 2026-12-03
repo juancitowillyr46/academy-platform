@@ -1,6 +1,6 @@
 # EP-01 — Academias, miembros y acceso
 
-**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 3 S + 3 M
+**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 4 S + 3 M
 
 **Descripción**
 Que una academia exista con su owner y sume a su equipo de forma segura.
@@ -30,6 +30,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | [HU-01.01](hu-01-01-create-academy.md) | Crear academia con su owner | MVP | M | HU-00.01 a HU-00.07, HU-00.10 | Hecha |
 | [HU-01.02](hu-01-02-list-my-academies.md) | Ver mis academias | MVP | S | HU-01.01 | Hecha |
 | [HU-01.03](hu-01-03-invite-member.md) | Invitar a un miembro | MVP | M | HU-01.01 | Pendiente |
+| [HU-01.09](hu-01-09-send-owner-invitation.md) | Enviar la invitación del owner | MVP | S | HU-01.03 | Pendiente |
 | [HU-01.04](hu-01-04-accept-invitation.md) | Aceptar una invitación | MVP | M | HU-01.03 | Pendiente |
 | [HU-01.05](hu-01-05-disable-or-reactivate-member.md) | Deshabilitar o reactivar un miembro | MVP | S | HU-01.04 | Pendiente |
 | [HU-01.07](hu-01-07-manage-legal-profile.md) | Gestionar datos legales | MVP | S | HU-01.01 | Pendiente |

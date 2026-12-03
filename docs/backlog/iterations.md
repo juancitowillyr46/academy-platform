@@ -99,4 +99,4 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 9 | HU-01.03: invitar a un miembro. Orden de EP-01: HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 9 | HU-01.03: invitar a un miembro. Orden de EP-01: HU-01.03 → HU-01.09 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
