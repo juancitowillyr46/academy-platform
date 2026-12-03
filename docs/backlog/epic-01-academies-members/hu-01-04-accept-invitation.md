@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-01.03
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-04-accept-invitation
+Spec: openspec/specs/invitations
 
 **Descripción:** como invitado, quiero aceptar la invitación, para tener acceso a la academia.
 
