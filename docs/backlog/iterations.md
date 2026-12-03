@@ -1,6 +1,6 @@
 # Iteraciones
 
-Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objetivo y un conjunto de historias, y termina cuando todas están fusionadas. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
+Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objetivo y una historia a la vez, y termina cuando está fusionada. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
 
 ## Iteración 1 · desde 2026-12-01
 
@@ -77,6 +77,6 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 ## Próximas (según dependencias)
 
-| Iteración | Historias en paralelo |
+| Iteración | Historia y objetivo |
 |---|---|
-| 7 | HU-01.01. Orden de EP-01: HU-01.01 → HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 7 | HU-01.01: el administrador de plataforma crea una academia con su owner desde Scalar. Orden de EP-01: HU-01.01 → HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
