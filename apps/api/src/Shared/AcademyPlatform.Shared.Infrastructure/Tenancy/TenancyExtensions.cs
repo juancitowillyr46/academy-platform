@@ -11,7 +11,7 @@ public static class TenancyExtensions
 {
     public const string TenantRoutePrefix = "/api/v1/tenants/{tenantId}";
 
-    /// <summary>Registra el contexto del tenant (uno por petición).</summary>
+    /// <summary>Registers the tenant context (one per request).</summary>
     public static IServiceCollection AddTenantContext(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -23,7 +23,7 @@ public static class TenancyExtensions
         return services;
     }
 
-    /// <summary>Grupo <c>/api/v1/tenants/{tenantId}</c> de la barrera B3: autenticado, miembro ACTIVE de una academia ACTIVE; si no, 404/403.</summary>
+    /// <summary>Group <c>/api/v1/tenants/{tenantId}</c> of barrier B3: authenticated, ACTIVE member of an ACTIVE academy; otherwise 404/403.</summary>
     public static RouteGroupBuilder MapTenantGroup(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

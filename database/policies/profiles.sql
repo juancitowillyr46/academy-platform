@@ -1,7 +1,7 @@
--- RLS de public.profiles (barrera B5). Re-ejecutable. Políticas solo para app_api: anon/authenticated (API REST de Supabase) no ven nada.
--- Toda fila de academia exige: academia de la ruta (app.tenant_id) Y membresía ACTIVE del usuario de la sesión (auth.uid()).
--- Sin usuario o sin app.tenant_id la comparación da null: cero filas (falla cerrado).
--- No es de academia: cada usuario lee y edita solo su propia fila (no depende de app.tenant_id). Sin insert/delete.
+-- RLS of public.profiles (barrier B5). Re-runnable. Policies only for app_api: anon/authenticated (Supabase REST API) see nothing.
+-- Every academy row requires: the academy of the route (app.tenant_id) AND an ACTIVE membership of the session user (auth.uid()).
+-- Without a user or app.tenant_id the comparison is null: zero rows (fails closed).
+-- Not academy-owned: each user reads and edits only their own row (does not depend on app.tenant_id). No insert/delete.
 
 drop policy if exists profiles_select on public.profiles;
 create policy profiles_select on public.profiles for select to app_api

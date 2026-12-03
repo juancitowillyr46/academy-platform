@@ -75,7 +75,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 
 ## Language
 
-- Code, identifiers, commits, branch names and enum values: **English**.
+- Code, comments (C#, SQL, scripts, configuration), script output, developer-only error messages, identifiers, commits, branch names and enum values: **English**.
 - Documentation content in `docs/` and user-facing messages (mobile and web): **Spanish**. File names in `docs/`: English.
 
 ## Commands

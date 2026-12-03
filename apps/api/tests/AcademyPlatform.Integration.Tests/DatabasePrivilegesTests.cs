@@ -3,8 +3,8 @@ using Npgsql;
 namespace AcademyPlatform.Integration.Tests;
 
 /// <summary>
-/// HU-00.10: con los permisos REALES de la imagen supabase/postgres (default privileges de Supabase incluidos), ni <c>anon</c> ni <c>authenticated</c>
-/// (ni <c>app_api</c> con <c>set role authenticated</c>) tocan ninguna tabla de <c>public</c>: RLS no frena <c>TRUNCATE</c>, así que el permiso mismo no debe existir.
+/// HU-00.10: with the REAL permissions of the supabase/postgres image (Supabase default privileges included), neither <c>anon</c> nor <c>authenticated</c>
+/// (nor <c>app_api</c> with <c>set role authenticated</c>) touch any <c>public</c> table: RLS does not stop <c>TRUNCATE</c>, so the permission itself must not exist.
 /// </summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
@@ -26,7 +26,7 @@ public sealed class DatabasePrivilegesTests(DatabaseFixture db)
           and has_sequence_privilege('{role}', c.oid, p)
         """);
 
-    // [Int] anon y authenticated no tienen ningún privilegio sobre ninguna tabla ni secuencia de public.
+    // [Int] anon and authenticated have no privilege on any table or sequence in public.
     [Theory]
     [InlineData("anon")]
     [InlineData("authenticated")]
@@ -36,7 +36,7 @@ public sealed class DatabasePrivilegesTests(DatabaseFixture db)
         Assert.Null(await SequencePrivilegeOffendersAsync(role));
     }
 
-    // [Int] Una tabla creada después por el migrador tampoco da permisos a anon ni authenticated (default privileges); app_api conserva los suyos.
+    // [Int] A table created later by the migrator gives anon and authenticated no permissions either (default privileges); app_api keeps its own.
     [Fact]
     public async Task A_table_created_later_by_the_migrator_gives_no_privileges_to_client_roles()
     {
@@ -59,7 +59,7 @@ public sealed class DatabasePrivilegesTests(DatabaseFixture db)
         }
     }
 
-    // [Int] app_api directo conserva select/insert/update legítimos y no tiene DELETE, TRUNCATE ni REFERENCES/TRIGGER en ninguna tabla.
+    // [Int] Direct app_api keeps its legitimate select/insert/update and has no DELETE, TRUNCATE or REFERENCES/TRIGGER on any table.
     [Fact]
     public async Task App_api_keeps_only_its_legitimate_privileges()
     {
@@ -71,7 +71,7 @@ public sealed class DatabasePrivilegesTests(DatabaseFixture db)
             """));
     }
 
-    // [Int] app_api con "set role authenticated" no puede tocar tablas de public (ni TRUNCATE, que RLS no frena).
+    // [Int] app_api with "set role authenticated" cannot touch public tables (nor TRUNCATE, which RLS does not stop).
     [Theory]
     [InlineData("truncate public.audit_logs")]
     [InlineData("truncate public.tenants cascade")]

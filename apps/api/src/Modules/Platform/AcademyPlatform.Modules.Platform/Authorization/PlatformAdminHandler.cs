@@ -8,7 +8,7 @@ namespace AcademyPlatform.Modules.Platform.Authorization;
 
 internal sealed class PlatformAdminRequirement : IAuthorizationRequirement;
 
-/// <summary>Comprueba que el usuario del token sea administrador de plataforma. La base lo repite al escribir.</summary>
+/// <summary>Checks that the token's user is a platform admin. The database repeats the check on write.</summary>
 internal sealed class PlatformAdminHandler(AppDbContext db, ICurrentUser currentUser) : AuthorizationHandler<PlatformAdminRequirement>
 {
     protected override async Task HandleRequirementAsync(AuthorizationHandlerContext context, PlatformAdminRequirement requirement)

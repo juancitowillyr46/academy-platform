@@ -8,7 +8,7 @@ namespace AcademyPlatform.Integration.Tests;
 [Trait("Category", "Integration")]
 public sealed class AppApiRoleTests(DatabaseFixture db)
 {
-    // [Int] Criterio 2: la API se conecta como app_api y no puede saltarse RLS.
+    // [Int] Criterion 2: the API connects as app_api and cannot bypass RLS.
     [Fact]
     public async Task Api_connects_as_app_api_and_does_not_bypass_rls()
     {

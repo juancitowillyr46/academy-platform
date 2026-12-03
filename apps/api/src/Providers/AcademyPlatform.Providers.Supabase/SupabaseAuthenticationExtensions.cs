@@ -9,7 +9,7 @@ namespace AcademyPlatform.Providers.Supabase;
 
 public static class SupabaseAuthenticationExtensions
 {
-    /// <summary>Barrera B2: valida firma (JWKS), emisor, audiencia y expiración de los JWT de Supabase y registra <see cref="ICurrentUser"/>.</summary>
+    /// <summary>Barrier B2: validates signature (JWKS), issuer, audience and expiration of Supabase JWTs and registers <see cref="ICurrentUser"/>.</summary>
     public static IServiceCollection AddSupabaseAuthentication(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);

@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Platform.Persistence;
 
-/// <summary>Administrador de plataforma (1 a 1 con <c>auth.users</c>). RLS: cada usuario solo ve su propia fila; la API nunca la escribe.</summary>
+/// <summary>Platform admin (1 to 1 with <c>auth.users</c>). RLS: each user sees only their own row; the API never writes it.</summary>
 public sealed class PlatformAdmin : IAuditable
 {
     public Guid UserId { get; set; }

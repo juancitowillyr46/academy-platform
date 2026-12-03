@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Shared.Kernel.Paging;
 
-/// <summary>Formato común de listas: <c>{ items, page, pageSize, totalCount, totalPages }</c>.</summary>
+/// <summary>Common list format: <c>{ items, page, pageSize, totalCount, totalPages }</c>.</summary>
 public sealed record PagedResult<T>(IReadOnlyList<T> Items, int Page, int PageSize, int TotalCount, int TotalPages)
 {
     public const int MaxPageSize = 100;

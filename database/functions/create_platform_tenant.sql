@@ -1,6 +1,6 @@
--- HU-01.01: alta de academia por el administrador de plataforma. Es la única que ejecuta app_api.
--- Repite en la base la comprobación de la API: el usuario de la sesión (auth.uid()) debe estar en platform_admins.
--- Devuelve NOT_PLATFORM_ADMIN (sin escribir nada) o el resultado de create_tenant.
+-- HU-01.01: academy creation by the platform admin. The only one app_api executes.
+-- Repeats the API's check in the database: the session user (auth.uid()) must be in platform_admins.
+-- Returns NOT_PLATFORM_ADMIN (writing nothing) or the result of create_tenant.
 create or replace function public.create_platform_tenant(
   p_tenant_id uuid, p_owner_id uuid, p_name text, p_slug text, p_business_type text, p_owner_email text, p_token_hash text, p_request_id text)
 returns text
@@ -18,5 +18,5 @@ begin
 end
 $$;
 
--- El grant a app_api va en roles/app_api.sql.
+-- The grant to app_api is in roles/app_api.sql.
 revoke all on function public.create_platform_tenant(uuid, uuid, text, text, text, text, text, text) from public, anon, authenticated, service_role;

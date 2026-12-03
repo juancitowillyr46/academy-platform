@@ -2,7 +2,7 @@ using System.Xml.Linq;
 
 namespace AcademyPlatform.Architecture.Tests;
 
-/// <summary>Grafo de referencias entre proyectos, leído de los .csproj (nombre de proyecto → proyectos referenciados).</summary>
+/// <summary>Graph of references between projects, read from the .csproj files (project name → referenced projects).</summary>
 internal static class ProjectGraph
 {
     public static string RepositoryRoot { get; } = FindRepositoryRoot();
@@ -38,6 +38,6 @@ internal static class ProjectGraph
             dir = dir.Parent;
         }
 
-        throw new InvalidOperationException("No se encontró la raíz del repositorio (apps/api/AcademyPlatform.slnx).");
+        throw new InvalidOperationException("Repository root not found (apps/api/AcademyPlatform.slnx).");
     }
 }

@@ -4,7 +4,7 @@ namespace AcademyPlatform.Integration.Tests;
 [Trait("Category", "Verification")]
 public sealed class SeedTests(DatabaseFixture db)
 {
-    // [V] Criterio 4: el seed incluye los casos de desarrollo y se puede cargar de nuevo sin error.
+    // [V] Criterion 4: the seed includes the development cases and can be loaded again without errors.
     [Fact]
     public async Task Seed_contains_development_cases_and_is_idempotent()
     {

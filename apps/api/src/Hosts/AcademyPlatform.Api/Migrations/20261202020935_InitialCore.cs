@@ -267,7 +267,7 @@ namespace AcademyPlatform.Api.Migrations
                 column: "slug",
                 unique: true);
 
-            // FK a auth.users (esquema de Supabase, fuera del modelo de EF).
+            // FKs to auth.users (Supabase schema, outside the EF model).
             migrationBuilder.Sql("alter table public.profiles add constraint fk_profiles_users_id foreign key (id) references auth.users (id);");
             migrationBuilder.Sql("alter table public.tenant_members add constraint fk_tenant_members_users_user_id foreign key (user_id) references auth.users (id);");
             migrationBuilder.Sql("alter table public.tenant_invitations add constraint fk_tenant_invitations_users_invited_by foreign key (invited_by) references auth.users (id);");
@@ -285,7 +285,7 @@ namespace AcademyPlatform.Api.Migrations
             migrationBuilder.Sql("alter table public.tenant_legal_profiles add constraint fk_tenant_legal_profiles_users_created_by foreign key (created_by) references auth.users (id);");
             migrationBuilder.Sql("alter table public.tenant_legal_profiles add constraint fk_tenant_legal_profiles_users_updated_by foreign key (updated_by) references auth.users (id);");
 
-            // RLS activada sin politicas: deny-all para app_api hasta HU-00.05.
+            // RLS enabled without policies: deny-all for app_api until HU-00.05.
             migrationBuilder.Sql("alter table public.profiles enable row level security;");
             migrationBuilder.Sql("alter table public.tenants enable row level security;");
             migrationBuilder.Sql("alter table public.tenant_members enable row level security;");

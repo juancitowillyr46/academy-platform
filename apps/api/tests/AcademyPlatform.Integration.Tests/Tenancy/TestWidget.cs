@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Integration.Tests.Tenancy;
 
-/// <summary>Entidad de academia SOLO de pruebas (HU-00.04): la tabla <c>test_widgets</c> la crea el fixture, nunca una migración.</summary>
+/// <summary>Test-ONLY academy entity (HU-00.04): the fixture creates the <c>test_widgets</c> table, never a migration.</summary>
 public sealed class TestWidget : ITenantEntity
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();

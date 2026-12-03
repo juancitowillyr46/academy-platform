@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace AcademyPlatform.Providers.Supabase;
 
-/// <summary>Lee el claim <c>sub</c> del JWT de Supabase (<c>MapInboundClaims = false</c>: el claim conserva su nombre).</summary>
+/// <summary>Reads the <c>sub</c> claim of the Supabase JWT (<c>MapInboundClaims = false</c>: the claim keeps its name).</summary>
 internal sealed class CurrentUser(IHttpContextAccessor accessor) : ICurrentUser
 {
     public Guid? UserId =>

@@ -3,12 +3,12 @@ using System.Text;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
-/// <summary>Códigos UPPER_SNAKE de los enums (<c>PastDue</c> ↔ <c>PAST_DUE</c>), compartidos por la base y el JSON.</summary>
+/// <summary>UPPER_SNAKE codes of the enums (<c>PastDue</c> ↔ <c>PAST_DUE</c>), shared by the database and JSON.</summary>
 public static class UpperSnake
 {
     private static readonly ConcurrentDictionary<Type, IReadOnlyList<string>> CodesByEnum = new();
 
-    /// <summary>Convierte un nombre PascalCase en su código UPPER_SNAKE.</summary>
+    /// <summary>Converts a PascalCase name into its UPPER_SNAKE code.</summary>
     public static string ToCode(string pascalName)
     {
         ArgumentNullException.ThrowIfNull(pascalName);
@@ -27,7 +27,7 @@ public static class UpperSnake
         return builder.ToString();
     }
 
-    /// <summary>Códigos de todos los valores de un enum, en el orden de declaración.</summary>
+    /// <summary>Codes of every value of an enum, in declaration order.</summary>
     public static IReadOnlyList<string> GetCodes(Type enumType)
     {
         ArgumentNullException.ThrowIfNull(enumType);

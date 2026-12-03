@@ -1,7 +1,7 @@
--- Barrera B5 (docs/security.md 4.1): ¿el usuario de la sesión es miembro ACTIVE de la academia?
--- El usuario sale de auth.uid() (claims que fija la API por conexión), nunca de un parámetro.
--- security definer: tenant_members tiene RLS y la política de esa tabla también llama a estas funciones.
--- search_path vacío: todo objeto va cualificado.
+-- Barrier B5 (docs/security.md 4.1): is the session user an ACTIVE member of the academy?
+-- The user comes from auth.uid() (claims the API sets per connection), never from a parameter.
+-- security definer: tenant_members has RLS and that table's policy also calls these functions.
+-- Empty search_path: every object is qualified.
 create or replace function public.is_member(p_tenant_id uuid)
 returns boolean
 language sql
@@ -15,7 +15,7 @@ as $$
   )
 $$;
 
--- Miembro ACTIVE con alguno de los roles dados (OWNER, ADMIN, STAFF, VIEWER).
+-- ACTIVE member with any of the given roles (OWNER, ADMIN, STAFF, VIEWER).
 create or replace function public.has_role(p_tenant_id uuid, p_roles text[])
 returns boolean
 language sql

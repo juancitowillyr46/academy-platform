@@ -1,15 +1,15 @@
--- Barrera B3 (docs/security.md 4.1): membresía del usuario en una academia y estado de la academia.
--- B3 lee la membresía antes de conocer la academia de la sesión (app.tenant_id aún no está fijado), así que esta función
--- security definer (propiedad de quien migra, que no está sujeto a RLS) hace la lectura: devuelve a lo sumo UNA fila sobre el par (tenant, usuario), nunca listas.
+-- Barrier B3 (docs/security.md 4.1): a user's membership in an academy and the academy's status.
+-- B3 reads the membership before the session's academy is known (app.tenant_id is not set yet), so this function,
+-- security definer (owned by the migrator, who is not subject to RLS), does the read: at most ONE row for the (tenant, user) pair, never lists.
 --
--- HU-00.05: el usuario es el de la sesión (auth.uid(), con los claims del JWT que fija la API por conexión);
--- la función no recibe usuario, así que no puede consultar la membresía de otro.
+-- HU-00.05: the user is the session's (auth.uid(), with the JWT claims the API sets per connection);
+-- the function takes no user, so it cannot look up someone else's membership.
 --
--- search_path vacío: todo objeto va cualificado (public.*) y no hay nada que un esquema anterior pueda suplantar;
--- uuid, text y los operadores son de pg_catalog, que siempre se resuelve.
+-- Empty search_path: every object is qualified (public.*) and nothing can be shadowed by an earlier schema;
+-- uuid, text and the operators belong to pg_catalog, which always resolves.
 --
--- Fila vacía: la academia no existe. member_* nulos: el usuario no es miembro. La API trata ambos casos,
--- y el de miembro DISABLED, igual: 404.
+-- Empty row: the academy does not exist. Null member_*: the user is not a member. The API treats both cases,
+-- and a DISABLED member, the same way: 404.
 drop function if exists public.resolve_tenant_access(uuid, uuid);
 
 create or replace function public.resolve_tenant_access(p_tenant_id uuid)
@@ -25,5 +25,5 @@ as $$
   where t.id = p_tenant_id
 $$;
 
--- Supabase concede EXECUTE por defecto a anon/authenticated: se retira. El grant a app_api va en roles/app_api.sql.
+-- Supabase grants EXECUTE to anon/authenticated by default: it is removed. The grant to app_api is in roles/app_api.sql.
 revoke all on function public.resolve_tenant_access(uuid) from public, anon, authenticated, service_role;

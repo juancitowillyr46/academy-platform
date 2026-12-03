@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 
-/// <summary>Lista con la función <c>list_my_tenants</c>: sin academia en la ruta, RLS no deja leer con EF.</summary>
+/// <summary>Lists with the function <c>list_my_tenants</c>: with no academy in the route, RLS blocks reading with EF.</summary>
 public sealed class ListMyTenantsHandler(AppDbContext db)
 {
     public async Task<IReadOnlyList<MyTenantResponse>> Handle(CancellationToken ct)

@@ -1,4 +1,4 @@
-# Supabase local (puertos por defecto). Se enciende con `supabase start`.
+# Local Supabase (default ports). Started with `supabase start`.
 project_id = "academy-platform"
 
 [api]
@@ -18,8 +18,8 @@ port = 54324
 [auth]
 site_url = "http://127.0.0.1:3000"
 
-# Servicios que hoy no usamos: se apagan para levantar 7 contenedores en vez de 12 (docs/architecture.md 3.7).
-# La historia que necesite uno lo activa aquí, en su PR.
+# Services we do not use today: turned off to run 7 containers instead of 12 (docs/architecture.md 3.7).
+# The story that needs one turns it on here, in its PR.
 [realtime]
 enabled = false
 

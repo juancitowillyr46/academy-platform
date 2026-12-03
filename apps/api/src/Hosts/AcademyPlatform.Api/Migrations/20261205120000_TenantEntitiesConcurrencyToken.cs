@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// HU-00.10: <c>tenant_members</c>, <c>tenant_invitations</c>, <c>tenant_legal_profiles</c> y <c>tenant_branding</c> pasan a <c>ITenantEntity</c>:
-    /// su <c>TenantId</c> es token de concurrencia. Solo cambia el modelo (la instantánea); no hay cambios de esquema, por eso Up/Down están vacíos
-    /// (EF falla al migrar si la instantánea no coincide con el modelo).
+    /// HU-00.10: <c>tenant_members</c>, <c>tenant_invitations</c>, <c>tenant_legal_profiles</c> and <c>tenant_branding</c> become <c>ITenantEntity</c>:
+    /// their <c>TenantId</c> is a concurrency token. Only the model (the snapshot) changes; the schema does not, so Up/Down are empty
+    /// (EF fails to migrate when the snapshot does not match the model).
     /// </summary>
     public partial class TenantEntitiesConcurrencyToken : Migration
     {

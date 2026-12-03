@@ -4,7 +4,7 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 
 namespace AcademyPlatform.Shared.Infrastructure.Http;
 
-/// <summary>Lee y escribe los enums como <c>"PAST_DUE"</c>, igual que la base de datos.</summary>
+/// <summary>Reads and writes enums as <c>"PAST_DUE"</c>, like the database.</summary>
 public sealed class UpperSnakeEnumJsonConverterFactory : JsonConverterFactory
 {
     public override bool CanConvert(Type typeToConvert)
@@ -29,7 +29,7 @@ public sealed class UpperSnakeEnumJsonConverterFactory : JsonConverterFactory
             string? code = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
             return code is not null && ValueByCode.TryGetValue(code, out T value)
                 ? value
-                : throw new JsonException($"El valor no es válido para {typeof(T).Name}.");
+                : throw new JsonException($"The value is not valid for {typeof(T).Name}.");
         }
 
         public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options) =>

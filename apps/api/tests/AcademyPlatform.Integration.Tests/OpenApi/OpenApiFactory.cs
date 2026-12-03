@@ -7,7 +7,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AcademyPlatform.Integration.Tests.OpenApi;
 
-/// <summary>La API real en el entorno dado. La cadena es ficticia: estas pruebas no tocan la base. Opcionalmente añade endpoints de prueba.</summary>
+/// <summary>The real API in the given environment. The connection string is fake: these tests do not touch the database. Optionally adds test endpoints.</summary>
 internal sealed class OpenApiFactory(string environment, bool withProbeEndpoints = false) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)

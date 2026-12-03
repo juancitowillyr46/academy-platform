@@ -8,7 +8,7 @@ public enum MemberRole { Owner, Admin, Staff, Viewer }
 
 public enum MemberStatus { Active, Disabled }
 
-/// <summary>Rol al aceptar una invitación. OWNER solo lo crea el alta de la academia (HU-01.01); la base lo rechaza a los miembros.</summary>
+/// <summary>Role granted when an invitation is accepted. Only academy creation makes OWNER (HU-01.01); the database rejects it for members.</summary>
 public enum InvitationRole { Owner, Admin, Staff, Viewer }
 
 public enum TaxIdType { Nit, Cc }

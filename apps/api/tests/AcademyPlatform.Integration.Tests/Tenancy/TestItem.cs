@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Integration.Tests.Tenancy;
 
-/// <summary>Entidad de academia auditable y con borrado lógico SOLO de pruebas (HU-00.10): la tabla <c>test_items</c> la crea la prueba, nunca una migración.</summary>
+/// <summary>Test-ONLY auditable, soft-deleted academy entity (HU-00.10): the test creates the <c>test_items</c> table, never a migration.</summary>
 public sealed class TestItem : ITenantEntity, IAuditable, ISoftDeletable
 {
     public Guid Id { get; set; } = Guid.CreateVersion7();

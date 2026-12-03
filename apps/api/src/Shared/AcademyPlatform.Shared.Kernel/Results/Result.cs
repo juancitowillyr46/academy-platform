@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Shared.Kernel.Results;
 
-/// <summary>Resultado de una regla de negocio sin valor: éxito o <see cref="Error"/>.</summary>
+/// <summary>Result of a business rule without a value: success or <see cref="Error"/>.</summary>
 public readonly record struct Result
 {
     private readonly Error? _error;
@@ -9,7 +9,7 @@ public readonly record struct Result
 
     public bool IsSuccess => _error is null;
 
-    public Error Error => _error ?? throw new InvalidOperationException("El resultado es exitoso y no tiene error.");
+    public Error Error => _error ?? throw new InvalidOperationException("The result is a success and has no error.");
 
     public static Result Success() => new(null);
 

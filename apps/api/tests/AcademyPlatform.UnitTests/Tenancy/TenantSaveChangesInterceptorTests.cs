@@ -27,7 +27,7 @@ public sealed class TenantSaveChangesInterceptorTests
     {
         public DbSet<Widget> Widgets => Set<Widget>();
 
-        // Igual que AppDbContext: TenantId es token de concurrencia, así UPDATE/DELETE no afectan filas de otra academia.
+        // Like AppDbContext: TenantId is a concurrency token, so UPDATE/DELETE do not affect another academy's rows.
         protected override void OnModelCreating(ModelBuilder modelBuilder) =>
             modelBuilder.Entity<Widget>().Property(w => w.TenantId).IsConcurrencyToken();
     }
@@ -38,7 +38,7 @@ public sealed class TenantSaveChangesInterceptorTests
             .AddInterceptors(new TenantSaveChangesInterceptor(new FakeTenantContext(tenantId)))
             .Options);
 
-    // [Unit] Criterio 4: al crear asigna TenantId desde ITenantContext.
+    // [Unit] Criterion 4: on create it assigns TenantId from ITenantContext.
     [Fact]
     public async Task Create_assigns_TenantId_from_context_and_overrides_any_value()
     {
@@ -52,7 +52,7 @@ public sealed class TenantSaveChangesInterceptorTests
         Assert.Equal(tenant, widget.TenantId);
     }
 
-    // [Unit] Criterio 4: sin tenant en el contexto no se crea nada.
+    // [Unit] Criterion 4: without a tenant in the context nothing is created.
     [Fact]
     public async Task Create_without_tenant_throws()
     {
@@ -62,7 +62,7 @@ public sealed class TenantSaveChangesInterceptorTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
     }
 
-    // [Unit] Criterio 4: si TenantId cambia al modificar, lanza error.
+    // [Unit] Criterion 4: if TenantId changes on update, it throws.
     [Fact]
     public async Task Modifying_TenantId_throws()
     {
@@ -85,7 +85,7 @@ public sealed class TenantSaveChangesInterceptorTests
         return CreateDb(name, tenant);
     }
 
-    // [Unit] Update de una entidad no cargada de otra academia (Id y TenantId ajenos) lanza.
+    // [Unit] Update of an unloaded entity of another academy (foreign Id and TenantId) throws.
     [Fact]
     public async Task Update_of_unloaded_entity_from_another_tenant_throws()
     {
@@ -96,7 +96,7 @@ public sealed class TenantSaveChangesInterceptorTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
     }
 
-    // [Unit] Remove de una entidad de otra academia lanza.
+    // [Unit] Remove of an entity of another academy throws.
     [Fact]
     public async Task Remove_of_entity_from_another_tenant_throws()
     {
@@ -106,7 +106,7 @@ public sealed class TenantSaveChangesInterceptorTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => db.SaveChangesAsync());
     }
 
-    // [Unit] Update y Remove de la propia academia funcionan.
+    // [Unit] Update and Remove in the own academy work.
     [Fact]
     public async Task Update_and_remove_of_own_tenant_entity_work()
     {
@@ -124,7 +124,7 @@ public sealed class TenantSaveChangesInterceptorTests
         Assert.Empty(await other.Widgets.ToListAsync());
     }
 
-    // [Unit] Update/Remove con el Id de otra academia pero el TenantId de la propia: el token de concurrencia lo frena y la fila ajena queda intacta.
+    // [Unit] Update/Remove with another academy's Id but the own TenantId: the concurrency token stops it and the foreign row stays intact.
     [Fact]
     public async Task Update_and_remove_with_foreign_Id_and_own_TenantId_do_not_touch_the_foreign_row()
     {

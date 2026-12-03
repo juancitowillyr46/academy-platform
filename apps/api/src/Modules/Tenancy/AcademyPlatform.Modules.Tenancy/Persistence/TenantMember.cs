@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-/// <summary>Membresía usuario–academia (barrera B3).</summary>
+/// <summary>User–academy membership (barrier B3).</summary>
 public sealed class TenantMember : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }

@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AcademyPlatform.Integration.Tests;
 
-/// <summary>La API real con una cadena de conexión dada (la de <c>app_api</c> en las pruebas).</summary>
+/// <summary>The real API with a given connection string (the <c>app_api</c> one in tests).</summary>
 public sealed class ApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)

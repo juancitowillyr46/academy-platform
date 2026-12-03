@@ -6,7 +6,7 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace AcademyPlatform.Integration.Tests;
 
-/// <summary>La API real con las claves públicas de Supabase sustituidas por una clave de prueba (la descarga del JWKS real la cubre la E2E).</summary>
+/// <summary>The real API with Supabase's public keys replaced by a test key (the E2E covers the real JWKS download).</summary>
 public sealed class AuthApiFactory(string environment = "Development") : WebApplicationFactory<Program>
 {
     public const string Issuer = "http://127.0.0.1:54321/auth/v1";
@@ -18,7 +18,7 @@ public sealed class AuthApiFactory(string environment = "Development") : WebAppl
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment(environment);
-        builder.UseSetting("ConnectionStrings:Default", "Host=127.0.0.1;Port=1;Database=unused;Username=unused;Password=unused"); // obligatoria para arrancar; estas pruebas no tocan la base
+        builder.UseSetting("ConnectionStrings:Default", "Host=127.0.0.1;Port=1;Database=unused;Username=unused;Password=unused"); // required to start; these tests do not touch the database
         builder.ConfigureServices(services => services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
         {
             options.TokenValidationParameters.IssuerSigningKeyResolver = (_, _, _, _) => [SigningKey];

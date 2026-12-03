@@ -5,7 +5,7 @@ namespace AcademyPlatform.Shared.Infrastructure.Http;
 
 public static class ResultExtensions
 {
-    /// <summary>Único punto que traduce un <see cref="Error"/> a Problem Details.</summary>
+    /// <summary>The only place that turns an <see cref="Error"/> into Problem Details.</summary>
     public static IResult ToProblem(this Error error)
     {
         ArgumentNullException.ThrowIfNull(error);

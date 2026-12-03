@@ -12,11 +12,11 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
     private static readonly Guid Pumas = Guid.Parse("20000000-0000-0000-0000-000000000001");
     private static readonly Guid Tigres = Guid.Parse("20000000-0000-0000-0000-000000000002");
     private static readonly Guid Halcones = Guid.Parse("20000000-0000-0000-0000-000000000003");
-    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");       // owner de Los Pumas
-    private static readonly Guid Elena = Guid.Parse("10000000-0000-0000-0000-000000000002");     // DISABLED en Los Pumas
-    private static readonly Guid Felipe = Guid.Parse("10000000-0000-0000-0000-000000000004");    // sin academia
-    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");    // Pumas y Tigres
-    private static readonly Guid Hugo = Guid.Parse("10000000-0000-0000-0000-000000000006");      // owner de Los Halcones (suspendida)
+    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");       // owner of Los Pumas
+    private static readonly Guid Elena = Guid.Parse("10000000-0000-0000-0000-000000000002");     // DISABLED in Los Pumas
+    private static readonly Guid Felipe = Guid.Parse("10000000-0000-0000-0000-000000000004");    // no academy
+    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");    // Pumas and Tigres
+    private static readonly Guid Hugo = Guid.Parse("10000000-0000-0000-0000-000000000006");      // owner of Los Halcones (suspended)
     private static readonly Guid PumasWidget = Guid.Parse("40000000-0000-0000-0000-0000000000a1");
     private static readonly Guid TigresWidget = Guid.Parse("40000000-0000-0000-0000-0000000000b1");
 
@@ -31,7 +31,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
 
     public async Task InitializeAsync()
     {
-        // Tabla solo de pruebas; la RLS permisiva es solo de esta tabla (las políticas reales llegan con HU-00.05).
+        // Test-only table; the permissive RLS is for this table only (the real policies arrive with HU-00.05).
         await _db.ExecuteAsync($"""
             create table if not exists public.test_widgets (id uuid primary key, tenant_id uuid not null references public.tenants (id), name text not null);
             alter table public.test_widgets enable row level security;
@@ -47,7 +47,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
             """);
     }
 
-    // La tabla de pruebas no debe verse desde otras pruebas que inspeccionan el esquema.
+    // The test table must not be visible to other tests that inspect the schema.
     public Task DisposeAsync() => _db.ExecuteAsync("drop table if exists public.test_widgets");
 
     public void Dispose() => _factory.Dispose();
@@ -67,7 +67,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         return json.RootElement.GetProperty("code").GetString()!;
     }
 
-    // [Int] Criterio 1: miembro ACTIVE de tenant ACTIVE continúa.
+    // [Int] Criterion 1: an ACTIVE member of an ACTIVE tenant goes through.
     [Fact]
     public async Task Active_member_of_active_tenant_continues()
     {
@@ -76,16 +76,16 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
-    // [Int] Criterio 1: no miembro, DISABLED e inexistente son indistinguibles (404 RESOURCE_NOT_FOUND).
+    // [Int] Criterion 1: non-member, DISABLED and missing cannot be told apart (404 RESOURCE_NOT_FOUND).
     [Fact]
     public async Task Non_member_disabled_member_and_unknown_tenant_are_indistinguishable_404()
     {
         var cases = new (Guid User, Guid Tenant)[]
         {
-            (Felipe, Pumas),            // no miembro de ninguna academia
-            (Ana, Tigres),              // miembro de otra academia, no de esta
-            (Elena, Pumas),             // miembro DISABLED
-            (Ana, Guid.NewGuid()),      // tenant inexistente
+            (Felipe, Pumas),            // member of no academy
+            (Ana, Tigres),              // member of another academy, not this one
+            (Elena, Pumas),             // DISABLED member
+            (Ana, Guid.NewGuid()),      // missing tenant
         };
         var bodies = new List<string>();
         foreach ((Guid user, Guid tenant) in cases)
@@ -100,7 +100,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Single(bodies.Distinct());
     }
 
-    // [Int] Criterio 1: tenant SUSPENDED → 403 TENANT_SUSPENDED (a un miembro ACTIVE); a un extraño sigue siendo 404.
+    // [Int] Criterion 1: SUSPENDED tenant → 403 TENANT_SUSPENDED (to an ACTIVE member); a stranger still gets 404.
     [Fact]
     public async Task Suspended_tenant_returns_403_to_active_member_and_404_to_strangers()
     {
@@ -114,7 +114,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal(HttpStatusCode.NotFound, stranger.StatusCode);
     }
 
-    // [Int] Criterio 2: A lista y pide por id; solo ve A y recibe 404 para B.
+    // [Int] Criterion 2: A lists and gets by id; it only sees A and receives 404 for B.
     [Fact]
     public async Task Member_of_A_lists_only_A_rows_and_gets_404_for_B_rows()
     {
@@ -125,17 +125,17 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         using HttpResponseMessage own = await ana.GetAsync(Url(Pumas, $"/{PumasWidget}"));
         Assert.Equal(HttpStatusCode.OK, own.StatusCode);
 
-        // El id de B, pedido por la ruta de A: el filtro Tenant lo oculta.
+        // B's id, requested through A's route: the Tenant filter hides it.
         using HttpResponseMessage other = await ana.GetAsync(Url(Pumas, $"/{TigresWidget}"));
         Assert.Equal(HttpStatusCode.NotFound, other.StatusCode);
         Assert.Equal("RESOURCE_NOT_FOUND", await CodeAsync(other));
 
-        // Y por la ruta de B, a la que Ana no pertenece: 404 por B3.
+        // And through B's route, where Ana does not belong: 404 from B3.
         using HttpResponseMessage viaB = await ana.GetAsync(Url(Tigres, $"/{TigresWidget}"));
         Assert.Equal(HttpStatusCode.NotFound, viaB.StatusCode);
     }
 
-    // [Int] Aislamiento (A no escribe B): modificar un registro de B desde A → 404 y B queda intacto.
+    // [Int] Isolation (A does not write to B): changing a record of B from A → 404 and B stays intact.
     [Fact]
     public async Task Member_of_A_cannot_write_B_rows()
     {
@@ -151,7 +151,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal(0, await _db.ScalarAsync<long>("select count(*) from public.test_widgets where name in ('hackeado', 'intruso')"));
     }
 
-    // [Int] Criterio 3: un tenantId manipulado en el cuerpo se ignora; el registro queda en la academia de la ruta.
+    // [Int] Criterion 3: a tampered tenantId in the body is ignored; the record lands in the academy of the route.
     [Fact]
     public async Task Create_ignores_tenantId_in_body_and_uses_the_route_tenant()
     {
@@ -165,7 +165,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal(Pumas, await _db.ScalarAsync<Guid>($"select tenant_id from public.test_widgets where id = '{created.Id}'"));
     }
 
-    // [Int] Una persona de dos academias ve en cada ruta solo los datos de esa academia.
+    // [Int] A person in two academies sees in each route only that academy's data.
     [Fact]
     public async Task Member_of_two_tenants_sees_only_the_route_tenant_rows()
     {
@@ -176,7 +176,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal([TigresWidget], tigres!.Select(w => w.Id));
     }
 
-    // [Int] Update/Remove de un registro de B armado a mano desde la ruta de A: el interceptor lo frena y B queda intacto.
+    // [Int] Update/Remove of a hand-built record of B from A's route: the interceptor stops it and B stays intact.
     [Fact]
     public async Task Forged_update_and_delete_of_B_row_from_A_do_not_modify_it()
     {
@@ -192,7 +192,7 @@ public sealed class TenantIsolationTests : IAsyncLifetime, IDisposable
         Assert.Equal("Balón Tigres", await _db.ScalarAsync<string>($"select name from public.test_widgets where id = '{TigresWidget}'"));
     }
 
-    // [Int] Id de B con el TenantId de A: UPDATE/DELETE llevan AND tenant_id = A, afectan 0 filas y B no se modifica ni se mueve a A.
+    // [Int] B's id with A's TenantId: UPDATE/DELETE carry AND tenant_id = A, affect 0 rows, and B is neither changed nor moved to A.
     [Fact]
     public async Task Forged_update_and_delete_with_B_id_and_A_tenant_do_not_touch_B_and_leak_nothing()
     {

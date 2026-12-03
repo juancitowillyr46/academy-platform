@@ -1,9 +1,9 @@
--- HU-01.01: crea una academia con su owner en una sola operación. INTERNA: app_api no la ejecuta; quien la llama decide el permiso
--- (create_platform_tenant hoy; el autorregistro de HU-01.08 después).
--- El autor es auth.uid() (claims que fija la API por conexión), nunca un parámetro. El rol OWNER va fijo.
--- security definer: quien da de alta no es miembro de la academia, así que RLS le impide escribirla. search_path vacío: todo va cualificado.
--- Única excepción a "audit_logs lo escribe el interceptor": el autor no es miembro y la política de insert lo rechazaría.
--- Devuelve MEMBER_CREATED, INVITATION_CREATED o SLUG_TAKEN (sin escribir nada).
+-- HU-01.01: creates an academy with its owner in one operation. INTERNAL: app_api does not execute it; the caller decides the permission
+-- (create_platform_tenant today; self-registration of HU-01.08 later).
+-- The author is auth.uid() (claims the API sets per connection), never a parameter. The OWNER role is fixed.
+-- security definer: whoever creates it is not a member of the academy, so RLS blocks writing it. Empty search_path: everything is qualified.
+-- The only exception to "the interceptor writes audit_logs": the author is not a member and the insert policy would reject it.
+-- Returns MEMBER_CREATED, INVITATION_CREATED or SLUG_TAKEN (writing nothing).
 create or replace function public.create_tenant(
   p_tenant_id uuid, p_owner_id uuid, p_name text, p_slug text, p_business_type text, p_owner_email text, p_token_hash text, p_request_id text)
 returns text
@@ -26,7 +26,7 @@ begin
     return 'SLUG_TAKEN';
   end if;
 
-  -- Solo cuenta un correo confirmado; si coincide con más de una cuenta, se trata como sin cuenta.
+  -- Only a confirmed email counts; if it matches more than one account, it is treated as no account.
   select array_agg(u.id) into v_users from auth.users u where lower(u.email) = v_email and u.email_confirmed_at is not null;
 
   if cardinality(v_users) = 1 then
@@ -54,5 +54,5 @@ begin
 end
 $$;
 
--- Supabase concede EXECUTE por defecto: se retira a todos. Sin grant a app_api.
+-- Supabase grants EXECUTE by default: it is removed from everyone. No grant to app_api.
 revoke all on function public.create_tenant(uuid, uuid, text, text, text, text, text, text) from public, anon, authenticated, service_role;

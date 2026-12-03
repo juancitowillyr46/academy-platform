@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Api.Configuration;
 
-/// <summary>Barrera B2 en el pipeline: primero se autentica el token y después se autoriza.</summary>
+/// <summary>Barrier B2 in the pipeline: the token is authenticated first, then authorized.</summary>
 public static class AuthenticationConfiguration
 {
     public static IApplicationBuilder UseApiAuthentication(this IApplicationBuilder app)

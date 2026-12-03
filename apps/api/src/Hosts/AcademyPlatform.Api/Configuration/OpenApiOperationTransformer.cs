@@ -4,17 +4,17 @@ using Microsoft.OpenApi;
 
 namespace AcademyPlatform.Api.Configuration;
 
-/// <summary>Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato.</summary>
-/// <param name="Type">URI del tipo de error.</param>
-/// <param name="Title">Título corto.</param>
-/// <param name="Status">Código HTTP.</param>
-/// <param name="Detail">Detalle en español.</param>
-/// <param name="Instance">Ruta de la petición.</param>
-/// <param name="Code">Código de error en UPPER_SNAKE.</param>
-/// <param name="TraceId">Identificador de traza.</param>
+/// <summary>Error body (Problem Details, RFC 9457) as documented by the contract.</summary>
+/// <param name="Type">Error type URI.</param>
+/// <param name="Title">Short title.</param>
+/// <param name="Status">HTTP status code.</param>
+/// <param name="Detail">Detail, in Spanish.</param>
+/// <param name="Instance">Request path.</param>
+/// <param name="Code">Error code in UPPER_SNAKE.</param>
+/// <param name="TraceId">Trace identifier.</param>
 public sealed record ApiProblem(string Type, string Title, int Status, string Detail, string? Instance, string Code, string TraceId);
 
-/// <summary>Aplica Bearer a los endpoints protegidos y documenta los errores como Problem Details.</summary>
+/// <summary>Applies Bearer to protected endpoints and documents errors as Problem Details.</summary>
 internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
 {
     public async Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)

@@ -13,16 +13,16 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests;
 
-/// <summary>HU-00.10: auditoría y borrado lógico, siempre conectado como <c>app_api</c> (la API real con la RLS real).</summary>
+/// <summary>HU-00.10: audit and soft delete, always connected as <c>app_api</c> (the real API with the real RLS).</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
 {
     private static readonly Guid Pumas = Guid.Parse("20000000-0000-0000-0000-000000000001");
     private static readonly Guid Tigres = Guid.Parse("20000000-0000-0000-0000-000000000002");
-    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");     // OWNER de Pumas
-    private static readonly Guid Carlos = Guid.Parse("10000000-0000-0000-0000-000000000003");  // STAFF de Pumas
-    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");  // ADMIN de Pumas, OWNER de Tigres
+    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");     // OWNER of Pumas
+    private static readonly Guid Carlos = Guid.Parse("10000000-0000-0000-0000-000000000003");  // STAFF of Pumas
+    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");  // ADMIN of Pumas, OWNER of Tigres
 
     private readonly DatabaseFixture _db;
     private readonly TenantApiFactory _factory;
@@ -71,7 +71,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
     private static async Task<List<AuditEntry>> ItemLogsAsync(HttpClient client, Guid tenant) =>
         [.. (await client.GetFromJsonAsync<List<AuditEntry>>(Url(tenant, "audit-logs")))!.Where(l => l.Entity == "test_items")];
 
-    // [Int] Criterio 1: created_*/updated_* los llena el interceptor, sin que la funcionalidad los asigne.
+    // [Int] Criterion 1: the interceptor fills created_*/updated_*; the feature does not assign them.
     [Fact]
     public async Task Create_and_update_fill_audit_columns_from_the_current_user()
     {
@@ -90,7 +90,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.True(updated > created);
     }
 
-    // [Int] Criterio 2: audit_logs registra alta, cambio y borrado con tabla, id y antes/después.
+    // [Int] Criterion 2: audit_logs records create, change and delete with table, id and before/after.
     [Fact]
     public async Task Audit_logs_record_create_update_and_delete_with_before_and_after()
     {
@@ -118,8 +118,8 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal("Cono grande", delete.RootElement.GetProperty("before").GetProperty("name").GetString());
     }
 
-    // [Int] Criterio 2: cuando actúa el worker (sin usuario) el actor es SYSTEM y created_by queda vacío.
-    // La membresía que exige la RLS se simula con la sesión de Ana; la vía real del worker queda en el pendiente "Worker y RLS" (HU-04.05).
+    // [Int] Criterion 2: when the worker acts (no user) the actor is SYSTEM and created_by stays empty.
+    // The membership RLS requires is simulated with Ana's session; the worker's real path is the open question "Worker y RLS" (HU-04.05).
     [Fact]
     public async Task Worker_without_user_is_recorded_as_SYSTEM()
     {
@@ -128,7 +128,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
             .Invoke(tenant, [Pumas, Guid.NewGuid(), "OWNER"]);
         var modelOptions = new ModelConfigurationOptions();
         modelOptions.Assemblies.Add(typeof(TestItem).Assembly);
-        var builder = new DbContextOptionsBuilder<AppDbContext>().EnableServiceProviderCaching(false); // el modelo con TestItem no debe compartir caché con el del fixture
+        var builder = new DbContextOptionsBuilder<AppDbContext>().EnableServiceProviderCaching(false); // the model with TestItem must not share a cache with the fixture's
         builder.UseAppDatabase(_db.AppApiConnectionString).AddInterceptors(
             new TenantSaveChangesInterceptor(tenant),
             new AuditSaveChangesInterceptor(new FixedUser(null)),
@@ -148,7 +148,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Null(await _db.ScalarAsync<Guid?>("select created_by from public.test_items where name = 'Del worker'"));
     }
 
-    // [Int] Criterio 2 (aislamiento): la academia A no lee ni escribe el historial de B; el STAFF no lee audit_logs.
+    // [Int] Criterion 2 (isolation): academy A neither reads nor writes B's history; STAFF does not read audit_logs.
     [Fact]
     public async Task Audit_logs_are_isolated_per_academy()
     {
@@ -167,7 +167,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         using HttpClient carlos = ClientFor(Carlos);
         Assert.Empty((await carlos.GetFromJsonAsync<List<AuditEntry>>(Url(Pumas, "audit-logs")))!);
 
-        // Escritura: con la sesión de la academia A, la base rechaza una fila de audit_logs de B.
+        // Write: with academy A's session, the database rejects an audit_logs row of B.
         await using var connection = new NpgsqlConnection(_db.AppApiConnectionString);
         await connection.OpenAsync();
         await using var set = new NpgsqlCommand(
@@ -179,7 +179,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal("42501", error.SqlState);
     }
 
-    // [Int] Una columna con [AuditIgnore] consta por su nombre con [REDACTED], nunca con su valor.
+    // [Int] A column with [AuditIgnore] appears by name with [REDACTED], never with its value.
     [Fact]
     public async Task Columns_marked_AuditIgnore_are_redacted_in_audit_logs()
     {
@@ -194,7 +194,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.DoesNotContain("s3cr3t-value", log.Changes, StringComparison.Ordinal);
     }
 
-    // [Int] A no puede modificar ni borrar por id un registro de B, ni por la ruta de A ni por la de B.
+    // [Int] A cannot change or delete a record of B by id, through A's route or B's.
     [Fact]
     public async Task Member_of_A_cannot_update_or_delete_a_row_of_B_by_id()
     {
@@ -214,7 +214,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Null(await _db.ScalarAsync<DateTime?>($"select deleted_at from public.test_items where id = '{theirs.Id}'"));
     }
 
-    // [Int] Criterio 3: Remove() es borrado lógico; la fila queda y desaparece de listas y de la búsqueda por id.
+    // [Int] Criterion 3: Remove() is a soft delete; the row stays and disappears from lists and from lookup by id.
     [Fact]
     public async Task Remove_is_a_soft_delete_hidden_from_lists_and_by_id()
     {
@@ -231,11 +231,11 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         using HttpResponseMessage byId = await ana.GetAsync(Url(Pumas, $"test-items/{item.Id}"));
         Assert.Equal(HttpStatusCode.NotFound, byId.StatusCode);
 
-        // El nombre queda libre gracias al índice único parcial where deleted_at is null.
+        // The name is free again thanks to the partial unique index where deleted_at is null.
         await CreateAsync(ana, Pumas, "Borrable");
     }
 
-    // [Int] Criterio 4: apagar solo SoftDelete muestra los borrados de la academia y nunca los de otra.
+    // [Int] Criterion 4: turning off only SoftDelete shows the academy's deleted rows and never another academy's.
     [Fact]
     public async Task Ignoring_only_SoftDelete_shows_own_deleted_rows_and_never_other_academies()
     {
@@ -253,7 +253,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.NotNull(only.DeletedAt);
     }
 
-    // [Int] Criterio 5: app_api no puede hacer DELETE físico en tablas con borrado lógico, financieras o legales.
+    // [Int] Criterion 5: app_api cannot physically DELETE from soft-deleted, financial or legal tables.
     [Theory]
     [InlineData("test_items")]
     [InlineData("audit_logs")]
@@ -280,7 +280,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         return new AppDbContext(builder.Options, Options.Create(modelOptions), tenant);
     }
 
-    // [Int] Remove() armado a mano con el id de B y el TenantId de A (desde la ruta de A): B intacta y sin filas nuevas en audit_logs.
+    // [Int] Hand-built Remove() with B's id and A's TenantId (from A's route): B intact and no new rows in audit_logs.
     [Fact]
     public async Task Forged_remove_with_B_id_and_A_tenant_leaves_B_intact_and_writes_no_audit_row()
     {
@@ -299,7 +299,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal(logsBefore, await _db.ScalarAsync<long>("select count(*) from public.audit_logs"));
     }
 
-    // [Int] audit_logs es inmutable en la base: app_api no puede UPDATE ni DELETE (permisos finales: migraciones + app_api.sql).
+    // [Int] audit_logs is immutable in the database: app_api cannot UPDATE or DELETE (final permissions: migrations + app_api.sql).
     [Theory]
     [InlineData("update public.audit_logs set entity = 'x'")]
     [InlineData("delete from public.audit_logs")]
@@ -312,7 +312,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         Assert.Equal("42501", error.SqlState);
     }
 
-    // [Int] audit_logs es inmutable en EF: una fila AuditLog Modified o Deleted lanza, también en SaveChanges síncrono.
+    // [Int] audit_logs is immutable in EF: a Modified or Deleted AuditLog row throws, also in synchronous SaveChanges.
     [Theory]
     [InlineData(true, false)]
     [InlineData(true, true)]

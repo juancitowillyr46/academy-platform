@@ -15,18 +15,18 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests;
 
-/// <summary>HU-00.10: las entidades reales del núcleo con <c>tenant_id</c> son entidades de academia, se auditan y no exponen sus columnas sensibles.</summary>
+/// <summary>HU-00.10: the real core entities with <c>tenant_id</c> are academy entities, are audited and do not expose their sensitive columns.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
 {
     private static readonly Guid Pumas = Guid.Parse("20000000-0000-0000-0000-000000000001");
     private static readonly Guid Tigres = Guid.Parse("20000000-0000-0000-0000-000000000002");
-    private static readonly Guid Fresh = Guid.Parse("20000000-0000-0000-0000-0000000000f1");        // academia solo de pruebas, sin branding ni perfil legal
-    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");           // OWNER de Pumas
-    private static readonly Guid Felipe = Guid.Parse("10000000-0000-0000-0000-000000000004");        // sin academia
-    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");        // ADMIN de Pumas, OWNER de Tigres
-    private static readonly Guid Hugo = Guid.Parse("10000000-0000-0000-0000-000000000006");          // OWNER de Halcones
+    private static readonly Guid Fresh = Guid.Parse("20000000-0000-0000-0000-0000000000f1");        // test-only academy, without branding or legal profile
+    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");           // OWNER of Pumas
+    private static readonly Guid Felipe = Guid.Parse("10000000-0000-0000-0000-000000000004");        // no academy
+    private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");        // ADMIN of Pumas, OWNER of Tigres
+    private static readonly Guid Hugo = Guid.Parse("10000000-0000-0000-0000-000000000006");          // OWNER of Halcones
     private static readonly Guid TigresInvitation = Guid.Parse("60000000-0000-0000-0000-0000000000a1");
     private static readonly Guid FreshMember = Guid.Parse("30000000-0000-0000-0000-0000000000f1");
 
@@ -79,7 +79,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
     private static async Task<List<AuditLog>> LogsAsync(AppDbContext db, string table) =>
         await db.Set<AuditLog>().Where(a => a.Entity == table).OrderBy(a => a.Id).ToListAsync();
 
-    // [Int] El modelo EF real: toda entidad con propiedad TenantId es ITenantEntity (filtro Tenant, token de concurrencia, interceptor).
+    // [Int] The real EF model: every entity with a TenantId property is an ITenantEntity (Tenant filter, concurrency token, interceptor).
     [Fact]
     public void Every_entity_with_a_TenantId_property_is_a_tenant_entity()
     {
@@ -91,10 +91,10 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
             .Where(t => t.FindProperty("TenantId") is not null && !typeof(ITenantEntity).IsAssignableFrom(t.ClrType))
             .Select(t => t.ClrType.Name)];
 
-        Assert.True(offenders.Length == 0, $"Entidades con TenantId que no son ITenantEntity: {string.Join(", ", offenders)}");
+        Assert.True(offenders.Length == 0, $"Entities with TenantId that are not ITenantEntity: {string.Join(", ", offenders)}");
     }
 
-    // [Int] TenantBranding (TenantId es la clave): aislamiento, alta, cambio y auditoría.
+    // [Int] TenantBranding (TenantId is the key): isolation, create, change and audit.
     [Fact]
     public async Task TenantBranding_is_isolated_created_updated_and_audited()
     {
@@ -134,7 +134,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         Assert.Equal("Marca renovada", update.RootElement.GetProperty("after").GetProperty("display_name").GetString());
     }
 
-    // [Int] TenantLegalProfile (TenantId es la clave): aislamiento, alta, cambio, auditoría y InvoicingCredentialsRef siempre [REDACTED].
+    // [Int] TenantLegalProfile (TenantId is the key): isolation, create, change, audit and InvoicingCredentialsRef always [REDACTED].
     [Fact]
     public async Task TenantLegalProfile_is_isolated_audited_and_never_exposes_credentials_ref()
     {
@@ -163,10 +163,10 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         await using (AppDbContext db = ContextFor(Ana, Fresh))
         {
             TenantLegalProfile profile = await db.Set<TenantLegalProfile>().SingleAsync();
-            profile.InvoicingCredentialsRef = "vault://otra-credencial";   // cambio SOLO de la columna sensible
+            profile.InvoicingCredentialsRef = "vault://otra-credencial";   // ONLY the sensitive column changes
             await db.SaveChangesAsync();
             profile.LegalName = "Club Nuevo S.A.";
-            profile.InvoicingCredentialsRef = "vault://tercera";            // cambio mixto
+            profile.InvoicingCredentialsRef = "vault://tercera";            // mixed change
             await db.SaveChangesAsync();
         }
 
@@ -185,7 +185,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         Assert.Equal("[REDACTED]", mixed.RootElement.GetProperty("after").GetProperty("invoicing_credentials_ref").GetString());
     }
 
-    // [Int] TenantInvitation: aislamiento, alta y cambio auditados, TokenHash siempre [REDACTED].
+    // [Int] TenantInvitation: isolation, audited create and change, TokenHash always [REDACTED].
     [Fact]
     public async Task TenantInvitation_is_isolated_audited_and_never_exposes_token_hash()
     {
@@ -227,7 +227,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         Assert.Equal("[REDACTED]", tokenOnly.RootElement.GetProperty("after").GetProperty("token_hash").GetString());
     }
 
-    // [Int] TenantMember: aislamiento, cambio auditado.
+    // [Int] TenantMember: isolation, audited change.
     [Fact]
     public async Task TenantMember_is_isolated_and_audited()
     {
@@ -254,7 +254,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         Assert.Equal("ADMIN", changes.RootElement.GetProperty("after").GetProperty("role").GetString());
     }
 
-    // [Int] Quien no es miembro de la academia no lee su audit_logs, ni por la API ni en sesión SQL como app_api.
+    // [Int] A non-member of the academy does not read its audit_logs, through the API or in an SQL session as app_api.
     [Fact]
     public async Task Non_member_cannot_read_audit_logs_through_the_api_or_a_sql_session()
     {
@@ -277,7 +277,7 @@ public sealed class TenantEntitiesAuditTests : IAsyncLifetime, IDisposable
         }
     }
 
-    // [Int] Cambiar el TenantId (la clave) de TenantBranding o TenantLegalProfile se rechaza por EF/interceptor y por la base como app_api; la fila no cambia.
+    // [Int] Changing the TenantId (the key) of TenantBranding or TenantLegalProfile is rejected by EF/interceptor and by the database as app_api; the row does not change.
     [Theory]
     [InlineData("tenant_branding")]
     [InlineData("tenant_legal_profiles")]

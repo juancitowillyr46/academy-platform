@@ -24,7 +24,7 @@ public class DependencyRulesTests
 
         var violations = DependencyRules.Validate(graph);
 
-        Assert.Single(violations, v => v.Contains("AcademyPlatform.Modules.Billing no puede referenciar AcademyPlatform.Modules.People", StringComparison.Ordinal));
+        Assert.Single(violations, v => v.Contains("AcademyPlatform.Modules.Billing cannot reference AcademyPlatform.Modules.People", StringComparison.Ordinal));
     }
 
     [Fact]
@@ -52,7 +52,7 @@ public class DependencyRulesTests
 
         var violations = DependencyRules.Validate(graph);
 
-        Assert.Single(violations, v => v.Contains("AcademyPlatform.Shared.Kernel no puede referenciar AcademyPlatform.Shared.Contracts", StringComparison.Ordinal));
+        Assert.Single(violations, v => v.Contains("AcademyPlatform.Shared.Kernel cannot reference AcademyPlatform.Shared.Contracts", StringComparison.Ordinal));
     }
 
     [Fact]

@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Shared.Kernel.Results;
 
-/// <summary>Resultado de una regla de negocio con valor: éxito con <typeparamref name="T"/> o <see cref="Error"/>.</summary>
+/// <summary>Result of a business rule with a value: success with <typeparamref name="T"/> or <see cref="Error"/>.</summary>
 public readonly record struct Result<T>
 {
     private readonly T? _value;
@@ -14,9 +14,9 @@ public readonly record struct Result<T>
 
     public bool IsSuccess => _error is null;
 
-    public T Value => _error is null ? _value! : throw new InvalidOperationException("El resultado es un error y no tiene valor.");
+    public T Value => _error is null ? _value! : throw new InvalidOperationException("The result is an error and has no value.");
 
-    public Error Error => _error ?? throw new InvalidOperationException("El resultado es exitoso y no tiene error.");
+    public Error Error => _error ?? throw new InvalidOperationException("The result is a success and has no error.");
 
     public static Result<T> Success(T value) => new(value, null);
 

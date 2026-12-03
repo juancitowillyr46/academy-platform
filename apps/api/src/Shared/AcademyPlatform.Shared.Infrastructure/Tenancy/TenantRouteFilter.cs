@@ -8,8 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace AcademyPlatform.Shared.Infrastructure.Tenancy;
 
 /// <summary>
-/// Barrera B3: valida que el usuario sea miembro ACTIVE de la academia de la ruta y publica <see cref="ITenantContext"/>.
-/// No miembro, miembro DISABLED y academia inexistente son indistinguibles (404).
+/// Barrier B3: checks that the user is an ACTIVE member of the academy in the route and publishes <see cref="ITenantContext"/>.
+/// Non-member, DISABLED member and missing academy cannot be told apart (404).
 /// </summary>
 internal sealed class TenantRouteFilter(AppDbContext db, ICurrentUser currentUser, TenantContext tenantContext) : IEndpointFilter
 {

@@ -44,11 +44,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -56,30 +56,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -102,11 +102,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -114,30 +114,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -205,11 +205,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -217,30 +217,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -283,11 +283,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -295,30 +295,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -369,11 +369,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -381,30 +381,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -427,11 +427,11 @@
                   "properties": {
                     "type": {
                       "type": "string",
-                      "description": "URI del tipo de error."
+                      "description": "Error type URI."
                     },
                     "title": {
                       "type": "string",
-                      "description": "Título corto."
+                      "description": "Short title."
                     },
                     "status": {
                       "pattern": "^-?(?:0|[1-9]\\d*)$",
@@ -439,30 +439,30 @@
                         "integer",
                         "string"
                       ],
-                      "description": "Código HTTP.",
+                      "description": "HTTP status code.",
                       "format": "int32"
                     },
                     "detail": {
                       "type": "string",
-                      "description": "Detalle en español."
+                      "description": "Detail, in Spanish."
                     },
                     "instance": {
                       "type": [
                         "null",
                         "string"
                       ],
-                      "description": "Ruta de la petición."
+                      "description": "Request path."
                     },
                     "code": {
                       "type": "string",
-                      "description": "Código de error en UPPER_SNAKE."
+                      "description": "Error code in UPPER_SNAKE."
                     },
                     "traceId": {
                       "type": "string",
-                      "description": "Identificador de traza."
+                      "description": "Trace identifier."
                     }
                   },
-                  "description": "Cuerpo de error (Problem Details, RFC 9457) tal como lo documenta el contrato."
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
                 }
               }
             }
@@ -555,7 +555,7 @@
             "format": "uuid"
           }
         },
-        "description": "Uno de OwnerMemberId y OwnerInvitationId es nulo."
+        "description": "One of OwnerMemberId and OwnerInvitationId is null."
       },
       "DevMeResponse": {
         "required": [
@@ -601,7 +601,7 @@
             "format": "int64"
           }
         },
-        "description": "Respuesta de `GET /dev/me`: lo que dice el token."
+        "description": "Response of `GET /dev/me`: what the token says."
       },
       "MemberRole": { },
       "MyTenantBranding": {
@@ -628,7 +628,7 @@
             ]
           }
         },
-        "description": "LogoUrl es nulo hasta que se active el almacenamiento de archivos."
+        "description": "LogoUrl is null until file storage is enabled."
       },
       "MyTenantResponse": {
         "required": [

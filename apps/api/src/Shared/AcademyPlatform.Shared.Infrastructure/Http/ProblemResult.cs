@@ -4,7 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AcademyPlatform.Shared.Infrastructure.Http;
 
-/// <summary>Respuesta Problem Details; se escribe con <see cref="IProblemDetailsService"/> para que agregue <c>traceId</c> y <c>type</c>.</summary>
+/// <summary>Problem Details response; written with <see cref="IProblemDetailsService"/> so it adds <c>traceId</c> and <c>type</c>.</summary>
 internal sealed class ProblemResult(int status, string code, string title, string detail, IReadOnlyDictionary<string, string[]>? errors = null) : IResult
 {
     public async Task ExecuteAsync(HttpContext httpContext)

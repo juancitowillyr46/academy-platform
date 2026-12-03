@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace AcademyPlatform.Architecture.Tests;
 
-/// <summary>Reglas de dependencia entre proyectos (design.md D2). Devuelve un mensaje por cada referencia prohibida.</summary>
+/// <summary>Dependency rules between projects (design.md D2). Returns one message per forbidden reference.</summary>
 internal static partial class DependencyRules
 {
     private const string Prefix = "AcademyPlatform.";
@@ -24,7 +24,7 @@ internal static partial class DependencyRules
                 string? reason = Check(source, target);
                 if (reason is not null)
                 {
-                    violations.Add($"{source} no puede referenciar {target}: {reason}");
+                    violations.Add($"{source} cannot reference {target}: {reason}");
                 }
             }
         }
@@ -36,43 +36,43 @@ internal static partial class DependencyRules
     {
         if (source.StartsWith(Prefix + "Architecture.Tests", StringComparison.Ordinal))
         {
-            return "las pruebas de arquitectura no referencian proyectos (leen los .csproj)";
+            return "architecture tests do not reference projects (they read the .csproj files)";
         }
 
         if (source is Prefix + "Api" or Prefix + "UnitTests" or Prefix + "Integration.Tests" or Prefix + "E2E.Tests")
         {
-            return null; // el host y los proyectos de prueba ven todo
+            return null; // the host and the test projects see everything
         }
 
         if (source == Kernel)
         {
-            return "Shared.Kernel no referencia a ningún proyecto";
+            return "Shared.Kernel references no project";
         }
 
         if (target == Supabase)
         {
-            return "solo el host puede referenciar Providers.Supabase";
+            return "only the host may reference Providers.Supabase";
         }
 
         if (source == SharedContracts)
         {
-            return target == Kernel ? null : "Shared.Contracts solo puede referenciar Shared.Kernel";
+            return target == Kernel ? null : "Shared.Contracts may only reference Shared.Kernel";
         }
 
         if (source is SharedInfrastructure or Supabase)
         {
-            return target is Kernel or SharedContracts ? null : "solo puede referenciar Shared.Kernel y Shared.Contracts";
+            return target is Kernel or SharedContracts ? null : "may only reference Shared.Kernel and Shared.Contracts";
         }
 
         Match from = ModuleName().Match(source);
         if (!from.Success)
         {
-            return "proyecto desconocido: agrégalo a las reglas de dependencia";
+            return "unknown project: add it to the dependency rules";
         }
 
         if (from.Groups["contracts"].Success)
         {
-            return target is Kernel or SharedContracts ? null : "un *.Contracts solo puede referenciar Shared.Kernel y Shared.Contracts";
+            return target is Kernel or SharedContracts ? null : "a *.Contracts may only reference Shared.Kernel and Shared.Contracts";
         }
 
         if (target is Kernel or SharedContracts or SharedInfrastructure)
@@ -83,9 +83,9 @@ internal static partial class DependencyRules
         Match to = ModuleName().Match(target);
         if (to.Success && to.Groups["contracts"].Success)
         {
-            return null; // el *.Contracts de cualquier módulo (incluido el propio)
+            return null; // any module's *.Contracts (its own included)
         }
 
-        return "un módulo solo puede referenciar el *.Contracts de otro módulo, nunca su núcleo";
+        return "a module may only reference another module's *.Contracts, never its core";
     }
 }

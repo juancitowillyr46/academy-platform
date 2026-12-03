@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// B5 (HU-00.05): instala <c>is_member</c>, <c>has_role</c>, la nueva firma de <c>resolve_tenant_access</c> y las políticas RLS
-    /// desde <c>database/</c>. Sin cambios en tablas.
+    /// B5 (HU-00.05): installs <c>is_member</c>, <c>has_role</c>, the new signature of <c>resolve_tenant_access</c> and the RLS policies
+    /// from <c>database/</c>. No table changes.
     /// </summary>
     [DbContext(typeof(AppDbContext))]
     [Migration("20261203120000_AddRlsPolicies")]
@@ -21,11 +21,11 @@ namespace AcademyPlatform.Api.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             ArgumentNullException.ThrowIfNull(migrationBuilder);
-            // Las políticas son "to app_api": el rol debe existir al migrar. Misma definición que database/roles/app_api.sql (idempotente);
-            // los grants y la contraseña siguen en ese archivo.
+            // Policies are "to app_api": the role must exist when migrating. Same definition as database/roles/app_api.sql (idempotent);
+            // grants and the password stay in that file.
             migrationBuilder.Sql(
                 "do $$ begin if not exists (select from pg_roles where rolname = 'app_api') then create role app_api login noinherit nobypassrls nosuperuser nocreatedb nocreaterole; end if; end $$;");
-            // B1: el historial de migraciones de EF también vive en public; sin políticas, app_api no lo lee (el migrador es propietario y no se ve afectado).
+            // B1: EF's migration history also lives in public; without policies app_api cannot read it (the migrator owns it and is not affected).
             migrationBuilder.Sql("alter table public.\"__EFMigrationsHistory\" enable row level security;");
             migrationBuilder.Sql(Read("database.functions.is_member.sql"));
             migrationBuilder.Sql(Read("database.functions.resolve_tenant_access.sql"));
@@ -56,7 +56,7 @@ namespace AcademyPlatform.Api.Migrations
         private static string Read(string resource)
         {
             using var stream = typeof(AddRlsPolicies).Assembly.GetManifestResourceStream(resource)
-                ?? throw new InvalidOperationException($"Falta el recurso {resource}.");
+                ?? throw new InvalidOperationException($"Missing resource {resource}.");
             using var reader = new StreamReader(stream);
             return reader.ReadToEnd();
         }

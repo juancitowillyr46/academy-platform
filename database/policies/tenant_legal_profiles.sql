@@ -1,6 +1,6 @@
--- RLS de public.tenant_legal_profiles (barrera B5). Re-ejecutable. Políticas solo para app_api: anon/authenticated (API REST de Supabase) no ven nada.
--- Toda fila de academia exige: academia de la ruta (app.tenant_id) Y membresía ACTIVE del usuario de la sesión (auth.uid()).
--- Sin usuario o sin app.tenant_id la comparación da null: cero filas (falla cerrado).
+-- RLS of public.tenant_legal_profiles (barrier B5). Re-runnable. Policies only for app_api: anon/authenticated (Supabase REST API) see nothing.
+-- Every academy row requires: the academy of the route (app.tenant_id) AND an ACTIVE membership of the session user (auth.uid()).
+-- Without a user or app.tenant_id the comparison is null: zero rows (fails closed).
 
 drop policy if exists tenant_legal_profiles_select on public.tenant_legal_profiles;
 create policy tenant_legal_profiles_select on public.tenant_legal_profiles for select to app_api

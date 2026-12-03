@@ -32,7 +32,7 @@ public class SolutionStructureTests
 
         foreach (string project in expected)
         {
-            Assert.True(graph.ContainsKey(project), $"Falta el proyecto {project}");
+            Assert.True(graph.ContainsKey(project), $"Missing project {project}");
             Assert.Contains(project + ".csproj", solution, StringComparison.Ordinal);
         }
     }
@@ -51,6 +51,6 @@ public class SolutionStructureTests
     [InlineData(".claude/agents/tenant-isolation-reviewer.md")]
     public void Required_file_exists(string relativePath)
     {
-        Assert.True(File.Exists(Path.Combine(ProjectGraph.RepositoryRoot, relativePath)), $"Falta {relativePath}");
+        Assert.True(File.Exists(Path.Combine(ProjectGraph.RepositoryRoot, relativePath)), $"Missing {relativePath}");
     }
 }

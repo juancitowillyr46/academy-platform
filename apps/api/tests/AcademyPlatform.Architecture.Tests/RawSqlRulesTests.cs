@@ -5,7 +5,7 @@ namespace AcademyPlatform.Architecture.Tests;
 [Trait("Category", "Architecture")]
 public sealed class RawSqlRulesTests
 {
-    // [Arq] En src/ no hay operaciones masivas ni SQL directo fuera de los archivos justificados.
+    // [Arq] In src/ there are no bulk operations or raw SQL outside the justified files.
     [Fact]
     public void Source_has_no_bulk_operations_or_raw_sql_outside_the_allowed_files()
     {
@@ -13,7 +13,7 @@ public sealed class RawSqlRulesTests
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
-    // [Arq] La regla detecta cada patrón prohibido.
+    // [Arq] The rule detects every forbidden pattern.
     [Theory]
     [InlineData("db.Set<X>().ExecuteUpdate(s => s.SetProperty(x => x.Name, \"a\"));")]
     [InlineData("await db.Set<X>().ExecuteUpdateAsync(s => s.SetProperty(x => x.Name, \"a\"));")]
@@ -39,7 +39,7 @@ public sealed class RawSqlRulesTests
         Assert.StartsWith("Feature.cs:1:", violation, StringComparison.Ordinal);
     }
 
-    // [Arq] Comentarios y código normal no se marcan.
+    // [Arq] Comments and regular code are not flagged.
     [Fact]
     public void Rule_ignores_comments_and_regular_queries()
     {

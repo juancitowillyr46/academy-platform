@@ -2,7 +2,7 @@ using AcademyPlatform.Shared.Contracts;
 
 namespace AcademyPlatform.Shared.Infrastructure.Tenancy;
 
-/// <summary>Contexto por petición. Solo el filtro de ruta (B3) lo fija.</summary>
+/// <summary>Context per request. Only the route filter (B3) sets it.</summary>
 public sealed class TenantContext : ITenantContext
 {
     public Guid? TenantId { get; private set; }

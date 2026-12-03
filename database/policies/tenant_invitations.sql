@@ -1,8 +1,8 @@
--- RLS de public.tenant_invitations (barrera B5). Re-ejecutable. Políticas solo para app_api: anon/authenticated (API REST de Supabase) no ven nada.
--- Toda fila de academia exige: academia de la ruta (app.tenant_id) Y membresía ACTIVE del usuario de la sesión (auth.uid()).
--- Sin usuario o sin app.tenant_id la comparación da null: cero filas (falla cerrado).
--- Una invitación OWNER solo la crea el alta de la academia (create_tenant): ningún miembro la crea, la cambia ni convierte otra en OWNER.
--- delete: reservado a OWNER y ADMIN; app_api no tiene el privilegio DELETE (la política es la segunda barrera).
+-- RLS of public.tenant_invitations (barrier B5). Re-runnable. Policies only for app_api: anon/authenticated (Supabase REST API) see nothing.
+-- Every academy row requires: the academy of the route (app.tenant_id) AND an ACTIVE membership of the session user (auth.uid()).
+-- Without a user or app.tenant_id the comparison is null: zero rows (fails closed).
+-- Only academy creation (create_tenant) makes an OWNER invitation: no member creates it, changes it or turns another into OWNER.
+-- delete: reserved to OWNER and ADMIN; app_api lacks the DELETE privilege (the policy is the second barrier).
 
 drop policy if exists tenant_invitations_select on public.tenant_invitations;
 create policy tenant_invitations_select on public.tenant_invitations for select to app_api

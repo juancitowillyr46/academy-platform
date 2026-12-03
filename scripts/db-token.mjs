@@ -1,7 +1,7 @@
-// Imprime en la salida estándar SOLO el access_token (JWT) de un usuario del seed local, para pegarlo como Bearer en Scalar.
-// Uso: corepack pnpm db:token <correo> [contraseña]   (contraseña por defecto del seed: Test1234!)
-// Requiere Supabase local encendido (`corepack pnpm db:start`) y el seed cargado (`corepack pnpm db:reset`).
-// La anon key se lee de la CLI fijada (`supabase status -o env`); no se guarda en el repositorio.
+// Prints to standard output ONLY the access_token (JWT) of a local seed user, to paste it as Bearer in Scalar.
+// Usage: corepack pnpm db:token <email> [password]   (default seed password: Test1234!)
+// Requires local Supabase running (`corepack pnpm db:start`) and the seed loaded (`corepack pnpm db:reset`).
+// The anon key is read from the pinned CLI (`supabase status -o env`); it is not stored in the repository.
 import { spawnSync } from 'node:child_process';
 
 const [email, password = 'Test1234!'] = process.argv.slice(2);
@@ -13,14 +13,14 @@ function fail(message) {
 }
 
 if (!email) {
-  fail('indica el correo del usuario. Ejemplo: corepack pnpm db:token ana.owner@test.com');
+  fail('provide a user email. Example: corepack pnpm db:token ana.owner@test.com');
 }
 
-// shell: true para resolver `supabase` (node_modules/.bin, que pnpm agrega al PATH) también en Windows (.cmd).
+// shell: true to resolve `supabase` (node_modules/.bin, which pnpm adds to PATH) on Windows (.cmd) too.
 const status = spawnSync('supabase status -o env', { encoding: 'utf8', shell: true });
 const anonKey = /^ANON_KEY="?([^"\r\n]+)"?/m.exec(status.stdout ?? '')?.[1];
 if (status.status !== 0 || !anonKey) {
-  fail('Supabase local no está encendido o no respondió. Abre Docker Desktop y ejecuta: corepack pnpm db:start');
+  fail('Local Supabase is not running or did not respond. Open Docker Desktop and run: corepack pnpm db:start');
 }
 
 let response;
@@ -31,12 +31,12 @@ try {
     body: JSON.stringify({ email, password }),
   });
 } catch {
-  fail(`no se pudo conectar con ${apiUrl}. ¿Está encendido Supabase local (corepack pnpm db:start)?`);
+  fail(`could not connect to ${apiUrl}. Is local Supabase running (corepack pnpm db:start)?`);
 }
 
 const body = await response.json().catch(() => ({}));
 if (!response.ok || !body.access_token) {
-  fail(`el inicio de sesión de ${email} falló (${response.status}): ${body.msg ?? body.error_description ?? 'revisa el correo y que el seed esté cargado (corepack pnpm db:reset)'}`);
+  fail(`sign-in for ${email} failed (${response.status}): ${body.msg ?? body.error_description ?? 'check the email and that the seed is loaded (corepack pnpm db:reset)'}`);
 }
 
 process.stdout.write(`${body.access_token}\n`);

@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 
 namespace AcademyPlatform.Shared.Infrastructure.Tenancy;
 
-/// <summary>Barrera B4: asigna <c>TenantId</c> al crear; al modificar o borrar exige que sea el de la academia de la petición y prohíbe cambiarlo. El código de las features nunca lo asigna.</summary>
+/// <summary>Barrier B4: assigns <c>TenantId</c> on create; on change or delete it requires the academy of the request and forbids changing it. Feature code never assigns it.</summary>
 public sealed class TenantSaveChangesInterceptor(ITenantContext tenantContext) : SaveChangesInterceptor
 {
     public override InterceptionResult<int> SavingChanges(DbContextEventData eventData, InterceptionResult<int> result)
@@ -36,17 +36,17 @@ public sealed class TenantSaveChangesInterceptor(ITenantContext tenantContext) :
             {
                 case EntityState.Added:
                     entry.Entity.TenantId = tenantContext.TenantId
-                        ?? throw new InvalidOperationException("No hay academia en el contexto: no se puede crear un registro de academia.");
+                        ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be created.");
                     break;
                 case EntityState.Modified or EntityState.Deleted:
-                    // Update/Attach/Remove de una entidad no cargada emiten UPDATE/DELETE sin pasar por el filtro global:
-                    // solo se admite una fila de la academia de la petición, y su TenantId no puede cambiar.
+                    // Update/Attach/Remove of an entity that was not loaded emit UPDATE/DELETE without going through the global filter:
+                    // only a row of the request's academy is allowed, and its TenantId cannot change.
                     PropertyEntry<ITenantEntity, Guid> tenant = entry.Property(e => e.TenantId);
                     Guid current = tenantContext.TenantId
-                        ?? throw new InvalidOperationException("No hay academia en el contexto: no se puede modificar un registro de academia.");
+                        ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be changed.");
                     if (tenant.OriginalValue != current || tenant.CurrentValue != tenant.OriginalValue)
                     {
-                        throw new InvalidOperationException("El registro no pertenece a la academia de la petición o su TenantId cambió.");
+                        throw new InvalidOperationException("The record does not belong to the academy of the request, or its TenantId changed.");
                     }
 
                     break;

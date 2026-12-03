@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// HU-00.10: <c>audit_logs</c> es inmutable también en la base. <c>app_api</c> solo inserta y lee (no hay política de update/delete y ahora tampoco privilegio).
-    /// <c>database/roles/app_api.sql</c> repite el revoke porque se ejecuta DESPUÉS de las migraciones con un grant general. Sin cambios de modelo.
+    /// HU-00.10: <c>audit_logs</c> is immutable in the database too. <c>app_api</c> only inserts and reads (no update/delete policy, and now no privilege either).
+    /// <c>database/roles/app_api.sql</c> repeats the revoke because it runs AFTER the migrations with a general grant. No model changes.
     /// </summary>
     [DbContext(typeof(AppDbContext))]
     [Migration("20261206120000_ProtectAuditLogs")]
@@ -24,7 +24,7 @@ namespace AcademyPlatform.Api.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Sin reversa: volver a conceder UPDATE reabriría la mutación del historial (ADR 0023).
+            // Not reversed: granting UPDATE back would let the history be changed (ADR 0023).
         }
     }
 }

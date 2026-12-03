@@ -7,10 +7,10 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// HU-00.10 (B1): Supabase concede por defecto todos los privilegios de las tablas nuevas de <c>public</c> a <c>anon</c> y <c>authenticated</c>, y RLS no frena
-    /// <c>TRUNCATE</c> (un <c>app_api</c> con <c>set role authenticated</c> podía vaciar <c>audit_logs</c>). Se revocan en las tablas y secuencias existentes y en los
-    /// privilegios por defecto de cada rol creador de <c>public</c> que el migrador pueda alterar; los que no (p. ej. <c>supabase_admin</c>) se avisan con NOTICE.
-    /// No toca a <c>service_role</c> ni la pertenencia de <c>app_api</c> a <c>authenticated</c>. Sin cambios de modelo.
+    /// HU-00.10 (B1): by default Supabase grants every privilege on new <c>public</c> tables to <c>anon</c> and <c>authenticated</c>, and RLS does not stop
+    /// <c>TRUNCATE</c> (an <c>app_api</c> using <c>set role authenticated</c> could empty <c>audit_logs</c>). They are revoked on existing tables and sequences and in the
+    /// default privileges of each role creating objects in <c>public</c> that the migrator can alter; the rest (e.g. <c>supabase_admin</c>) raise a NOTICE.
+    /// Does not touch <c>service_role</c> or the membership of <c>app_api</c> in <c>authenticated</c>. No model changes.
     /// </summary>
     [DbContext(typeof(AppDbContext))]
     [Migration("20261207120000_RevokeClientRolePrivileges")]
@@ -31,7 +31,7 @@ namespace AcademyPlatform.Api.Migrations
                       execute format('alter default privileges for role %s in schema public revoke all on tables from anon, authenticated', creator);
                       execute format('alter default privileges for role %s in schema public revoke all on sequences from anon, authenticated', creator);
                     exception when insufficient_privilege then
-                      raise notice 'No se pudieron revocar los privilegios por defecto del rol % (el migrador no es miembro): sus tablas nuevas necesitan un revoke propio.', creator;
+                      raise notice 'Could not revoke the default privileges of role % (the migrator is not a member): its new tables need their own revoke.', creator;
                     end;
                   end loop;
                 end $$;
@@ -41,7 +41,7 @@ namespace AcademyPlatform.Api.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Sin reversa: volver a conceder esos privilegios reabriría las tablas a la API REST de Supabase (B1).
+            // Not reversed: granting those privileges back would reopen the tables to Supabase's REST API (B1).
         }
     }
 }

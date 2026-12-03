@@ -6,17 +6,17 @@ using Microsoft.Extensions.Options;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
-/// <summary>Contexto único de la API. Cada módulo aporta su configuración de entidades (ver <see cref="ModelConfigurationOptions"/>).</summary>
+/// <summary>The API's only context. Each module contributes its entity configuration (see <see cref="ModelConfigurationOptions"/>).</summary>
 public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOptions<ModelConfigurationOptions> modelOptions, ITenantContext tenantContext)
     : DbContext(options)
 {
-    /// <summary>Nombre del filtro global de academia (B4). Nunca se desactiva.</summary>
+    /// <summary>Name of the global academy filter (B4). Never disabled.</summary>
     public const string TenantFilter = "Tenant";
 
-    /// <summary>Nombre del filtro global de borrado lógico (<see cref="ISoftDeletable"/>). Es el único que se puede desactivar.</summary>
+    /// <summary>Name of the global soft-delete filter (<see cref="ISoftDeletable"/>). The only one that may be disabled.</summary>
     public const string SoftDeleteFilter = "SoftDelete";
 
-    /// <summary>Academia de la petición; sin academia el filtro no devuelve filas.</summary>
+    /// <summary>Academy of the request; without one the filter returns no rows.</summary>
 
     internal Guid? CurrentTenantId => tenantContext.TenantId;
 
@@ -55,8 +55,8 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
             var builder = modelBuilder.Entity(entityType.ClrType);
             builder.HasQueryFilter(TenantFilter, Expression.Lambda(Expression.Equal(tenantId, current), entity));
 
-            // UPDATE/DELETE llevan "AND tenant_id = @original": si la fila es de otra academia afectan 0 filas y EF lanza
-            // DbUpdateConcurrencyException (cubre Update/Attach/Remove de entidades armadas a mano con el Id de otra academia).
+            // UPDATE/DELETE carry "AND tenant_id = @original": if the row belongs to another academy they affect 0 rows and EF throws
+            // DbUpdateConcurrencyException (covers Update/Attach/Remove of hand-built entities with another academy's Id).
             builder.Property(nameof(ITenantEntity.TenantId)).IsConcurrencyToken();
         }
     }
