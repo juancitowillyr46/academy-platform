@@ -1,8 +1,8 @@
 # members Specification
 
 ## Purpose
-Ver los miembros de una academia y quitar o devolver su acceso.
-TBD - created by archiving change hu-01-05-disable-or-reactivate-member. Update Purpose after archive.
+
+Ver los miembros de una academia y quitar o devolver su acceso. La academia siempre conserva un owner activo.
 
 ## Requirements
 
