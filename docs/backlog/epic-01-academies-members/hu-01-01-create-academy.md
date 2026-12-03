@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-00.01 a HU-00.07, HU-00.10
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-01-create-academy
+Spec: openspec/specs/academy-creation
 
 **Descripción:** como administrador de plataforma, quiero crear una academia con su owner, para que pueda empezar a usar la plataforma.
 

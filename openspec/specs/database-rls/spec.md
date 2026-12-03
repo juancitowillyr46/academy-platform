@@ -48,3 +48,10 @@ La API SHALL fijar `request.jwt.claims` y `app.tenant_id` al abrir cada conexió
 #### Scenario: [Int] Membresía del usuario de la sesión
 - **WHEN** se llama la función con los claims de un usuario fijados en la sesión
 - **THEN** devuelve la membresía de ese usuario; sin claims, devuelve el estado del tenant con `member_*` nulos
+
+### Requirement: Members cannot create or change OWNER invitations
+Ningún miembro de una academia SHALL poder crear una invitación OWNER, convertir otra en OWNER ni cambiar una existente.
+
+#### Scenario: [Int] Invitación OWNER bloqueada para miembros
+- **WHEN** un OWNER y un ADMIN intentan, como `app_api`, crear una invitación OWNER, convertir una STAFF en OWNER o cambiar una OWNER
+- **THEN** la base lo rechaza o no afecta filas
