@@ -23,8 +23,8 @@
 | Servicio de dominio | `Domain/` | Solo si la regla involucra varias entidades y no pertenece a ninguna (repartir un pago entre cobros) |
 | Contrato entre módulos | `<Módulo>.Contracts` | Interfaz o evento que otro módulo necesita (Tenancy pide a Platform la suscripción de prueba). Eventos asíncronos por el outbox |
 | Options | Configuración | Una clase por sección, validada al arrancar (`ValidateOnStart`) |
-| Repositorio por agregado | `Infrastructure/` del módulo | Solo cuando cargar el agregado completo tiene reglas (un pago con sus abonos, para revertirlo o cambiar el pagador). Se justifica en el plan de la HU |
-| Consulta reutilizable | `Infrastructure/` del módulo | Si varios slices repiten una consulta, se extrae como extensión de `IQueryable` (`ChargesWithBalance()`), no como repositorio |
+| Repositorio por agregado | `Persistence/` del módulo | Solo cuando cargar el agregado completo tiene reglas (un pago con sus abonos, para revertirlo o cambiar el pagador). Se justifica en el plan de la HU |
+| Consulta reutilizable | `Persistence/` del módulo | Si varios slices repiten una consulta, se extrae como extensión de `IQueryable` (`ChargesWithBalance()`), no como repositorio |
 
 **Lo que no usamos:** repositorios genéricos (`IRepository<T>`) ni un repositorio por tabla (el `DbContext` ya es la unidad de trabajo y cada slice hace su propia consulta) · mediador obligatorio (el endpoint llama al handler) · AutoMapper (mapeos manuales o Mapperly) · proyectos Application/Domain/Infrastructure por módulo (Clean estricta) · herencia de más de un nivel en el dominio · clases genéricas `Helper` o `Utils`.
 
