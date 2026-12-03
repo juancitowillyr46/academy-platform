@@ -19,5 +19,6 @@ MVP · M · Depende de: HU-01.01
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 409 `ALREADY_MEMBER`
 
 **Notas técnicas:** se guarda solo el hash (SHA-256) del token; el correo sale por `IEmailSender` (Mailpit en local).
+**Nota de HU-01.01:** las invitaciones OWNER se crean con la academia, sin enviar el correo. Esta historia debe permitir a la plataforma enviarlas con un token nuevo (el hash anterior deja de valer). Se define al evaluarla.
 **Impacto en arquitectura:** primer uso del puerto `IEmailSender`.
 **Impacto en documentación:** catálogo de errores ([6.2](../../conventions.md#62-api-rest)): `ALREADY_MEMBER`.

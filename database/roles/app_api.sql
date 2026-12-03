@@ -24,6 +24,8 @@ revoke delete on all tables in schema public from app_api;
 alter default privileges in schema public revoke delete on tables from app_api;
 -- audit_logs es inmutable (HU-00.10): el grant general de arriba no puede devolverle UPDATE.
 revoke update, delete, truncate on table public.audit_logs from app_api;
+-- HU-01.01: los administradores de plataforma no se crean ni cambian desde la API.
+revoke insert, update, delete, truncate on table public.platform_admins from app_api;
 
 -- Las tablas con RLS solo devuelven filas si hay políticas (database/policies/) y la sesión trae usuario y academia
 -- (la API los fija por conexión). La base nunca se salta: app_api no es propietario.
@@ -32,6 +34,8 @@ revoke update, delete, truncate on table public.audit_logs from app_api;
 grant execute on function public.resolve_tenant_access(uuid) to app_api;
 grant execute on function public.is_member(uuid) to app_api;
 grant execute on function public.has_role(uuid, text[]) to app_api;
+-- HU-01.01: alta de academia; create_tenant (interna) no se concede.
+grant execute on function public.create_platform_tenant(uuid, uuid, text, text, text, text, text, text) to app_api;
 
 -- B1 (HU-00.10): anon y authenticated (API REST de Supabase) no tienen ningún privilegio sobre public; RLS no frena TRUNCATE.
 -- La migración RevokeClientRolePrivileges revoca también los privilegios por defecto; aquí se repite lo ya existente por si algo se creó después.
