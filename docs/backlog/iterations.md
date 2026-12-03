@@ -115,8 +115,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** el administrador envía y reenvía la invitación sin obtener acceso a la academia. Probado a mano con Supabase local.
 
+## Iteración 11 · desde 2026-12-03
+
+**Objetivo:** que un invitado acepte su invitación.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.04](epic-01-academies-members/hu-01-04-accept-invitation.md) Aceptar una invitación | M | 1 | 1 (misma conversación que HU-01.09) | Sí (función) | Hecha |
+
+**Revisión:** el invitado entra a la academia con su enlace, una sola vez. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 11 | HU-01.04: aceptar una invitación (evaluar). Orden de EP-01: HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 12 | HU-01.05: deshabilitar o reactivar un miembro (evaluar; decidir quién crea `profiles`). Orden de EP-01: HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |

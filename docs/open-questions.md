@@ -26,5 +26,8 @@
 | Proveedor de correo | Resend es el candidato. Confirmar precio, dominio verificado y envío por SMTP o por su API | Antes de HU-00.08 |
 | Límite de correos de invitación | Un owner o admin puede enviar muchos. En el piloto no hay límite (HU-01.03) | Antes de abrir el autorregistro (HU-01.08) |
 | Correo del owner mal escrito | No se puede corregir desde la API; mientras tanto se corrige a mano en la base y no se envía la invitación (HU-01.09) | Antes de crear la primera academia real |
+| Confirmación de correo en la nube | El proyecto en la nube debe exigir confirmar el correo. En local se confirma solo, y así la regla `EMAIL_NOT_CONFIRMED` (HU-01.04) no protege | Al crear el proyecto en la nube, antes de HU-00.08 |
+| Token de invitación en el proxy | El token va en la URL de aceptar (HU-01.04): el proxy no debe guardar esa ruta en sus registros | En HU-00.08 |
+| Creación de `profiles` | Nada crea el perfil de un usuario nuevo y HU-01.05 lista `fullName` | Al evaluar HU-01.05 |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |
