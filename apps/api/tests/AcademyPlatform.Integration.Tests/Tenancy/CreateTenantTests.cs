@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Tenancy;
 
-/// <summary>HU-01.01: alta de una academia por el administrador de plataforma, por la API y directamente en la base como <c>app_api</c>.</summary>
+/// <summary>HU-01.01: academy creation by the platform admin, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class CreateTenantTests(DatabaseFixture db)
@@ -17,11 +17,11 @@ public sealed class CreateTenantTests(DatabaseFixture db)
 
     private static readonly Guid Pumas = Guid.Parse("20000000-0000-0000-0000-000000000001");
     private static readonly Guid Tigres = Guid.Parse("20000000-0000-0000-0000-000000000002");
-    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");      // OWNER Pumas, no administra la plataforma
+    private static readonly Guid Ana = Guid.Parse("10000000-0000-0000-0000-000000000001");      // OWNER Pumas, not a platform admin
     private static readonly Guid Gloria = Guid.Parse("10000000-0000-0000-0000-000000000005");   // ADMIN Pumas
-    private static readonly Guid Admin = Guid.Parse("10000000-0000-0000-0000-000000000010");    // administrador de plataforma, sin academias
+    private static readonly Guid Admin = Guid.Parse("10000000-0000-0000-0000-000000000010");    // platform admin, no academies
 
-    // Criterio 1.
+    // Criterion 1.
     [Fact]
     public async Task Existing_confirmed_owner_becomes_member()
     {
@@ -44,7 +44,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         Assert.Equal(0, await CountAsync($"tenant_invitations where tenant_id = '{id}'"));
     }
 
-    // Criterio 2.
+    // Criterion 2.
     [Theory]
     [InlineData(false)]
     [InlineData(true)]
@@ -63,7 +63,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         Assert.Equal(0, await CountAsync($"tenant_members where tenant_id = '{id}'"));
     }
 
-    // Criterio 3.
+    // Criterion 3.
     [Theory]
     [InlineData("admin", HttpStatusCode.BadRequest, "VALIDATION_ERROR")]
     [InlineData("platform", HttpStatusCode.BadRequest, "VALIDATION_ERROR")]
@@ -88,7 +88,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         await AssertProblemAsync(response, HttpStatusCode.BadRequest, "VALIDATION_ERROR");
     }
 
-    // Criterio 4: el permiso se comprueba antes que los datos.
+    // Criterion 4: permission is checked before the data.
     [Theory]
     [InlineData(true, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE")]
     [InlineData(false, HttpStatusCode.Unauthorized, "UNAUTHENTICATED")]
@@ -104,7 +104,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         Assert.Equal(before, await CountAllAsync());
     }
 
-    // Criterio 6.
+    // Criterion 6.
     [Theory]
     [InlineData(true, "tenant_members")]
     [InlineData(false, "tenant_invitations")]
@@ -124,7 +124,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         }
     }
 
-    // Criterio 7: crear academias no da acceso a sus datos.
+    // Criterion 7: creating academies gives no access to their data.
     [Fact]
     public async Task Platform_admin_cannot_reach_any_academy()
     {
@@ -152,7 +152,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         }
     }
 
-    // Criterio 7: nadie más crea academias, tampoco por SQL.
+    // Criterion 7: nobody else creates academies, not even through SQL.
     [Fact]
     public async Task Database_rejects_creation_by_non_admins()
     {
@@ -182,7 +182,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
     public async Task Only_app_api_can_execute_the_public_function(string role, string signature, bool allowed) =>
         Assert.Equal(allowed, await db.ScalarAsync<bool>($"select has_function_privilege('{role}', '{signature}', 'execute')"));
 
-    // Criterio 8.
+    // Criterion 8.
     [Fact]
     public async Task Concurrent_creations_get_different_slugs()
     {
@@ -198,7 +198,7 @@ public sealed class CreateTenantTests(DatabaseFixture db)
         Assert.Equal(5, slugs.Distinct().Count());
     }
 
-    // Criterio 2: un miembro no crea ni cambia invitaciones OWNER.
+    // Criterion 2: a member neither creates nor changes OWNER invitations.
     [Theory]
     [InlineData("OWNER")]
     [InlineData("ADMIN")]

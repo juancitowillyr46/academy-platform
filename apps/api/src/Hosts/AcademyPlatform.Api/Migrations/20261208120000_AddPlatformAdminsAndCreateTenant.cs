@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// HU-01.01: <c>platform_admins</c>, las funciones del alta de academia y las invitaciones OWNER (solo las crea el alta).
-    /// <c>Down</c> falla si ya hay invitaciones OWNER, para no borrar datos.
+    /// HU-01.01: <c>platform_admins</c>, the academy creation functions and OWNER invitations (only academy creation makes them).
+    /// <c>Down</c> fails if OWNER invitations already exist, so no data is deleted.
     /// </summary>
     public partial class AddPlatformAdminsAndCreateTenant : Migration
     {
@@ -39,13 +39,13 @@ namespace AcademyPlatform.Api.Migrations
                 table: "tenant_invitations",
                 sql: "role in ('OWNER', 'ADMIN', 'STAFF', 'VIEWER')");
 
-            // FK a auth.users (esquema de Supabase, fuera del modelo de EF).
+            // FKs to auth.users (Supabase schema, outside the EF model).
             foreach (string column in new[] { "user_id", "created_by", "updated_by" })
             {
                 migrationBuilder.Sql($"alter table public.platform_admins add constraint fk_platform_admins_users_{column} foreign key ({column}) references auth.users (id);");
             }
 
-            // B1 y B5. Los privilegios por defecto le darían a app_api escritura sobre la tabla nueva.
+            // B1 and B5. Default privileges would let app_api write to the new table.
             migrationBuilder.Sql("alter table public.platform_admins enable row level security;");
             migrationBuilder.Sql("revoke all on table public.platform_admins from anon, authenticated;");
             migrationBuilder.Sql("revoke insert, update, delete, truncate on table public.platform_admins from app_api;");
@@ -78,7 +78,7 @@ namespace AcademyPlatform.Api.Migrations
         private static string Read(string resource)
         {
             using var stream = typeof(AddPlatformAdminsAndCreateTenant).Assembly.GetManifestResourceStream(resource)
-                ?? throw new InvalidOperationException($"Falta el recurso {resource}.");
+                ?? throw new InvalidOperationException($"Missing resource {resource}.");
             using var reader = new StreamReader(stream);
             return reader.ReadToEnd();
         }

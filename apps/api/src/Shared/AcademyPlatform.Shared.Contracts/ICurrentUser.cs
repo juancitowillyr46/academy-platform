@@ -1,8 +1,8 @@
 namespace AcademyPlatform.Shared.Contracts;
 
-/// <summary>Usuario autenticado de la petición. Única forma en que los módulos conocen al usuario.</summary>
+/// <summary>Authenticated user of the request. The only way modules know the user.</summary>
 public interface ICurrentUser
 {
-    /// <summary>Claim <c>sub</c> del token; <c>null</c> si la petición no está autenticada.</summary>
+    /// <summary>The token's <c>sub</c> claim; <c>null</c> if the request is not authenticated.</summary>
     public Guid? UserId { get; }
 }

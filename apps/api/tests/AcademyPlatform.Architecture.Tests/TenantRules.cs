@@ -2,17 +2,17 @@ using System.Text.RegularExpressions;
 
 namespace AcademyPlatform.Architecture.Tests;
 
-/// <summary>Reglas de aislamiento que se verifican leyendo el código de <c>src/</c> (barrera B4, docs/security.md 4.1).</summary>
+/// <summary>Isolation rules checked by reading the code of <c>src/</c> (barrier B4, docs/security.md 4.1).</summary>
 internal static partial class TenantRules
 {
-    /// <summary>Únicos archivos que pueden tocar <c>TenantId</c>: el interceptor lo asigna y el contexto de la petición lo guarda.</summary>
+    /// <summary>The only files that may touch <c>TenantId</c>: the interceptor assigns it and the request context stores it.</summary>
     private static readonly string[] Allowed =
     [
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantSaveChangesInterceptor.cs",
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantContext.cs",
     ];
 
-    /// <summary>Exento SOLO de la regla de asignar <c>TenantId</c> (copia el de la fila auditada a <c>audit_logs</c>); el resto de reglas le aplican.</summary>
+    /// <summary>Exempt ONLY from the rule on assigning <c>TenantId</c> (it copies the audited row's to <c>audit_logs</c>); the other rules apply.</summary>
     private const string AuditInterceptor = "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs";
 
     [GeneratedRegex(@"\bTenantId\s*=(?![=>])")]
@@ -27,7 +27,7 @@ internal static partial class TenantRules
     [GeneratedRegex(@"IgnoreQueryFilters\(")]
     private static partial Regex IgnoresFilters();
 
-    /// <summary>Única forma permitida: desactivar solo el filtro <c>SoftDelete</c>.</summary>
+    /// <summary>The only allowed form: disabling just the <c>SoftDelete</c> filter.</summary>
     [GeneratedRegex(@"IgnoreQueryFilters\(\s*(new\s*(string\s*)?\[\]\s*\{\s*""SoftDelete""\s*\}|\[\s*""SoftDelete""\s*\])\s*\)")]
     private static partial Regex IgnoresOnlySoftDelete();
 
@@ -62,22 +62,22 @@ internal static partial class TenantRules
 
             if (!allowTenantIdAssignment && AssignsTenantId().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: TenantId solo lo asigna el interceptor de SaveChanges.";
+                yield return $"{path}:{i + 1}: only the SaveChanges interceptor assigns TenantId.";
             }
 
             if (SetsTenantId().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: SetProperty sobre TenantId está prohibido.";
+                yield return $"{path}:{i + 1}: SetProperty on TenantId is forbidden.";
             }
 
             if (SetsTenantIdValue().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: CurrentValue/OriginalValue de TenantId no se asignan a mano.";
+                yield return $"{path}:{i + 1}: CurrentValue/OriginalValue of TenantId are never assigned by hand.";
             }
 
             if (IgnoresFilters().IsMatch(line) && !IgnoresOnlySoftDelete().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: IgnoreQueryFilters solo admite [\"SoftDelete\"]; cualquier otro uso desactiva el filtro Tenant.";
+                yield return $"{path}:{i + 1}: IgnoreQueryFilters only accepts [\"SoftDelete\"]; any other use disables the Tenant filter.";
             }
         }
     }

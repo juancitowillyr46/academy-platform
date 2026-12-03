@@ -5,10 +5,10 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Conventions;
 
-/// <summary>Enum y la columna de texto cuyo <c>check</c> debe listar exactamente sus códigos UPPER_SNAKE.</summary>
+/// <summary>Enum and the text column whose <c>check</c> must list exactly its UPPER_SNAKE codes.</summary>
 public sealed record EnumColumn(Type EnumType, string Table, string Column);
 
-/// <summary>Pares enum/columna reales. Cada historia que crea una tabla con un enum agrega aquí su par.</summary>
+/// <summary>Real enum/column pairs. Each story that creates a table with an enum adds its pair here.</summary>
 public static class EnumColumns
 {
     public static IReadOnlyList<EnumColumn> All { get; } =
@@ -26,7 +26,7 @@ public static class EnumColumns
     ];
 }
 
-/// <summary>Compara los códigos de cada enum con el <c>check</c> de su columna (<c>pg_get_constraintdef</c>).</summary>
+/// <summary>Compares each enum's codes with its column's <c>check</c> (<c>pg_get_constraintdef</c>).</summary>
 public static partial class EnumCheckVerifier
 {
     private const string Sql = """
@@ -41,7 +41,7 @@ public static partial class EnumCheckVerifier
     [GeneratedRegex("'([A-Z0-9_]+)'")]
     private static partial Regex Literal();
 
-    /// <summary>Devuelve un mensaje por cada diferencia; vacío si todo coincide.</summary>
+    /// <summary>Returns one message per difference; empty if everything matches.</summary>
     public static async Task<IReadOnlyList<string>> VerifyAsync(NpgsqlConnection connection, IEnumerable<EnumColumn> columns)
     {
         ArgumentNullException.ThrowIfNull(connection);
@@ -64,7 +64,7 @@ public static partial class EnumCheckVerifier
             string name = $"{item.EnumType.Name} vs {item.Table}.{item.Column}";
             if (checks.Count == 0)
             {
-                differences.Add($"{name}: la columna no tiene un check.");
+                differences.Add($"{name}: the column has no check.");
                 continue;
             }
 
@@ -72,12 +72,12 @@ public static partial class EnumCheckVerifier
             var inEnum = UpperSnake.GetCodes(item.EnumType).ToHashSet(StringComparer.Ordinal);
             foreach (string missing in inEnum.Except(inCheck).Order(StringComparer.Ordinal))
             {
-                differences.Add($"{name}: '{missing}' está en el enum pero no en el check.");
+                differences.Add($"{name}: '{missing}' is in the enum but not in the check.");
             }
 
             foreach (string extra in inCheck.Except(inEnum).Order(StringComparer.Ordinal))
             {
-                differences.Add($"{name}: '{extra}' está en el check pero no en el enum.");
+                differences.Add($"{name}: '{extra}' is in the check but not in the enum.");
             }
         }
 

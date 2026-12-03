@@ -3,23 +3,23 @@ using System.Text.RegularExpressions;
 namespace AcademyPlatform.Architecture.Tests;
 
 /// <summary>
-/// Las operaciones masivas y el SQL directo no pasan por <c>SaveChanges</c>: se saltan el interceptor de auditoría (y el borrado lógico).
-/// En <c>src/</c> están prohibidas salvo en los archivos justificados de <see cref="Allowed"/> (ruta relativa completa).
+/// Bulk operations and raw SQL do not go through <c>SaveChanges</c>: they skip the audit interceptor (and soft delete).
+/// In <c>src/</c> they are forbidden except in the justified files of <see cref="Allowed"/> (full relative path).
 /// </summary>
 internal static partial class RawSqlRules
 {
     private static readonly string[] Allowed =
     [
-        // Lee la membresía con la función resolve_tenant_access (solo lectura, B3).
+        // Reads the membership with the function resolve_tenant_access (read only, B3).
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantRouteFilter.cs",
 
-        // Llama a create_platform_tenant (HU-01.01): el administrador no es miembro y RLS no le deja escribir con EF; la función audita el alta.
+        // Calls create_platform_tenant (HU-01.01): the admin is not a member and RLS blocks writing with EF; the function audits the creation.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/CreateTenant/CreateTenantHandler.cs",
 
-        // Llama a list_my_tenants (HU-01.02): sin academia en la ruta RLS no deja leer con EF; solo lee, acotada al usuario de la sesión.
+        // Calls list_my_tenants (HU-01.02): with no academy in the route RLS blocks reading with EF; read only, limited to the session user.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/ListMyTenants/ListMyTenantsHandler.cs",
 
-        // Fija y borra usuario y academia en la sesión de Postgres de cada conexión (B5); no toca tablas.
+        // Sets and clears user and academy in the Postgres session of each connection (B5); touches no tables.
         "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/RlsSessionInterceptor.cs",
     ];
 
@@ -63,17 +63,17 @@ internal static partial class RawSqlRules
 
             if (BulkOperation().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: ExecuteUpdate/ExecuteDelete se saltan el interceptor de auditoría; usa SaveChanges.";
+                yield return $"{path}:{i + 1}: ExecuteUpdate/ExecuteDelete skip the audit interceptor; use SaveChanges.";
             }
 
             if (RawSql().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: el SQL directo (ExecuteSql/FromSql/SqlQuery) se salta el interceptor de auditoría y los filtros.";
+                yield return $"{path}:{i + 1}: raw SQL (ExecuteSql/FromSql/SqlQuery) skips the audit interceptor and the filters.";
             }
 
             if (AdoNet().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: el acceso ADO.NET directo (CreateCommand/Npgsql*/ExecuteNonQuery...) se salta el interceptor de auditoría y los filtros.";
+                yield return $"{path}:{i + 1}: direct ADO.NET access (CreateCommand/Npgsql*/ExecuteNonQuery...) skips the audit interceptor and the filters.";
             }
         }
     }

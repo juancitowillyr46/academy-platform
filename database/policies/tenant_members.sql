@@ -1,7 +1,7 @@
--- RLS de public.tenant_members (barrera B5). Re-ejecutable. Políticas solo para app_api: anon/authenticated (API REST de Supabase) no ven nada.
--- Toda fila de academia exige: academia de la ruta (app.tenant_id) Y membresía ACTIVE del usuario de la sesión (auth.uid()).
--- Sin usuario o sin app.tenant_id la comparación da null: cero filas (falla cerrado).
--- Un ADMIN no crea ni toca OWNER (no se asciende a sí mismo). Sin delete: se desactiva (status DISABLED).
+-- RLS of public.tenant_members (barrier B5). Re-runnable. Policies only for app_api: anon/authenticated (Supabase REST API) see nothing.
+-- Every academy row requires: the academy of the route (app.tenant_id) AND an ACTIVE membership of the session user (auth.uid()).
+-- Without a user or app.tenant_id the comparison is null: zero rows (fails closed).
+-- An ADMIN neither creates nor touches OWNER (cannot promote themselves). No delete: it is disabled (status DISABLED).
 
 drop policy if exists tenant_members_select on public.tenant_members;
 create policy tenant_members_select on public.tenant_members for select to app_api

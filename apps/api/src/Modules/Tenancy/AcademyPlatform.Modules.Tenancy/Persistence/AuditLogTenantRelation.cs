@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-/// <summary>La entidad <see cref="AuditLog"/> vive en la infraestructura común; su FK hacia <c>tenants</c> la declara el módulo dueño de <see cref="Tenant"/>.</summary>
+/// <summary>The <see cref="AuditLog"/> entity lives in the shared infrastructure; the module that owns <see cref="Tenant"/> declares its FK to <c>tenants</c>.</summary>
 public sealed class AuditLogTenantRelation : IEntityTypeConfiguration<AuditLog>
 {
     public void Configure(EntityTypeBuilder<AuditLog> builder)

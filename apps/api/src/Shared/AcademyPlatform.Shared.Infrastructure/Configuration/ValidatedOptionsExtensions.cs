@@ -6,7 +6,7 @@ namespace AcademyPlatform.Shared.Infrastructure.Configuration;
 
 public static class ValidatedOptionsExtensions
 {
-    /// <summary>Vincula una sección de configuración y la valida al arrancar; el error nombra la sección y la propiedad.</summary>
+    /// <summary>Binds a configuration section and validates it at startup; the error names the section and the property.</summary>
     public static IServiceCollection AddValidatedOptions<TOptions>(this IServiceCollection services, string section)
         where TOptions : class
     {
@@ -30,7 +30,7 @@ public static class ValidatedOptionsExtensions
             }
 
             IEnumerable<string> failures = results.Select(r =>
-                $"Configuración '{section}' inválida: {string.Join(", ", r.MemberNames)}: {r.ErrorMessage}");
+                $"Invalid configuration '{section}': {string.Join(", ", r.MemberNames)}: {r.ErrorMessage}");
             return ValidateOptionsResult.Fail(failures);
         }
     }

@@ -8,7 +8,7 @@ namespace AcademyPlatform.Integration.Tests;
 [Trait("Category", "Integration")]
 public sealed class DatabaseHealthTests(DatabaseFixture db)
 {
-    // [Int] Criterio 3: con la base disponible, GET /health/db responde 200.
+    // [Int] Criterion 3: with the database available, GET /health/db answers 200.
     [Fact]
     public async Task Health_db_returns_200_healthy_when_database_is_available()
     {
@@ -22,7 +22,7 @@ public sealed class DatabaseHealthTests(DatabaseFixture db)
         Assert.Equal("Healthy", body.GetProperty("status").GetString());
     }
 
-    // [Int] Contrato: 503 si la base no responde.
+    // [Int] Contract: 503 if the database does not respond.
     [Fact]
     public async Task Health_db_returns_503_when_database_does_not_respond()
     {

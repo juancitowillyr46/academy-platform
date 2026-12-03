@@ -5,7 +5,7 @@ namespace AcademyPlatform.Architecture.Tests;
 [Trait("Category", "Architecture")]
 public sealed class AuditRulesTests
 {
-    // [Arq] En src/ nadie crea AuditLog fuera del interceptor de auditoría.
+    // [Arq] In src/ nobody creates AuditLog outside the audit interceptor.
     [Fact]
     public void Source_does_not_write_audit_logs_outside_the_audit_interceptor()
     {
@@ -13,7 +13,7 @@ public sealed class AuditRulesTests
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
-    // [Arq] La regla detecta cada forma de escribir audit_logs e indica archivo y línea.
+    // [Arq] The rule detects every way of writing audit_logs and reports file and line.
     [Fact]
     public void Rule_reports_file_and_line_of_each_audit_log_write()
     {

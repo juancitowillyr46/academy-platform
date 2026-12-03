@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore.Migrations;
 namespace AcademyPlatform.Api.Migrations
 {
     /// <summary>
-    /// HU-00.10: barrera en la base contra borrados físicos. <c>app_api</c> no tiene <c>DELETE</c> en ninguna tabla (borrado lógico, financieras y legales);
-    /// una tabla de relación pura lo recibirá con un <c>grant delete</c> en la migración de su propia historia. Sin cambios de tablas.
+    /// HU-00.10: database barrier against physical deletes. <c>app_api</c> has no <c>DELETE</c> on any table (soft delete, financial and legal);
+    /// a pure join table will get it through a <c>grant delete</c> in its own story's migration. No table changes.
     /// </summary>
     public partial class AuditAndSoftDeleteBarrier : Migration
     {
@@ -20,8 +20,8 @@ namespace AcademyPlatform.Api.Migrations
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            // Sin reversa: volver a conceder DELETE a app_api reabriría el borrado físico (ADR 0023) y la migración no sabe qué tablas lo tenían antes.
-            // Una tabla de relación pura recibe su "grant delete" en la migración de su propia historia.
+            // Not reversed: granting DELETE back to app_api would reopen physical deletes (ADR 0023), and the migration does not know which tables had it.
+            // A pure join table gets its "grant delete" in its own story's migration.
         }
     }
 }

@@ -5,7 +5,7 @@ namespace AcademyPlatform.Architecture.Tests;
 [Trait("Category", "Architecture")]
 public sealed class TenantRulesTests
 {
-    // [Arq] En src/ nadie asigna TenantId, usa SetProperty sobre TenantId ni IgnoreQueryFilters() sin argumentos.
+    // [Arq] In src/ nobody assigns TenantId, uses SetProperty on TenantId or calls IgnoreQueryFilters() without arguments.
     [Fact]
     public void Source_does_not_bypass_tenant_isolation()
     {
@@ -13,7 +13,7 @@ public sealed class TenantRulesTests
         Assert.True(violations.Count == 0, string.Join(Environment.NewLine, violations));
     }
 
-    // [Arq] La regla detecta cada patrón prohibido e indica archivo y línea.
+    // [Arq] The rule detects every forbidden pattern and reports file and line.
     [Fact]
     public void Rule_reports_file_and_line_of_each_forbidden_pattern()
     {
@@ -37,7 +37,7 @@ public sealed class TenantRulesTests
         Assert.StartsWith("Feature.cs:5:", found[3], StringComparison.Ordinal);
     }
 
-    // [Arq] IgnoreQueryFilters solo admite ["SoftDelete"] (y sus variantes de sintaxis); lo demás falla.
+    // [Arq] IgnoreQueryFilters only accepts ["SoftDelete"] (and its syntax variants); anything else fails.
     [Fact]
     public void Rule_allows_only_SoftDelete_in_IgnoreQueryFilters()
     {
@@ -60,7 +60,7 @@ public sealed class TenantRulesTests
         Assert.All(forbidden, line => Assert.Single(TenantRules.ValidateSource("F.cs", [line])));
     }
 
-    // [Arq] Las excepciones son por ruta relativa completa, no por nombre de archivo.
+    // [Arq] Exceptions are by full relative path, not by file name.
     [Fact]
     public void Rule_exceptions_match_the_full_relative_path()
     {
@@ -84,7 +84,7 @@ public sealed class TenantRulesTests
         }
     }
 
-    // [Arq] También se detecta la asignación de CurrentValue/OriginalValue de TenantId.
+    // [Arq] Assigning CurrentValue/OriginalValue of TenantId is also detected.
     [Fact]
     public void Rule_detects_CurrentValue_and_OriginalValue_assignments()
     {
@@ -100,7 +100,7 @@ public sealed class TenantRulesTests
         Assert.Equal(3, TenantRules.ValidateSource("F.cs", lines).Count());
     }
 
-    // [Arq] El interceptor de auditoría queda exento SOLO de asignar TenantId: IgnoreQueryFilters, SetProperty y el resto le siguen aplicando.
+    // [Arq] The audit interceptor is exempt ONLY from assigning TenantId: IgnoreQueryFilters, SetProperty and the rest still apply.
     [Fact]
     public void Audit_interceptor_is_exempt_only_from_the_TenantId_assignment_rule()
     {

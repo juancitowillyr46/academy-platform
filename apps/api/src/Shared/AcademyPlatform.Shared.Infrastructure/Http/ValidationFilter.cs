@@ -7,7 +7,7 @@ namespace AcademyPlatform.Shared.Infrastructure.Http;
 
 public static class ValidationFilter
 {
-    /// <summary>Ejecuta el <see cref="IValidator{T}"/> del slice antes del handler y responde 400 <c>VALIDATION_ERROR</c> con <c>errors</c> por campo.</summary>
+    /// <summary>Runs the slice's <see cref="IValidator{T}"/> before the handler and answers 400 <c>VALIDATION_ERROR</c> with <c>errors</c> per field.</summary>
     public static RouteHandlerBuilder WithValidation<TRequest>(this RouteHandlerBuilder builder)
         where TRequest : class
     {

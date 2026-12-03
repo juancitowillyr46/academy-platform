@@ -6,7 +6,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Tenancy;
 
-/// <summary>HU-01.02: academias del usuario de la sesión, por la API y directamente en la base como <c>app_api</c>.</summary>
+/// <summary>HU-01.02: academies of the session user, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class ListMyTenantsTests(DatabaseFixture db)
@@ -14,7 +14,7 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
     private const string Url = "/api/v1/me/tenants";
     private const string Signature = "public.list_my_tenants()";
 
-    // Criterio 1.
+    // Criterion 1.
     [Fact]
     public async Task User_gets_every_academy_with_its_role()
     {
@@ -32,7 +32,7 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.All(items, i => Assert.StartsWith("t-", i.GetProperty("slug").GetString(), StringComparison.Ordinal));
     }
 
-    // Criterio 2.
+    // Criterion 2.
     [Fact]
     public async Task Disabled_membership_and_suspended_academy_are_hidden()
     {
@@ -47,12 +47,12 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.Equal(visible, Assert.Single(items).GetProperty("tenantId").GetGuid());
     }
 
-    // Criterio 3.
+    // Criterion 3.
     [Fact]
     public async Task User_without_memberships_gets_an_empty_list() =>
         Assert.Empty(await ListAsync(await CreateUserAsync()));
 
-    // Criterio 4.
+    // Criterion 4.
     [Fact]
     public async Task Academy_without_branding_uses_its_name_and_the_list_is_sorted()
     {
@@ -72,7 +72,7 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.All(branding, b => Assert.Equal(JsonValueKind.Null, b.GetProperty("logoUrl").ValueKind));
     }
 
-    // Criterio 5.
+    // Criterion 5.
     [Fact]
     public async Task Each_user_gets_only_their_academies()
     {
@@ -87,7 +87,7 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.Equal(tenantB, Assert.Single(await ListAsync(userB)).GetProperty("tenantId").GetGuid());
     }
 
-    // Criterio 5.
+    // Criterion 5.
     [Fact]
     public async Task Missing_session_is_rejected()
     {
@@ -99,12 +99,12 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.Equal("UNAUTHENTICATED", (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 
-    // Criterio 5.
+    // Criterion 5.
     [Fact]
     public async Task Database_returns_nothing_without_a_user() =>
         Assert.Equal(0, await db.ScalarAsync<long>("select count(*) from public.list_my_tenants()", db.AppApiConnectionString));
 
-    // Criterio 5: ni cambiando de rol se puede ejecutar.
+    // Criterion 5: it cannot be executed even by switching roles.
     [Fact]
     public async Task App_api_acting_as_authenticated_is_rejected()
     {
@@ -113,7 +113,7 @@ public sealed class ListMyTenantsTests(DatabaseFixture db)
         Assert.Equal("42501", error.SqlState);
     }
 
-    // Criterio 5.
+    // Criterion 5.
     [Theory]
     [InlineData("app_api", true)]
     [InlineData("anon", false)]

@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 
 namespace AcademyPlatform.Architecture.Tests;
 
-/// <summary>Regla de auditoría (ADR 0023): en <c>src/</c> solo el interceptor de auditoría crea filas de <c>AuditLog</c>.</summary>
+/// <summary>Audit rule (ADR 0023): in <c>src/</c> only the audit interceptor creates <c>AuditLog</c> rows.</summary>
 internal static partial class AuditRules
 {
     private const string Allowed = "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs";
@@ -44,7 +44,7 @@ internal static partial class AuditRules
 
             if (CreatesAuditLog().IsMatch(line) || WritesAuditLogSet().IsMatch(line))
             {
-                yield return $"{path}:{i + 1}: audit_logs solo lo escribe el interceptor de auditoría.";
+                yield return $"{path}:{i + 1}: only the audit interceptor writes audit_logs.";
             }
         }
     }

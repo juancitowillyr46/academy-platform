@@ -3,17 +3,17 @@ using System.Text.Json;
 
 namespace AcademyPlatform.E2E.Tests;
 
-/// <summary>Requiere Supabase local encendido con el seed aplicado y <c>SUPABASE_ANON_KEY</c> (ver <c>SupabaseAuthE2ETests</c>).</summary>
+/// <summary>Requires local Supabase running with the seed applied and <c>SUPABASE_ANON_KEY</c> (see <c>SupabaseAuthE2ETests</c>).</summary>
 [Trait("Category", "E2E")]
 public sealed class AnonKeyE2ETests
 {
-    // [E2E] HU-00.05 criterio 2 (B1): con la anon key pública, GET /rest/v1/tenants no devuelve filas.
+    // [E2E] HU-00.05 criterion 2 (B1): with the public anon key, GET /rest/v1/tenants returns no rows.
     [Fact]
     public async Task Anon_key_cannot_read_tenants_through_the_rest_api()
     {
         string baseUrl = Environment.GetEnvironmentVariable("SUPABASE_URL") ?? "http://127.0.0.1:54321";
         string anonKey = Environment.GetEnvironmentVariable("SUPABASE_ANON_KEY")
-            ?? throw new InvalidOperationException("Define SUPABASE_ANON_KEY con la anon key del Supabase local.");
+            ?? throw new InvalidOperationException("Set SUPABASE_ANON_KEY to the anon key of local Supabase.");
 
         using var supabase = new HttpClient { BaseAddress = new Uri(baseUrl) };
         using var request = new HttpRequestMessage(HttpMethod.Get, "/rest/v1/tenants");
@@ -28,8 +28,8 @@ public sealed class AnonKeyE2ETests
         }
         else
         {
-            // Sin privilegios sobre public (HU-00.10), PostgREST niega de forma explícita.
-            Assert.True(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden, $"La API REST respondió {(int)response.StatusCode}.");
+            // Without privileges on public (HU-00.10), PostgREST denies explicitly.
+            Assert.True(response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden, $"The REST API answered {(int)response.StatusCode}.");
         }
     }
 }

@@ -4,7 +4,7 @@ using Microsoft.Extensions.Logging;
 
 namespace AcademyPlatform.Shared.Infrastructure.Http;
 
-/// <summary>Convierte toda excepción en Problem Details sin exponer stack trace, SQL ni nombres internos; el detalle queda en el log.</summary>
+/// <summary>Turns every exception into Problem Details without exposing stack trace, SQL or internal names; the detail stays in the log.</summary>
 internal sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHandler> logger) : IExceptionHandler
 {
     public async ValueTask<bool> TryHandleAsync(HttpContext httpContext, Exception exception, CancellationToken cancellationToken)
@@ -24,6 +24,6 @@ internal sealed partial class GlobalExceptionHandler(ILogger<GlobalExceptionHand
         return true;
     }
 
-    [LoggerMessage(Level = LogLevel.Error, Message = "Excepción no controlada")]
+    [LoggerMessage(Level = LogLevel.Error, Message = "Unhandled exception")]
     private static partial void LogUnhandled(ILogger logger, Exception exception);
 }

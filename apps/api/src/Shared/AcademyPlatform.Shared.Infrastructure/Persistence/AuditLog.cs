@@ -8,7 +8,7 @@ public enum AuditActorType { User, System }
 
 public enum AuditAction { Create, Update, Delete, Restore, Login, Invite }
 
-/// <summary>Historial inmutable: sin <c>updated_at</c>. Solo lo crea el interceptor de auditoría (regla [Arq] <c>AuditRules</c>).</summary>
+/// <summary>Immutable history: no <c>updated_at</c>. Only the audit interceptor creates it ([Arq] rule <c>AuditRules</c>).</summary>
 public sealed class AuditLog : ITenantEntity
 {
     public Guid Id { get; set; }

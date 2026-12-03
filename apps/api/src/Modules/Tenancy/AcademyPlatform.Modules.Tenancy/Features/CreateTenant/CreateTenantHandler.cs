@@ -10,7 +10,7 @@ using Microsoft.Extensions.Options;
 
 namespace AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 
-/// <summary>Da de alta la academia con la función <c>create_platform_tenant</c>: el administrador no es miembro y RLS le impide escribirla con EF.</summary>
+/// <summary>Creates the academy with the function <c>create_platform_tenant</c>: the admin is not a member, so RLS blocks writing it with EF.</summary>
 public sealed class CreateTenantHandler(AppDbContext db, IOptions<SlugOptions> slugs)
 {
     private const int MaxAttempts = 50;
@@ -21,11 +21,11 @@ public sealed class CreateTenantHandler(AppDbContext db, IOptions<SlugOptions> s
     public async Task<Result<CreateTenantResponse>> Handle(CreateTenantRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        BusinessType businessType = request.BusinessType!.Value; // el validador exige que venga
+        BusinessType businessType = request.BusinessType!.Value; // the validator requires it
         var id = Guid.CreateVersion7();
         var ownerId = Guid.CreateVersion7();
 
-        // El token se descarta: HU-01.03 emite otro al enviar la invitación.
+        // The token is discarded: a new one is issued when the invitation is sent.
         string tokenHash = Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32)));
         string businessCode = UpperSnake.ToCode(businessType.ToString());
         string? requestId = Activity.Current?.Id;

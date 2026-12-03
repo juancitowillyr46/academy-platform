@@ -5,7 +5,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests;
 
-/// <summary>HU-00.05: RLS (B1, B5). Todas las consultas conectan como <c>app_api</c> y fijan la sesión como lo hace la API.</summary>
+/// <summary>HU-00.05: RLS (B1, B5). Every query connects as <c>app_api</c> and sets the session like the API does.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class RlsPolicyTests(DatabaseFixture db)
@@ -46,7 +46,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         return await command.ExecuteNonQueryAsync();
     }
 
-    // [Int] Criterio 1: todas las tablas de public tienen RLS activo.
+    // [Int] Criterion 1: every public table has RLS enabled.
     [Fact]
     public async Task Every_public_table_has_rls_enabled()
     {
@@ -56,7 +56,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         Assert.True(total >= AllTables.Length);
     }
 
-    // [Int] Criterio 3 (la más importante): lo que IgnoreQueryFilters() alcanzaría en B, Postgres no lo devuelve.
+    // [Int] Criterion 3 (the most important): what IgnoreQueryFilters() would reach in B, Postgres does not return.
     [Fact]
     public async Task Member_of_A_cannot_read_B_even_without_application_filters()
     {
@@ -67,7 +67,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
             Assert.Equal(0, await CountAsync(Ana, Pumas, $"select count(*) from public.{table} where tenant_id = '{Tigres}'"));
         }
 
-        // Ana no es miembro de Tigres: aunque la ruta diga Tigres, no ve nada.
+        // Ana is not a member of Tigres: even if the route says Tigres, she sees nothing.
         foreach (string table in AllTables.Where(t => t is not ("tenants" or "profiles")))
         {
             Assert.Equal(0, await CountAsync(Ana, Tigres, $"select count(*) from public.{table}"));
@@ -76,7 +76,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         Assert.Equal(0, await CountAsync(Ana, Tigres, "select count(*) from public.tenants"));
     }
 
-    // [Int] Criterio 3 (notas de HU-00.04): miembro de A y B no escribe en B desde la ruta de A; update/delete no afectan filas.
+    // [Int] Criterion 3 (HU-00.04 notes): a member of A and B does not write to B from A's route; update/delete affect no rows.
     [Fact]
     public async Task Person_in_two_academies_cannot_write_to_the_other_from_the_route_of_the_first()
     {
@@ -86,11 +86,11 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         Assert.Equal(0, await ExecuteAsync(Gloria, Pumas, $"update public.tenant_members set status = 'DISABLED' where tenant_id = '{Tigres}'"));
         Assert.Equal(1, await ExecuteAsync(Gloria, Tigres, $"update public.tenant_branding set display_name = display_name where tenant_id = '{Tigres}'"));
         Assert.Equal("Tigres FC", await db.ScalarAsync<string>($"select display_name from public.tenant_branding where tenant_id = '{Tigres}'"));
-        // Con la ruta de A solo ve las filas de A, aunque sea miembro de B.
+        // With A's route only A's rows are visible, even for a member of B.
         Assert.Equal(0, await CountAsync(Gloria, Pumas, $"select count(*) from public.tenant_members where tenant_id = '{Tigres}'"));
     }
 
-    // [Int] Criterio 3: sin usuario o sin academia en la sesión, ninguna tabla devuelve filas.
+    // [Int] Criterion 3: without a user or an academy in the session, no table returns rows.
     [Fact]
     public async Task Session_without_user_or_tenant_sees_nothing()
     {
@@ -105,7 +105,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         }
     }
 
-    // [Int] Criterio 4: un STAFF no borra lo reservado a OWNER/ADMIN; un miembro DISABLED no ve nada.
+    // [Int] Criterion 4: STAFF does not delete what is reserved to OWNER/ADMIN; a DISABLED member sees nothing.
     [Fact]
     public async Task Staff_cannot_delete_what_is_reserved_to_owner_or_admin()
     {
@@ -129,14 +129,14 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         }
     }
 
-    // [Int] Un ADMIN no se asciende a OWNER (política de tenant_members).
+    // [Int] An ADMIN does not promote themselves to OWNER (tenant_members policy).
     [Fact]
     public async Task Admin_cannot_promote_to_owner()
     {
         await Assert.ThrowsAsync<PostgresException>(() => ExecuteAsync(Gloria, Pumas, $"update public.tenant_members set role = 'OWNER' where tenant_id = '{Pumas}' and user_id = '{Gloria}'"));
     }
 
-    // [Int] Criterio 5: dos peticiones seguidas sobre un pool de UNA conexión no comparten usuario ni academia.
+    // [Int] Criterion 5: two requests in a row over a pool of ONE connection share neither user nor academy.
     [Fact]
     public async Task Consecutive_requests_on_the_same_connection_do_not_share_user_or_tenant()
     {
@@ -155,13 +155,13 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         DbSession first = await SessionAsync(Ana, Pumas);
         DbSession second = await SessionAsync(Gloria, Tigres);
 
-        Assert.Equal(first.Pid, second.Pid); // misma conexión física
+        Assert.Equal(first.Pid, second.Pid); // same physical connection
         Assert.Equal(Ana.ToString(), first.UserId);
         Assert.Equal(Pumas.ToString(), first.TenantId);
         Assert.Equal(Gloria.ToString(), second.UserId);
         Assert.Equal(Tigres.ToString(), second.TenantId);
 
-        // Una petición que falla (404 de B3: resolve_tenant_access ya corrió con el usuario) tampoco deja rastro.
+        // A failing request (B3's 404: resolve_tenant_access already ran with the user) leaves no trace either.
         using (HttpClient client = factory.CreateClient())
         {
             client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TenantApiFactory.Token(Ana));
@@ -169,7 +169,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
             Assert.Equal(System.Net.HttpStatusCode.NotFound, denied.StatusCode);
         }
 
-        // La conexión devuelta al pool no conserva usuario ni academia.
+        // The connection returned to the pool keeps neither user nor academy.
         await using var raw = new NpgsqlConnection(pooled);
         await raw.OpenAsync();
         await using var command = new NpgsqlCommand("select pg_backend_pid(), coalesce(current_setting('request.jwt.claims', true), '') || coalesce(current_setting('request.jwt.claim.sub', true), ''), coalesce(current_setting('app.tenant_id', true), '')", raw);
@@ -180,7 +180,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         Assert.Equal(string.Empty, reader.GetString(2));
     }
 
-    // [Int] resolve_tenant_access toma el usuario de la sesión; funciones con search_path vacío y execute solo para app_api.
+    // [Int] resolve_tenant_access takes the session user; functions with an empty search_path and execute only for app_api.
     [Fact]
     public async Task Resolve_tenant_access_uses_the_session_user_and_functions_are_hardened()
     {

@@ -3,7 +3,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
-/// <summary>Ensamblados de módulos cuyas <c>IEntityTypeConfiguration</c> aplica <see cref="AppDbContext"/>.</summary>
+/// <summary>Module assemblies whose <c>IEntityTypeConfiguration</c> is applied by <see cref="AppDbContext"/>.</summary>
 public sealed class ModelConfigurationOptions
 {
     public IList<Assembly> Assemblies { get; } = [];
@@ -11,7 +11,7 @@ public sealed class ModelConfigurationOptions
 
 public static class ModelConfigurationExtensions
 {
-    /// <summary>Un módulo registra aquí el ensamblado donde viven las configuraciones de sus entidades.</summary>
+    /// <summary>A module registers here the assembly that holds its entity configurations.</summary>
     public static IServiceCollection AddModelConfigurations(this IServiceCollection services, Assembly assembly)
     {
         ArgumentNullException.ThrowIfNull(services);

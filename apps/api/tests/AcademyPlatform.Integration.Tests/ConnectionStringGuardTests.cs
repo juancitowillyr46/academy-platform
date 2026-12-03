@@ -8,7 +8,7 @@ namespace AcademyPlatform.Integration.Tests;
 [Trait("Category", "Integration")]
 public sealed class ConnectionStringGuardTests
 {
-    // [Unit] HU-00.05: la API se niega a usar 'No Reset On Close=true' (cualquier variante que Npgsql acepte).
+    // [Unit] HU-00.05: the API refuses 'No Reset On Close=true' (any variant Npgsql accepts).
     [Theory]
     [InlineData("Host=h;Username=app_api;No Reset On Close=true")]
     [InlineData("Host=h;Username=app_api;NoResetOnClose=True")]
@@ -22,7 +22,7 @@ public sealed class ConnectionStringGuardTests
     public void Accepts_default_or_explicit_false(string connectionString) =>
         DatabaseConfiguration.EnsureConnectionResetsOnClose(connectionString);
 
-    // [Unit] HU-00.06, criterio 5: sin cadena de conexión la API no arranca e indica cuál falta.
+    // [Unit] HU-00.06, criterion 5: without a connection string the API does not start and says which one is missing.
     [Theory]
     [InlineData(null)]
     [InlineData("")]
@@ -34,7 +34,7 @@ public sealed class ConnectionStringGuardTests
         Assert.Contains("ConnectionStrings:Default", error.Message, StringComparison.Ordinal);
     }
 
-    // El arranque real ejecuta los IHostedService registrados por AddDatabase: uno de ellos rechaza la opción.
+    // Real startup runs the IHostedServices registered by AddDatabase: one of them rejects the option.
     [Theory]
     [InlineData("Host=h;Username=app_api;No Reset On Close=true", true)]
     [InlineData("Host=h;Username=app_api", false)]
@@ -46,7 +46,7 @@ public sealed class ConnectionStringGuardTests
         Assert.Equal(rejected, error is not null);
     }
 
-    // La API completa no arranca. El tipo de excepción no es estable: WebApplicationFactory puede desechar el host antes de propagarla.
+    // The whole API does not start. The exception type is not stable: WebApplicationFactory may dispose the host before propagating it.
     [Fact]
     public void Api_refuses_to_start_with_no_reset_on_close()
     {

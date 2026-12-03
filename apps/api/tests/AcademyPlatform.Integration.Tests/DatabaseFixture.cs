@@ -11,8 +11,8 @@ using Testcontainers.PostgreSql;
 namespace AcademyPlatform.Integration.Tests;
 
 /// <summary>
-/// Contenedor <c>supabase/postgres</c> una vez por corrida. Orden de docs/testing.md:
-/// migraciones → SQL de <c>database/</c> → rol <c>app_api</c> → seed.
+/// <c>supabase/postgres</c> container once per run. Order from docs/testing.md:
+/// migrations → SQL in <c>database/</c> → <c>app_api</c> role → seed.
 /// </summary>
 public sealed class DatabaseFixture : IAsyncLifetime
 {
@@ -20,12 +20,12 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
     private readonly PostgreSqlContainer _container = new PostgreSqlBuilder(TestImages.SupabasePostgres)
         .WithDatabase("postgres")
-        .WithCommand("-D", "/etc/postgresql") // la imagen necesita su directorio de configuración (listen_addresses)
+        .WithCommand("-D", "/etc/postgresql") // the image needs its configuration directory (listen_addresses)
         .WithPassword("supabase_test_pw")
-        .WithUsername("supabase_admin") // la imagen crea sus roles (incl. postgres) a partir de este superusuario
+        .WithUsername("supabase_admin") // the image creates its roles (incl. postgres) from this superuser
         .Build();
 
-    /// <summary>Usuario de migraciones: distinto de <c>app_api</c> y no sujeto a RLS por ser propietario.</summary>
+    /// <summary>Migrations user: different from <c>app_api</c> and not subject to RLS because it is the owner.</summary>
     public string AdminConnectionString =>
         new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Username = "postgres", Host = "127.0.0.1" }.ConnectionString;
 
@@ -73,7 +73,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await ExecuteAsync(File.ReadAllText(RepoPath("database", "roles", "app_api.sql")));
         await ExecuteAsync($"alter role app_api password '{AppApiPassword}'");
 
-        // La imagen trae un auth.users antiguo; Supabase Auth real tiene esta columna (HU-01.01). Su dueño no es postgres.
+        // The image ships an old auth.users; real Supabase Auth has this column (HU-01.01). Its owner is not postgres.
         await using (var admin = new NpgsqlConnection(_container.GetConnectionString()))
         {
             await admin.OpenAsync();
@@ -84,7 +84,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await LoadSeedAsync();
     }
 
-    // La imagen reinicia Postgres durante su arranque: se espera a que el esquema auth exista.
+    // The image restarts Postgres while booting: wait until the auth schema exists.
     private async Task WaitUntilReadyAsync()
     {
         Exception? last = null;
@@ -102,7 +102,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
             }
         }
 
-        throw new TimeoutException("La base de pruebas no quedó lista.", last);
+        throw new TimeoutException("The test database did not become ready.", last);
     }
 
     private static string RepoPath(params string[] parts)
@@ -113,7 +113,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
             dir = dir.Parent;
         }
 
-        return Path.Combine([dir?.FullName ?? throw new DirectoryNotFoundException("No se encontró database/."), .. parts]);
+        return Path.Combine([dir?.FullName ?? throw new DirectoryNotFoundException("database/ not found."), .. parts]);
     }
 }
 

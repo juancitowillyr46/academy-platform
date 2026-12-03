@@ -3,12 +3,12 @@ using System.Text;
 
 namespace AcademyPlatform.Modules.Tenancy.Domain;
 
-/// <summary>Genera el slug de una academia a partir de su nombre (HU-01.01; lo reutiliza HU-01.08).</summary>
+/// <summary>Generates an academy's slug from its name (HU-01.01; reused by HU-01.08).</summary>
 public static class SlugGenerator
 {
     public const int MaxLength = 40;
 
-    /// <summary>Slugs posibles en orden (<c>x</c>, <c>x-2</c>, <c>x-3</c>…), sin los reservados. Vacío si el nombre no tiene letras ni números.</summary>
+    /// <summary>Possible slugs in order (<c>x</c>, <c>x-2</c>, <c>x-3</c>…), without the reserved ones. Empty if the name has no letters or numbers.</summary>
     public static IEnumerable<string> Candidates(string name, IReadOnlyCollection<string> reserved)
     {
         ArgumentNullException.ThrowIfNull(name);

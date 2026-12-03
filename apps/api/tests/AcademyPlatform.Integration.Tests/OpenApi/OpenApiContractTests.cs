@@ -10,7 +10,7 @@ public sealed class OpenApiContractTests
 
     private static readonly JsonSerializerOptions Indented = new() { WriteIndented = true, Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping };
 
-    // [Int] Criterio 3 (verificación en CI): el contrato versionado coincide con el que genera el código.
+    // [Int] Criterion 3 (checked in CI): the versioned contract matches the one generated from code.
     [Fact]
     public async Task Versioned_contract_matches_the_generated_document()
     {
@@ -29,7 +29,7 @@ public sealed class OpenApiContractTests
         string versioned = File.Exists(path) ? Normalize(await File.ReadAllTextAsync(path)) + "\n" : string.Empty;
         Assert.True(
             versioned == generated,
-            $"El contrato OpenAPI cambió: ejecuta `{UpdateVariable}=1 dotnet test apps/api/AcademyPlatform.slnx --filter OpenApiContract` y commitea apps/api/openapi/v1.json.");
+            $"The OpenAPI contract changed: run `{UpdateVariable}=1 dotnet test apps/api/AcademyPlatform.slnx --filter OpenApiContract` and commit apps/api/openapi/v1.json.");
     }
 
     private static string Normalize(string json) => json.ReplaceLineEndings("\n").TrimEnd();
@@ -42,6 +42,6 @@ public sealed class OpenApiContractTests
             dir = dir.Parent;
         }
 
-        return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("No se encontró AcademyPlatform.slnx."), "openapi", "v1.json");
+        return Path.Combine(dir?.FullName ?? throw new InvalidOperationException("AcademyPlatform.slnx not found."), "openapi", "v1.json");
     }
 }

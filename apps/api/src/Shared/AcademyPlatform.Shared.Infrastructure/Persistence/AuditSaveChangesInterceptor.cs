@@ -9,10 +9,10 @@ using Microsoft.EntityFrameworkCore.Metadata;
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
 /// <summary>
-/// Auditoría (ADR 0023): llena <c>created_*</c>/<c>updated_*</c> de las entidades <see cref="IAuditable"/>, convierte <c>Remove()</c> en
-/// <c>deleted_at</c>/<c>deleted_by</c> para <see cref="ISoftDeletable"/> y escribe en <c>audit_logs</c> cada alta, cambio y borrado de las tablas
-/// de la academia (<see cref="ITenantEntity"/>), en la misma transacción. Sin usuario (worker) los campos <c>*_by</c> quedan vacíos y el actor es <c>SYSTEM</c>.
-/// Debe registrarse DESPUÉS del interceptor de tenant: la fila de <c>audit_logs</c> toma el <c>TenantId</c> ya validado de la fila auditada (nunca de la petición).
+/// Audit (ADR 0023): fills <c>created_*</c>/<c>updated_*</c> of <see cref="IAuditable"/> entities, turns <c>Remove()</c> into
+/// <c>deleted_at</c>/<c>deleted_by</c> for <see cref="ISoftDeletable"/> and writes to <c>audit_logs</c> every create, change and delete on the academy's
+/// tables (<see cref="ITenantEntity"/>), in the same transaction. Without a user (worker) the <c>*_by</c> fields stay empty and the actor is <c>SYSTEM</c>.
+/// Must be registered AFTER the tenant interceptor: the <c>audit_logs</c> row takes the already validated <c>TenantId</c> of the audited row (never of the request).
 /// </summary>
 public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
@@ -54,7 +54,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
             {
                 if (entry.State is EntityState.Modified or EntityState.Deleted)
                 {
-                    throw new InvalidOperationException("audit_logs es inmutable: una fila AuditLog no se modifica ni se borra.");
+                    throw new InvalidOperationException("audit_logs is immutable: an AuditLog row is never changed or deleted.");
                 }
 
                 continue;
@@ -113,7 +113,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
         }
     }
 
-    /// <summary>Antes/después por nombre de columna, sin las columnas de auditoría (ya constan en la fila de <c>audit_logs</c>).</summary>
+    /// <summary>Before/after by column name, without the audit columns (already in the <c>audit_logs</c> row).</summary>
     private static string? ChangesOf(EntityEntry entry, AuditAction? action)
     {
         var before = new SortedDictionary<string, object?>(StringComparer.Ordinal);
@@ -142,7 +142,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 
         if (action == AuditAction.Delete && entry.State == EntityState.Modified)
         {
-            // Borrado lógico: el "antes" es la fila como estaba; el "después" no existe.
+            // Soft delete: "before" is the row as it was; there is no "after".
             before.Clear();
             after.Clear();
             foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
@@ -159,7 +159,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
         return JsonSerializer.Serialize(new { before = before.Count == 0 ? null : before, after = after.Count == 0 ? null : after });
     }
 
-    /// <summary>Valor para el antes/después; las columnas marcadas con <see cref="AuditIgnoreAttribute"/> constan por su nombre, nunca con su valor.</summary>
+    /// <summary>Value for the before/after; columns marked with <see cref="AuditIgnoreAttribute"/> appear by name, never with their value.</summary>
     private static object? Value(PropertyEntry property, bool original)
     {
         if (property.Metadata.PropertyInfo?.IsDefined(typeof(AuditIgnoreAttribute), inherit: true) == true)
@@ -180,7 +180,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
     {
         if (entry.Entity is ISoftDeletable && entry.State == EntityState.Deleted)
         {
-            // Remove() → UPDATE de deleted_at/deleted_by; el resto de la fila no se toca.
+            // Remove() → UPDATE of deleted_at/deleted_by; the rest of the row is untouched.
             entry.State = EntityState.Unchanged;
             entry.Property(nameof(ISoftDeletable.DeletedAt)).CurrentValue = now;
             entry.Property(nameof(ISoftDeletable.DeletedBy)).CurrentValue = user;

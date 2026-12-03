@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 
 namespace AcademyPlatform.Api.Migrations
 {
-    /// <summary>Instala <c>resolve_tenant_access</c> (B3, HU-00.04) desde <c>database/functions/</c>. Sin cambios en tablas.</summary>
+    /// <summary>Installs <c>resolve_tenant_access</c> (B3, HU-00.04) from <c>database/functions/</c>. No table changes.</summary>
     [DbContext(typeof(AppDbContext))]
     [Migration("20261202120000_AddResolveTenantAccess")]
     public partial class AddResolveTenantAccess : Migration
@@ -15,7 +15,7 @@ namespace AcademyPlatform.Api.Migrations
         protected override void Up(MigrationBuilder migrationBuilder)
         {
             using var stream = typeof(AddResolveTenantAccess).Assembly.GetManifestResourceStream("database.functions.resolve_tenant_access.sql")
-                ?? throw new InvalidOperationException("Falta el recurso database/functions/resolve_tenant_access.sql.");
+                ?? throw new InvalidOperationException("Missing resource database/functions/resolve_tenant_access.sql.");
             using var reader = new StreamReader(stream);
             migrationBuilder.Sql(reader.ReadToEnd());
         }

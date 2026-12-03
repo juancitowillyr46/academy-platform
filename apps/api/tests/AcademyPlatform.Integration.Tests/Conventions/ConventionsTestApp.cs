@@ -27,7 +27,7 @@ public sealed class CreateSampleValidator : AbstractValidator<CreateSampleReques
 
 public sealed record SampleResponse(Guid Id, string DisplayName, SampleState State, SampleState? OptionalState, DateOnly StartDate, DateTimeOffset CreatedAt);
 
-/// <summary>Aplicación mínima con las convenciones registradas igual que el host, más endpoints de prueba.</summary>
+/// <summary>Minimal app with the conventions registered like the host, plus test endpoints.</summary>
 internal static class ConventionsTestApp
 {
     public static async Task<WebApplication> StartAsync()

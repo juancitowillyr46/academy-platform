@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.Tenancy.Domain;
 
 namespace AcademyPlatform.UnitTests.Tenancy;
 
-// [Unit] HU-01.01, criterio 5.
+// [Unit] HU-01.01, criterion 5.
 public class SlugGeneratorTests
 {
     [Fact]

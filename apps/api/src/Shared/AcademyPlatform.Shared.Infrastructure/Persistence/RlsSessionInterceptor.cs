@@ -6,12 +6,12 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
 /// <summary>
-/// Barrera B5: al abrir cada conexión fija en la sesión de Postgres el usuario (<c>request.jwt.claims</c> y <c>request.jwt.claim.sub</c>, que lee <c>auth.uid()</c> según la versión de Supabase)
-/// y la academia de la ruta (<c>app.tenant_id</c>); al cerrarla, los borra.
-/// Riesgo que cubre: con el pool (y el pooler en session mode) la conexión física se reutiliza; un valor de sesión que
-/// sobreviviera a la petición 1 lo heredaría la petición 2. Por eso se borra explícitamente (además del reset de Npgsql al devolverla)
-/// y, ante un fallo al fijarlos, se borra y se propaga el error. Sin usuario o sin academia las políticas devuelven cero filas.
-/// EF abre la conexión por comando o por transacción, así que cada apertura relee el contexto vigente.
+/// Barrier B5: when a connection opens it sets in the Postgres session the user (<c>request.jwt.claims</c> and <c>request.jwt.claim.sub</c>, which <c>auth.uid()</c> reads depending on the Supabase version)
+/// and the academy of the route (<c>app.tenant_id</c>); when it closes, it clears them.
+/// Risk covered: with the pool (and the pooler in session mode) the physical connection is reused; a session value that
+/// outlived request 1 would be inherited by request 2. So it is cleared explicitly (on top of Npgsql's reset when it is returned)
+/// and, if setting them fails, it is cleared and the error propagates. Without a user or an academy the policies return zero rows.
+/// EF opens the connection per command or per transaction, so each opening rereads the current context.
 /// </summary>
 public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantContext tenantContext) : DbConnectionInterceptor
 {
@@ -68,7 +68,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         command.CommandText = SetSql;
         Guid? userId = currentUser.UserId;
         AddParameter(command, "claims", userId is null ? string.Empty : JsonSerializer.Serialize(new { sub = userId, role = "authenticated" }));
-        AddParameter(command, "sub", userId?.ToString() ?? string.Empty); // el auth.uid() de algunas versiones de Supabase solo lee request.jwt.claim.sub
+        AddParameter(command, "sub", userId?.ToString() ?? string.Empty); // auth.uid() in some Supabase versions only reads request.jwt.claim.sub
         AddParameter(command, "tenant", tenantContext.TenantId?.ToString() ?? string.Empty);
         return command;
     }
@@ -82,7 +82,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         command.Parameters.Add(parameter);
     }
 
-    // Si la conexión está rota o en una transacción abortada el reset falla; el reset de Npgsql al devolverla al pool lo cubre.
+    // If the connection is broken or in an aborted transaction the reset fails; Npgsql's reset when returning it to the pool covers it.
     private static void TryReset(DbConnection connection)
     {
         if (connection.State != System.Data.ConnectionState.Open)

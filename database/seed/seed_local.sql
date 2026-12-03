@@ -1,16 +1,16 @@
--- Seed de desarrollo. SOLO datos ficticios. Idempotente. Crece con cada épica.
--- Se carga con un usuario que no está sujeto a RLS (el de migraciones), nunca con app_api.
+-- Development seed. FICTITIOUS data only. Idempotent. Grows with each epic.
+-- Loaded with a user not subject to RLS (the migrations one), never with app_api.
 --
--- Usuarios (contraseña ficticia de desarrollo: Test1234!)
---   1000...0001 Ana Restrepo   owner de Los Pumas
---   1000...0002 Elena Gómez    miembro DISABLED de Los Pumas
---   1000...0003 Diego Ramírez  entrenador (STAFF) de Los Pumas
---   1000...0004 Felipe Torres  usuario sin academia
---   1000...0005 Gloria Vélez   ADMIN de Los Pumas y OWNER de Tigres FC (dos academias)
---   1000...0006 Hugo Medina    owner de Los Halcones (tenant suspendido)
---   1000...0010 Paula Admin    administradora de plataforma, sin academias
+-- Users (fictitious development password: Test1234!)
+--   1000...0001 Ana Restrepo   owner of Los Pumas
+--   1000...0002 Elena Gómez    DISABLED member of Los Pumas
+--   1000...0003 Diego Ramírez  coach (STAFF) of Los Pumas
+--   1000...0004 Felipe Torres  user without an academy
+--   1000...0005 Gloria Vélez   ADMIN of Los Pumas and OWNER of Tigres FC (two academies)
+--   1000...0006 Hugo Medina    owner of Los Halcones (suspended tenant)
+--   1000...0010 Paula Admin    platform admin, no academies
 
--- Columnas comunes a la imagen supabase/postgres (pruebas) y al stack local completo (supabase start).
+-- Columns shared by the supabase/postgres image (tests) and the full local stack (supabase start).
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password,
                         confirmation_token, recovery_token, email_change,
                         raw_app_meta_data, raw_user_meta_data, created_at, updated_at)
@@ -29,7 +29,7 @@ from (values
 ) as u(id, email)
 on conflict (id) do nothing;
 
--- Auth (GoTrue) no admite NULL en sus columnas de tokens: sin esto, el login responde 500.
+-- Auth (GoTrue) does not accept NULL in its token columns: without this, login answers 500.
 do $$
 declare c text;
 begin
@@ -41,7 +41,7 @@ begin
   end loop;
 end $$;
 
--- Solo existen en el stack local completo (GoTrue crea su esquema): correo confirmado e identidades para poder iniciar sesión.
+-- Only in the full local stack (GoTrue creates its schema): confirmed email and identities, so users can sign in.
 do $$
 begin
   if exists (select from information_schema.columns

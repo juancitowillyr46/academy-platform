@@ -10,7 +10,7 @@ public sealed class CoreSchemaTests(DatabaseFixture db)
     private static readonly string[] CoreTables =
         ["audit_logs", "platform_admins", "profiles", "tenant_branding", "tenant_invitations", "tenant_legal_profiles", "tenant_members", "tenants"];
 
-    // [V] Criterio 1: la migración inicial crea las tablas del núcleo con las convenciones de 5.2.
+    // [V] Criterion 1: the initial migration creates the core tables with the conventions of 5.2.
     [Fact]
     public async Task Initial_migration_creates_core_tables_with_conventions()
     {

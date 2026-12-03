@@ -2,7 +2,7 @@ using Scalar.AspNetCore;
 
 namespace AcademyPlatform.Api.Configuration;
 
-/// <summary>Documento OpenAPI v1 generado desde el código y Scalar (solo Development).</summary>
+/// <summary>OpenAPI v1 document generated from code, and Scalar (Development only).</summary>
 public static class OpenApiConfiguration
 {
     public const string DocumentName = "v1";
@@ -18,7 +18,7 @@ public static class OpenApiConfiguration
         return services;
     }
 
-    /// <summary>Mapea <c>/openapi/v1.json</c> y <c>/scalar</c> solo en Development; en otro entorno no existen (404).</summary>
+    /// <summary>Maps <c>/openapi/v1.json</c> and <c>/scalar</c> in Development only; elsewhere they do not exist (404).</summary>
     public static IEndpointRouteBuilder MapApiDocumentation(this IEndpointRouteBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

@@ -27,7 +27,7 @@ public sealed record AuditEntry(string Action, string Entity, Guid? EntityId, st
 
 public sealed record DbSession(string? UserId, string? TenantId, int Pid);
 
-/// <summary>La API real conectada como <c>app_api</c>, más endpoints de academia SOLO de pruebas sobre <see cref="TestWidget"/>.</summary>
+/// <summary>The real API connected as <c>app_api</c>, plus test-ONLY academy endpoints over <see cref="TestWidget"/>.</summary>
 public sealed class TenantApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
@@ -67,7 +67,7 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
             app.UseEndpoints(endpoints =>
             {
                 RouteGroupBuilder tenant = endpoints.MapTenantGroup();
-                // Lo que la base ve de la sesión de esta petición (criterio 5 de HU-00.05).
+                // What the database sees of this request's session (HU-00.05 criterion 5).
                 tenant.MapGet("/db-session", async (AppDbContext db, CancellationToken ct) =>
                     Results.Ok((await db.Database.SqlQuery<DbSession>(
                         $"select nullif(current_setting('request.jwt.claim.sub', true), '') as user_id, nullif(current_setting('app.tenant_id', true), '') as tenant_id, pg_backend_pid() as pid")
@@ -125,7 +125,7 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
                     await db.SaveChangesAsync(ct);
                     return Results.Created($"test-widgets/{widget.Id}", new WidgetResponse(widget.Id, widget.TenantId, widget.Name));
                 });
-                // Simula código de feature que arma la entidad a mano (Update/Remove sin cargarla): el interceptor debe frenarlo.
+                // Simulates feature code that builds the entity by hand (Update/Remove without loading it): the interceptor must stop it.
                 tenant.MapPut("/test-widgets/{id:guid}/forged", async (Guid id, ForgedWidgetRequest request, AppDbContext db, CancellationToken ct) =>
                 {
                     db.Update(new TestWidget { Id = id, TenantId = request.TenantId, Name = request.Name });

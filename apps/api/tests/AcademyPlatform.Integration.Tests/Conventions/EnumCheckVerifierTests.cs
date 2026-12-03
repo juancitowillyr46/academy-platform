@@ -17,7 +17,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     {
         await _container.StartAsync();
 
-        // La imagen de Supabase reinicia Postgres durante su arranque: se espera a que acepte conexiones estables.
+        // The Supabase image restarts Postgres while booting: wait until it accepts stable connections.
         for (int attempt = 0; ; attempt++)
         {
             try

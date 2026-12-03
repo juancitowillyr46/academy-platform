@@ -40,14 +40,14 @@ public sealed class AuthenticationTests
 
     public static TheoryData<string, Func<string?>> InvalidTokens => new()
     {
-        { "sin token", () => null },
-        { "alterado", Tampered },
-        { "vencido", () => Token(expires: DateTime.UtcNow.AddMinutes(-5)) },
-        { "de otro emisor", () => Token(issuer: "https://otro-emisor.example/auth/v1") },
-        { "firmado con otra clave", () => Token(key: new RsaSecurityKey(System.Security.Cryptography.RSA.Create(2048)) { KeyId = "test" }) },
+        { "no token", () => null },
+        { "tampered", Tampered },
+        { "expired", () => Token(expires: DateTime.UtcNow.AddMinutes(-5)) },
+        { "other issuer", () => Token(issuer: "https://otro-emisor.example/auth/v1") },
+        { "signed with another key", () => Token(key: new RsaSecurityKey(System.Security.Cryptography.RSA.Create(2048)) { KeyId = "test" }) },
     };
 
-    // [Int] Criterio 1: sin token, alterado, vencido o de otro emisor → 401 UNAUTHENTICATED.
+    // [Int] Criterion 1: missing, tampered, expired or other-issuer token → 401 UNAUTHENTICATED.
     [Theory]
     [MemberData(nameof(InvalidTokens))]
     public async Task Protected_endpoint_returns_401_UNAUTHENTICATED_for_invalid_token(string caso, Func<string?> token)
@@ -69,7 +69,7 @@ public sealed class AuthenticationTests
         Assert.True(body.TryGetProperty("traceId", out _));
     }
 
-    // Control: un token válido pasa y /dev/me devuelve sus claims.
+    // Control: a valid token passes and /dev/me returns its claims.
     [Fact]
     public async Task Valid_token_returns_its_claims()
     {
@@ -86,7 +86,7 @@ public sealed class AuthenticationTests
         Assert.Equal(AuthApiFactory.Audience, body.GetProperty("aud").GetString());
     }
 
-    // [Int] Criterio 3: en Production /dev/me no existe.
+    // [Int] Criterion 3: in Production /dev/me does not exist.
     [Fact]
     public async Task Dev_me_returns_404_in_Production()
     {

@@ -115,6 +115,7 @@ Lo verifican las herramientas, no la revisión manual:
 - C#: espacios de nombres por archivo; clases `sealed` por defecto; `record` para peticiones, respuestas y DTOs de contratos; constructores primarios para inyectar dependencias; `CancellationToken` de punta a punta; nunca `async void`.
 - Nombres: casos de uso con verbo + objeto, igual que el título de la HU (`RegisterTenant`, `VoidCharge`); interfaces con `I`; campos privados `_camelCase`.
 - Métodos cortos con un solo nivel de abstracción. Si un handler crece, sus reglas se mueven a la entidad o a métodos privados con nombre.
+- Comentarios, mensajes de scripts y errores técnicos: en inglés. Los mensajes para el usuario: en español.
 - Comentarios: explican el porqué, no el qué. Sin código comentado. Un `TODO` siempre lleva el código de su HU (`// TODO HU-04.05: …`).
 
 ## 6.2 API REST
