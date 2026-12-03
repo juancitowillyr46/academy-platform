@@ -67,7 +67,7 @@ Un miembro de la academia A SHALL NOT poder modificar ni borrar por id un regist
 - **THEN** recibe 404 y la fila de B queda intacta, sin `deleted_at`
 
 ### Requirement: No bulk operations or raw SQL outside the audit path
-En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, salvo en los archivos justificados por ruta relativa completa (`TenantRouteFilter` y el handler que llama a la función de alta de academias), porque se saltan el interceptor de auditoría.
+En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, salvo en los archivos justificados por ruta relativa completa (`TenantRouteFilter`, el handler que llama a la función de alta de academias y el handler que llama a la función de solo lectura que lista las academias propias), porque se saltan el interceptor de auditoría.
 
 #### Scenario: [Arq] Sin operaciones masivas ni SQL directo
 - **WHEN** se revisa el código de `src/`

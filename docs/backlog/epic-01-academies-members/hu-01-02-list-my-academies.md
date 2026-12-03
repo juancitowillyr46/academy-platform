@@ -2,7 +2,7 @@
 MVP · S · Depende de: HU-01.01
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-01-02-list-my-academies
+Spec: openspec/specs/my-academies
 
 **Descripción:** como usuario, quiero ver las academias a las que pertenezco, para entrar a la que necesito.
 
