@@ -1,5 +1,5 @@
 # HU-01.01 Crear academia con su owner
-MVP · M · Depende de: EP-00
+MVP · M · Depende de: HU-00.01 a HU-00.07, HU-00.10
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 

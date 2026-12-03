@@ -79,4 +79,4 @@ Registro de iteraciones por objetivo (ADR 0027): cada iteración tiene un objeti
 
 | Iteración | Historias en paralelo |
 |---|---|
-| 7 | Por calcular (EP-01), después de refinar dependencias. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 7 | HU-01.01. Orden de EP-01: HU-01.01 → HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
