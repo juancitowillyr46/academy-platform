@@ -75,8 +75,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) B4 no cubría cuatro tablas con `tenant_id` desde HU-00.04 y se había dado por completa: ahora una prueba recorre el modelo y lo impide; (2) la API podía vaciar tablas cambiando al rol `authenticated`: ni las pruebas ni cuatro revisiones lo habían demostrado, salió al comprobar una duda marcada como "no comprobado"; (3) los informes separan lo comprobado de lo supuesto; un revisor corrigió errores de su propio informe y por eso se usó otro; (4) el desarrollador acumuló ≈250k tokens en esta historia: el ahorro anotado en la iteración 5 no se mantuvo.
 
+## Iteración 7 · desde 2026-12-02
+
+**Objetivo:** el administrador de plataforma crea una academia con su owner desde Scalar.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.01](epic-01-academies-members/hu-01-01-create-academy.md) Crear academia con su owner | M | 2–3 | 1 conversación (evaluación, propuesta e implementación; contexto resumido) | Sí (`platform_admins`, funciones y políticas) | Hecha |
+
+**Revisión:** alta comprobada en la API y en la base, en una sola transacción y con historial; el administrador no obtiene acceso a las academias. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 7 | HU-01.01: el administrador de plataforma crea una academia con su owner desde Scalar. Orden de EP-01: HU-01.01 → HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |
+| 8 | HU-01.02: ver mis academias. Orden de EP-01: HU-01.02 → HU-01.03 → HU-01.04 → HU-01.05 → HU-01.07, una a la vez. OpenSpec se mantiene (ADR 0029) y se revisa al terminar EP-01 |

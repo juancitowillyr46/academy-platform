@@ -13,6 +13,9 @@ internal static partial class RawSqlRules
         // Lee la membresía con la función resolve_tenant_access (solo lectura, B3).
         "Shared/AcademyPlatform.Shared.Infrastructure/Tenancy/TenantRouteFilter.cs",
 
+        // Llama a create_platform_tenant (HU-01.01): el administrador no es miembro y RLS no le deja escribir con EF; la función audita el alta.
+        "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/CreateTenant/CreateTenantHandler.cs",
+
         // Fija y borra usuario y academia en la sesión de Postgres de cada conexión (B5); no toca tablas.
         "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/RlsSessionInterceptor.cs",
     ];

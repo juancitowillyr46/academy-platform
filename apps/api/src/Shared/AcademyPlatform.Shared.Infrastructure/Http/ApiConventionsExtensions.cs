@@ -16,6 +16,7 @@ public static class ApiConventionsExtensions
     {
         [StatusCodes.Status400BadRequest] = ("VALIDATION_ERROR", "Petición inválida", "La petición no es válida."),
         [StatusCodes.Status401Unauthorized] = ("UNAUTHENTICATED", "No autenticado", "Debes iniciar sesión."),
+        [StatusCodes.Status403Forbidden] = ("INSUFFICIENT_ROLE", "Permiso insuficiente", "No tienes permiso para esta acción."),
         [StatusCodes.Status404NotFound] = ("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe."),
         [StatusCodes.Status405MethodNotAllowed] = ("METHOD_NOT_ALLOWED", "Método no permitido", "El método HTTP no está permitido en esta ruta."),
         [StatusCodes.Status500InternalServerError] = ("INTERNAL_ERROR", "Error interno", "Ocurrió un error inesperado. Intenta de nuevo más tarde."),

@@ -8,6 +8,7 @@
 --   1000...0004 Felipe Torres  usuario sin academia
 --   1000...0005 Gloria Vélez   ADMIN de Los Pumas y OWNER de Tigres FC (dos academias)
 --   1000...0006 Hugo Medina    owner de Los Halcones (tenant suspendido)
+--   1000...0010 Paula Admin    administradora de plataforma, sin academias
 
 -- Columnas comunes a la imagen supabase/postgres (pruebas) y al stack local completo (supabase start).
 insert into auth.users (instance_id, id, aud, role, email, encrypted_password,
@@ -23,7 +24,8 @@ from (values
   ('10000000-0000-0000-0000-000000000003'::uuid, 'diego.staff@test.com'),
   ('10000000-0000-0000-0000-000000000004'::uuid, 'felipe.noacademy@test.com'),
   ('10000000-0000-0000-0000-000000000005'::uuid, 'gloria.two@test.com'),
-  ('10000000-0000-0000-0000-000000000006'::uuid, 'hugo.suspended@test.com')
+  ('10000000-0000-0000-0000-000000000006'::uuid, 'hugo.suspended@test.com'),
+  ('10000000-0000-0000-0000-000000000010'::uuid, 'paula.platform@test.com')
 ) as u(id, email)
 on conflict (id) do nothing;
 
@@ -34,7 +36,7 @@ begin
   foreach c in array array['confirmation_token', 'recovery_token', 'email_change', 'email_change_token_new',
                           'email_change_token_current', 'phone_change', 'phone_change_token', 'reauthentication_token'] loop
     if exists (select 1 from information_schema.columns where table_schema = 'auth' and table_name = 'users' and column_name = c) then
-      execute format('update auth.users set %I = coalesce(%I, '''') where id::text like ''10000000-0000-0000-0000-00000000000%%''', c, c);
+      execute format('update auth.users set %I = coalesce(%I, '''') where id::text like ''10000000-0000-0000-0000-0000000000%%''', c, c);
     end if;
   end loop;
 end $$;
@@ -45,7 +47,7 @@ begin
   if exists (select from information_schema.columns
              where table_schema = 'auth' and table_name = 'users' and column_name = 'email_confirmed_at') then
     execute $q$update auth.users set email_confirmed_at = coalesce(email_confirmed_at, now())
-               where id::text like '10000000-0000-0000-0000-00000000000%'$q$;
+               where id::text like '10000000-0000-0000-0000-0000000000%'$q$;
   end if;
 
   if to_regclass('auth.identities') is not null then
@@ -54,7 +56,7 @@ begin
                       jsonb_build_object('sub', u.id::text, 'email', u.email, 'email_verified', true),
                       'email', now(), now(), now()
                from auth.users u
-               where u.id::text like '10000000-0000-0000-0000-00000000000%'
+               where u.id::text like '10000000-0000-0000-0000-0000000000%'
                on conflict do nothing$q$;
   end if;
 end
@@ -72,8 +74,13 @@ insert into public.profiles (id, full_name, phone, last_tenant_id) values
   ('10000000-0000-0000-0000-000000000003', 'Diego Ramírez', '+573001110003', null),
   ('10000000-0000-0000-0000-000000000004', 'Felipe Torres', '+573001110004', null),
   ('10000000-0000-0000-0000-000000000005', 'Gloria Vélez',  '+573001110005', null),
-  ('10000000-0000-0000-0000-000000000006', 'Hugo Medina',   '+573001110006', null)
+  ('10000000-0000-0000-0000-000000000006', 'Hugo Medina',   '+573001110006', null),
+  ('10000000-0000-0000-0000-000000000010', 'Paula Admin',   '+573001110010', null)
 on conflict (id) do nothing;
+
+insert into public.platform_admins (user_id) values
+  ('10000000-0000-0000-0000-000000000010')
+on conflict (user_id) do nothing;
 
 insert into public.tenant_members (id, tenant_id, user_id, role, status) values
   ('30000000-0000-0000-0000-000000000001', '20000000-0000-0000-0000-000000000001', '10000000-0000-0000-0000-000000000001', 'OWNER', 'ACTIVE'),

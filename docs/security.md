@@ -25,10 +25,10 @@ Puntos de fuga a vigilar: archivos (carpeta por tenant), caché (clave con tenan
 ## 4.3 Usuarios, tenants y membresías
 
 - Un correo = un usuario en `auth.users`. El acceso a cada academia es una fila en `tenant_members`.
-- **Apertura de academia:** dos caminos, ambos con `create_tenant`, que crea el tenant y la membresía OWNER:
-  - **Por el operador (MVP, HU-01.01):** el administrador de plataforma crea la academia con el correo del owner; si el owner no tiene cuenta, recibe una invitación OWNER.
+- **Apertura de academia:** dos caminos, ambos con `create_tenant`, función interna de la base que crea el tenant y la membresía (o invitación) OWNER. `app_api` no la ejecuta directamente:
+  - **Por el operador (MVP, HU-01.01):** el administrador de plataforma crea la academia con el correo del owner; si el owner no tiene una cuenta con correo confirmado, queda una invitación OWNER de 7 días (HU-01.03 la envía). La API exige `platform_admins` antes de leer los datos y `create_platform_tenant` lo repite en la base.
   - **Autorregistro (Post-MVP, HU-01.08):** el owner crea su cuenta en Supabase Auth, confirma el correo, inicia sesión y registra su academia; recibe la prueba gratis del plan de autorregistro.
-- **Invitación:** owner o admin invita (correo + rol) → el invitado inicia sesión o se registra → acepta (token válido, no vencido, no usado, correo coincide) → se crea la membresía. La invitación nunca crea usuarios en Auth.
+- **Invitación:** owner o admin invita (correo + rol) → el invitado inicia sesión o se registra → acepta (token válido, no vencido, no usado, correo coincide) → se crea la membresía. Una invitación OWNER solo la crea el alta de la academia: RLS impide a los miembros crearla, cambiarla o convertir otra en OWNER. La invitación nunca crea usuarios en Auth.
 - **Login:** una membresía → entra directo; varias → selector; ninguna → pantalla sin academia o invitaciones pendientes.
 - **Quitar acceso:** membresía `DISABLED`; la cuenta no se toca.
 - **Administrador de plataforma:** definido por `platform_admins` (nunca por "no tener tenant"). El primero se inserta directamente en la base. Opera sobre los tenants, no dentro de ellos; para soporte usa una membresía explícita.

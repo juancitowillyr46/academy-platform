@@ -14,6 +14,7 @@
 **Base de datos de prueba**
 - **Testcontainers** levanta un contenedor con la imagen `supabase/postgres` (incluye el esquema `auth` y los roles `authenticated` y `anon`), una vez por corrida.
 - Sobre él se aplican: migraciones de EF Core → SQL de `database/` (funciones, políticas, vistas) → rol `app_api` → seed.
+- La imagen no trae `auth.users.email_confirmed_at` (en Supabase la crea Auth): el fixture la agrega solo en la base de pruebas.
 - Cada test crea sus propios datos con uuid nuevos (o usa el seed) para no depender de otros tests. Si hace falta limpiar entre tests: Respawn.
 - **No se usan** EF Core InMemory ni SQLite (no tienen RLS, `check` ni el SQL real), ni la base de Supabase en la nube.
 

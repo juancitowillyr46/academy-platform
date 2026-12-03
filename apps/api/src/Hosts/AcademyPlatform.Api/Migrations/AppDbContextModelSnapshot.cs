@@ -22,6 +22,38 @@ namespace AcademyPlatform.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AcademyPlatform.Modules.Platform.Persistence.PlatformAdmin", b =>
+                {
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("UserId")
+                        .HasName("pk_platform_admins");
+
+                    b.ToTable("platform_admins", (string)null);
+                });
+
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.Profile", b =>
                 {
                     b.Property<Guid>("Id")
@@ -326,7 +358,7 @@ namespace AcademyPlatform.Api.Migrations
                         {
                             t.HasCheckConstraint("ck_tenant_invitations_email", "email = lower(email)");
 
-                            t.HasCheckConstraint("ck_tenant_invitations_role", "role in ('ADMIN', 'STAFF', 'VIEWER')");
+                            t.HasCheckConstraint("ck_tenant_invitations_role", "role in ('OWNER', 'ADMIN', 'STAFF', 'VIEWER')");
                         });
                 });
 

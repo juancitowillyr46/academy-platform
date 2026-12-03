@@ -1,4 +1,5 @@
 using AcademyPlatform.Api.Configuration;
+using AcademyPlatform.Modules.Platform;
 using AcademyPlatform.Modules.Tenancy;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
@@ -61,6 +62,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
         var modelOptions = new ModelConfigurationOptions();
         modelOptions.Assemblies.Add(typeof(TenancyModule).Assembly);
+        modelOptions.Assemblies.Add(typeof(PlatformModule).Assembly);
         var builder = new DbContextOptionsBuilder<AppDbContext>();
         builder.UseAppDatabase(AdminConnectionString);
         await using (var db = new AppDbContext(builder.Options, Options.Create(modelOptions), new TenantContext()))
@@ -70,6 +72,15 @@ public sealed class DatabaseFixture : IAsyncLifetime
 
         await ExecuteAsync(File.ReadAllText(RepoPath("database", "roles", "app_api.sql")));
         await ExecuteAsync($"alter role app_api password '{AppApiPassword}'");
+
+        // La imagen trae un auth.users antiguo; Supabase Auth real tiene esta columna (HU-01.01). Su dueño no es postgres.
+        await using (var admin = new NpgsqlConnection(_container.GetConnectionString()))
+        {
+            await admin.OpenAsync();
+            await using var command = new NpgsqlCommand("alter table auth.users add column if not exists email_confirmed_at timestamptz", admin);
+            await command.ExecuteNonQueryAsync();
+        }
+
         await LoadSeedAsync();
     }
 
