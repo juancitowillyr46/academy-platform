@@ -1,18 +1,14 @@
 using System.Net;
-using Microsoft.AspNetCore.Mvc.Testing;
 
 namespace AcademyPlatform.Integration.Tests.Conventions;
 
-public class HostConventionsTests : IClassFixture<WebApplicationFactory<Program>>
+public class HostConventionsTests
 {
-    private readonly WebApplicationFactory<Program> _factory;
-
-    public HostConventionsTests(WebApplicationFactory<Program> factory) => _factory = factory;
-
     [Fact]
     public async Task The_real_host_answers_unknown_routes_with_problem_details()
     {
-        using HttpClient client = _factory.CreateClient();
+        await using var factory = new ApiFactory("Host=127.0.0.1;Port=1;Database=unused;Username=unused;Password=unused");
+        using HttpClient client = factory.CreateClient();
 
         using HttpResponseMessage response = await client.GetAsync(new Uri("/api/v1/nope", UriKind.Relative));
 

@@ -34,6 +34,15 @@ public static class DatabaseConfiguration
         }
     }
 
+    internal static string GetRequiredConnectionString(IConfiguration configuration)
+    {
+        string? connectionString = configuration.GetConnectionString(ConnectionStringName);
+        return string.IsNullOrWhiteSpace(connectionString)
+            ? throw new InvalidOperationException(
+                $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor).")
+            : connectionString;
+    }
+
     public static IServiceCollection AddDatabase(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -42,9 +51,7 @@ public static class DatabaseConfiguration
         services.AddTenantContext();
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseAppDatabase(
-                sp.GetRequiredService<IConfiguration>().GetConnectionString(ConnectionStringName)
-                    ?? throw new InvalidOperationException(
-                        $"Falta ConnectionStrings:{ConnectionStringName}. Configúrala con User Secrets (local) o variables de entorno (servidor)."))
+                GetRequiredConnectionString(sp.GetRequiredService<IConfiguration>()))
             .AddInterceptors(
                 sp.GetRequiredService<TenantSaveChangesInterceptor>(),
                 sp.GetRequiredService<AuditSaveChangesInterceptor>(), // después del de tenant: audit_logs copia el TenantId ya validado de la fila
@@ -70,11 +77,7 @@ internal sealed class ConnectionStringValidator(IConfiguration configuration) : 
 {
     public Task StartAsync(CancellationToken cancellationToken)
     {
-        if (configuration.GetConnectionString(DatabaseConfiguration.ConnectionStringName) is { } connectionString)
-        {
-            DatabaseConfiguration.EnsureConnectionResetsOnClose(connectionString);
-        }
-
+        DatabaseConfiguration.EnsureConnectionResetsOnClose(DatabaseConfiguration.GetRequiredConnectionString(configuration));
         return Task.CompletedTask;
     }
 
