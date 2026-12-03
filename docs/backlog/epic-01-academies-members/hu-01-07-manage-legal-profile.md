@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-01.01
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-07-manage-legal-profile
+Spec: openspec/specs/legal-profile
 
 **Descripción:** como owner, quiero registrar los datos legales de mi academia, para poder emitir facturas y cumplir la protección de datos.
 
