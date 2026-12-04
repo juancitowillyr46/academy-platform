@@ -17,7 +17,7 @@ Cambio: openspec/changes/hu-02-08-search-players
 7. `[Int]` Dada una búsqueda con `%`, `_` o `\`, entonces se buscan como texto normal.
 8. `[Int]` Dadas las palabras en otro orden ("Pérez Juan"), entonces también lo encuentra.
 9. `[Int]` Dada la lista, entonces sale por apellido y luego nombre, siempre en el mismo orden al pasar de página.
-10. `[Int]` Dado un estado desconocido o una búsqueda de más de 100 caracteres, entonces responde 400 `VALIDATION_ERROR`.
+10. `[Int]` Dado un estado desconocido o una búsqueda de más de 100 caracteres o con caracteres de control, entonces responde 400 `VALIDATION_ERROR`.
 11. `[Int]` Dada una persona que no es jugador, entonces no aparece en la lista y su ficha responde 404.
 12. `[Int]` Dada una petición sin sesión, entonces responde 401.
 

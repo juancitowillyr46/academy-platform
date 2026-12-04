@@ -64,7 +64,7 @@ La lista SHALL salir por apellido y nombre, con el mismo orden entre páginas.
 - **THEN** salen en orden, sin repetidos ni faltantes
 
 ### Requirement: Search parameters are validated
-Un estado desconocido o una búsqueda de más de 100 caracteres SHALL responder 400 `VALIDATION_ERROR`.
+Un estado desconocido o una búsqueda de más de 100 caracteres o con caracteres de control SHALL responder 400 `VALIDATION_ERROR`.
 
 #### Scenario: [Int] Parámetros inválidos
 - **WHEN** se envía cada caso

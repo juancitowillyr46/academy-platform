@@ -172,8 +172,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** se registran, ven y revocan autorizaciones; una guardada no se puede cambiar ni borrar. Probado a mano con Supabase local.
 
+## Iteración 17 · desde 2026-12-04
+
+**Objetivo:** encontrar un jugador y ver su ficha.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.08](epic-02-players-guardians/hu-02-08-search-players.md) Buscar y ver jugadores | S | 1 | 1 (misma conversación que HU-02.02) | Sí (una función) | Hecha |
+
+**Revisión:** se busca por nombre sin tildes o por documento; VIEWER no ve documentos ni celulares. Probado a mano con Supabase local. Al correr las pruebas apareció un error de HU-02.02 (dos revocaciones con la misma hora), corregido en el PR 32.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 17 | HU-02.08: buscar y ver jugadores (evaluar) |
+| 18 | HU-02.03: vincular un acudiente adicional (evaluar) |
