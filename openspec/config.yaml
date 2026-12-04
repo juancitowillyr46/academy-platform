@@ -19,6 +19,10 @@ context: |
   La historia es la fuente: si al proponer o implementar cambia un criterio, primero se
   corrige el archivo de la historia y después el cambio. Nunca al revés.
 
+  Historias normales (ADR 0030): artefactos cortos, sin repetir la historia. Propuesta de pocas líneas;
+  diseño con el contrato y solo las decisiones que no sean obvias; cada regla, una frase con su escenario.
+  En seguridad, aislamiento, dinero, permisos o datos sensibles se escriben completos.
+
 rules:
   proposal:
     - "Enlaza el archivo de la historia (docs/backlog/...) en la primera línea y usa su código HU-NN.MM en el título."

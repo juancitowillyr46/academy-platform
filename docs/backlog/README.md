@@ -72,6 +72,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 - **Ciclo:** 1) evaluación técnica → 2) aprobación, solo en los casos de abajo → 3) propuesta de OpenSpec → 4) aprobación de la evaluación y la propuesta → 5) pruebas y código → 6) revisión propia y E2E → 7) PR → 8) aprobación y fusión → 9) nota en `iterations.md`.
 - **Evaluación técnica (una página, antes de programar):** se revisan la historia, el código y la base sin cambiarlos, y se prueban las dudas importantes sin dejar cambios. Dice qué partes cambian, qué puede fallar, qué se comprobó y qué no, y qué decisiones faltan. Si después aparece algo nuevo, Claude se detiene y pregunta.
 - **Una aprobación normal, dos en temas delicados (ADR 0029):** la evaluación y la propuesta se entregan juntas y se aprueban una vez. La evaluación se aprueba antes de escribir la propuesta si hay una duda o decisión importante, o si la historia toca seguridad, aislamiento, dinero, permisos o datos sensibles. Nunca se escriben pruebas ni código sin aprobación.
+- **Artefactos cortos en historias normales (ADR 0030):** sin repetir la historia; el diseño solo lleva las decisiones que no sean obvias. En temas delicados se escriben completos.
 - **Revisión propia:** desde HU-00.04, todo cambio en API, EF Core o `database/` se compara con los 8 puntos de [la lista de aislamiento](../../.claude/agents/tenant-isolation-reviewer.md). No es una revisión independiente: en seguridad, aislamiento, dinero, permisos o datos sensibles, también revisa el Product Owner.
 - **Uso de tokens:** una conversación nueva por iteración, salidas filtradas y correcciones juntas. Las pruebas no se reducen.
 - **Supabase local:** se enciende para las `[E2E]` y se apaga al terminar. Supabase en la nube no se toca.
@@ -81,7 +82,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 | Orden | Épica | Nombre | Prioridad | Historias MVP | Esfuerzo MVP | Estado |
 |---|---|---|---|---|---|---|
 | 1 | EP-00 | Fundaciones técnicas (API) | MVP | HU-00.01 a HU-00.07, HU-00.10 | 8 M | Hecha |
-| 2 | EP-01 | Academias, miembros y acceso | MVP | HU-01.01, HU-01.02, HU-01.03, HU-01.09, HU-01.04, HU-01.05, HU-01.07 | 4 S + 3 M | En curso |
+| 2 | EP-01 | Academias, miembros y acceso | MVP | HU-01.01, HU-01.02, HU-01.03, HU-01.09, HU-01.04, HU-01.05, HU-01.07 | 4 S + 3 M | Hecha |
 | 3 | EP-02 | Personas: jugadores y acudientes | MVP | HU-02.01, HU-02.02, HU-02.08, HU-02.03, HU-02.04 | 4 S + 1 M | Pendiente |
 | 4 | EP-04 | Conceptos e inscripciones | MVP | HU-04.01, HU-04.02, HU-04.03, HU-04.04, HU-04.06, HU-04.05 | 3 S + 3 M | Pendiente |
 | 5 | EP-05 | Pagos y estado de cuenta | MVP | HU-05.01, HU-05.02, HU-05.03, HU-05.04, HU-05.05 | 3 S + 2 M | Pendiente |
