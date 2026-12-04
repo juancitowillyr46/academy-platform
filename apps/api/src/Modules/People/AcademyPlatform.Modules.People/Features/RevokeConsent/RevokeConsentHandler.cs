@@ -28,7 +28,7 @@ public sealed class RevokeConsentHandler(AppDbContext db)
             {
                 await db.SaveChangesAsync(ct);
             }
-            catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: AlreadyRevokedState })
+            catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.InnerException is DbException { SqlState: AlreadyRevokedState })
             {
                 // Another request revoked it in between: its date stays.
                 db.ChangeTracker.Clear();
