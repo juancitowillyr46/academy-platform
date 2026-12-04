@@ -13,6 +13,7 @@ MVP · M · Depende de: HU-04.02, EP-02
 5. `[Int]` Dados conceptos elegidos uno por uno (sin paquete), entonces se generan igual.
 6. `[Int]` Dado un cambio de acudiente principal (HU-02.04), entonces los cobros pendientes conservan su responsable y una inscripción nueva usa el principal nuevo.
 7. `[Int]` Dado un jugador INACTIVE o GRADUATED, entonces no se puede inscribir (HU-02.12).
+8. `[Int]` Dado un jugador o un acudiente con inscripciones o cobros, entonces no se puede borrar: 409 `PLAYER_IN_USE` o `GUARDIAN_IN_USE` (HU-02.11).
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/enrollments` → 201
