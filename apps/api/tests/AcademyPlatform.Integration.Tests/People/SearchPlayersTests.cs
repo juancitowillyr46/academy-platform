@@ -1,0 +1,324 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using AcademyPlatform.Integration.Tests.Tenancy;
+
+namespace AcademyPlatform.Integration.Tests.People;
+
+/// <summary>HU-02.08: searching players and reading their profile.</summary>
+[Collection(DatabaseTests.Name)]
+[Trait("Category", "Integration")]
+public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
+{
+    private readonly DatabaseFixture _db;
+    private readonly TenantApiFactory _factory;
+    private Guid _tenant;
+    private Guid _owner;
+
+    public SearchPlayersTests(DatabaseFixture db)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        _db = db;
+        _factory = new TenantApiFactory(db.AppApiConnectionString);
+    }
+
+    public async Task InitializeAsync()
+    {
+        _tenant = await CreateTenantAsync();
+        _owner = await CreateMemberAsync(_tenant, "OWNER");
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    public void Dispose() => _factory.Dispose();
+
+    // Criterion 1.
+    [Theory]
+    [InlineData("OWNER")]
+    [InlineData("ADMIN")]
+    [InlineData("STAFF")]
+    [InlineData("VIEWER")]
+    public async Task Every_role_searches_by_part_of_the_name(string role)
+    {
+        Guid user = await CreateMemberAsync(_tenant, role);
+        Guid player = await CreatePlayerAsync(_tenant, "José", "Núñez");
+        await CreatePlayerAsync(_tenant, "Luis", "Rojas");
+        await LinkAsync(_tenant, await CreatePersonAsync(_tenant, "María", "Gómez"), player, "MOTHER", true);
+
+        foreach (string search in new[] { "nunez", "NÚÑ", "jose", "Nún" })
+        {
+            JsonElement page = await PageAsync(user, $"search={Uri.EscapeDataString(search)}");
+            JsonElement item = Assert.Single(page.GetProperty("items").EnumerateArray());
+            Assert.Equal(["id", "fullName", "birthDate", "status", "primaryGuardianName"], item.EnumerateObject().Select(p => p.Name));
+            Assert.Equal(player, item.GetProperty("id").GetGuid());
+            Assert.Equal("José Núñez", item.GetProperty("fullName").GetString());
+            Assert.Equal("2016-05-14", item.GetProperty("birthDate").GetString());
+            Assert.Equal("ACTIVE", item.GetProperty("status").GetString());
+            Assert.Equal("María Gómez", item.GetProperty("primaryGuardianName").GetString());
+            Assert.Equal(1, page.GetProperty("totalCount").GetInt32());
+        }
+    }
+
+    // Criterion 1.
+    [Theory]
+    [InlineData("OWNER")]
+    [InlineData("ADMIN")]
+    [InlineData("STAFF")]
+    public async Task Staff_search_by_the_complete_document(string role)
+    {
+        Guid user = await CreateMemberAsync(_tenant, role);
+        await CreatePlayerAsync(_tenant, "Ana", "Ruiz", document: "AB123456");
+
+        Assert.Equal(["Ana Ruiz"], await NamesAsync(user, "search=ab123456"));
+        Assert.Empty(await NamesAsync(user, "search=AB12345"));
+    }
+
+    // Criterion 2.
+    [Theory]
+    [InlineData("", "A,G,I")]
+    [InlineData("status=", "A,G,I")]
+    [InlineData("status=INACTIVE", "I")]
+    [InlineData("status=ACTIVE,GRADUATED", "A,G")]
+    public async Task Filters_by_status(string query, string expected)
+    {
+        ArgumentNullException.ThrowIfNull(expected);
+        await CreatePlayerAsync(_tenant, "N", "A");
+        await CreatePlayerAsync(_tenant, "N", "I", status: "INACTIVE");
+        await CreatePlayerAsync(_tenant, "N", "G", status: "GRADUATED");
+
+        Assert.Equal(expected.Split(',').Select(n => $"N {n}"), await NamesAsync(_owner, query));
+    }
+
+    // Criteria 3 and 4.
+    [Theory]
+    [InlineData("OWNER", true)]
+    [InlineData("ADMIN", true)]
+    [InlineData("STAFF", true)]
+    [InlineData("VIEWER", false)]
+    public async Task Profile_has_guardians_and_balance_and_hides_private_data_from_viewers(string role, bool seesPrivateData)
+    {
+        Guid user = await CreateMemberAsync(_tenant, role);
+        Guid player = await CreatePlayerAsync(_tenant, "Juan", "Pérez", document: "1088");
+        Guid secondary = await CreatePersonAsync(_tenant, "Andrés", "Abad", phone: "+573100000002");
+        Guid primary = await CreatePersonAsync(_tenant, "María", "Zapata", phone: "+573100000001");
+        await LinkAsync(_tenant, secondary, player, "FATHER", false);
+        await LinkAsync(_tenant, primary, player, "MOTHER", true);
+
+        using HttpResponseMessage response = await GetAsync(user, $"{Url(_tenant)}/{player}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        string phone = seesPrivateData ? "\"+573100000001\"" : "null";
+        string other = seesPrivateData ? "\"+573100000002\"" : "null";
+        string type = seesPrivateData ? "\"TI\"" : "null";
+        string number = seesPrivateData ? "\"1088\"" : "null";
+        using var expected = JsonDocument.Parse($$$"""
+            {"id":"{{{player}}}","fullName":"Juan Pérez","birthDate":"2016-05-14","documentType":{{{type}}},"documentNumber":{{{number}}},"status":"ACTIVE",
+             "guardians":[
+              {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true},
+              {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false}],
+             "balance":{"pending":0,"overdue":0}}
+            """);
+        JsonElement actual = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.True(JsonElement.DeepEquals(expected.RootElement, actual), actual.ToString());
+    }
+
+    // Criterion 4.
+    [Fact]
+    public async Task Viewers_do_not_find_players_by_document()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        await CreatePlayerAsync(_tenant, "Ana", "Ruiz", document: "AB123456");
+
+        Assert.Empty(await NamesAsync(viewer, "search=AB123456"));
+    }
+
+    // Criterion 5.
+    [Fact]
+    public async Task Players_of_another_academy_are_not_visible()
+    {
+        Guid other = await CreateTenantAsync();
+        Guid player = await CreatePlayerAsync(other, "Ajeno", "Ruiz", document: "777");
+
+        Assert.Empty(await NamesAsync(_owner, "search=ajeno"));
+        Assert.Empty(await NamesAsync(_owner, "search=777"));
+        Assert.Empty(await NamesAsync(_owner, ""));
+        foreach (string url in new[] { $"{Url(_tenant)}/{player}", $"{Url(other)}/{player}", Url(other) })
+        {
+            using HttpResponseMessage response = await GetAsync(_owner, url);
+            Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        }
+    }
+
+    // Criterion 6.
+    [Fact]
+    public async Task Unknown_player_is_not_found()
+    {
+        using HttpResponseMessage response = await GetAsync(_owner, $"{Url(_tenant)}/{Guid.CreateVersion7()}");
+
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
+    // Criterion 7.
+    [Theory]
+    [InlineData("%", "N Uno%")]
+    [InlineData("_", "N Dos_")]
+    [InlineData("\\", "N Tres\\")]
+    public async Task Wildcards_are_literal(string search, string expected)
+    {
+        foreach (string name in new[] { "Uno%", "Dos_", "Tres\\", "Cuatro" })
+        {
+            await CreatePlayerAsync(_tenant, "N", name);
+        }
+
+        Assert.Equal([expected], await NamesAsync(_owner, $"search={Uri.EscapeDataString(search)}"));
+    }
+
+    // Criterion 8.
+    [Fact]
+    public async Task Words_are_found_in_any_order()
+    {
+        await CreatePlayerAsync(_tenant, "Juan", "Pérez");
+        await CreatePlayerAsync(_tenant, "Juan", "Rojas");
+
+        Assert.Equal(["Juan Pérez"], await NamesAsync(_owner, "search=P%C3%A9rez%20%20Juan"));
+    }
+
+    // Criterion 9.
+    [Fact]
+    public async Task Order_is_stable_between_pages()
+    {
+        foreach ((string first, string last) in new[] { ("Zoe", "Álvarez"), ("Ana", "Zea"), ("Eva", "Ruiz"), ("Eva", "Ruiz"), ("Ana", "álvarez") })
+        {
+            await CreatePlayerAsync(_tenant, first, last);
+        }
+
+        var items = new List<JsonElement>();
+        for (int page = 1; page <= 5; page++)
+        {
+            JsonElement result = await PageAsync(_owner, $"page={page}&pageSize=1");
+            Assert.Equal(5, result.GetProperty("totalPages").GetInt32());
+            items.Add(Assert.Single(result.GetProperty("items").EnumerateArray()));
+        }
+
+        Assert.Equal(["Ana álvarez", "Zoe Álvarez", "Eva Ruiz", "Eva Ruiz", "Ana Zea"], items.Select(i => i.GetProperty("fullName").GetString()));
+        Assert.Equal(5, items.Select(i => i.GetProperty("id").GetGuid()).Distinct().Count());
+    }
+
+    // Criterion 10.
+    [Theory]
+    [InlineData("status=OTHER")]
+    [InlineData("status=0")]
+    [InlineData("status=ACTIVE,")]
+    [InlineData("search=a%00b")]
+    public async Task Invalid_parameters_are_rejected(string query)
+    {
+        using HttpResponseMessage response = await GetAsync(_owner, $"{Url(_tenant)}?{query}");
+
+        await AssertProblemAsync(response, HttpStatusCode.BadRequest, "VALIDATION_ERROR");
+    }
+
+    // Criterion 10.
+    [Theory]
+    [InlineData(100, HttpStatusCode.OK)]
+    [InlineData(101, HttpStatusCode.BadRequest)]
+    public async Task Search_has_a_maximum_length(int length, HttpStatusCode status)
+    {
+        using HttpResponseMessage response = await GetAsync(_owner, $"{Url(_tenant)}?search={new string('a', length)}");
+
+        Assert.Equal(status, response.StatusCode);
+    }
+
+    // Criterion 11.
+    [Fact]
+    public async Task Only_players_are_listed()
+    {
+        Guid player = await CreatePlayerAsync(_tenant, "Juan", "Pérez");
+        Guid guardian = await CreatePersonAsync(_tenant, "María", "Gómez");
+        await LinkAsync(_tenant, guardian, player, "MOTHER", true);
+
+        Assert.Equal(["Juan Pérez"], await NamesAsync(_owner, ""));
+        Assert.Empty(await NamesAsync(_owner, "search=maria"));
+        using HttpResponseMessage response = await GetAsync(_owner, $"{Url(_tenant)}/{guardian}");
+        await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
+    // Criterion 12.
+    [Fact]
+    public async Task A_session_is_required()
+    {
+        using HttpClient client = _factory.CreateClient();
+        foreach (string url in new[] { Url(_tenant), $"{Url(_tenant)}/{Guid.CreateVersion7()}" })
+        {
+            using HttpResponseMessage response = await client.GetAsync(url);
+            Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        }
+    }
+
+    private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/players";
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    private async Task<HttpResponseMessage> GetAsync(Guid user, string url)
+    {
+        using HttpClient client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TenantApiFactory.Token(user));
+        return await client.GetAsync(url);
+    }
+
+    private async Task<JsonElement> PageAsync(Guid user, string query)
+    {
+        using HttpResponseMessage response = await GetAsync(user, $"{Url(_tenant)}?{query}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
+
+    private async Task<List<string>> NamesAsync(Guid user, string query) =>
+        [.. (await PageAsync(user, query)).GetProperty("items").EnumerateArray().Select(i => i.GetProperty("fullName").GetString()!)];
+
+    private async Task<Guid> CreateTenantAsync()
+    {
+        var id = Guid.CreateVersion7();
+        await _db.ExecuteAsync($"insert into public.tenants (id, name, slug, business_type, status) values ('{id}', 'Club', 't-{id:N}', 'ACADEMY', 'ACTIVE')");
+        return id;
+    }
+
+    private async Task<Guid> CreateMemberAsync(Guid tenant, string role)
+    {
+        var user = Guid.CreateVersion7();
+        await _db.ExecuteAsync($"""
+            insert into auth.users (id, email) values ('{user}', '{user:N}@search.test');
+            insert into public.tenant_members (id, tenant_id, user_id, role, status) values ('{Guid.CreateVersion7()}', '{tenant}', '{user}', '{role}', 'ACTIVE');
+            """);
+        return user;
+    }
+
+    private async Task<Guid> CreatePersonAsync(Guid tenant, string first, string last, string? document = null, string? phone = null)
+    {
+        var id = Guid.CreateVersion7();
+        string documentSql = document is null ? "null, null" : $"'TI', '{document}'";
+        string phoneSql = phone is null ? "null" : $"'{phone}'";
+        await _db.ExecuteAsync($"insert into public.people (id, tenant_id, first_name, last_name, birth_date, document_type, document_number, phone) values ('{id}', '{tenant}', '{first}', '{last}', '2016-05-14', {documentSql}, {phoneSql})");
+        return id;
+    }
+
+    private async Task<Guid> CreatePlayerAsync(Guid tenant, string first, string last, string status = "ACTIVE", string? document = null)
+    {
+        Guid player = await CreatePersonAsync(tenant, first, last, document);
+        await _db.ExecuteAsync($"insert into public.players (tenant_id, person_id, status, joined_at) values ('{tenant}', '{player}', '{status}', '2026-01-01')");
+        return player;
+    }
+
+    private Task LinkAsync(Guid tenant, Guid guardian, Guid player, string relationship, bool primary)
+    {
+        string isPrimary = primary ? "true" : "false";
+        return _db.ExecuteAsync($"""
+            insert into public.guardians (tenant_id, person_id, notify_channel) values ('{tenant}', '{guardian}', 'EMAIL');
+            insert into public.guardian_links (tenant_id, guardian_id, player_id, relationship, is_primary) values ('{tenant}', '{guardian}', '{player}', '{relationship}', {isPrimary});
+            """);
+    }
+}

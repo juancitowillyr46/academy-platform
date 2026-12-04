@@ -24,6 +24,7 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         modelBuilder.ApplyConfiguration(new AuditLogConfiguration());
+        modelBuilder.HasDbFunction(() => SearchText.Normalize(default!)).HasName("normalize_search").HasSchema("public");
         foreach (var assembly in modelOptions.Value.Assemblies)
         {
             modelBuilder.ApplyConfigurationsFromAssembly(assembly);

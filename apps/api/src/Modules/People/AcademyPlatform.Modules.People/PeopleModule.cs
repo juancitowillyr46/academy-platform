@@ -1,7 +1,9 @@
+using AcademyPlatform.Modules.People.Features.GetPlayer;
 using AcademyPlatform.Modules.People.Features.ListConsents;
 using AcademyPlatform.Modules.People.Features.RegisterConsent;
 using AcademyPlatform.Modules.People.Features.RegisterPlayer;
 using AcademyPlatform.Modules.People.Features.RevokeConsent;
+using AcademyPlatform.Modules.People.Features.SearchPlayers;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -17,6 +19,8 @@ public static class PeopleModule
         services.AddModelConfigurations(typeof(PeopleModule).Assembly)
             .AddValidatorsFromAssembly(typeof(PeopleModule).Assembly)
             .AddScoped<RegisterPlayerHandler>()
+            .AddScoped<SearchPlayersHandler>()
+            .AddScoped<GetPlayerHandler>()
             .AddScoped<RegisterConsentHandler>()
             .AddScoped<ListConsentsHandler>()
             .AddScoped<RevokeConsentHandler>();
@@ -25,6 +29,8 @@ public static class PeopleModule
     {
         RouteGroupBuilder tenant = app.MapTenantGroup();
         RegisterPlayerEndpoint.Map(tenant);
+        SearchPlayersEndpoint.Map(tenant);
+        GetPlayerEndpoint.Map(tenant);
         RegisterConsentEndpoint.Map(tenant);
         ListConsentsEndpoint.Map(tenant);
         RevokeConsentEndpoint.Map(tenant);

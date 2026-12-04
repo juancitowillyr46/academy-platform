@@ -326,7 +326,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | city_code | text | Sí | Código DANE | Municipio | `66001` |
 | notify_channel | text | No | WHATSAPP, EMAIL | Canal de avisos | `WHATSAPP` |
 
-**`players`** — rol de jugador (1 a 1 con people); RLS: igual que `guardians`
+**`players`** — rol de jugador (1 a 1 con people); RLS: igual que `guardians`; la búsqueda y el orden por nombre usan la función `normalize_search` (minúsculas y sin tildes)
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
