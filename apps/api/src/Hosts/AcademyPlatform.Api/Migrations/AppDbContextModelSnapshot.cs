@@ -22,6 +22,91 @@ namespace AcademyPlatform.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.DataConsent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Channel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("channel");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("EvidencePath")
+                        .HasColumnType("text")
+                        .HasColumnName("evidence_path");
+
+                    b.Property<DateTimeOffset>("GrantedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("granted_at");
+
+                    b.Property<Guid>("GrantedByPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("granted_by_person_id");
+
+                    b.Property<string>("PolicyVersion")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("policy_version");
+
+                    b.Property<string>("Purpose")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("purpose");
+
+                    b.Property<DateTimeOffset?>("RevokedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("revoked_at");
+
+                    b.Property<Guid>("SubjectPersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("subject_person_id");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_data_consents");
+
+                    b.HasIndex("TenantId", "GrantedByPersonId")
+                        .HasDatabaseName("ix_data_consents_tenant_id_granted_by_person_id");
+
+                    b.HasIndex("TenantId", "SubjectPersonId", "GrantedByPersonId", "Purpose", "PolicyVersion")
+                        .IsUnique()
+                        .HasDatabaseName("ix_data_consents_active")
+                        .HasFilter("revoked_at is null");
+
+                    b.ToTable("data_consents", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_data_consents_channel", "channel in ('APP', 'PAPER', 'WHATSAPP')");
+
+                            t.HasCheckConstraint("ck_data_consents_purpose", "purpose in ('GENERAL', 'HEALTH', 'IMAGES')");
+                        });
+                });
+
             modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Guardian", b =>
                 {
                     b.Property<Guid>("PersonId")
@@ -928,6 +1013,25 @@ namespace AcademyPlatform.Api.Migrations
 
                             t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
                         });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.DataConsent", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Person", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "GrantedByPersonId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_data_consents_person_tenant_id_granted_by_person_id");
+
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Person", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "SubjectPersonId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_data_consents_person_tenant_id_subject_person_id");
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Guardian", b =>

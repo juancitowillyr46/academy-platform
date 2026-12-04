@@ -162,8 +162,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** jugador, acudiente y vínculo se guardan juntos, sin duplicados y sin datos personales en el historial. Probado a mano con Supabase local.
 
+## Iteración 16 · desde 2026-12-04
+
+**Objetivo:** dejar constancia de la autorización de datos.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.02](epic-02-players-guardians/hu-02-02-register-data-consent.md) Registrar la autorización de datos | S | 1 | 1 (misma conversación que HU-02.01) | Sí (tabla, trigger y políticas) | Hecha |
+
+**Revisión:** se registran, ven y revocan autorizaciones; una guardada no se puede cambiar ni borrar. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 16 | HU-02.02: registrar la autorización de datos (evaluar) |
+| 17 | HU-02.08: buscar y ver jugadores (evaluar) |
