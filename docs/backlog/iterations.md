@@ -145,8 +145,15 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** el owner guarda los datos legales; no puede escribir el contrato firmado; dos guardados a la vez no se mezclan. Probado a mano con Supabase local.
 
+## Iteración 14 · desde 2026-12-03
+
+**Objetivo:** cerrar EP-01 (MVP).
+
+**Revisión:** 22 pruebas de aceptación manuales con Supabase local: de la 1 a la 13 las hizo el Product Owner; de la 14 a la 22, Claude a pedido suyo. Todas bien, sin cambios de código. El Product Owner confirmó su revisión de permisos en los PR 23 a 27.
+**Retrospectiva:** OpenSpec sigue, con artefactos cortos en las historias normales (ADR 0030).
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 14 | Cierre de EP-01: pruebas de aceptación manuales y revisión del uso de OpenSpec (ADR 0029) |
+| 15 | EP-02: jugadores y acudientes (evaluar HU-02.01) |

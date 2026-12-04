@@ -103,3 +103,4 @@ Reglas:
 - v0.26: HU-00.10 cerrada (historial, borrado lógico, B4 en las tablas de Tenancy, permisos de `anon` y `authenticated` retirados); notas en HU-00.08, HU-00.09, HU-01.02 y HU-01.04.
 - v0.27: sin subagentes y con evaluación técnica antes de programar (ADR 0028, reemplaza a 0027).
 - v0.28: se mantiene OpenSpec, con una aprobación normal y dos en temas delicados (ADR 0029, cambia en parte a 0028).
+- v0.29: EP-01 cerrada en su parte MVP; OpenSpec con artefactos cortos en las historias normales (ADR 0030).

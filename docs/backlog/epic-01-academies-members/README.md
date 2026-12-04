@@ -1,6 +1,6 @@
 # EP-01 — Academias, miembros y acceso
 
-**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 4 S + 3 M
+**Estado:** Hecha (MVP) · **Prioridad:** MVP · **Esfuerzo:** 4 S + 3 M
 
 **Descripción**
 Que una academia exista con su owner y sume a su equipo de forma segura.
