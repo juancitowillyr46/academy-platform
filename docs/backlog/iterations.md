@@ -222,8 +222,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** owner y admin corrigen nombres, documento, fecha, celular y correo; no se repiten documentos ni se vuelve menor a un acudiente. El historial solo muestra qué campos cambiaron. Probado a mano con Supabase local. Riesgo aceptado: un caso muy raro "a la vez" queda sin protección.
 
+## Iteración 22 · desde 2026-12-04
+
+**Objetivo:** distinguir a los jugadores que siguen en la academia.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.12](epic-02-players-guardians/hu-02-12-change-player-status.md) Cambiar el estado de un jugador | S | 1 | 1 (misma conversación que HU-02.10) | Sí (una política) | Hecha |
+
+**Revisión:** owner y admin ponen cualquier estado, también de vuelta a activo; queda en el historial. Probado a mano con Supabase local. Las reglas sobre inscripciones y mensualidades pasaron a HU-04.03 y HU-04.05.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 22 | HU-02.12: cambiar el estado de un jugador (evaluar) |
+| 23 | HU-02.11: borrar un jugador o un acudiente (evaluar) |
