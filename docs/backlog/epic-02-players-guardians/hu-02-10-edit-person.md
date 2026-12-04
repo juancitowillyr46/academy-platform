@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-10-edit-person
+Spec: openspec/specs/players
 
 **Descripción:** como owner o admin, quiero corregir los datos de un jugador o un acudiente, para arreglar lo que se registró mal.
 
