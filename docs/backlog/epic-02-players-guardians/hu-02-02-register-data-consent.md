@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-02-register-data-consent
+Spec: openspec/specs/data-consents
 
 **Descripción:** como owner, admin o staff, quiero registrar la autorización del acudiente para tratar los datos del menor, para cumplir la ley.
 
