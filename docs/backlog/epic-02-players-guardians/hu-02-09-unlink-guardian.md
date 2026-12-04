@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.04
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-09-unlink-guardian
+Spec: openspec/specs/players, openspec/specs/audit-soft-delete
 
 **Descripción:** como owner o admin, quiero quitar un acudiente vinculado por error, para que no figure en la ficha del jugador ni pueda autorizar o pagar por él.
 
