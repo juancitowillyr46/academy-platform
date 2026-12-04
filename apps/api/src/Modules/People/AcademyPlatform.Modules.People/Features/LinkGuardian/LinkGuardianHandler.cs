@@ -1,3 +1,4 @@
+using System.Data;
 using System.Data.Common;
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
@@ -6,12 +7,14 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.LinkGuardian;
 
 public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
 {
     private const string UniqueViolation = "23505";
+    private const string SerializationFailure = "40001";
     private const int MaxAttempts = 5;
 
     private static readonly Error PlayerNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
@@ -30,17 +33,18 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
             {
                 return await LinkAsync(playerId, request, today, ct);
             }
-            catch (DbUpdateException ex) when (attempt < MaxAttempts && ex.InnerException is DbException { SqlState: UniqueViolation })
+            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure })
             {
-                // Another request just saved this person or this link: read again.
+                // Another request just saved this person or this link, or deleted the player or the guardian: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // One SaveChanges: everything or nothing.
+    // One SaveChanges: everything or nothing. Serializable: deleting the player or the guardian at the same time (HU-02.11) makes one of them retry.
     private async Task<Result<LinkGuardianResponse>> LinkAsync(Guid playerId, LinkGuardianRequest request, DateOnly today, CancellationToken ct)
     {
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         if (!await db.Set<Player>().AnyAsync(p => p.PersonId == playerId, ct))
         {
             return PlayerNotFound;
@@ -82,6 +86,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         };
         db.Add(link);
         await db.SaveChangesAsync(ct);
+        await transaction.CommitAsync(ct);
         return new LinkGuardianResponse(playerId, person.Id, link.Relationship, link.IsPrimary, link.ReceivesNotifications);
     }
 
