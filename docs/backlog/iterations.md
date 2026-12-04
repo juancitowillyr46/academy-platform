@@ -192,8 +192,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** se vincula otro acudiente sin duplicar personas ni cambiar al principal. Probado a mano con Supabase local. Un vínculo equivocado no se puede quitar todavía: se agregó HU-02.09.
 
+## Iteración 19 · desde 2026-12-03
+
+**Objetivo:** cambiar el acudiente principal de un jugador.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.04](epic-02-players-guardians/hu-02-04-change-primary-guardian.md) Cambiar el acudiente principal | S | 1 | 1 | Sí (una política) | Hecha |
+
+**Revisión:** owner y admin cambian el principal y siempre queda uno solo, también con dos cambios a la vez. El historial ya dice qué vínculo cambió. Probado a mano con Supabase local. Un valor fuera de lista responde 400 sin decir el campo: se agregó HU-00.11.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 19 | HU-02.04: cambiar el acudiente principal (evaluar) |
+| 20 | HU-02.09: quitar un acudiente de un jugador (evaluar) |

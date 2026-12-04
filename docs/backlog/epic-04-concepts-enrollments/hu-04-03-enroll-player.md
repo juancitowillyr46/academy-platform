@@ -11,6 +11,7 @@ MVP · M · Depende de: HU-04.02, EP-02
 3. `[Int]` Dada la inscripción, entonces el primer mes se cobra completo.
 4. `[Int]` Dado un cambio posterior en el paquete, entonces la inscripción conserva los precios copiados.
 5. `[Int]` Dados conceptos elegidos uno por uno (sin paquete), entonces se generan igual.
+6. `[Int]` Dado un cambio de acudiente principal (HU-02.04), entonces los cobros pendientes conservan su responsable y una inscripción nueva usa el principal nuevo.
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/enrollments` → 201

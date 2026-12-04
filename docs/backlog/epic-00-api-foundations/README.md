@@ -1,6 +1,6 @@
 # EP-00 — Fundaciones técnicas (API)
 
-**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 8 M (+ HU-00.08, HU-00.09)
+**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 8 M (+ HU-00.08, HU-00.09, HU-00.11)
 
 **Descripción**
 Dejar lista la base técnica, segura y verificable, para construir las funcionalidades.
@@ -33,5 +33,6 @@ Dejar lista la base técnica, segura y verificable, para construir las funcional
 | [HU-00.10](hu-00-10-audit-and-soft-delete.md) | Auditoría y borrado lógico | MVP | M | HU-00.05, HU-00.06 | Hecha |
 | [HU-00.08](hu-00-08-pilot-deployment.md) | Despliegue del piloto en VPS Hostinger + Dokploy | MVP | M | EP-06 | Pendiente |
 | [HU-00.09](hu-00-09-isolation-suite.md) | Suite de aislamiento completa | MVP | M | EP-06 | Pendiente |
+| [HU-00.11](hu-00-11-invalid-list-value-field.md) | Indicar el campo de un valor fuera de lista | MVP | S | HU-00.06 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

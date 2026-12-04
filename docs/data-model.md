@@ -346,7 +346,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 
 Juan: `MIDFIELDER` (principal) y `FORWARD` (secundaria).
 
-**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
+**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`, y modifican OWNER y ADMIN; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
