@@ -212,8 +212,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** owner y admin quitan un acudiente secundario sin autorizaciones vigentes; el vínculo queda completo en el historial. Quitar y hacer principal, o quitar y autorizar, a la vez, no dejan datos incoherentes. Probado a mano con Supabase local.
 
+## Iteración 21 · desde 2026-12-04
+
+**Objetivo:** corregir los datos de un jugador o un acudiente.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.10](epic-02-players-guardians/hu-02-10-edit-person.md) Corregir los datos de una persona | S | 1 | 1 (misma conversación que HU-02.09) | No | Hecha |
+
+**Revisión:** owner y admin corrigen nombres, documento, fecha, celular y correo; no se repiten documentos ni se vuelve menor a un acudiente. El historial solo muestra qué campos cambiaron. Probado a mano con Supabase local. Riesgo aceptado: un caso muy raro "a la vez" queda sin protección.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 21 | HU-02.10: corregir los datos de una persona (evaluar) |
+| 22 | HU-02.12: cambiar el estado de un jugador (evaluar) |

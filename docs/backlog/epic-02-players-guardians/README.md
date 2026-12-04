@@ -31,7 +31,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.03](hu-02-03-link-additional-guardian.md) | Vincular un acudiente adicional | MVP | S | HU-02.01 | Hecha |
 | [HU-02.04](hu-02-04-change-primary-guardian.md) | Cambiar el acudiente principal | MVP | S | HU-02.03 | Hecha |
 | [HU-02.09](hu-02-09-unlink-guardian.md) | Quitar un acudiente de un jugador | MVP | S | HU-02.04 | Hecha |
-| [HU-02.10](hu-02-10-edit-person.md) | Corregir los datos de una persona | MVP | S | HU-02.01 | Pendiente |
+| [HU-02.10](hu-02-10-edit-person.md) | Corregir los datos de una persona | MVP | S | HU-02.01 | Hecha |
 | [HU-02.12](hu-02-12-change-player-status.md) | Cambiar el estado de un jugador | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.11](hu-02-11-delete-person.md) | Borrar un jugador o un acudiente | MVP | M | HU-02.09 | Pendiente |
 | [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | Post-MVP | S | HU-02.01 | Pendiente |
