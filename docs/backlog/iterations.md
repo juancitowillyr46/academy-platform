@@ -152,8 +152,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 **Revisión:** 22 pruebas de aceptación manuales con Supabase local: de la 1 a la 13 las hizo el Product Owner; de la 14 a la 22, Claude a pedido suyo. Todas bien, sin cambios de código. El Product Owner confirmó su revisión de permisos en los PR 23 a 27.
 **Retrospectiva:** OpenSpec sigue, con artefactos cortos en las historias normales (ADR 0030).
 
+## Iteración 15 · desde 2026-12-04
+
+**Objetivo:** registrar un jugador con su acudiente principal.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.01](epic-02-players-guardians/hu-02-01-register-player-with-guardian.md) Registrar jugador con su acudiente principal | M | 2 | 1 (misma conversación que EP-01) | Sí (cuatro tablas) | Hecha |
+
+**Revisión:** jugador, acudiente y vínculo se guardan juntos, sin duplicados y sin datos personales en el historial. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 15 | EP-02: jugadores y acudientes (evaluar HU-02.01) |
+| 16 | HU-02.02: registrar la autorización de datos (evaluar) |

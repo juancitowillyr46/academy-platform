@@ -1,15 +1,15 @@
-using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
-namespace AcademyPlatform.Modules.Tenancy.Persistence;
+namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
 /// <summary>Columns from 5.2: <c>created_at</c>/<c>updated_at</c> with a database default. The interceptor fills them (HU-00.05).</summary>
-internal static class AuditColumns
+public static class AuditColumns
 {
     public static void ConfigureAudit<T>(this EntityTypeBuilder<T> builder, bool withUpdate = true)
         where T : class
     {
+        ArgumentNullException.ThrowIfNull(builder);
         builder.Property<DateTimeOffset>("CreatedAt").HasDefaultValueSql("now()");
         if (withUpdate)
         {

@@ -1,0 +1,506 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+using AcademyPlatform.Integration.Tests.Tenancy;
+using Npgsql;
+
+namespace AcademyPlatform.Integration.Tests.People;
+
+/// <summary>HU-02.01: registering a player with the primary guardian, through the API and directly in the database as <c>app_api</c>.</summary>
+[Collection(DatabaseTests.Name)]
+[Trait("Category", "Integration")]
+public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
+{
+    private readonly DatabaseFixture _db;
+    private readonly TenantApiFactory _factory;
+    private Guid _tenant;
+    private Guid _staff;
+
+    public RegisterPlayerTests(DatabaseFixture db)
+    {
+        ArgumentNullException.ThrowIfNull(db);
+        _db = db;
+        _factory = new TenantApiFactory(db.AppApiConnectionString);
+    }
+
+    public async Task InitializeAsync()
+    {
+        _tenant = await CreateTenantAsync();
+        _staff = await CreateMemberAsync(_tenant, "STAFF");
+    }
+
+    public Task DisposeAsync() => Task.CompletedTask;
+
+    public void Dispose() => _factory.Dispose();
+
+    // Criterion 1.
+    [Theory]
+    [InlineData("OWNER")]
+    [InlineData("ADMIN")]
+    [InlineData("STAFF")]
+    public async Task Registers_a_player_with_a_new_guardian(string role)
+    {
+        Guid user = await CreateMemberAsync(_tenant, role);
+
+        using HttpResponseMessage response = await RegisterAsync(user, _tenant, Body(b => b["player"]!["documentNumber"] = "ab123"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(["guardianId", "isPrimary", "playerId", "relationship"], body.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+        Guid player = body.GetProperty("playerId").GetGuid();
+        Guid guardian = body.GetProperty("guardianId").GetGuid();
+        Assert.Equal($"/api/v1/tenants/{_tenant}/players/{player}", response.Headers.Location!.ToString());
+        Assert.Equal("MOTHER", body.GetProperty("relationship").GetString());
+        Assert.True(body.GetProperty("isPrimary").GetBoolean());
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+        Assert.Equal(1, await CountAsync($"people where id = '{player}' and first_name = 'Juan' and last_name = 'Pérez' and birth_date = '2016-05-14' and document_type = 'TI' and document_number = 'AB123' and created_by = '{user}'"));
+        Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and document_type = 'CC' and phone = '+573101234567' and email = 'maria@mail.test' and birth_date is null"));
+        Assert.Equal(1, await CountAsync($"players where person_id = '{player}' and status = 'ACTIVE'"));
+        Assert.Equal(1, await CountAsync($"guardians where person_id = '{guardian}' and notify_channel = 'WHATSAPP'"));
+        Assert.Equal(1, await CountAsync($"guardian_links where guardian_id = '{guardian}' and player_id = '{player}' and relationship = 'MOTHER' and is_primary and receives_notifications and not is_emergency_contact"));
+    }
+
+    // Criterion 1: 25 hours apart, so these two never share the date.
+    [Theory]
+    [InlineData("Pacific/Kiritimati")]
+    [InlineData("Pacific/Pago_Pago")]
+    public async Task Join_date_uses_the_time_zone_of_the_academy(string timezone)
+    {
+        await _db.ExecuteAsync($"update public.tenants set timezone = '{timezone}' where id = '{_tenant}'");
+
+        (await RegisterAsync(_staff, _tenant, Body())).EnsureSuccessStatusCode();
+
+        Assert.Equal(1, await CountAsync($"players where tenant_id = '{_tenant}' and joined_at = (now() at time zone '{timezone}')::date"));
+    }
+
+    // Criterion 2.
+    [Fact]
+    public async Task Existing_people_are_reused_without_changes()
+    {
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        string before = await RowAsync(guardian);
+
+        Guid byDocument = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["documentNumber"] = "222";
+            b["guardian"]!["firstName"] = "Otro nombre";
+            b["guardian"]!["phone"] = "+570000000000";
+        })));
+        Guid byId = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["documentNumber"] = "333";
+            b["guardian"] = new JsonObject { ["existingGuardianId"] = guardian.ToString() };
+        })));
+
+        Assert.Equal(guardian, byDocument);
+        Assert.Equal(guardian, byId);
+        Assert.Equal(before, await RowAsync(guardian));
+        await AssertCountsAsync(people: 4, players: 3, guardians: 1, links: 3);
+
+        // The guardian becomes a player: only the empty birth date is completed.
+        using HttpResponseMessage self = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"] = Person("Otro", "Apellido", "CC", "42123456", "1985-01-02");
+            b["guardian"] = null;
+            b["relationship"] = "SELF";
+        }));
+
+        Assert.Equal(HttpStatusCode.Created, self.StatusCode);
+        Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and first_name = 'María' and birth_date = '1985-01-02'"));
+        await AssertCountsAsync(people: 4, players: 4, guardians: 1, links: 4);
+    }
+
+    // Criterion 4.
+    [Fact]
+    public async Task An_adult_is_their_own_guardian()
+    {
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Self("2000-01-01"));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(body.GetProperty("playerId").GetGuid(), body.GetProperty("guardianId").GetGuid());
+        await AssertCountsAsync(people: 1, players: 1, guardians: 1, links: 1);
+    }
+
+    // Criterion 5.
+    [Fact]
+    public async Task A_viewer_cannot_register()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        var id = Guid.CreateVersion7();
+
+        using HttpResponseMessage response = await RegisterAsync(viewer, _tenant, Body());
+
+        await AssertProblemAsync(response, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+        foreach (string insert in Inserts(_tenant, id))
+        {
+            PostgresException ex = await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(viewer, _tenant, insert));
+            Assert.Equal("42501", ex.SqlState);
+        }
+
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        Assert.Equal(2, await SqlAsync(viewer, _tenant, "select count(*) from public.people")); // reads
+        Assert.Equal(0, await SqlAsync(viewer, _tenant, $"with u as (update public.people set first_name = 'X' where id = '{guardian}' returning 1) select count(*) from u"));
+        Assert.Equal(1, await SqlAsync(_staff, _tenant, $"with u as (update public.people set first_name = 'X' where id = '{guardian}' returning 1) select count(*) from u"));
+    }
+
+    // Criterion 6: A cannot read or write B.
+    [Fact]
+    public async Task Another_academy_is_isolated()
+    {
+        Guid tenantB = await CreateTenantAsync();
+        Guid staffB = await CreateMemberAsync(tenantB, "STAFF");
+        Guid guardianB = await GuardianOfAsync(await RegisterAsync(staffB, tenantB, Body()));
+
+        using HttpResponseMessage inB = await RegisterAsync(_staff, tenantB, Body(b => b["player"]!["documentNumber"] = "999"));
+        using HttpResponseMessage guardianOfB = await RegisterAsync(_staff, _tenant, Body(b => b["guardian"] = new JsonObject { ["existingGuardianId"] = guardianB.ToString() }));
+
+        await AssertProblemAsync(inB, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        await AssertProblemAsync(guardianOfB, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        await AssertCountsAsync(0, 0, 0, 0);
+        foreach (string table in (string[])["people", "players", "guardians", "guardian_links"])
+        {
+            Assert.Equal(0, await SqlAsync(_staff, tenantB, $"select count(*) from public.{table}"));
+            Assert.Equal(0, await SqlAsync(_staff, _tenant, $"select count(*) from public.{table}"));
+        }
+
+        foreach (string insert in Inserts(tenantB, Guid.CreateVersion7()))
+        {
+            Assert.Equal("42501", (await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(_staff, tenantB, insert))).SqlState);
+            Assert.Equal("42501", (await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(_staff, _tenant, insert))).SqlState);
+        }
+
+        // A role in A cannot point to a person of B.
+        PostgresException foreign = await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(_staff, _tenant, $"with i as (insert into public.players (tenant_id, person_id, status, joined_at) values ('{_tenant}', '{guardianB}', 'ACTIVE', '2026-01-01') returning 1) select count(*) from i"));
+        Assert.Equal("23503", foreign.SqlState);
+
+        (await RegisterAsync(_staff, _tenant, Body())).EnsureSuccessStatusCode(); // same documents as in B
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+        Assert.Equal(2, await CountAsync($"people where tenant_id = '{tenantB}'"));
+    }
+
+    // Contract: 401.
+    [Fact]
+    public async Task A_session_is_required()
+    {
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage response = await client.PostAsJsonAsync(Url(_tenant), Body());
+
+        await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "UNAUTHENTICATED");
+    }
+
+    // Criterion 7.
+    [Fact]
+    public async Task An_unknown_guardian_is_not_found()
+    {
+        using HttpResponseMessage registered = await RegisterAsync(_staff, _tenant, Body());
+        Guid player = (await registered.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("playerId").GetGuid();
+
+        foreach (Guid id in (Guid[])[Guid.CreateVersion7(), player])
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b =>
+            {
+                b["player"]!["documentNumber"] = "222";
+                b["guardian"] = new JsonObject { ["existingGuardianId"] = id.ToString() };
+            }));
+            await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        }
+
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+    }
+
+    // Criterion 8.
+    [Fact]
+    public async Task A_player_is_registered_once()
+    {
+        (await RegisterAsync(_staff, _tenant, Body())).EnsureSuccessStatusCode();
+        long logs = await CountAsync($"audit_logs where tenant_id = '{_tenant}'");
+
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["firstName"] = "Otro";
+            b["guardian"]!["documentNumber"] = "555";
+        }));
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "DOCUMENT_ALREADY_EXISTS");
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+        Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+    }
+
+    // Criterion 9.
+    [Theory]
+    [InlineData("player", "firstName", null)]
+    [InlineData("player", "lastName", "Pérez\u0000")]
+    [InlineData("player", "birthDate", null)]
+    [InlineData("player", "birthDate", "2999-01-01")]
+    [InlineData("player", "documentType", null)]
+    [InlineData("player", "documentNumber", "1.088")]
+    [InlineData("guardian", "firstName", null)]
+    [InlineData("guardian", "documentType", null)]
+    [InlineData("guardian", "documentNumber", null)]
+    [InlineData("guardian", "phone", null)]
+    [InlineData("guardian", "phone", "3101234567")]
+    [InlineData("guardian", "email", "correo")]
+    public async Task Invalid_data(string part, string field, string? value)
+    {
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b => b[part]![field] = value));
+
+        await AssertInvalidAsync(response, $"{part}.{field}");
+    }
+
+    // Criterion 9.
+    [Theory]
+    [InlineData("player")]
+    [InlineData("guardian")]
+    [InlineData("relationship")]
+    public async Task Missing_parts(string part)
+    {
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b => b.Remove(part)));
+
+        await AssertInvalidAsync(response, part);
+    }
+
+    // Criterion 9: the contract takes an id or the data, and no guardian with SELF.
+    [Fact]
+    public async Task Ambiguous_guardian()
+    {
+        using HttpResponseMessage both = await RegisterAsync(_staff, _tenant, Body(b => b["guardian"]!["existingGuardianId"] = Guid.CreateVersion7().ToString()));
+        using HttpResponseMessage self = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["birthDate"] = "2000-01-01";
+            b["relationship"] = "SELF";
+        }));
+
+        await AssertInvalidAsync(both, "guardian.existingGuardianId");
+        await AssertInvalidAsync(self, "guardian");
+    }
+
+    // Criterion 10.
+    [Fact]
+    public async Task Minors_need_another_adult()
+    {
+        using HttpResponseMessage self = await RegisterAsync(_staff, _tenant, Self("2016-01-01"));
+        using HttpResponseMessage same = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["guardian"]!["documentType"] = "TI";
+            b["guardian"]!["documentNumber"] = "1088123456";
+        }));
+        await AssertInvalidAsync(self, "relationship");
+        await AssertInvalidAsync(same, "guardian.documentNumber");
+
+        // A saved minor, and a guardian registered as a player under themselves.
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        using HttpResponseMessage minor = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["documentNumber"] = "222";
+            b["guardian"]!["documentType"] = "TI";
+            b["guardian"]!["documentNumber"] = "1088123456";
+        }));
+        using HttpResponseMessage samePerson = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"] = Person("María", "Gómez", "CC", "42123456", "1985-01-02");
+            b["guardian"] = new JsonObject { ["existingGuardianId"] = guardian.ToString() };
+        }));
+
+        await AssertProblemAsync(minor, HttpStatusCode.BadRequest, "VALIDATION_ERROR");
+        await AssertProblemAsync(samePerson, HttpStatusCode.BadRequest, "VALIDATION_ERROR");
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+        Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and birth_date is null"));
+    }
+
+    // Criterion 11.
+    [Fact]
+    public async Task The_same_player_at_once()
+    {
+        HttpResponseMessage[] responses = await AtOnceAsync(Body(), Body());
+
+        Assert.Equal([HttpStatusCode.Created, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
+        await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, "DOCUMENT_ALREADY_EXISTS");
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+    }
+
+    // Criterion 11.
+    [Fact]
+    public async Task The_same_new_guardian_at_once()
+    {
+        HttpResponseMessage[] responses = await AtOnceAsync(Body(), Body(b => b["player"]!["documentNumber"] = "222"));
+
+        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
+        await AssertCountsAsync(people: 3, players: 2, guardians: 1, links: 2);
+    }
+
+    // Criterion 12.
+    [Fact]
+    public async Task A_failure_leaves_nothing()
+    {
+        string name = $"test_fail_{_tenant:N}";
+        await _db.ExecuteAsync($"""
+            create function public.{name}() returns trigger language plpgsql as $$ begin if new.tenant_id = '{_tenant}' then raise exception 'test'; end if; return new; end $$;
+            create trigger {name} before insert on public.guardian_links for each row execute function public.{name}();
+            """);
+        try
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            Assert.Equal(HttpStatusCode.InternalServerError, response.StatusCode);
+            await AssertCountsAsync(0, 0, 0, 0);
+            Assert.Equal(0, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+        }
+        finally
+        {
+            await _db.ExecuteAsync($"drop trigger {name} on public.guardian_links; drop function public.{name}()");
+        }
+    }
+
+    // Criterion 13.
+    [Fact]
+    public async Task The_audit_log_hides_personal_data()
+    {
+        (await RegisterAsync(_staff, _tenant, Body())).EnsureSuccessStatusCode();
+
+        string logs = $"audit_logs where tenant_id = '{_tenant}'";
+        Assert.Equal(5, await CountAsync($"{logs} and action = 'CREATE' and user_id = '{_staff}'"));
+        Assert.Equal(2, await CountAsync($"{logs} and entity = 'people' and changes->'after'->>'first_name' = '[REDACTED]'"));
+        Assert.Equal(1, await CountAsync($"{logs} and entity = 'guardian_links' and changes->'after'->>'relationship' = 'MOTHER'"));
+        string text = (await _db.ScalarAsync<string>($"select string_agg(changes::text, ' ') from public.{logs}"))!;
+        foreach (string value in (string[])["Juan", "rez", "1088123456", "2016-05-14", "Mar", "mez", "42123456", "3101234567", "mail.test", "\"TI\"", "\"CC\""])
+        {
+            Assert.DoesNotContain(value, text, StringComparison.Ordinal);
+        }
+    }
+
+    private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/players";
+
+    private static JsonObject Person(string firstName, string lastName, string type, string number, string birthDate) => new()
+    {
+        ["firstName"] = firstName,
+        ["lastName"] = lastName,
+        ["documentType"] = type,
+        ["documentNumber"] = number,
+        ["birthDate"] = birthDate,
+    };
+
+    private static JsonObject Body(Action<JsonObject>? change = null)
+    {
+        var body = new JsonObject
+        {
+            ["player"] = Person("Juan", "Pérez", "TI", "1088123456", "2016-05-14"),
+            ["guardian"] = new JsonObject
+            {
+                ["firstName"] = "María",
+                ["lastName"] = "Gómez",
+                ["documentType"] = "CC",
+                ["documentNumber"] = "42123456",
+                ["phone"] = "+573101234567",
+                ["email"] = "maria@mail.test",
+            },
+            ["relationship"] = "MOTHER",
+        };
+        change?.Invoke(body);
+        return body;
+    }
+
+    private static JsonObject Self(string birthDate) => Body(b =>
+    {
+        b["player"]!["birthDate"] = birthDate;
+        b["guardian"] = null;
+        b["relationship"] = "SELF";
+    });
+
+    private static string[] Inserts(Guid tenant, Guid id) =>
+    [
+        .. new[]
+        {
+            $"insert into public.people (id, tenant_id, first_name, last_name) values ('{id}', '{tenant}', 'X', 'X')",
+            $"insert into public.players (tenant_id, person_id, status, joined_at) values ('{tenant}', '{id}', 'ACTIVE', '2026-01-01')",
+            $"insert into public.guardians (tenant_id, person_id, notify_channel) values ('{tenant}', '{id}', 'EMAIL')",
+            $"insert into public.guardian_links (tenant_id, guardian_id, player_id, relationship, is_primary, receives_notifications, is_emergency_contact) values ('{tenant}', '{id}', '{id}', 'OTHER', true, true, false)",
+        }.Select(i => $"with i as ({i} returning 1) select count(*) from i"),
+    ];
+
+    private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)
+    {
+        Assert.Equal(status, response.StatusCode);
+        Assert.Equal(code, (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+    }
+
+    private static async Task<Guid> GuardianOfAsync(HttpResponseMessage response)
+    {
+        response.EnsureSuccessStatusCode();
+        JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        response.Dispose();
+        return body.GetProperty("guardianId").GetGuid();
+    }
+
+    private async Task AssertInvalidAsync(HttpResponseMessage response, string field)
+    {
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("VALIDATION_ERROR", body.GetProperty("code").GetString());
+        Assert.Contains(field, body.GetProperty("errors").EnumerateObject().Select(p => p.Name));
+        await AssertCountsAsync(0, 0, 0, 0);
+    }
+
+    private async Task AssertCountsAsync(long people, long players, long guardians, long links)
+    {
+        string where = $"where tenant_id = '{_tenant}'";
+        Assert.Equal(
+            (people, players, guardians, links),
+            (await CountAsync($"people {where}"), await CountAsync($"players {where}"), await CountAsync($"guardians {where}"), await CountAsync($"guardian_links {where} and is_primary")));
+    }
+
+    private async Task<HttpResponseMessage> RegisterAsync(Guid user, Guid tenant, JsonObject body)
+    {
+        HttpClient client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TenantApiFactory.Token(user));
+        return await client.PostAsJsonAsync(Url(tenant), body);
+    }
+
+    // An open transaction holds the academy row, which the foreign keys need, until both requests are waiting.
+    private async Task<HttpResponseMessage[]> AtOnceAsync(params JsonObject[] bodies)
+    {
+        await using var connection = new NpgsqlConnection(_db.AdminConnectionString);
+        await connection.OpenAsync();
+        await using NpgsqlTransaction transaction = await connection.BeginTransactionAsync();
+        await using (var lockRow = new NpgsqlCommand($"select 1 from public.tenants where id = '{_tenant}' for update", connection, transaction))
+        {
+            await lockRow.ExecuteNonQueryAsync();
+        }
+
+        Task<HttpResponseMessage>[] running = [.. bodies.Select(b => RegisterAsync(_staff, _tenant, b))];
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(20));
+        while (await _db.ScalarAsync<long>("select count(*) from pg_stat_activity where wait_event_type = 'Lock' and query ~ 'INSERT INTO (people|audit_logs)' and pid <> pg_backend_pid()") < bodies.Length)
+        {
+            await Task.Delay(50, timeout.Token);
+        }
+
+        await transaction.CommitAsync();
+        return await Task.WhenAll(running);
+    }
+
+    private Task<long> SqlAsync(Guid user, Guid tenant, string sql) =>
+        _db.ScalarAsync<long>($"set request.jwt.claims = '{{\"sub\":\"{user}\"}}'; set request.jwt.claim.sub = '{user}'; set app.tenant_id = '{tenant}'; {sql}", _db.AppApiConnectionString);
+
+    private Task<long> CountAsync(string from) => _db.ScalarAsync<long>($"select count(*) from public.{from}");
+
+    private async Task<string> RowAsync(Guid person) => (await _db.ScalarAsync<string>($"select to_jsonb(p)::text from public.people p where id = '{person}'"))!;
+
+    private async Task<Guid> CreateTenantAsync()
+    {
+        var id = Guid.CreateVersion7();
+        await _db.ExecuteAsync($"insert into public.tenants (id, name, slug, business_type, status) values ('{id}', 'Club', 't-{id:N}', 'ACADEMY', 'ACTIVE')");
+        return id;
+    }
+
+    private async Task<Guid> CreateMemberAsync(Guid tenant, string role)
+    {
+        var user = Guid.CreateVersion7();
+        await _db.ExecuteAsync($"""
+            insert into auth.users (id, email) values ('{user}', '{user:N}@people.test');
+            insert into public.tenant_members (id, tenant_id, user_id, role, status) values ('{Guid.CreateVersion7()}', '{tenant}', '{user}', '{role}', 'ACTIVE');
+            """);
+        return user;
+    }
+}

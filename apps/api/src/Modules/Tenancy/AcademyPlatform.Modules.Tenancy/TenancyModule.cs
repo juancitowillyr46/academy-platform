@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Tenancy.Contracts;
 using AcademyPlatform.Modules.Tenancy.Features.AcceptInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
@@ -8,6 +9,7 @@ using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
 using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 using AcademyPlatform.Modules.Tenancy.Features.SaveLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.SendOwnerInvitation;
+using AcademyPlatform.Modules.Tenancy.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Configuration;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
@@ -25,6 +27,7 @@ public static class TenancyModule
             .AddValidatedOptions<SlugOptions>(SlugOptions.SectionName)
             .AddValidatedOptions<InvitationOptions>(InvitationOptions.SectionName)
             .AddValidatorsFromAssembly(typeof(TenancyModule).Assembly)
+            .AddScoped<IAcademyClock, AcademyClock>()
             .AddScoped<CreateTenantHandler>()
             .AddScoped<ListMyTenantsHandler>()
             .AddScoped<InviteMemberHandler>()

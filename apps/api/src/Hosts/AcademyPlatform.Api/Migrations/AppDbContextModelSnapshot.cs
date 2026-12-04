@@ -22,6 +22,331 @@ namespace AcademyPlatform.Api.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Guardian", b =>
+                {
+                    b.Property<Guid>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("Address")
+                        .HasColumnType("text")
+                        .HasColumnName("address");
+
+                    b.Property<string>("CityCode")
+                        .HasColumnType("text")
+                        .HasColumnName("city_code");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("InvoiceDocumentNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_document_number");
+
+                    b.Property<string>("InvoiceDocumentType")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_document_type");
+
+                    b.Property<string>("InvoiceEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_email");
+
+                    b.Property<string>("InvoiceName")
+                        .HasColumnType("text")
+                        .HasColumnName("invoice_name");
+
+                    b.Property<string>("NotifyChannel")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("notify_channel");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("PersonId")
+                        .HasName("pk_guardians");
+
+                    b.HasAlternateKey("TenantId", "PersonId")
+                        .HasName("ak_guardians_tenant_id_person_id");
+
+                    b.ToTable("guardians", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_guardians_invoice_document_type", "invoice_document_type in ('CC', 'NIT', 'CE')");
+
+                            t.HasCheckConstraint("ck_guardians_notify_channel", "notify_channel in ('WHATSAPP', 'EMAIL')");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.GuardianLink", b =>
+                {
+                    b.Property<Guid>("GuardianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("guardian_id");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<bool>("IsEmergencyContact")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_emergency_contact");
+
+                    b.Property<bool>("IsPrimary")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_primary");
+
+                    b.Property<bool>("ReceivesNotifications")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("receives_notifications");
+
+                    b.Property<string>("Relationship")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("relationship");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("GuardianId", "PlayerId")
+                        .HasName("pk_guardian_links");
+
+                    b.HasIndex("PlayerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_guardian_links_primary")
+                        .HasFilter("is_primary");
+
+                    b.HasIndex("TenantId", "GuardianId")
+                        .HasDatabaseName("ix_guardian_links_tenant_id_guardian_id");
+
+                    b.HasIndex("TenantId", "PlayerId")
+                        .HasDatabaseName("ix_guardian_links_tenant_id_player_id");
+
+                    b.ToTable("guardian_links", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_guardian_links_relationship", "relationship in ('MOTHER', 'FATHER', 'GRANDPARENT', 'UNCLE_AUNT', 'SELF', 'OTHER')");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Person", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset?>("AnonymizedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("anonymized_at");
+
+                    b.Property<DateOnly?>("BirthDate")
+                        .HasColumnType("date")
+                        .HasColumnName("birth_date");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("DocumentNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("document_number");
+
+                    b.Property<string>("DocumentType")
+                        .HasColumnType("text")
+                        .HasColumnName("document_type");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("text")
+                        .HasColumnName("email");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("first_name");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("last_name");
+
+                    b.Property<string>("Phone")
+                        .HasColumnType("text")
+                        .HasColumnName("phone");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_people");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_person_tenant_id_id");
+
+                    b.HasIndex("TenantId", "DocumentType", "DocumentNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_people_tenant_id_document_type_document_number")
+                        .HasFilter("deleted_at is null");
+
+                    b.ToTable("people", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_people_document_type", "document_type in ('CC', 'TI', 'RC', 'CE', 'PA')");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Player", b =>
+                {
+                    b.Property<Guid>("PersonId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("person_id");
+
+                    b.Property<string>("Attributes")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("attributes")
+                        .HasDefaultValueSql("'{}'::jsonb");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("DominantFoot")
+                        .HasColumnType("text")
+                        .HasColumnName("dominant_foot");
+
+                    b.Property<DateOnly>("JoinedAt")
+                        .HasColumnType("date")
+                        .HasColumnName("joined_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("PersonId")
+                        .HasName("pk_players");
+
+                    b.HasAlternateKey("TenantId", "PersonId")
+                        .HasName("ak_player_tenant_id_person_id");
+
+                    b.ToTable("players", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_players_dominant_foot", "dominant_foot in ('RIGHT', 'LEFT', 'BOTH')");
+
+                            t.HasCheckConstraint("ck_players_status", "status in ('ACTIVE', 'INACTIVE', 'GRADUATED')");
+                        });
+                });
+
             modelBuilder.Entity("AcademyPlatform.Modules.Platform.Persistence.PlatformAdmin", b =>
                 {
                     b.Property<Guid>("UserId")
@@ -603,6 +928,47 @@ namespace AcademyPlatform.Api.Migrations
 
                             t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
                         });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Guardian", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Person", null)
+                        .WithOne()
+                        .HasForeignKey("AcademyPlatform.Modules.People.Persistence.Guardian", "TenantId", "PersonId")
+                        .HasPrincipalKey("AcademyPlatform.Modules.People.Persistence.Person", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_guardians_person_tenant_id_person_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.GuardianLink", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Guardian", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "GuardianId")
+                        .HasPrincipalKey("TenantId", "PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_guardian_links_guardians_tenant_id_guardian_id");
+
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Player", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PlayerId")
+                        .HasPrincipalKey("TenantId", "PersonId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_guardian_links_player_tenant_id_player_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.Player", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.People.Persistence.Person", null)
+                        .WithOne()
+                        .HasForeignKey("AcademyPlatform.Modules.People.Persistence.Player", "TenantId", "PersonId")
+                        .HasPrincipalKey("AcademyPlatform.Modules.People.Persistence.Person", "TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_players_people_tenant_id_person_id");
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.Tenancy.Persistence.Profile", b =>

@@ -27,7 +27,7 @@ Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docke
 | Notifications | (por definir) | Recordatorios y correos |
 | Audit | audit_logs | Consulta de la auditoría. `audit_logs` la escribe la infraestructura común (`Shared.Infrastructure`, interceptor de auditoría), salvo el alta de una academia (`create_tenant`), el envío de la invitación OWNER (`renew_owner_invitation`) y la aceptación de una invitación (`accept_invitation`), en la base; el módulo solo la consultará |
 
-Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos); ningún módulo referencia el núcleo de otro ni `Providers.*`. Verificado con tests de arquitectura.
+Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (interfaces, DTOs, eventos; por ejemplo, People pide a `Tenancy.Contracts` la fecha de hoy de la academia con `IAcademyClock`); ningún módulo referencia el núcleo de otro ni `Providers.*`. Verificado con tests de arquitectura.
 
 ## 3.3 Servicios internos (puertos)
 

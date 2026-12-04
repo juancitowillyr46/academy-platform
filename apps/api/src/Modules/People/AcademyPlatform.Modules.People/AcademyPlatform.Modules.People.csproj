@@ -4,8 +4,12 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AcademyPlatform.Modules.People.Contracts/AcademyPlatform.Modules.People.Contracts.csproj" />
+    <ProjectReference Include="../../Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />
     <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
     <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />
     <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Infrastructure/AcademyPlatform.Shared.Infrastructure.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
 </Project>

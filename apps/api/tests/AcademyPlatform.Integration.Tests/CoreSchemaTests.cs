@@ -8,7 +8,7 @@ namespace AcademyPlatform.Integration.Tests;
 public sealed class CoreSchemaTests(DatabaseFixture db)
 {
     private static readonly string[] CoreTables =
-        ["audit_logs", "platform_admins", "profiles", "tenant_branding", "tenant_invitations", "tenant_legal_profiles", "tenant_members", "tenants"];
+        ["audit_logs", "guardian_links", "guardians", "people", "platform_admins", "players", "profiles", "tenant_branding", "tenant_invitations", "tenant_legal_profiles", "tenant_members", "tenants"];
 
     // [V] Criterion 1: the initial migration creates the core tables with the conventions of 5.2.
     [Fact]
@@ -30,7 +30,7 @@ public sealed class CoreSchemaTests(DatabaseFixture db)
             Assert.Equal(table == "audit_logs" ? 0 : 1, updated);
         }
 
-        foreach (string table in CoreTables.Except(["platform_admins", "tenant_branding", "tenant_legal_profiles"]))
+        foreach (string table in CoreTables.Except(["guardian_links", "guardians", "platform_admins", "players", "tenant_branding", "tenant_legal_profiles"]))
         {
             Assert.Equal(1, await db.ScalarAsync<long>(ColumnCount(table, "id", "uuid")));
         }
