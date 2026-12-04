@@ -66,6 +66,7 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnName("purpose");
 
                     b.Property<DateTimeOffset?>("RevokedAt")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("revoked_at");
 
