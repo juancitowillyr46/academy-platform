@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-08-search-players
+Spec: openspec/specs/players
 
 **Descripción:** como miembro, quiero buscar un jugador y ver su ficha resumida, para encontrarlo rápido en la cancha.
 
