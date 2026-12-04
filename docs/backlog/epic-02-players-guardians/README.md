@@ -29,7 +29,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.02](hu-02-02-register-data-consent.md) | Registrar la autorización de datos | MVP | S | HU-02.01 | Hecha |
 | [HU-02.08](hu-02-08-search-players.md) | Buscar y ver jugadores | MVP | S | HU-02.01 | Hecha |
 | [HU-02.03](hu-02-03-link-additional-guardian.md) | Vincular un acudiente adicional | MVP | S | HU-02.01 | Hecha |
-| [HU-02.04](hu-02-04-change-primary-guardian.md) | Cambiar el acudiente principal | MVP | S | HU-02.03 | Pendiente |
+| [HU-02.04](hu-02-04-change-primary-guardian.md) | Cambiar el acudiente principal | MVP | S | HU-02.03 | Hecha |
 | [HU-02.09](hu-02-09-unlink-guardian.md) | Quitar un acudiente de un jugador | MVP | S | HU-02.04 | Pendiente |
 | [HU-02.10](hu-02-10-edit-person.md) | Corregir los datos de una persona | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.12](hu-02-12-change-player-status.md) | Cambiar el estado de un jugador | MVP | S | HU-02.01 | Pendiente |

@@ -156,6 +156,15 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
             return null;
         }
 
+        if (action == AuditAction.Update && entry.Metadata.FindPrimaryKey() is { Properties: { Count: > 1 } keys })
+        {
+            // A composite key does not fit in entity_id: without it the log does not say which row changed.
+            foreach (IProperty key in keys)
+            {
+                before[key.GetColumnName()] = after[key.GetColumnName()] = Provider(key, entry.Property(key).CurrentValue);
+            }
+        }
+
         return JsonSerializer.Serialize(new { before = before.Count == 0 ? null : before, after = after.Count == 0 ? null : after });
     }
 
