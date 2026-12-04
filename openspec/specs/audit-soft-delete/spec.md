@@ -39,11 +39,11 @@ Apagar solo el filtro `SoftDelete` SHALL mostrar los borrados de la academia de 
 - **THEN** ve los borrados de A y ninguno de B
 
 ### Requirement: Physical DELETE is rejected by the database
-`app_api` SHALL NOT poder ejecutar `DELETE` sobre tablas con borrado lógico, financieras ni legales.
+`app_api` SHALL NOT poder ejecutar `DELETE` sobre tablas con borrado lógico, financieras ni legales. La única tabla donde SHALL poder borrar es `guardian_links`, una relación pura.
 
 #### Scenario: [Int] DELETE físico rechazado
-- **WHEN** `app_api` ejecuta un `DELETE` sobre una de esas tablas
-- **THEN** Postgres lo rechaza por falta de privilegio
+- **WHEN** `app_api` ejecuta un `DELETE` sobre una de esas tablas, y se revisan sus permisos en todas las tablas
+- **THEN** Postgres lo rechaza por falta de privilegio, y `guardian_links` es la única con `DELETE`
 
 ### Requirement: Only the audit interceptor writes audit_logs
 En `src/`, solo el interceptor de auditoría SHALL crear filas de `AuditLog`. Fuera de `src/`, las únicas excepciones SHALL ser las funciones de la base que crean una academia, que renuevan su invitación OWNER y que aceptan una invitación, porque su autor todavía no es miembro de ella.

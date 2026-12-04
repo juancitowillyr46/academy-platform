@@ -202,8 +202,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** owner y admin cambian el principal y siempre queda uno solo, también con dos cambios a la vez. El historial ya dice qué vínculo cambió. Probado a mano con Supabase local. Un valor fuera de lista responde 400 sin decir el campo: se agregó HU-00.11.
 
+## Iteración 20 · desde 2026-12-03
+
+**Objetivo:** quitar un acudiente vinculado por error.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.09](epic-02-players-guardians/hu-02-09-unlink-guardian.md) Quitar un acudiente de un jugador | S | 1 | 1 (misma conversación que HU-02.04) | Sí (una política y un permiso) | Hecha |
+
+**Revisión:** owner y admin quitan un acudiente secundario sin autorizaciones vigentes; el vínculo queda completo en el historial. Quitar y hacer principal, o quitar y autorizar, a la vez, no dejan datos incoherentes. Probado a mano con Supabase local.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 20 | HU-02.09: quitar un acudiente de un jugador (evaluar) |
+| 21 | HU-02.10: corregir los datos de una persona (evaluar) |

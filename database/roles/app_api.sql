@@ -26,6 +26,8 @@ alter default privileges in schema public revoke delete on tables from app_api;
 revoke update, delete, truncate on table public.audit_logs from app_api;
 -- HU-01.01: platform admins are neither created nor changed from the API.
 revoke insert, update, delete, truncate on table public.platform_admins from app_api;
+-- HU-02.09: guardian_links is a pure relation, deleted for real (docs/data-model.md 5.2); its policy allows only OWNER and ADMIN.
+grant delete on table public.guardian_links to app_api;
 
 -- Tables with RLS only return rows if there are policies (database/policies/) and the session carries user and academy
 -- (the API sets them per connection). The database is never bypassed: app_api is not the owner.

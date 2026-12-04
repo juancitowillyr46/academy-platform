@@ -82,7 +82,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 | Relaciones puras | Borrado físico, registrado en `audit_logs` | `guardian_links`, `package_items`, `player_positions` |
 
 - **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor de auditoría. Los índices únicos de estas tablas son parciales (`where deleted_at is null`). `tenants` y `profiles` solo llevan columnas de auditoría, sin filas en `audit_logs`.
-- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales, y `audit_logs` es inmutable (sin `UPDATE`). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
+- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales (solo lo tiene en `guardian_links`, HU-02.09), y `audit_logs` es inmutable (sin `UPDATE`). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
 - Normalizado hasta FNBC, salvo excepciones conscientes: `tenant_id` repetido, montos y responsables históricos en `charges`, `charges.status`, campos jsonb (`settings`, `attributes`, `limits`, `features`).
 
 ## 5.3 Tablas por zona
@@ -346,7 +346,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 
 Juan: `MIDFIELDER` (principal) y `FORWARD` (secundaria).
 
-**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`, y modifican OWNER y ADMIN; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
+**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`, y modifican y borran OWNER y ADMIN; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
