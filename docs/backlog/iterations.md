@@ -182,8 +182,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** se busca por nombre sin tildes o por documento; VIEWER no ve documentos ni celulares. Probado a mano con Supabase local. Al correr las pruebas apareció un error de HU-02.02 (dos revocaciones con la misma hora), corregido en el PR 32.
 
+## Iteración 18 · desde 2026-12-03
+
+**Objetivo:** que un jugador pueda tener más de un acudiente.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.03](epic-02-players-guardians/hu-02-03-link-additional-guardian.md) Vincular un acudiente adicional | S | 1 | 1 | No | Hecha |
+
+**Revisión:** se vincula otro acudiente sin duplicar personas ni cambiar al principal. Probado a mano con Supabase local. Un vínculo equivocado no se puede quitar todavía: se agregó HU-02.09.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 18 | HU-02.03: vincular un acudiente adicional (evaluar) |
+| 19 | HU-02.04: cambiar el acudiente principal (evaluar) |
