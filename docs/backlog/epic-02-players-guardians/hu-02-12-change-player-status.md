@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-12-change-player-status
+Spec: openspec/specs/players
 
 **Descripción:** como owner o admin, quiero marcar a un jugador como activo, inactivo o graduado, para distinguir a quienes siguen en la academia.
 
