@@ -1,0 +1,59 @@
+using System.Data.Common;
+using AcademyPlatform.Modules.People.Domain;
+using AcademyPlatform.Modules.People.Persistence;
+using AcademyPlatform.Modules.Tenancy.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
+using AcademyPlatform.Shared.Kernel.Results;
+using Microsoft.AspNetCore.Http;
+using Microsoft.EntityFrameworkCore;
+
+namespace AcademyPlatform.Modules.People.Features.CorrectPerson;
+
+public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
+{
+    private const string UniqueViolation = "23505";
+
+    private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador o acudiente no existe.", StatusCodes.Status404NotFound);
+    private static readonly Error DocumentTaken = new("DOCUMENT_ALREADY_EXISTS", "Documento ya registrado", "Ya hay otra persona con ese documento.", StatusCodes.Status409Conflict);
+    private static readonly Error MustBeAdult = new("PERSON_MUST_BE_ADULT", "Debe ser mayor de edad", "Es acudiente o dio autorizaciones: su fecha de nacimiento no puede volverlo menor de edad.", StatusCodes.Status409Conflict);
+
+    public async Task<Result<CorrectPersonResponse>> Handle(Guid personId, CorrectPersonRequest request, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        bool hasRole = await db.Set<Player>().AnyAsync(p => p.PersonId == personId, ct) || await db.Set<Guardian>().AnyAsync(g => g.PersonId == personId, ct);
+        Person? person = hasRole ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == personId, ct) : null;
+        if (person is null)
+        {
+            return NotFound;
+        }
+
+        if (request.BirthDate is { } birthDate && birthDate != person.BirthDate && !Age.IsAdult(birthDate, await clock.TodayAsync(ct))
+            && await HasAdultDutiesAsync(personId, ct))
+        {
+            return MustBeAdult;
+        }
+
+        person.FirstName = request.FirstName?.Trim() ?? person.FirstName;
+        person.LastName = request.LastName?.Trim() ?? person.LastName;
+        person.DocumentType = request.DocumentType ?? person.DocumentType;
+        person.DocumentNumber = request.DocumentNumber is { } number ? PersonQueries.NormalizeDocument(number) : person.DocumentNumber;
+        person.BirthDate = request.BirthDate ?? person.BirthDate;
+        person.Phone = request.Phone ?? person.Phone;
+        person.Email = request.Email ?? person.Email;
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: UniqueViolation })
+        {
+            return DocumentTaken;
+        }
+
+        return new CorrectPersonResponse(person.Id, person.FirstName, person.LastName, person.DocumentType, person.DocumentNumber, person.BirthDate, person.Phone, person.Email);
+    }
+
+    // A guardian of anyone (themselves included) or the author of an active consent must be an adult.
+    private async Task<bool> HasAdultDutiesAsync(Guid personId, CancellationToken ct) =>
+        await db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == personId, ct)
+        || await db.Set<DataConsent>().AnyAsync(c => c.GrantedByPersonId == personId && c.RevokedAt == null, ct);
+}
