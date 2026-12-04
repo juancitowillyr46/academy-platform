@@ -97,11 +97,8 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
         return person;
     }
 
-    private Task<Person?> FindAsync(DocumentType? type, string number, CancellationToken ct)
-    {
-        string normalized = Normalize(number);
-        return db.Set<Person>().SingleOrDefaultAsync(p => p.DocumentType == type && p.DocumentNumber == normalized, ct);
-    }
+    private Task<Person?> FindAsync(DocumentType? type, string number, CancellationToken ct) =>
+        db.Set<Person>().WithDocument(type, number).SingleOrDefaultAsync(ct);
 
     private Person Add(string firstName, string lastName, DocumentType? type, string number)
     {
@@ -111,11 +108,9 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
             FirstName = firstName.Trim(),
             LastName = lastName.Trim(),
             DocumentType = type,
-            DocumentNumber = Normalize(number),
+            DocumentNumber = PersonQueries.NormalizeDocument(number),
         };
         db.Add(person);
         return person;
     }
-
-    private static string Normalize(string number) => number.ToUpperInvariant();
 }

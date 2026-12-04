@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.People.Features.GetPlayer;
+using AcademyPlatform.Modules.People.Features.LinkGuardian;
 using AcademyPlatform.Modules.People.Features.ListConsents;
 using AcademyPlatform.Modules.People.Features.RegisterConsent;
 using AcademyPlatform.Modules.People.Features.RegisterPlayer;
@@ -21,6 +22,7 @@ public static class PeopleModule
             .AddScoped<RegisterPlayerHandler>()
             .AddScoped<SearchPlayersHandler>()
             .AddScoped<GetPlayerHandler>()
+            .AddScoped<LinkGuardianHandler>()
             .AddScoped<RegisterConsentHandler>()
             .AddScoped<ListConsentsHandler>()
             .AddScoped<RevokeConsentHandler>();
@@ -31,6 +33,7 @@ public static class PeopleModule
         RegisterPlayerEndpoint.Map(tenant);
         SearchPlayersEndpoint.Map(tenant);
         GetPlayerEndpoint.Map(tenant);
+        LinkGuardianEndpoint.Map(tenant);
         RegisterConsentEndpoint.Map(tenant);
         ListConsentsEndpoint.Map(tenant);
         RevokeConsentEndpoint.Map(tenant);
