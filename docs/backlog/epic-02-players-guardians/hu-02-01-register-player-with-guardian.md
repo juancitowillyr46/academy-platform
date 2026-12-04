@@ -3,7 +3,7 @@ MVP · M · Depende de: EP-01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-01-register-player-with-guardian
+Spec: openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero registrar un jugador junto con su acudiente principal, para poder inscribirlo y cobrarle.
 
