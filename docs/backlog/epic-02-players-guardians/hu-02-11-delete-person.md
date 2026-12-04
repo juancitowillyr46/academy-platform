@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.09
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-11-delete-person
+Spec: openspec/specs/players
 
 **Descripción:** como owner o admin, quiero borrar un jugador o un acudiente registrado por error, para que no aparezca en la academia.
 
