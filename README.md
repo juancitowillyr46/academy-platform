@@ -6,7 +6,7 @@ Multi-tenant SaaS platform for football academies: players, guardians, enrollmen
 
 ## Build and test (API)
 
-Requires the .NET SDK pinned in [`global.json`](global.json) (10.0.202 or a later 10.0.x feature band).
+Requires the .NET SDK pinned in [`global.json`](global.json) (10.0.400 or a later 10.0.x feature band).
 
 ```bash
 dotnet build  apps/api/AcademyPlatform.slnx
