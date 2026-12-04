@@ -114,6 +114,7 @@ public sealed class AuditAndSoftDeleteTests : IAsyncLifetime, IDisposable
         using var update = JsonDocument.Parse(logs[1].Changes!);
         Assert.Equal("Cono", update.RootElement.GetProperty("before").GetProperty("name").GetString());
         Assert.Equal("Cono grande", update.RootElement.GetProperty("after").GetProperty("name").GetString());
+        Assert.False(update.RootElement.GetProperty("before").TryGetProperty("id", out _)); // a single key is already in entity_id
         using var delete = JsonDocument.Parse(logs[2].Changes!);
         Assert.Equal("Cono grande", delete.RootElement.GetProperty("before").GetProperty("name").GetString());
     }
