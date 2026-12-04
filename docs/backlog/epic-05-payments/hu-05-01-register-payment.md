@@ -11,6 +11,7 @@ MVP · M · Depende de: EP-04
 3. `[Int]` Dado un abono mayor al saldo o la suma de abonos mayor al pago, entonces 409 `ALLOCATION_EXCEEDS_BALANCE`; dado un cobro PAID o VOID, 409 `CHARGE_ALREADY_PAID`.
 4. `[Int]` Dado el mismo `Idempotency-Key` dos veces, entonces se crea un solo pago y la segunda respuesta es igual a la primera.
 5. `[Unit]` Dado el reparto de un pago, entonces el estado de cada cobro se calcula bien (PENDING, PARTIAL, PAID).
+6. `[Int]` Dado un acudiente con pagos, entonces no se puede borrar: 409 `GUARDIAN_IN_USE` (HU-02.11).
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/payments` → 201 · encabezado obligatorio `Idempotency-Key`

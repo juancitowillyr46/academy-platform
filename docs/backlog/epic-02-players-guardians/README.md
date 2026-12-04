@@ -1,6 +1,6 @@
 # EP-02 — Personas: jugadores y acudientes
 
-**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 7 S + 2 M
+**Estado:** Hecha (MVP) · **Prioridad:** MVP · **Esfuerzo:** 7 S + 2 M
 
 **Descripción**
 Registrar jugadores y sus acudientes cumpliendo la protección de datos de menores.
@@ -33,7 +33,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.09](hu-02-09-unlink-guardian.md) | Quitar un acudiente de un jugador | MVP | S | HU-02.04 | Hecha |
 | [HU-02.10](hu-02-10-edit-person.md) | Corregir los datos de una persona | MVP | S | HU-02.01 | Hecha |
 | [HU-02.12](hu-02-12-change-player-status.md) | Cambiar el estado de un jugador | MVP | S | HU-02.01 | Hecha |
-| [HU-02.11](hu-02-11-delete-person.md) | Borrar un jugador o un acudiente | MVP | M | HU-02.09 | Pendiente |
+| [HU-02.11](hu-02-11-delete-person.md) | Borrar un jugador o un acudiente | MVP | M | HU-02.09 | Hecha |
 | [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | Post-MVP | S | HU-02.01 | Pendiente |
 | [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
 | [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |

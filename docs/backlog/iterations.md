@@ -232,8 +232,18 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** owner y admin ponen cualquier estado, también de vuelta a activo; queda en el historial. Probado a mano con Supabase local. Las reglas sobre inscripciones y mensualidades pasaron a HU-04.03 y HU-04.05.
 
+## Iteración 23 · desde 2026-12-04
+
+**Objetivo:** borrar a quien se registró por error.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.11](epic-02-players-guardians/hu-02-11-delete-person.md) Borrar un jugador o un acudiente | M | 1 | 1 (misma conversación que HU-02.12) | Sí (una política) | Hecha |
+
+**Revisión:** owner y admin borran un jugador o un acudiente; se borra la persona completa y sus datos se conservan. Al borrar un jugador se borran también los acudientes que quedan sin jugadores. No se borra a quien tiene autorizaciones vigentes, sigue vinculado o tiene el otro rol. Vincular un acudiente se protegió contra el borrado al mismo tiempo. Probado a mano con Supabase local. Las deudas y los pagos pasaron a HU-04.03 y HU-05.01. Con esto, EP-02 queda hecha en su parte MVP.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 23 | HU-02.11: borrar un jugador o un acudiente (evaluar) |
+| 24 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |

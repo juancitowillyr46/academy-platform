@@ -313,7 +313,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
 | anonymized_at | timestamptz | Sí | — | Anonimización a solicitud | `null` |
 
-**`guardians`** — rol de acudiente (1 a 1 con people); RLS: leen los miembros activos, insertan OWNER, ADMIN y STAFF
+**`guardians`** — rol de acudiente (1 a 1 con people); RLS: leen los miembros activos, insertan OWNER, ADMIN y STAFF, y modifican OWNER y ADMIN (para el borrado lógico, HU-02.11). Un borrado siempre borra a la persona completa, nunca un solo rol
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -326,7 +326,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | city_code | text | Sí | Código DANE | Municipio | `66001` |
 | notify_channel | text | No | WHATSAPP, EMAIL | Canal de avisos | `WHATSAPP` |
 
-**`players`** — rol de jugador (1 a 1 con people); RLS: igual que `guardians`, y modifican OWNER y ADMIN; la búsqueda y el orden por nombre usan la función `normalize_search` (minúsculas y sin tildes)
+**`players`** — rol de jugador (1 a 1 con people); RLS: igual que `guardians`; la búsqueda y el orden por nombre usan la función `normalize_search` (minúsculas y sin tildes)
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -346,7 +346,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 
 Juan: `MIDFIELDER` (principal) y `FORWARD` (secundaria).
 
-**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`, y modifican y borran OWNER y ADMIN; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
+**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`, y borran OWNER y ADMIN; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
