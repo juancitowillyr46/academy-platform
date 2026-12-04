@@ -1,0 +1,104 @@
+## ADDED Requirements
+
+### Requirement: Staff register a player with a primary guardian
+OWNER, ADMIN y STAFF SHALL poder registrar un jugador con un acudiente nuevo. SHALL crearse ambas personas, sus roles y el vínculo principal, con ingreso hoy en la zona horaria de la academia.
+
+#### Scenario: [Int] Registro nuevo
+- **WHEN** cada rol registra un jugador con un acudiente nuevo
+- **THEN** responde 201 con `Location`, y hay dos personas, un jugador, un acudiente y un vínculo principal
+
+### Requirement: Existing people are reused
+Una persona con el mismo tipo y número de documento, o un `existingGuardianId`, SHALL reutilizarse sin cambiar sus datos. Solo una fecha de nacimiento vacía SHALL completarse.
+
+#### Scenario: [Int] Reutilizar
+- **WHEN** se registran dos hermanos con el mismo acudiente, por documento y por id, y después el acudiente como jugador
+- **THEN** hay una sola fila del acudiente, con sus datos iguales y su fecha de nacimiento completada
+
+### Requirement: Players need a birth date
+Un jugador sin fecha de nacimiento SHALL responder 400 `VALIDATION_ERROR`.
+
+#### Scenario: [Unit] Sin fecha de nacimiento
+- **WHEN** se valida la petición sin ella
+- **THEN** falla ese campo
+
+### Requirement: Adults can be their own guardian
+Con `SELF`, un jugador adulto SHALL quedar como una sola persona con ambos roles.
+
+#### Scenario: [Int] Su propio acudiente
+- **WHEN** un adulto se registra con `SELF`
+- **THEN** hay una persona, un jugador, un acudiente y un vínculo
+
+### Requirement: Viewers cannot register players
+Un VIEWER SHALL recibir 403 `INSUFFICIENT_ROLE` y la base SHALL impedirle escribir en las cuatro tablas.
+
+#### Scenario: [Int] Sin permiso
+- **WHEN** un VIEWER registra por la API y por SQL como `app_api`
+- **THEN** responde 403 y la base rechaza cada escritura
+
+### Requirement: Players are isolated between academies
+Nadie SHALL ver, usar ni cambiar personas de otra academia: 404. El mismo documento SHALL poder existir en dos academias.
+
+#### Scenario: [Int] Aislamiento
+- **WHEN** A registra en B, usa un acudiente de B, lee y escribe en B por SQL, y repite un documento de B en A
+- **THEN** recibe 404 y cero filas o error, B no cambia y el documento repetido crea otra persona en A
+
+### Requirement: An unknown guardian is not found
+Un `existingGuardianId` inexistente o que no es acudiente SHALL responder 404 `RESOURCE_NOT_FOUND` sin guardar nada.
+
+#### Scenario: [Int] Acudiente inexistente
+- **WHEN** se envía un id inventado y el de un jugador que no es acudiente
+- **THEN** ambos responden 404 y no se crea nada
+
+### Requirement: A player is registered once
+Un jugador ya registrado SHALL responder 409 `DOCUMENT_ALREADY_EXISTS` sin cambios.
+
+#### Scenario: [Int] Jugador repetido
+- **WHEN** se registra otra vez el mismo documento
+- **THEN** responde 409 y nada cambia
+
+### Requirement: Registration data is validated
+Un dato obligatorio faltante, un formato inválido o una fecha futura SHALL responder 400 `VALIDATION_ERROR` con el campo.
+
+#### Scenario: [Unit] Formatos
+- **WHEN** se valida cada dato mal escrito
+- **THEN** falla ese campo
+
+#### Scenario: [Int] Datos inválidos
+- **WHEN** se envían datos inválidos por la API
+- **THEN** responde 400 con el campo y no se crea nada
+
+### Requirement: Minors need an adult guardian
+Un menor de 18 años como su propio acudiente, la misma persona en ambos papeles sin `SELF` o un acudiente guardado que se sabe menor SHALL responder 400 `VALIDATION_ERROR`.
+
+#### Scenario: [Unit] Mayoría de edad
+- **WHEN** se calcula la edad el día antes y el día de cumplir 18
+- **THEN** solo es adulto desde ese día
+
+#### Scenario: [Int] Acudiente menor
+- **WHEN** se envía cada caso
+- **THEN** responde 400 y no se crea nada
+
+### Requirement: Concurrent registrations do not duplicate
+Dos registros a la vez SHALL NOT duplicar jugadores ni acudientes.
+
+#### Scenario: [Int] Mismo jugador
+- **WHEN** dos peticiones registran al mismo jugador a la vez
+- **THEN** una responde 201, la otra 409 y hay un jugador
+
+#### Scenario: [Int] Mismo acudiente
+- **WHEN** dos peticiones registran jugadores distintos con el mismo acudiente nuevo a la vez
+- **THEN** ambas responden 201 y hay un acudiente
+
+### Requirement: Registration is all or nothing
+Un fallo al guardar SHALL NOT dejar datos a medias.
+
+#### Scenario: [Int] Fallo al guardar
+- **WHEN** la base rechaza el vínculo
+- **THEN** no quedan personas, roles ni historial
+
+### Requirement: The audit log hides personal data
+El registro SHALL quedar en `audit_logs` con su autor y los campos, sin valores personales.
+
+#### Scenario: [Int] Historial
+- **WHEN** se registra un jugador
+- **THEN** hay filas CREATE de las cuatro tablas con su autor, y ningún nombre, documento, fecha de nacimiento, celular o correo

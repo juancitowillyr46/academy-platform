@@ -1,0 +1,13 @@
+namespace AcademyPlatform.Modules.People.Persistence;
+
+public enum DocumentType { Cc, Ti, Rc, Ce, Pa }
+
+public enum InvoiceDocumentType { Cc, Nit, Ce }
+
+public enum NotifyChannel { Whatsapp, Email }
+
+public enum DominantFoot { Right, Left, Both }
+
+public enum PlayerStatus { Active, Inactive, Graduated }
+
+public enum Relationship { Mother, Father, Grandparent, UncleAunt, Self, Other }

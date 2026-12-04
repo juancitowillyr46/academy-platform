@@ -1,6 +1,6 @@
 # EP-02 — Personas: jugadores y acudientes
 
-**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 4 S + 1 M
+**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 4 S + 1 M
 
 **Descripción**
 Registrar jugadores y sus acudientes cumpliendo la protección de datos de menores.
@@ -24,7 +24,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
-| [HU-02.01](hu-02-01-register-player-with-guardian.md) | Registrar jugador con su acudiente principal | MVP | M | EP-01 | Pendiente |
+| [HU-02.01](hu-02-01-register-player-with-guardian.md) | Registrar jugador con su acudiente principal | MVP | M | EP-01 | Hecha |
 | [HU-02.02](hu-02-02-register-data-consent.md) | Registrar la autorización de datos | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.08](hu-02-08-search-players.md) | Buscar y ver jugadores | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.03](hu-02-03-link-additional-guardian.md) | Vincular un acudiente adicional | MVP | S | HU-02.01 | Pendiente |

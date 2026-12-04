@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Modules.Tenancy.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Npgsql;
@@ -23,6 +24,12 @@ public static class EnumColumns
         new(typeof(TaxIdType), "tenant_legal_profiles", "tax_id_type"),
         new(typeof(TaxRegime), "tenant_legal_profiles", "tax_regime"),
         new(typeof(InvoicingProvider), "tenant_legal_profiles", "invoicing_provider"),
+        new(typeof(DocumentType), "people", "document_type"),
+        new(typeof(DominantFoot), "players", "dominant_foot"),
+        new(typeof(PlayerStatus), "players", "status"),
+        new(typeof(InvoiceDocumentType), "guardians", "invoice_document_type"),
+        new(typeof(NotifyChannel), "guardians", "notify_channel"),
+        new(typeof(Relationship), "guardian_links", "relationship"),
     ];
 }
 

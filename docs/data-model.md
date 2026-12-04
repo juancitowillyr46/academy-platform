@@ -299,21 +299,21 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 
 ### Personas
 
-**`people`** — todas las personas de la academia
+**`people`** — todas las personas de la academia; RLS: leen los miembros activos, escriben OWNER, ADMIN y STAFF; el historial oculta los datos personales
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | first_name | text | No | — | Nombres | `Juan` |
 | last_name | text | No | — | Apellidos | `Pérez Gómez` |
 | birth_date | date | Sí | Obligatorio para jugadores (API) | Nacimiento | `2016-05-14` |
-| document_type | text | Sí | CC, TI, RC, CE, PA | Tipo de documento | `TI` |
-| document_number | text | Sí | Único `(tenant_id, document_type, document_number)` | Número | `1088123456` |
+| document_type | text | Sí | CC, TI, RC, CE, PA; obligatorio al registrar (API) | Tipo de documento | `TI` |
+| document_number | text | Sí | Único `(tenant_id, document_type, document_number)` entre los no borrados; obligatorio al registrar, 3 a 20 letras o números, en mayúsculas (API) | Número | `1088123456` |
 | phone | text | Sí | — | Celular (en menores, normalmente vacío) | `null` |
 | email | text | Sí | — | Correo | `null` |
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
 | anonymized_at | timestamptz | Sí | — | Anonimización a solicitud | `null` |
 
-**`guardians`** — rol de acudiente (1 a 1 con people)
+**`guardians`** — rol de acudiente (1 a 1 con people); RLS: leen los miembros activos, insertan OWNER, ADMIN y STAFF
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -326,7 +326,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | city_code | text | Sí | Código DANE | Municipio | `66001` |
 | notify_channel | text | No | WHATSAPP, EMAIL | Canal de avisos | `WHATSAPP` |
 
-**`players`** — rol de jugador (1 a 1 con people)
+**`players`** — rol de jugador (1 a 1 con people); RLS: igual que `guardians`
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -346,7 +346,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 
 Juan: `MIDFIELDER` (principal) y `FORWARD` (secundaria).
 
-**`guardian_links`** — PK `(guardian_id, player_id)`
+**`guardian_links`** — PK `(guardian_id, player_id)`; RLS: igual que `guardians`; en `audit_logs`, `entity_id` queda vacío y los dos ids van en el detalle
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|

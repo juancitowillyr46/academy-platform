@@ -1,4 +1,5 @@
 using AcademyPlatform.Shared.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
