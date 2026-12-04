@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.03
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-04-change-primary-guardian
+Spec: openspec/specs/players, openspec/specs/audit-soft-delete
 
 **Descripción:** como owner o admin, quiero cambiar quién es el acudiente principal, para que los nuevos cobros salgan a su nombre.
 

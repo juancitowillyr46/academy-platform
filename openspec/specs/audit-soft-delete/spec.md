@@ -125,3 +125,10 @@ En la regla `[Arq]` de aislamiento, `AuditSaveChangesInterceptor` SHALL quedar e
 #### Scenario: [Int] Sin privilegios para los roles de cliente de Supabase
 - **WHEN** se recorren las tablas y secuencias de `public` con los permisos reales de la imagen, y se prueba una tabla creada después
 - **THEN** `anon` y `authenticated` no tienen ningún privilegio, `app_api` con `set role authenticated` recibe 42501 en TRUNCATE, SELECT, INSERT, UPDATE y DELETE, y `app_api` directo conserva sus permisos legítimos
+
+### Requirement: Changes with a composite key record their ids
+El cambio de una fila cuya clave tiene varias columnas SHALL guardar esas columnas en el antes y el después. Con clave de una columna, el detalle SHALL seguir igual. Sin cambios reales SHALL NOT haber fila.
+
+#### Scenario: [Int] Clave de varias columnas
+- **WHEN** se cambia un vínculo, se cambia un registro con clave de una columna y se guarda un vínculo sin cambios
+- **THEN** la fila del vínculo tiene sus dos ids, la otra tiene el mismo detalle de antes y no hay fila para el guardado sin cambios
