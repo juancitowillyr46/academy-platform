@@ -2577,6 +2577,745 @@
           }
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/consents": {
+      "post": {
+        "tags": [
+          "Consents"
+        ],
+        "operationId": "RegisterConsent",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterConsentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConsentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Consents"
+        ],
+        "operationId": "ListConsents",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "subjectPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          },
+          {
+            "name": "pageSize",
+            "in": "query",
+            "schema": {
+              "pattern": "^-?(?:0|[1-9]\\d*)$",
+              "type": [
+                "integer",
+                "string"
+              ],
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PagedResultOfConsentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
+    "/api/v1/tenants/{tenantId}/consents/{consentId}/revoke": {
+      "post": {
+        "tags": [
+          "Consents"
+        ],
+        "operationId": "RevokeConsent",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "consentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RevokeConsentResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "required": [
+                    "type",
+                    "title",
+                    "status",
+                    "detail",
+                    "instance",
+                    "code",
+                    "traceId"
+                  ],
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "description": "Error type URI."
+                    },
+                    "title": {
+                      "type": "string",
+                      "description": "Short title."
+                    },
+                    "status": {
+                      "pattern": "^-?(?:0|[1-9]\\d*)$",
+                      "type": [
+                        "integer",
+                        "string"
+                      ],
+                      "description": "HTTP status code.",
+                      "format": "int32"
+                    },
+                    "detail": {
+                      "type": "string",
+                      "description": "Detail, in Spanish."
+                    },
+                    "instance": {
+                      "type": [
+                        "null",
+                        "string"
+                      ],
+                      "description": "Request path."
+                    },
+                    "code": {
+                      "type": "string",
+                      "description": "Error code in UPPER_SNAKE."
+                    },
+                    "traceId": {
+                      "type": "string",
+                      "description": "Trace identifier."
+                    }
+                  },
+                  "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -2635,6 +3374,56 @@
             "$ref": "#/components/schemas/MemberStatus"
           }
         }
+      },
+      "ConsentChannel": { },
+      "ConsentPurpose": { },
+      "ConsentResponse": {
+        "required": [
+          "id",
+          "subjectPersonId",
+          "grantedByPersonId",
+          "purpose",
+          "policyVersion",
+          "channel",
+          "grantedAt",
+          "revokedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "subjectPersonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "grantedByPersonId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "$ref": "#/components/schemas/ConsentPurpose"
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "channel": {
+            "$ref": "#/components/schemas/ConsentChannel"
+          },
+          "grantedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "revokedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        },
+        "description": "A consent, as registered and listed."
       },
       "CreateTenantRequest": {
         "required": [
@@ -3059,6 +3848,57 @@
           }
         }
       },
+      "PagedResultOfConsentResponse": {
+        "required": [
+          "items",
+          "page",
+          "pageSize",
+          "totalCount",
+          "totalPages"
+        ],
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ConsentResponse"
+            }
+          },
+          "page": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "pageSize": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalCount": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "totalPages": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
+      },
       "PagedResultOfInvitationListItem": {
         "required": [
           "items",
@@ -3237,6 +4077,55 @@
           }
         }
       },
+      "RegisterConsentRequest": {
+        "required": [
+          "subjectPersonId",
+          "grantedByPersonId",
+          "purpose",
+          "policyVersion",
+          "channel"
+        ],
+        "type": "object",
+        "properties": {
+          "subjectPersonId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "grantedByPersonId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "purpose": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ConsentPurpose"
+              }
+            ]
+          },
+          "policyVersion": {
+            "type": "string"
+          },
+          "channel": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ConsentChannel"
+              }
+            ]
+          }
+        }
+      },
       "RegisterPlayerRequest": {
         "required": [
           "player",
@@ -3297,6 +4186,23 @@
         }
       },
       "Relationship": { },
+      "RevokeConsentResponse": {
+        "required": [
+          "id",
+          "revokedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revokedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "SaveLegalProfileRequest": {
         "required": [
           "legalName",
@@ -3415,6 +4321,9 @@
     },
     {
       "name": "Players"
+    },
+    {
+      "name": "Consents"
     }
   ]
 }

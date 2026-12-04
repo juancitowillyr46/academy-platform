@@ -10,4 +10,8 @@ public enum DominantFoot { Right, Left, Both }
 
 public enum PlayerStatus { Active, Inactive, Graduated }
 
+public enum ConsentPurpose { General, Health, Images }
+
+public enum ConsentChannel { App, Paper, Whatsapp }
+
 public enum Relationship { Mother, Father, Grandparent, UncleAunt, Self, Other }

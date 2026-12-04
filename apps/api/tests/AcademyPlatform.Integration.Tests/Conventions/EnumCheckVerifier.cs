@@ -30,6 +30,8 @@ public static class EnumColumns
         new(typeof(InvoiceDocumentType), "guardians", "invoice_document_type"),
         new(typeof(NotifyChannel), "guardians", "notify_channel"),
         new(typeof(Relationship), "guardian_links", "relationship"),
+        new(typeof(ConsentPurpose), "data_consents", "purpose"),
+        new(typeof(ConsentChannel), "data_consents", "channel"),
     ];
 }
 

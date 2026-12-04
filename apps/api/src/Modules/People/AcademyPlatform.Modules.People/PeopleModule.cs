@@ -1,4 +1,7 @@
+using AcademyPlatform.Modules.People.Features.ListConsents;
+using AcademyPlatform.Modules.People.Features.RegisterConsent;
 using AcademyPlatform.Modules.People.Features.RegisterPlayer;
+using AcademyPlatform.Modules.People.Features.RevokeConsent;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -13,12 +16,18 @@ public static class PeopleModule
     public static IServiceCollection AddPeople(this IServiceCollection services, IConfiguration configuration) =>
         services.AddModelConfigurations(typeof(PeopleModule).Assembly)
             .AddValidatorsFromAssembly(typeof(PeopleModule).Assembly)
-            .AddScoped<RegisterPlayerHandler>();
+            .AddScoped<RegisterPlayerHandler>()
+            .AddScoped<RegisterConsentHandler>()
+            .AddScoped<ListConsentsHandler>()
+            .AddScoped<RevokeConsentHandler>();
 
     public static IEndpointRouteBuilder MapPeopleEndpoints(this IEndpointRouteBuilder app)
     {
         RouteGroupBuilder tenant = app.MapTenantGroup();
         RegisterPlayerEndpoint.Map(tenant);
+        RegisterConsentEndpoint.Map(tenant);
+        ListConsentsEndpoint.Map(tenant);
+        RevokeConsentEndpoint.Map(tenant);
         return app;
     }
 }

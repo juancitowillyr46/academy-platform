@@ -18,14 +18,15 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 |---|---|---|
 | POST | `/api/v1/tenants/{tenantId}/players` | HU-02.01 |
 | GET | `/api/v1/tenants/{tenantId}/players` · `/players/{playerId}` | HU-02.08 |
-| POST | `/api/v1/tenants/{tenantId}/consents` | HU-02.02 |
+| GET · POST | `/api/v1/tenants/{tenantId}/consents` | HU-02.02 |
+| POST | `/api/v1/tenants/{tenantId}/consents/{consentId}/revoke` | HU-02.02 |
 | POST | `/api/v1/tenants/{tenantId}/players/{playerId}/guardians` | HU-02.03 |
 | PATCH | `/api/v1/tenants/{tenantId}/players/{playerId}/guardians/{guardianId}` | HU-02.04 |
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
 | [HU-02.01](hu-02-01-register-player-with-guardian.md) | Registrar jugador con su acudiente principal | MVP | M | EP-01 | Hecha |
-| [HU-02.02](hu-02-02-register-data-consent.md) | Registrar la autorización de datos | MVP | S | HU-02.01 | Pendiente |
+| [HU-02.02](hu-02-02-register-data-consent.md) | Registrar la autorización de datos | MVP | S | HU-02.01 | Hecha |
 | [HU-02.08](hu-02-08-search-players.md) | Buscar y ver jugadores | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.03](hu-02-03-link-additional-guardian.md) | Vincular un acudiente adicional | MVP | S | HU-02.01 | Pendiente |
 | [HU-02.04](hu-02-04-change-primary-guardian.md) | Cambiar el acudiente principal | MVP | S | HU-02.03 | Pendiente |

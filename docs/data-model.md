@@ -370,14 +370,14 @@ Juan tiene dos filas: María (`MOTHER`, principal) y Andrés (`FATHER`, secundar
 | emergency_notes | text | Sí | — | Indicaciones | `Usa inhalador; está en su maleta` |
 | consent_id | uuid | No | FK → data_consents (propósito HEALTH) | Autorización que respalda | `a000…0002` |
 
-**`data_consents`** — autorizaciones (no se borran; se revocan)
+**`data_consents`** — autorizaciones (no se borran; se revocan). RLS: leen y registran OWNER, ADMIN y STAFF; revocan OWNER y ADMIN. El trigger `guard_data_consent` solo deja agregar `revoked_at`, una vez
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | subject_person_id | uuid | No | FK compuesta → people | Titular de los datos | `9000…0002` (Juan) |
 | granted_by_person_id | uuid | No | FK compuesta → people | Quién autoriza | `9000…0001` (María) |
 | purpose | text | No | GENERAL, HEALTH, IMAGES | Propósito | `HEALTH` |
-| policy_version | text | No | — | Versión del texto | `1.0` |
+| policy_version | text | No | Hasta 20 caracteres (API); una vigente por titular, quien autoriza, propósito y versión (único parcial `where revoked_at is null`) | Versión del texto | `1.0` |
 | channel | text | No | APP, PAPER, WHATSAPP | Medio | `APP` |
 | evidence_path | text | Sí | Ruta en Storage | Soporte escaneado | `null` |
 | granted_at | timestamptz | No | — | Otorgada | `2027-01-10 09:00-05` |
