@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-03-link-additional-guardian
+Spec: openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero agregar otro acudiente a un jugador, para que también pueda pagar y recibir avisos.
 
