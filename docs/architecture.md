@@ -50,7 +50,7 @@ Un solo repositorio público con la API, la app móvil y la web. Cada historia s
 academy-platform/
 ├── CLAUDE.md                        → reglas generales para Claude Code (corto)
 ├── README.md                        → qué es, cómo levantar todo en local
-├── .editorconfig  .gitignore  .gitattributes  global.json   → global.json fija el SDK de .NET (10.0.202, rollForward latestFeature)
+├── .editorconfig  .gitignore  .gitattributes  global.json   → global.json fija el SDK de .NET (10.0.400, rollForward latestFeature)
 ├── package.json                     → herramientas de desarrollo (CLI de Supabase fijada, scripts `db:start`/`db:stop`) y workspaces JS/TS (web y packages; mobile después)
 ├── pnpm-workspace.yaml
 ├── docker-compose.yml               → API + Web para probar las imágenes en local
