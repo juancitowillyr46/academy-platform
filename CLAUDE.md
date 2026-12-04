@@ -65,7 +65,7 @@ Multi-tenant SaaS for football academies. Monorepo: `apps/api` (.NET 10), `apps/
 - Errors: Problem Details (RFC 9457) with `code` (UPPER_SNAKE) and `traceId`. No stack traces, SQL or internal names.
 - JSON in camelCase; enums as `"PAST_DUE"`; ISO 8601 dates; ids as strings.
 - Lists are paginated (`items`, `page`, `pageSize`, `totalCount`, `totalPages`; `pageSize` ≤ 100).
-- `DELETE` exists only on catalogs and people (soft delete → `204`); in use → `409 *_IN_USE`.
+- `DELETE` exists only on catalogs and people (soft delete → `204`; in use → `409 *_IN_USE`) and on pure relations such as a guardian link (real delete, kept in `audit_logs` → `204`).
 - `POST /payments` requires an `Idempotency-Key` header.
 - The OpenAPI document is generated from code; never write it by hand.
 
