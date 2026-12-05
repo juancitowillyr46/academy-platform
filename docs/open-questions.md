@@ -8,7 +8,7 @@
 | Sucursales (`branches`) | Solo si un cliente necesita vista consolidada o comparte acudientes entre sedes (ADR 0021) | Cuando aparezca el caso |
 | Sesión entre subdominios | ¿Una sesión por academia o cookie compartida en `.tuapp.com`? | EP-08 |
 | Región de Supabase | **Resuelto:** us-east-1 (Estados Unidos, lista de la SIC); el proyecto en la nube se crea con esa región | HU-00.02 |
-| Wireframes del móvil | Validar las 10 pantallas con la academia piloto (¿desde dónde registran pagos hoy?, ¿se entiende el pago parcial?) | Antes de EP-10 |
+| Wireframes del móvil | Validar los bocetos (ADR 0031) con la academia piloto (¿desde dónde registran pagos hoy?, ¿se entiende el pago parcial?) | Antes de EP-10 |
 | Cuentas de desarrollador | Apple (USD 99/año) y Google (USD 25 una vez) a nombre de quién | Antes de HU-10.06 |
 | Acceso del acudiente | Si los acudientes entran a la app: rol (¿`GUARDIAN`?), permisos y qué ven | Después del piloto |
 | Nombre comercial | Marca visible (app, tiendas, dominio); revisar dominio, tiendas y registro de marca. No afecta el código (ADR 0024) | Antes de HU-10.06 |
@@ -23,6 +23,7 @@
 | Efecto de revocar una autorización | Hoy solo queda la fecha (HU-02.02). ¿Qué datos se ocultan o anonimizan, y en qué plazo? | Antes del piloto con datos reales |
 | Menor que cumple 18 años | La autorización que dio su acudiente sigue vigente (HU-02.02). ¿Debe autorizar de nuevo por sí mismo? | Antes del piloto con datos reales |
 | Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
+| Dueño sin acceso | Si el único owner pierde el acceso (cambió de correo o dejó el club), nadie de la academia puede invitar al operador para dar soporte (ADR 0031). ¿Operación de plataforma "asignar un owner nuevo"? ¿Qué respaldo se pide (carta, documento)? | Antes del piloto |
 | Registro del contrato firmado | El operador lo escribe a mano en la base y ese cambio no queda en `audit_logs` (HU-01.07). ¿Hacer una operación de plataforma? | Antes de crear la primera academia real |
 | Lista de municipios | HU-01.07 solo revisa que el código DANE tenga 5 dígitos. ¿Validar contra la lista oficial? | HU-06.01 |
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |

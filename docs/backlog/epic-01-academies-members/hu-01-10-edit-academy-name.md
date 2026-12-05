@@ -1,0 +1,26 @@
+# HU-01.10 Cambiar el nombre de la academia
+MVP · S · Depende de: HU-01.01
+
+Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
+
+**Descripción:** como owner, quiero corregir el nombre de mi academia desde el celular, para que mi equipo y los acudientes la vean bien escrita sin pedírselo a la plataforma.
+
+**Criterios de aceptación**
+1. `[Int]` Dado un owner, cuando cambia el nombre, entonces queda guardado → 200 con `id` y `name`, y la lista de sus academias (HU-01.02) muestra el nombre nuevo.
+2. `[Unit]` Dado un nombre vacío, solo con espacios o de más de 100 caracteres, entonces responde 400 `VALIDATION_ERROR` con el campo. Los espacios al inicio y al final se quitan.
+3. `[Int]` Dado un ADMIN, STAFF o VIEWER, cuando cambia el nombre, entonces responde 403 `INSUFFICIENT_ROLE` y la base también lo impide.
+4. `[Int]` Dado un owner de otra academia, cuando cambia el nombre, entonces responde 404 y nada cambia.
+5. `[Int]` Dada una academia suspendida, entonces responde 403 `TENANT_SUSPENDED` y nada cambia.
+6. `[Int]` La base impide que la API cambie cualquier otra columna de `tenants` (`slug`, `status`, `suspended_reason`, `business_type`, `timezone`, `currency`, `settings`), aunque el código lo intente.
+7. `[Int]` Dado un cambio, entonces queda en `audit_logs` con su autor, el nombre anterior y el nuevo. Guardar el mismo nombre responde 200 y no agrega historial.
+
+**Contrato**
+- `PATCH /api/v1/tenants/{tenantId}` (OWNER) → 200
+- Petición: `{ name }`
+- Respuesta: `{ id, name }`
+- Errores: 400 `VALIDATION_ERROR` · 401 `UNAUTHENTICATED` · 403 `INSUFFICIENT_ROLE` · 403 `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND`
+
+**Notas técnicas:** hoy `tenants` solo tiene política de lectura y la API tiene `UPDATE` sobre todas las tablas. Se agrega la política `tenants_update` (solo OWNER de la academia de la ruta) y se le quita a `app_api` el `UPDATE` de la tabla, devolviéndolo solo en `name`, `updated_at` y `updated_by` (en `database/roles/app_api.sql`, como ya se hace con `audit_logs`). `tenants` no es una tabla del tenant (`ITenantEntity`), así que hoy sus cambios no llegan a `audit_logs`: el diseño decide cómo registrar este (`tenant_id` = `id` de la academia). Zona horaria, moneda, dirección web y etiquetas quedan fuera: las cambia soporte (ADR 0031). Logo, colores y nombre visible siguen en HU-08.01.
+
+**Impacto en arquitectura:** —
+**Impacto en documentación:** [5.2 y 5.4](../../data-model.md) (`tenants` con historial en `audit_logs` y su política de cambio), [4.3](../../security.md#43-usuarios-tenants-y-membresías) (permisos de columna de `app_api` en `tenants`).

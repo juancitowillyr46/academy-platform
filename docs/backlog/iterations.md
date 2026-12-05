@@ -246,4 +246,5 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 24 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
+| 24 | HU-01.10: cambiar el nombre de la academia (delicada: permisos; ADR 0031) |
+| 25 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |

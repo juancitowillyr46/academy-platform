@@ -206,42 +206,44 @@ academy-platform/
 
 ## 3.5 Reparto de funcionalidades: móvil y web
 
-- **Móvil (React Native):** la operación diaria en la cancha (STAFF, y el owner cuando está en el campo). MVP.
-- **Web (Angular):** la administración completa (configuración, correcciones, reportes, facturación, panel de plataforma). Después del piloto.
-- **Durante el piloto:** lo que es solo web lo hace el operador de la plataforma con Scalar.
+- **Móvil (React Native):** la operación diaria en la cancha y la gestión de la academia por el owner y el admin, según su rol (ADR 0031). MVP.
+- **Web (Angular):** sin fecha (ADR 0031). Cuando llegue: reportes, vistas amplias y panel de plataforma.
+- **Operador de la plataforma:** solo crea academias y administra la plataforma (planes, suspensión, reintentos de facturas). No gestiona academias; para soporte usa una membresía explícita ([4.3](security.md#43-usuarios-tenants-y-membresías)).
 
-| Área | Funcionalidad | HU | Móvil | Web | Durante el piloto |
+| Área | Funcionalidad | HU | Móvil | Web | En el MVP |
 |---|---|---|---|---|---|
 | Acceso | Login, registro, cierre de sesión | HU-10.03 / HU-11.03 | ✅ | ✅ | Móvil |
 | | Selector de academia / "sin academia" | HU-01.02 | ✅ | ✅ | Móvil |
 | | Aceptar invitación (enlace) | HU-01.04 | ✅ | ✅ | Móvil |
 | | Crear academia | HU-01.01 | — | ✅ (plataforma) | Operador (Scalar) |
 | | Registrar mi academia (autorregistro + primer lugar opcional) | HU-01.08 | ✅ | — | Post-MVP |
-| | Invitar, deshabilitar miembros | HU-01.03, HU-01.05 | — | ✅ | Operador |
-| | Datos legales de la academia | HU-01.07 | — | ✅ | Operador |
+| | Invitar (owner, admin), deshabilitar miembros (owner) | HU-01.03, HU-01.05 | ✅ | ✅ | Móvil |
+| | Datos legales de la academia (owner) | HU-01.07 | ✅ | ✅ | Móvil |
+| | Nombre de la academia (owner) | HU-01.10 | ✅ | ✅ | Móvil |
 | Personas | Registrar jugador con acudiente principal | HU-02.01 | ✅ Rápido (datos mínimos) | ✅ Completo | Móvil |
 | | Autorización de datos | HU-02.02 | ✅ Al registrar | ✅ | Móvil |
-| | Vincular acudiente adicional, cambiar principal | HU-02.03, HU-02.04 | — | ✅ | Operador |
+| | Vincular acudiente adicional, cambiar principal | HU-02.03, HU-02.04 | ✅ | ✅ | Móvil |
+| | Corregir datos, quitar acudiente, cambiar estado, borrar (owner, admin) | HU-02.09–HU-02.12 | ✅ Desde la ficha | ✅ | Móvil |
 | | Buscar jugador | HU-02.08 | ✅ Búsqueda | ✅ Tabla con filtros | Móvil |
 | | Ficha del jugador | — | ✅ Resumida (acudientes, qué debe) | ✅ Completa | Móvil |
 | | Posiciones, salud | HU-02.05, HU-02.06 | — | ✅ | Post-MVP |
-| Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | — | ✅ | Operador (crear) / Post-MVP |
-| | Lugares de entrenamiento | HU-03.05 | — | ✅ | Operador (Scalar) |
-| | Plantillas de horario y asignación a grupos | HU-03.06, HU-03.07 | — | ✅ | Operador (Scalar) |
+| Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | ✅ | ✅ | Móvil (crear) / Post-MVP |
+| | Lugares de entrenamiento | HU-03.05 | ✅ | ✅ | Móvil |
+| | Plantillas de horario y asignación a grupos | HU-03.06, HU-03.07 | ✅ | ✅ | Móvil |
 | | Horario en la ficha del grupo y del jugador | HU-03.06 | ✅ "Mar y jue · La Villa · 3:30–5:30 p. m." | ✅ | Móvil |
 | | Quién entrena hoy (+ mapa del lugar) | HU-03.08 | ✅ En el inicio | ✅ | Post-MVP |
-| Cobros | Conceptos y paquetes | HU-04.01, HU-04.02 | — | ✅ | Operador |
+| Cobros | Conceptos y paquetes | HU-04.01, HU-04.02 | ✅ | ✅ | Móvil |
 | | Inscribir con paquete | HU-04.03 | ✅ | ✅ | Móvil |
-| | Inscribir con conceptos sueltos | HU-04.03 | — | ✅ | Operador |
+| | Inscribir con conceptos sueltos | HU-04.03 | ✅ | ✅ | Móvil |
 | | Cobro suelto (uniforme, torneo) | HU-04.04 | ✅ | ✅ | Móvil |
-| | Anular cobro | HU-04.06 | — | ✅ | Operador |
+| | Anular cobro | HU-04.06 | ✅ | ✅ | Móvil |
 | Pagos | **Registrar pago con abonos** (y comprobante) | HU-05.01 | ✅ **Principal** | ✅ | Móvil |
 | | Cobros pendientes | HU-05.02 | ✅ | ✅ | Móvil |
 | | Estado de cuenta del acudiente | HU-05.03 | ✅ Resumido + compartir | ✅ Completo | Móvil |
-| | Revertir pago, cambiar pagador | HU-05.04, HU-05.05 | — | ✅ | Operador |
+| | Revertir pago, cambiar pagador | HU-05.04, HU-05.05 | ✅ | ✅ | Móvil |
 | | Cartera por antigüedad | HU-05.06 | — | ✅ | Post-MVP (el operador envía un CSV si se pide) |
 | | Recaudo del mes | HU-05.07 | ✅ Indicador | ✅ | Móvil |
-| Facturación | Configurar proveedor | HU-06.01 | — | ✅ | Operador |
+| Facturación | Configurar proveedor | HU-06.01 | ✅ | ✅ | Móvil |
 | | Emisión automática | HU-06.02 | (worker) | (worker) | Automática |
 | | Estado de la factura de un pago | HU-06.02 | ✅ | ✅ | Móvil |
 | | Reintentar facturas | HU-06.03 | — | ✅ | Operador (panel de Hangfire) |
@@ -251,7 +253,9 @@ academy-platform/
 | Marca | Configurar / aplicar marca blanca | 8.x | Aplicar | Configurar y aplicar | Post-MVP |
 | Plataforma | Planes y suscripciones | 9.x | — | ✅ | Operador |
 
-**Pantallas del móvil en el MVP (10):** login y registro · selector de academia · inicio · buscar jugador · ficha resumida · inscribir (datos mínimos + autorización + paquete) · **registrar pago** · cobro suelto · estado de cuenta resumido · recordatorio por WhatsApp.
+**Navegación del móvil:** barra inferior con Inicio, Buscar, Cobros y Academia; se oculta en formularios y flujos (ADR 0031). Acciones de gestión según el rol: lo que el rol no permite no se muestra.
+
+**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas.
 
 ## 3.6 Diagramas de componentes
 

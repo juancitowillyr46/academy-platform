@@ -104,3 +104,4 @@ Reglas:
 - v0.27: sin subagentes y con evaluación técnica antes de programar (ADR 0028, reemplaza a 0027).
 - v0.28: se mantiene OpenSpec, con una aprobación normal y dos en temas delicados (ADR 0029, cambia en parte a 0028).
 - v0.29: EP-01 cerrada en su parte MVP; OpenSpec con artefactos cortos en las historias normales (ADR 0030).
+- v0.30: la academia se gestiona desde el móvil y el operador no gestiona academias (ADR 0031, reemplaza a 0020); HU-01.10 (cambiar el nombre de la academia).
