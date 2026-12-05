@@ -15,7 +15,7 @@ MVP · M · Depende de: HU-10.05, HU-01.03, HU-01.05, HU-01.07
 
 **Contrato:** sin rutas nuevas. Usa `GET · PUT /legal-profile`, `GET /members`, `PATCH /members/{memberId}` y `GET · POST /invitations`.
 
-**Notas técnicas:** pantallas 18, 20, 21 y 22 de los bocetos. Quedan fuera: cambiar el nombre (HU-01.10, que agrega su pantalla 19), cancelar una invitación (HU-01.06, Post-MVP; por decidir si entra al MVP) y conceptos y paquetes (EP-04). Pruebas: solo revisión manual (6.3).
+**Notas técnicas:** pantallas 18, 20, 21 y 22 de los bocetos. Quedan fuera: cambiar el nombre (HU-01.10, que agrega su pantalla 19), cancelar una invitación (HU-01.06, que agrega el botón en "Miembros") y conceptos y paquetes (EP-04). Pruebas: solo revisión manual (6.3).
 
 **Impacto en arquitectura:** —
 **Impacto en documentación:** [3.5](../../architecture.md#35-reparto-de-funcionalidades-móvil-y-web) (pantallas construidas).
