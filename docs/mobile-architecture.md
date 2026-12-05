@@ -18,10 +18,10 @@ Este archivo describe la arquitectura y el stack. Las reglas de código y el sis
 | Tipografía | Public Sans (`@expo-google-fonts/public-sans`) | 400 a 800 | Una familia por peso |
 | Datos del servidor | TanStack Query (`@tanstack/react-query`) | 5 | Caché, recarga y reintentos |
 | Estado de la app | Zustand *(próximo, HU-10.05)* · `useState` | — | Academia activa y preferencias |
-| Formularios | React Hook Form + Zod *(próximo)* | — | Validación tipada; errores de la API en los campos |
+| Formularios | React Hook Form · Zod *(próximo)* | 7 | Validación tipada; `shared/errors` pone los errores de la API en los campos |
 | Sesión | `@supabase/supabase-js` + Expo SecureStore *(próximo, HU-10.03)* | — | Login y renovación automática del token |
 | Cliente de la API | `packages/api-client`: `openapi-typescript` (tipos generados) + `openapi-fetch` | 7 y 0.17 | Tipos generados del OpenAPI; llamadas tipadas con `fetch` |
-| Dominio compartido | `packages/domain` *(vacío; HU-10.04 lo llena)* | — | Códigos de error con su mensaje en español, formato de dinero y fechas |
+| Dominio compartido | `packages/domain` | — | Mensaje en español por `code` (catálogo de 6.2) y errores por campo; formato de dinero y fechas *(próximo)* |
 | Pruebas | Jest (`jest-expo`), Testing Library · Maestro *(próximo)* | Jest 30, Testing Library 14 | Pruebas mínimas: solo lo que piden los criterios |
 | Lint | ESLint + `eslint-config-expo` + `eslint-plugin-boundaries` | ESLint 9 | Límites de importación entre features y `shared` |
 | Builds | Expo Services: Build, Submit, Update *(próximo, HU-10.06)* | — | Compila iOS en la nube desde Windows; correcciones sin pasar por las tiendas |
@@ -106,7 +106,7 @@ sequenceDiagram
     Note over App: TanStack Query la guarda en caché
   else Error
     API-->>App: Problem Details con code
-    Note over App: Mensaje en español de packages/domain.<br/>Un 401 cierra la sesión y lleva al login
+    Note over App: Mensaje en español de packages/domain.<br/>Un 401 llama al cierre de sesión (HU-10.03 lleva al login)
   end
 ```
 
@@ -179,7 +179,7 @@ flowchart LR
 |---|---|---|
 | HU-10.01 | Proyecto Expo, tema y tokens, layout raíz, `Button` y `Text`, paquetes vacíos, lint y CI | Hecha |
 | HU-10.02 | Cliente generado del OpenAPI y TanStack Query; token y academia en cada llamada | Hecha |
-| HU-10.04 | Errores por `code` con mensajes en español; errores de validación en los campos; un 401 cierra la sesión | Pendiente |
+| HU-10.04 | Errores por `code` con mensajes en español; errores de validación en los campos; aviso de 401 para el cierre de sesión | Hecha |
 | HU-10.03 | Login, registro y cierre de sesión con Supabase; sesión en SecureStore | Pendiente |
 | HU-10.05 | Elegir academia, recordarla y aplicar su color | Pendiente |
 | HU-10.06 | Builds del piloto y distribución | Pendiente |

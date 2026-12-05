@@ -21,11 +21,13 @@ export interface ApiClientOptions {
   getToken: () => Promise<string | null> | string | null;
   /** Active academy (HU-10.05). */
   getTenantId: () => string | null;
+  /** Sign-out on a 401 (HU-10.04); HU-10.03 passes the real one, which also goes to the login. */
+  onUnauthorized?: () => void;
 }
 
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 
-export function createApiClient({ baseUrl, getToken, getTenantId }: ApiClientOptions): ApiClient {
+export function createApiClient({ baseUrl, getToken, getTenantId, onUnauthorized }: ApiClientOptions): ApiClient {
   const client = createClient<paths>({ baseUrl });
 
   client.use({
@@ -38,6 +40,9 @@ export function createApiClient({ baseUrl, getToken, getTenantId }: ApiClientOpt
       }
       request.headers.set("Authorization", `Bearer ${token}`);
       return request;
+    },
+    onResponse({ response }) {
+      if (response.status === 401) onUnauthorized?.();
     },
   });
 
