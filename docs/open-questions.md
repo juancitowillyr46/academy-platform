@@ -12,6 +12,7 @@
 | Cuentas de desarrollador | Apple (USD 99/año) y Google (USD 25 una vez) a nombre de quién | Antes de HU-10.06 |
 | Acceso del acudiente | Si los acudientes entran a la app: rol (¿`GUARDIAN`?), permisos y qué ven | Después del piloto |
 | Nombre comercial | Propuesto: **PlayerTech** (logo en los bocetos). Falta revisar dominio, tiendas y registro de marca en la SIC. No afecta el código (ADR 0024) | Antes de HU-10.06 |
+| Conteo en Cobros | El inicio cuenta jugadores con pagos vencidos; la lista de Cobros, ¿por jugador o por acudiente (quien paga)? Propuesta: Cobros agrupa por acudiente y el inicio dice "14 jugadores (11 familias)" | Al llegar a EP-05 |
 | Marcas de terceros | El diseño toma patrones de iOS, pero no usa marcas ajenas. Revisar las reglas de Meta para el botón "Recordar por WhatsApp" y las de revisión de la App Store | Antes de HU-10.06 |
 | Licencia del repositorio | Público: ¿MIT, otra, o todos los derechos reservados? | Antes del primer release |
 | Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |

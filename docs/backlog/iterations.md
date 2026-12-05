@@ -250,7 +250,7 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 | 25 | HU-10.02 y HU-10.04: cliente de la API y manejo de errores |
 | 26 | HU-10.03: autenticación con Supabase en el móvil |
 | 27 | HU-10.05: contexto de academia y marca |
-| 28 | HU-02.15: pantallas de buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
+| 28 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
 | 29 | HU-02.16: pantallas de corregir datos y agregar acudiente |
 | 30 | HU-02.17: pantallas de inscribir |
 | 31 | HU-01.11: pantallas de la academia |
