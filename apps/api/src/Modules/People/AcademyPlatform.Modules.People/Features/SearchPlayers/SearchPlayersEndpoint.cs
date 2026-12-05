@@ -10,11 +10,12 @@ namespace AcademyPlatform.Modules.People.Features.SearchPlayers;
 internal static class SearchPlayersEndpoint
 {
     public static void Map(RouteGroupBuilder tenant) =>
-        tenant.MapGet("/players", async (Guid tenantId, string? search, string? status, int? page, int? pageSize, SearchPlayersHandler handler, CancellationToken ct) =>
-                (await handler.Handle(search, status, page, pageSize, ct)).ToOk())
+        tenant.MapGet("/players", async (Guid tenantId, string? search, string? status, bool? withoutConsent, int? page, int? pageSize, SearchPlayersHandler handler, CancellationToken ct) =>
+                (await handler.Handle(search, status, withoutConsent, page, pageSize, ct)).ToOk())
             .RequireTenantRole(TenantRole.Owner, TenantRole.Admin, TenantRole.Staff, TenantRole.Viewer)
             .WithName("SearchPlayers")
             .WithTags("Players")
             .Produces<PagedResult<PlayerListItem>>()
-            .ProducesProblem(StatusCodes.Status400BadRequest);
+            .ProducesProblem(StatusCodes.Status400BadRequest)
+            .ProducesProblem(StatusCodes.Status403Forbidden);
 }

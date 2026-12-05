@@ -2,16 +2,16 @@
 
 ## 1. Pruebas primero
 
-- [ ] 1.1 `[Int]` En las pruebas de la búsqueda de People: `age` y `hasActiveConsent` (GENERAL vigente, revocada, solo HEALTH, sin autorización), `withoutConsent=true` con `status=ACTIVE` (3 y `totalCount` 3), la autorización de otra academia no cuenta, VIEWER con `null` y 403 `INSUFFICIENT_ROLE` al filtrar, y `age` en la ficha
-- [ ] 1.2 Confirmar que la prueba nueva falla
+- [x] 1.1 `[Int]` En las pruebas de la búsqueda de People: `age` y `hasActiveConsent` (GENERAL vigente, revocada, solo HEALTH, sin autorización), `withoutConsent=true` con `status=ACTIVE` (3 y `totalCount` 3), la autorización de otra academia no cuenta, VIEWER con `null` y 403 `INSUFFICIENT_ROLE` al filtrar, y `age` en la ficha
+- [x] 1.2 Confirmar que la prueba nueva falla
 
 ## 2. API
 
-- [ ] 2.1 `PlayerAge` (años cumplidos en una fecha) en `Features/`
-- [ ] 2.2 `SearchPlayers`: parámetro `withoutConsent`, regla de rol, filtro, `HasActiveConsent` y `Age` en `PlayerListItem`, con `IAcademyClock`
-- [ ] 2.3 `GetPlayer`: `Age` en `GetPlayerResponse`
+- [x] 2.1 `PlayerAge` (años cumplidos en una fecha) en `Features/`
+- [x] 2.2 `SearchPlayers`: parámetro `withoutConsent`, regla de rol, filtro, `HasActiveConsent` y `Age` en `PlayerListItem`, con `IAcademyClock`
+- [x] 2.3 `GetPlayer`: `Age` en `GetPlayerResponse`
 - [ ] 2.4 `EXPLAIN` del filtro sobre la semilla local (sin migración salvo aviso)
-- [ ] 2.5 Regenerar `apps/api/openapi/v1.json` y `packages/api-client`; todas las pruebas de la API pasan
+- [x] 2.5 Regenerar `apps/api/openapi/v1.json` y `packages/api-client`; todas las pruebas de la API pasan
 
 ## 3. Móvil
 
