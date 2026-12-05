@@ -1,7 +1,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: No bulk operations or raw SQL outside the audit path
-En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, porque se saltan el interceptor de auditoría. Las únicas excepciones SHALL ser archivos justificados por ruta relativa completa: `TenantRouteFilter`, los handlers cuyo SQL solo lee (listar academias propias, invitar, listar miembros, ver una invitación y unirse con ella) y los que llaman a una función que audita el cambio (crear academia, enviar la invitación OWNER y aceptar una invitación).
+En `src/` SHALL NOT usarse `ExecuteUpdate`, `ExecuteDelete`, `ExecuteSql*`, `FromSql*` ni `SqlQuery*`, porque se saltan el interceptor de auditoría. Las únicas excepciones SHALL ser archivos justificados uno a uno por ruta relativa completa en `RawSqlRules`: `TenantRouteFilter`, los handlers cuyo SQL solo lee y los que llaman a una función que audita el cambio.
 
 #### Scenario: [Arq] Sin operaciones masivas ni SQL directo
 - **WHEN** se revisa el código de `src/`

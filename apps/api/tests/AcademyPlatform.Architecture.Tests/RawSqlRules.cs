@@ -28,6 +28,9 @@ internal static partial class RawSqlRules
         // Calls accept_invitation (HU-01.04): with no academy in the route RLS blocks EF; the function audits the change.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/AcceptInvitation/AcceptInvitationHandler.cs",
 
+        // Calls preview_invitation (HU-01.12): with no session or academy RLS hides the invitation; read only. Joining reuses this handler.
+        "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/PreviewInvitation/PreviewInvitationHandler.cs",
+
         // Calls tenant_member_identities (HU-01.05): RLS hides other profiles and app_api cannot read auth.users; read only, limited to the session academy.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/ListMembers/ListMembersHandler.cs",
 

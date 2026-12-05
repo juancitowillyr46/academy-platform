@@ -139,7 +139,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 
 ### Núcleo
 
-**`profiles`** — datos del usuario de la app (1 a 1 con auth.users). Lo creará el registro (HU-10.03); hasta entonces un usuario nuevo puede no tenerlo
+**`profiles`** — datos del usuario de la app (1 a 1 con auth.users). Lo crea `accept_invitation` con el nombre y el celular que el invitado escribió al unirse (HU-01.12); un usuario creado de otra forma puede no tenerlo
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|

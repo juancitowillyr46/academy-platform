@@ -22,7 +22,7 @@ Ninguna.
 - `invitations`: vista previa, unirse y perfil al aceptar.
 - `supabase-authentication`: registro público cerrado; cuentas creadas por el servidor.
 - `architecture-rules`: la clave secreta solo en el adaptador de cuentas.
-- `audit-soft-delete`: dos handlers más con SQL directo que solo lee.
+- `audit-soft-delete`: un handler más con SQL directo que solo lee (la vista previa, que también usa unirse).
 
 ## Impact
 

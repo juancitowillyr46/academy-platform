@@ -4,9 +4,11 @@ using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 using AcademyPlatform.Modules.Tenancy.Features.GetLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.InviteMember;
+using AcademyPlatform.Modules.Tenancy.Features.JoinWithInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.ListInvitations;
 using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
 using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
+using AcademyPlatform.Modules.Tenancy.Features.PreviewInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.SaveLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.SendOwnerInvitation;
 using AcademyPlatform.Modules.Tenancy.Infrastructure;
@@ -34,6 +36,8 @@ public static class TenancyModule
             .AddScoped<ListInvitationsHandler>()
             .AddScoped<SendOwnerInvitationHandler>()
             .AddScoped<AcceptInvitationHandler>()
+            .AddScoped<PreviewInvitationHandler>()
+            .AddScoped<JoinWithInvitationHandler>()
             .AddScoped<ListMembersHandler>()
             .AddScoped<ChangeMemberStatusHandler>()
             .AddScoped<GetLegalProfileHandler>()
@@ -45,6 +49,8 @@ public static class TenancyModule
         SendOwnerInvitationEndpoint.Map(app);
         ListMyTenantsEndpoint.Map(app);
         AcceptInvitationEndpoint.Map(app);
+        PreviewInvitationEndpoint.Map(app);
+        JoinWithInvitationEndpoint.Map(app);
 
         RouteGroupBuilder tenant = app.MapTenantGroup();
         InviteMemberEndpoint.Map(tenant);

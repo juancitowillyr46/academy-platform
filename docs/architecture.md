@@ -34,6 +34,7 @@ Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (i
 | Puerto | Adaptador inicial | Futuro |
 |---|---|---|
 | `IEmailSender` | SMTP (`Providers.Email`, MailKit); Mailpit en local | Resend (candidato), por SMTP o con otro adaptador |
+| `IUserAccounts` | API de administración de Supabase Auth (`Providers.Supabase`, `SupabaseUserAccounts`); el único código con la clave secreta (ADR 0033) | Otro proveedor de Auth |
 | `IFileStorage` (ruta con `tenant_id` armada por el adaptador) | Supabase Storage | S3 |
 | `IWhatsAppNotifier` | Enlaces `wa.me` | API de WhatsApp Business |
 | `IInvoiceProvider` (módulo Invoicing) | Falso | Factus, Alegra o Dataico |
@@ -105,7 +106,7 @@ academy-platform/
 │   │   │   │   └── AcademyPlatform.Shared.Infrastructure/  → AppDbContext, interceptores, conversor de enums, outbox
 │   │   │   ├── Providers/
 │   │   │   │   ├── AcademyPlatform.Providers.Email/        → correo por SMTP
-│   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, RLS, Storage, Vault, Send Email Hook
+│   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, cuentas (IUserAccounts), RLS, Storage, Vault, Send Email Hook
 │   │   │   └── Modules/
 │   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Persistence/)
 │   │   │       ├── Platform/

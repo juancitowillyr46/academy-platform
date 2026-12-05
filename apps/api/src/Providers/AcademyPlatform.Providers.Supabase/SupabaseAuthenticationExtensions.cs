@@ -9,7 +9,7 @@ namespace AcademyPlatform.Providers.Supabase;
 
 public static class SupabaseAuthenticationExtensions
 {
-    /// <summary>Barrier B2: validates signature (JWKS), issuer, audience and expiration of Supabase JWTs and registers <see cref="ICurrentUser"/>.</summary>
+    /// <summary>Barrier B2: validates signature (JWKS), issuer, audience and expiration of Supabase JWTs and registers <see cref="ICurrentUser"/> and <see cref="IUserAccounts"/>.</summary>
     public static IServiceCollection AddSupabaseAuthentication(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -21,6 +21,7 @@ public static class SupabaseAuthenticationExtensions
 
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddHttpClient<IUserAccounts, SupabaseUserAccounts>();
 
         services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer();
         services.AddOptions<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme)

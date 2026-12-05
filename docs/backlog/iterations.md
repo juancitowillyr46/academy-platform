@@ -299,9 +299,13 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
-| [HU-01.12](epic-01-academies-members/hu-01-12-join-with-invitation.md) Unirse con una invitación | M | 1 | — | Sí | En curso |
+| [HU-01.12](epic-01-academies-members/hu-01-12-join-with-invitation.md) Unirse con una invitación | M | 1 | 1 | Sí | Hecha |
 
 **Decisiones de la evaluación:** no hay registro abierto, las cuentas nacen solo de una invitación; el invitado elige su contraseña y el correo viene fijo de la invitación. La API crea la cuenta confirmada con la clave secreta de Supabase, solo en un adaptador (ADR 0033); después el móvil entra y acepta con HU-01.04. La vista previa dice si el correo ya tiene cuenta. Se cierra el registro público de Supabase (se comprobó que hoy acepta cuentas con la clave pública) y la contraseña mínima pasa a 8. HU-10.07 se parte: la API va en HU-01.12 y las pantallas siguen en HU-10.07; nueva HU-10.08 (recuperar la clave).
+
+**Revisión:** pruebas de integración con un doble del puerto de cuentas (vista previa, unirse, 409, validación, perfil al aceptar, aislamiento y permisos de `preview_invitation`), prueba de arquitectura de la clave secreta y E2E en Supabase local: el registro público responde `signup_disabled`, y unirse con una invitación real (correo leído de Mailpit) permite entrar, aceptar y queda el perfil con nombre y celular; unirse otra vez responde 409. Sin pantallas: la prueba en el celular llega con HU-10.07.
+
+**Retrospectiva:** (1) la evaluación encontró que Supabase aceptaba cuentas con la clave pública aunque la app no tuviera registro; (2) el flujo de invitación se rediseñó con el Product Owner (el invitado elige su contraseña) y la API se separó de las pantallas; (3) la prueba del seed contaba todos los perfiles: se acotó a los usuarios del seed.
 
 ## Próximas (según dependencias)
 
