@@ -3,7 +3,7 @@ MVP · M
 
 Épica: [EP-10](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-10-01-expo-project
+Spec: openspec/specs/mobile-app
 
 **Descripción:** crear el proyecto móvil con su estructura y sistema de estilos, para construir pantallas consistentes desde el inicio.
 

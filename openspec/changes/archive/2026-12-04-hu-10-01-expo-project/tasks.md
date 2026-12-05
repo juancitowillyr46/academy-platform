@@ -15,7 +15,7 @@
 - [x] 3.1 `[M]` Bundle de Android que importa los dos paquetes; app abierta en un emulador o celular, en claro y oscuro (vista por el Product Owner; el modo oscuro solo se comprobó en el bundle, no en el iPhone)
 - [x] 3.2 Aplicar los impactos en `docs/` (3.4 si cambió la estructura, 3.7 con los comandos del móvil): revisar el diff
 - [x] 3.3 Marcar HU-10.01 como Hecha; nota en `iterations.md`
-- [ ] 3.4 `openspec validate --strict`; typecheck, lint y tests en verde; CI `mobile.yml` en verde
+- [x] 3.4 `openspec validate --strict`; typecheck, lint y tests en verde; CI `mobile.yml` en verde
 
 ## Workflow follow-up
 
