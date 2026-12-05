@@ -273,7 +273,7 @@ providePrimeNG({
 - **Academia activa** en `shared/tenant` (Zustand + SecureStore), no en la ruta. `shared/api` arma `/api/v1/tenants/{tenantId}/...` en cada llamada.
 - **API** solo a través de `packages/api-client`; errores por `code` con los mensajes de `packages/domain`.
 - **Marca blanca:** al elegir la academia se aplica su color primario a los tokens del tema.
-- **Diseño:** pensado para usar con una mano en la cancha: acciones principales al alcance del pulgar, pocos campos por paso, teclado numérico en montos, barra inferior (Inicio · Jugadores · Pagos · Más).
+- **Diseño:** pensado para usar con una mano en la cancha: acciones principales al alcance del pulgar, pocos campos por paso, teclado numérico en montos, barra inferior (Inicio · Buscar · Cobros · Academia), oculta en formularios (ADR 0031).
 - **Variables `EXPO_PUBLIC_*`:** solo valores públicos (URL de la API, URL y *anon key* de Supabase). Nunca secretos: quedan dentro de la app.
 - **Comprobantes:** foto con la cámara o la galería (Expo SDK), subida mediante la API (`IFileStorage` arma la ruta con el tenant).
 - **Enlaces profundos:** `invite/[token]` abre la aceptación de invitación desde el correo o WhatsApp.

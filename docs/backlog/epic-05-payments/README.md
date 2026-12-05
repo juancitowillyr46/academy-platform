@@ -1,11 +1,11 @@
 # EP-05 — Pagos y estado de cuenta
 
-**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 3 S + 2 M
+**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 3 S + 3 M
 
 **Descripción**
 Registrar los pagos tal como ocurren (parciales, por cualquier acudiente vinculado) y saber quién debe.
-- **Incluye:** pago con abonos, cobros pendientes, estado de cuenta, revertir pago, cambiar pagador.
-- **No incluye:** cartera por antigüedad y recaudo del mes (Post-MVP), pasarela de pagos.
+- **Incluye:** pago con abonos, cobros pendientes, estado de cuenta, revertir pago, cambiar pagador, recaudo del mes en el inicio.
+- **No incluye:** cartera por antigüedad (Post-MVP), pasarela de pagos.
 
 **Criterios de aceptación**
 - El pago de $100.000 de Andrés cubre la mensualidad de enero de Juan (PAID) y abona $40.000 al uniforme (PARTIAL, saldo $80.000).
@@ -31,6 +31,6 @@ Registrar los pagos tal como ocurren (parciales, por cualquier acudiente vincula
 | [HU-05.04](hu-05-04-reverse-payment.md) | Revertir un pago | MVP | S | HU-05.01 | Pendiente |
 | [HU-05.05](hu-05-05-change-payment-payer.md) | Cambiar el pagador de un pago | MVP | S | HU-05.01 | Pendiente |
 | [HU-05.06](hu-05-06-aging-report.md) | Cartera por antigüedad | Post-MVP | S | HU-05.03 | Pendiente |
-| [HU-05.07](hu-05-07-monthly-collections.md) | Recaudo del mes | Post-MVP | S | HU-05.01 | Pendiente |
+| [HU-05.07](hu-05-07-monthly-collections.md) | Recaudo del mes | MVP | M | HU-05.01, HU-05.02 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

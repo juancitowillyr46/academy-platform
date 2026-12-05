@@ -248,4 +248,5 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 |---|---|
 | 24 | HU-01.10: cambiar el nombre de la academia (delicada: permisos; ADR 0031) |
 | 25 | HU-02.13: ampliar los documentos y el contacto de las personas (datos personales de menores) |
-| 26 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
+| 26 | HU-02.14: buscar y ver acudientes |
+| 27 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
