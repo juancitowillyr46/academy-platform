@@ -265,18 +265,28 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) el Product Owner preguntó por el nombre `ApiProblem` y se entendió como un pedido de renombrarlo: se descartó; ante una pregunta, responder antes de cambiar; (2) Expo en una terminal no interactiva no dibuja el QR: se dibuja como texto en el chat con la dirección `exp://`; (3) las dos historias en ramas encadenadas sobre el PR de HU-10.01 obligan a actualizar la base al fusionar.
 
+## Iteración 26 · desde 2026-12-05
+
+**Objetivo:** iniciar y cerrar sesión desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-10.03](epic-10-mobile-foundations/hu-10-03-mobile-authentication.md) Autenticación con Supabase en el móvil | M | 1 | — | No | En curso |
+
+**Decisiones de la evaluación:** el registro sale de HU-10.03 y pasa a la nueva HU-10.07 (aceptar una invitación desde el móvil); la sesión se guarda en trozos en SecureStore; la llamada real del celular a la API se prueba aquí.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 26 | HU-10.03: autenticación con Supabase en el móvil |
 | 27 | HU-10.05: contexto de academia y marca |
-| 28 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
-| 29 | HU-02.16: pantallas de corregir datos y agregar acudiente |
-| 30 | HU-02.17: pantallas de inscribir |
-| 31 | HU-01.11: pantallas de la academia |
-| 32 | HU-01.06: cancelar una invitación, con su botón en "Miembros" |
-| 33 | HU-01.10: cambiar el nombre de la academia, con su pantalla (delicada: permisos; ADR 0031) |
-| 34 | HU-02.13: ampliar los documentos y el contacto, con sus pantallas (datos personales de menores) |
-| 35 | HU-02.14: buscar y ver acudientes, con sus pantallas |
-| 36 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
+| 28 | HU-10.07: aceptar una invitación desde el móvil (registro e `invite/[token]`) |
+| 29 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
+| 30 | HU-02.16: pantallas de corregir datos y agregar acudiente |
+| 31 | HU-02.17: pantallas de inscribir |
+| 32 | HU-01.11: pantallas de la academia |
+| 33 | HU-01.06: cancelar una invitación, con su botón en "Miembros" |
+| 34 | HU-01.10: cambiar el nombre de la academia, con su pantalla (delicada: permisos; ADR 0031) |
+| 35 | HU-02.13: ampliar los documentos y el contacto, con sus pantallas (datos personales de menores) |
+| 36 | HU-02.14: buscar y ver acudientes, con sus pantallas |
+| 37 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
