@@ -1,5 +1,5 @@
 # HU-02.13 Ampliar los documentos y el contacto de las personas
-MVP · M · Depende de: HU-02.04, HU-02.10
+MVP · M · Depende de: HU-02.04, HU-02.10, HU-02.16, HU-02.17
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
@@ -13,6 +13,7 @@ MVP · M · Depende de: HU-02.04, HU-02.10
 5. `[Int]` Dado el acudiente principal nuevo de HU-02.01, entonces su celular sigue siendo obligatorio, porque recibe los avisos.
 6. `[Int]` Dado un acudiente ya registrado sin celular, cuando se vincula recibiendo avisos (HU-02.03) o se le activan los avisos (HU-02.04), entonces responde 409 `GUARDIAN_PHONE_REQUIRED` y nada cambia.
 7. `[Int]` Dado un acudiente que recibe avisos de algún jugador, cuando se deja vacío su celular (HU-02.10), entonces responde 409 `GUARDIAN_PHONE_REQUIRED` y nada cambia.
+8. `[M]` En el móvil, las pantallas de inscribir, corregir datos y agregar acudiente (HU-02.16, HU-02.17) ofrecen los tipos de documento nuevos y el celular y el correo opcionales; "Recibe los avisos de pago" solo se activa cuando hay celular.
 
 **Contrato**
 - Sin rutas nuevas. Cambian:

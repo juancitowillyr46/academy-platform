@@ -11,7 +11,8 @@
 | Wireframes del móvil | Validar los bocetos (ADR 0031) con la academia piloto (¿desde dónde registran pagos hoy?, ¿se entiende el pago parcial?) | Antes de EP-10 |
 | Cuentas de desarrollador | Apple (USD 99/año) y Google (USD 25 una vez) a nombre de quién | Antes de HU-10.06 |
 | Acceso del acudiente | Si los acudientes entran a la app: rol (¿`GUARDIAN`?), permisos y qué ven | Después del piloto |
-| Nombre comercial | Marca visible (app, tiendas, dominio); revisar dominio, tiendas y registro de marca. No afecta el código (ADR 0024) | Antes de HU-10.06 |
+| Nombre comercial | Propuesto: **PlayerTech** (logo en los bocetos). Falta revisar dominio, tiendas y registro de marca en la SIC. No afecta el código (ADR 0024) | Antes de HU-10.06 |
+| Marcas de terceros | El diseño toma patrones de iOS, pero no usa marcas ajenas. Revisar las reglas de Meta para el botón "Recordar por WhatsApp" y las de revisión de la App Store | Antes de HU-10.06 |
 | Licencia del repositorio | Público: ¿MIT, otra, o todos los derechos reservados? | Antes del primer release |
 | Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |
 | Migración a Angular 23 | Angular 23 se espera hacia junio de 2027; Angular 22 tiene LTS hasta junio de 2028 | Planificar en 2027 |

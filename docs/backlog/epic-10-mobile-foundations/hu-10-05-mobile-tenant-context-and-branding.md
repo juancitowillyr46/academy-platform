@@ -8,4 +8,4 @@ MVP · M
 **Criterios de aceptación**
 1. `[M]` Con una membresía entra directo; con varias, ve el selector; sin membresías, la pantalla "sin academia".
 2. `[Unit]` Sin academia elegida, las rutas de `(app)` redirigen a `select-tenant`.
-3. `[M]` La academia activa se recuerda (SecureStore), se puede cambiar desde "Más" y aplica su color primario.
+3. `[M]` La academia activa se recuerda (SecureStore), se puede cambiar desde "Más" y aplica su color primario (`branding.primaryColor` de HU-01.02); si es `null`, el azul por defecto ([6.5](../../conventions.md#65-convenciones-del-móvil-expo--react-native)).

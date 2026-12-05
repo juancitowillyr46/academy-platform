@@ -1,5 +1,5 @@
 # HU-02.14 Buscar y ver acudientes
-MVP · M · Depende de: HU-02.03, HU-02.08
+MVP · M · Depende de: HU-02.03, HU-02.08, HU-02.15 a HU-02.17
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
@@ -12,6 +12,7 @@ MVP · M · Depende de: HU-02.03, HU-02.08
 4. `[Int]` Dado un jugador (HU-02.08), entonces su ficha trae también la fecha en que se registró y, por cada acudiente, si recibe avisos.
 5. `[Int]` Dado un VIEWER, entonces no recibe documento ni celular, igual que en HU-02.08.
 6. `[Int]` Dado un acudiente borrado o de otra academia, cuando lo pido, entonces responde 404; la búsqueda no lo incluye.
+7. `[M]` En el móvil, "Buscar" muestra también acudientes; tocar uno abre su ficha (boceto 10, sin su cuenta hasta HU-05.03); y al escribir el documento en agregar acudiente o inscribir aparece "Ya está registrado, se usan sus datos".
 
 **Contrato**
 - `GET /api/v1/tenants/{tenantId}/guardians?search=&documentType=&documentNumber=&page=&pageSize=` (todos los roles) → 200, lista paginada `{ id, fullName, documentType, documentNumber, phone, playersCount }`

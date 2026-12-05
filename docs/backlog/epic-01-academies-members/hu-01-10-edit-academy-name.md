@@ -1,5 +1,5 @@
 # HU-01.10 Cambiar el nombre de la academia
-MVP · S · Depende de: HU-01.01
+MVP · S · Depende de: HU-01.01, HU-01.11
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
@@ -13,6 +13,7 @@ MVP · S · Depende de: HU-01.01
 5. `[Int]` Dada una academia suspendida, entonces responde 403 `TENANT_SUSPENDED` y nada cambia.
 6. `[Int]` La base impide que la API cambie cualquier otra columna de `tenants` (`slug`, `status`, `suspended_reason`, `business_type`, `timezone`, `currency`, `settings`), aunque el código lo intente.
 7. `[Int]` Dado un cambio, entonces queda en `audit_logs` con su autor, el nombre anterior y el nuevo. Guardar el mismo nombre responde 200 y no agrega historial.
+8. `[M]` En el móvil, la pantalla "Datos de la academia" (boceto 19, desde la pestaña Academia) deja al owner cambiar el nombre; un admin lo ve sin poder cambiarlo.
 
 **Contrato**
 - `PATCH /api/v1/tenants/{tenantId}` (OWNER) → 200
