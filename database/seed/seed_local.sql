@@ -92,8 +92,8 @@ insert into public.tenant_members (id, tenant_id, user_id, role, status) values
 on conflict (id) do nothing;
 
 insert into public.tenant_branding (tenant_id, display_name, primary_color, secondary_color) values
-  ('20000000-0000-0000-0000-000000000001', 'Academia Los Pumas FC', '#0B5D1E', '#F2C200'),
-  ('20000000-0000-0000-0000-000000000002', 'Tigres FC',             '#E8590C', '#212529'),
+  ('20000000-0000-0000-0000-000000000001', 'Academia Los Pumas FC', '#1E6B45', '#F2C200'),
+  ('20000000-0000-0000-0000-000000000002', 'Tigres FC',             '#6D28D9', '#212529'),
   ('20000000-0000-0000-0000-000000000003', 'Academia Los Halcones', '#1C4E80', '#F2C200')
 on conflict (tenant_id) do nothing;
 

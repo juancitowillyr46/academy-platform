@@ -2,6 +2,7 @@ import type { Session } from "@supabase/supabase-js";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { queryClient } from "@/shared/api/query-client";
+import { clearActiveTenant } from "@/shared/tenant/active-tenant";
 
 import { supabase } from "./supabase";
 
@@ -48,6 +49,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      // The next user of this phone never inherits the academy.
+      if (event === "SIGNED_OUT") void clearActiveTenant({ signedOut: true });
       setState((previous) => {
         if (event === "SIGNED_OUT") {
           const sessionEnded = endedByServer;
