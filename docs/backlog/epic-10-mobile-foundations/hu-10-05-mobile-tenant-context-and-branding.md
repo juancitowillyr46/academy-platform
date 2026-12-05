@@ -3,7 +3,7 @@ MVP · M
 
 Épica: [EP-10](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-10-05-mobile-tenant-context-and-branding
+Spec: openspec/specs/mobile-tenant-context
 
 **Descripción:** como usuario, quiero elegir la academia en la que trabajo y que la app la recuerde, para no elegirla cada vez.
 
