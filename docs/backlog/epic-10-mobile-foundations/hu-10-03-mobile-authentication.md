@@ -3,7 +3,7 @@ MVP · M
 
 Épica: [EP-10](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-10-03-mobile-authentication
+Spec: openspec/specs/mobile-authentication
 
 **Descripción:** como usuario, quiero iniciar y cerrar sesión desde el celular, para usar la app.
 
