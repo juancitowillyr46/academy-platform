@@ -9,7 +9,7 @@
 | Base de datos | PostgreSQL en Supabase (nube) | Supabase; plan Pro cuando haya pilotos |
 | Autenticación | Supabase Auth (JWT) | Supabase |
 | Archivos | Supabase Storage | Supabase |
-| Móvil (MVP) | Expo SDK 57 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
+| Móvil (MVP) | Expo SDK 58 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
 | Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
 
 Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324 y su SMTP 54325).
@@ -156,13 +156,15 @@ academy-platform/
 │   │               ├── ui/                componentes reutilizables sobre PrimeNG (tabla paginada, montos, estados)
 │   │               └── pipes/             pesos COP, fechas en la hora de la academia
 │   │
-│   └── mobile/                      → Expo SDK 57 · React Native · gluestack-ui v5 + NativeWind v5
+│   └── mobile/                      → Expo SDK 58 · React Native · gluestack-ui v5 + NativeWind v5
 │       ├── CLAUDE.md                → reglas propias del móvil (Expo Router, features/shared, estado, estilos)
 │       ├── app.config.ts            → nombre, íconos, esquema de enlaces, variables EXPO_PUBLIC_*
 │       ├── eas.json                 → perfiles de build: development, preview (piloto), production
 │       ├── package.json
 │       ├── metro.config.js          → NativeWind + workspace de pnpm
-│       ├── global.css               → Tailwind CSS v4 (NativeWind v5)
+│       ├── global.css               → tokens del sistema de diseño (Tailwind CSS v4, NativeWind v5)
+│       ├── eslint.config.js         → límites de importación (features / shared)
+│       ├── jest.config.js  postcss.config.mjs  nativewind-env.d.ts
 │       ├── e2e/                     → flujos de Maestro
 │       │
 │       ├── app/                     → RUTAS (Expo Router): delgadas, solo montan la pantalla de la feature
@@ -259,7 +261,7 @@ academy-platform/
 
 ## 3.6 Diagramas de componentes
 
-Versiones completas: `docs/diagrams/componentes_movil.png` / `.svg` y `docs/diagrams/componentes_web.png` / `.svg`.
+Versiones completas: `docs/diagrams/componentes_movil.png` / `.svg` y `docs/diagrams/componentes_web.png` / `.svg`. La arquitectura del móvil, con sus diagramas y su stack, está en [3.8](mobile-architecture.md).
 
 ![Componentes del móvil](diagrams/componentes_movil.png)
 
@@ -316,6 +318,7 @@ Todo lo que no es código .NET corre en **contenedores de Docker**. En Windows n
 | `corepack pnpm db:reset` | Deja la base local lista desde cero, sin `supabase db reset` (no usamos `supabase/migrations`): recrea el esquema `public`, aplica las migraciones de EF Core (usuario `postgres`), `database/roles/app_api.sql` (contraseña local de `app_api`, `APP_API_PASSWORD` opcional) y `database/seed/seed_local.sql`. Requiere `db:start`, Docker y el SDK de .NET; borra los datos del esquema `public` (el esquema `auth` no se toca). Flujo de un clon nuevo: `install` → `db:start` → `db:reset`. |
 | `corepack pnpm db:token <correo> [contraseña]` | Imprime solo el `access_token` (JWT) de un usuario del seed (contraseña por defecto `Test1234!`) para pegarlo como Bearer en Scalar. La anon key se lee de la CLI fijada (`supabase status -o env`). Falla con mensaje claro y código distinto de 0 si Supabase local no está encendido o el login falla. |
 | `corepack pnpm db:stop` | Apaga y **borra los contenedores**; los datos quedan en el volumen. |
+| `corepack pnpm --filter @academy-platform/mobile start` | Arranca Expo; en el iPhone se abre con Expo Go escaneando el código QR (misma red Wi-Fi). También `typecheck`, `lint` y `test`. |
 
 **Servicios encendidos (7):** `db` (Postgres), `auth`, `kong` (entrada por el puerto 54321), `rest`, `inbucket` (Mailpit), `studio` y `pg_meta`. Realtime, Storage, Edge Functions y Analytics están apagados en `supabase/config.toml` porque hoy no se usan; la historia que necesite uno lo activa ahí, en su PR. La primera vez, `db:start` descarga las imágenes de la versión fijada de la CLI (puede tardar minutos); después arranca en segundos.
 

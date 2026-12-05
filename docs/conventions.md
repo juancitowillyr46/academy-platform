@@ -255,10 +255,10 @@ providePrimeNG({
 
 | Pieza | Versión / elección | Nota |
 |---|---|---|
-| Expo | SDK 57 (React Native 0.86, React 19) | Framework recomendado por el equipo de React Native; New Architecture obligatoria desde el SDK 55 |
+| Expo | SDK 58 (React Native 0.88, React 19.3) | Framework recomendado por el equipo de React Native; New Architecture obligatoria desde el SDK 55 |
 | Navegación | Expo Router | Rutas por archivo; desde el SDK 56 es independiente de React Navigation (no importar `@react-navigation/*`) |
 | Componentes | gluestack-ui v5 | Componentes copiados al proyecto (`src/shared/ui/`), accesibles |
-| Estilos | NativeWind v5 (Tailwind CSS v4) | Mismo enfoque que la web: utilidades y colores del tema, nunca colores fijos |
+| Estilos | NativeWind v5 (Tailwind CSS v4) | Mismo enfoque que la web: utilidades y colores del tema, nunca colores fijos. Versión candidata fijada (ADR 0032): `nativewind` 5.0.0-rc.2, `react-native-css` 4.0.0-rc.1, `lightningcss` 1.30.1 |
 | Datos del servidor | TanStack Query | Caché, recarga, reintentos. Los datos del servidor **no** se copian a Zustand |
 | Estado de la app | Zustand (global) · `useState` (local) | Academia activa, preferencias |
 | Formularios | React Hook Form + Zod | Validación tipada; errores de la API mapeados a los campos |

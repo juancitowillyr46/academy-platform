@@ -1,0 +1,88 @@
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css";
+@import "nativewind/theme";
+
+/*
+ * Design system tokens (docs/conventions.md 6.5). Screens use only these utilities,
+ * never hard-coded colors or sizes. Light values live in :root, dark values follow the phone.
+ * primary is the academy color; HU-10.05 replaces it at runtime. Default: PlayerTech blue.
+ */
+:root {
+  --background: #ffffff;
+  --surface: #f1f3f2;
+  --text: #17201b;
+  --text-muted: #5b625e;
+  --neutral: #cdd3cf;
+  --primary: #1d4ed8;
+  --on-primary: #ffffff;
+  /* primary at 13 % over background, precomputed. */
+  --primary-soft: #e2e8fa;
+  --danger: #b42318;
+  --danger-soft: #fcebe9;
+  --warning: #6b4500;
+  --warning-soft: #fff3da;
+
+  @media (prefers-color-scheme: dark) {
+    --background: #121614;
+    --surface: #1d2320;
+    --text: #e9edeb;
+    --text-muted: #a2aca7;
+    --neutral: #3a443f;
+    --primary: #8ab0ff;
+    --on-primary: #0e1411;
+    /* primary at 22 % over background, precomputed. */
+    --primary-soft: #2c3848;
+    --danger: #ff8a7a;
+    --danger-soft: #3a1c18;
+    --warning: #f5c26b;
+    --warning-soft: #33270f;
+  }
+}
+
+@theme {
+  /* Only the design system colors exist: Tailwind's palette is removed. */
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-text: var(--text);
+  --color-text-muted: var(--text-muted);
+  --color-neutral: var(--neutral);
+  --color-primary: var(--primary);
+  --color-on-primary: var(--on-primary);
+  --color-primary-soft: var(--primary-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+
+  /* Spacing scale 4, 8, 12, 16, 20, 24, 32 = p-1, p-2, p-3, p-4, p-5, p-6, p-8. */
+  --spacing: 4px;
+
+  /* Radii: section icon box, buttons/fields/notices, blocks (pill = rounded-full). */
+  --radius-*: initial;
+  --radius-icon: 8px;
+  --radius-field: 14px;
+  --radius-block: 18px;
+
+  /* Public Sans, one family per weight (custom fonts ignore fontWeight on Android). */
+  --font-*: initial;
+  --font-weight-*: initial;
+  --font-regular: PublicSans_400Regular;
+  --font-medium: PublicSans_500Medium;
+  --font-semibold: PublicSans_600SemiBold;
+  --font-bold: PublicSans_700Bold;
+  --font-extrabold: PublicSans_800ExtraBold;
+
+  /* Type scale; nothing smaller than 12. */
+  --text-*: initial;
+  --text-amount: 34px;
+  --text-title: 26px;
+  --text-button: 17px;
+  --text-section: 16px;
+  --text-body: 16px;
+  --text-body-sm: 15px;
+  --text-label: 13px;
+  --text-tab: 12px;
+}

@@ -14,7 +14,7 @@
 <g id="clust1" class="cluster">
 <title>cluster_app</title>
 <path fill="#eeedfe" stroke="#534ab7" stroke-width="1.2" d="M178,-576C178,-576 1418.5,-576 1418.5,-576 1424.5,-576 1430.5,-582 1430.5,-588 1430.5,-588 1430.5,-1134 1430.5,-1134 1430.5,-1140 1424.5,-1146 1418.5,-1146 1418.5,-1146 178,-1146 178,-1146 172,-1146 166,-1140 166,-1134 166,-1134 166,-588 166,-588 166,-582 172,-576 178,-576"/>
-<text text-anchor="start" x="561.25" y="-1131.8" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">apps/mobile · Expo SDK 57 (React Native, New Architecture)</text>
+<text text-anchor="start" x="561.25" y="-1131.8" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">apps/mobile · Expo SDK 58 (React Native, New Architecture)</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_routes</title>

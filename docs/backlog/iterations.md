@@ -242,11 +242,20 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** owner y admin borran un jugador o un acudiente; se borra la persona completa y sus datos se conservan. Al borrar un jugador se borran también los acudientes que quedan sin jugadores. No se borra a quien tiene autorizaciones vigentes, sigue vinculado o tiene el otro rol. Vincular un acudiente se protegió contra el borrado al mismo tiempo. Probado a mano con Supabase local. Las deudas y los pagos pasaron a HU-04.03 y HU-05.01. Con esto, EP-02 queda hecha en su parte MVP.
 
+## Iteración 24 · desde 2026-12-04
+
+**Objetivo:** tener la base de la app móvil con el sistema de diseño.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-10.01](epic-10-mobile-foundations/hu-10-01-expo-project.md) Proyecto Expo con gluestack-ui v5 y NativeWind v5 | M | 1 | 1 | No | Hecha |
+
+**Revisión:** la app abre con el tema del sistema de diseño (colores, Public Sans, espacios y radios) y el Product Owner la vio funcionando. Antes de proponer, una prueba rápida llevó a Expo SDK 58 y a NativeWind v5 en versión candidata fijada (ADR 0032, reemplaza a 0019); `lightningcss` queda fijado en 1.30.1 y ESLint en 9. Los paquetes `api-client` y `domain` se crearon vacíos. Lint impide que una feature importe otra. Pendiente aparte: pnpm 12 ya no lee `pnpm.onlyBuiltDependencies` del `package.json` de la raíz.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 24 | HU-10.01: proyecto Expo con el sistema de diseño (empieza EP-10) |
 | 25 | HU-10.02 y HU-10.04: cliente de la API y manejo de errores |
 | 26 | HU-10.03: autenticación con Supabase en el móvil |
 | 27 | HU-10.05: contexto de academia y marca |
