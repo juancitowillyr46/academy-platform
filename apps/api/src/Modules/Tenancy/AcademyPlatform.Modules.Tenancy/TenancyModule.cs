@@ -4,6 +4,7 @@ using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 using AcademyPlatform.Modules.Tenancy.Features.GetLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.InviteMember;
+using AcademyPlatform.Modules.Tenancy.Features.InvitePage;
 using AcademyPlatform.Modules.Tenancy.Features.JoinWithInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.ListInvitations;
 using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
@@ -28,6 +29,7 @@ public static class TenancyModule
         services.AddModelConfigurations(typeof(TenancyModule).Assembly)
             .AddValidatedOptions<SlugOptions>(SlugOptions.SectionName)
             .AddValidatedOptions<InvitationOptions>(InvitationOptions.SectionName)
+            .AddValidatedOptions<InvitePageOptions>(InvitePageOptions.SectionName)
             .AddValidatorsFromAssembly(typeof(TenancyModule).Assembly)
             .AddScoped<IAcademyClock, AcademyClock>()
             .AddScoped<CreateTenantHandler>()
@@ -51,6 +53,7 @@ public static class TenancyModule
         AcceptInvitationEndpoint.Map(app);
         PreviewInvitationEndpoint.Map(app);
         JoinWithInvitationEndpoint.Map(app);
+        InvitePageEndpoint.Map(app);
 
         RouteGroupBuilder tenant = app.MapTenantGroup();
         InviteMemberEndpoint.Map(tenant);
