@@ -271,7 +271,7 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
-| [HU-10.03](epic-10-mobile-foundations/hu-10-03-mobile-authentication.md) Autenticación con Supabase en el móvil | M | 1 | — | No | En curso |
+| [HU-10.03](epic-10-mobile-foundations/hu-10-03-mobile-authentication.md) Autenticación con Supabase en el móvil | M | 1 | 1 | No | Hecha |
 
 **Decisiones de la evaluación:** el registro sale de HU-10.03 y pasa a la nueva HU-10.07 (aceptar una invitación desde el móvil); la sesión se guarda en trozos en SecureStore; la llamada real del celular a la API se prueba aquí.
 

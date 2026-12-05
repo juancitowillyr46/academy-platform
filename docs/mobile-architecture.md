@@ -18,8 +18,8 @@ Este archivo describe la arquitectura y el stack. Las reglas de código y el sis
 | Tipografía | Public Sans (`@expo-google-fonts/public-sans`) | 400 a 800 | Una familia por peso |
 | Datos del servidor | TanStack Query (`@tanstack/react-query`) | 5 | Caché, recarga y reintentos |
 | Estado de la app | Zustand *(próximo, HU-10.05)* · `useState` | — | Academia activa y preferencias |
-| Formularios | React Hook Form · Zod *(próximo)* | 7 | Validación tipada; `shared/errors` pone los errores de la API en los campos |
-| Sesión | `@supabase/supabase-js` + Expo SecureStore *(próximo, HU-10.03)* | — | Login y renovación automática del token |
+| Formularios | React Hook Form · Zod | 7 | Validación tipada; `shared/errors` pone los errores de la API en los campos |
+| Sesión | `@supabase/supabase-js` + Expo SecureStore | — | Login y renovación automática del token (cada hora, en segundo plano, solo con la app abierta). La sesión mide unos 1800 bytes y SecureStore admite unos 2048 por valor: se guarda en trozos. En la web, `localStorage` |
 | Cliente de la API | `packages/api-client`: `openapi-typescript` (tipos generados) + `openapi-fetch` | 7 y 0.17 | Tipos generados del OpenAPI; llamadas tipadas con `fetch` |
 | Dominio compartido | `packages/domain` | — | Mensaje en español por `code` (catálogo de 6.2) y errores por campo; formato de dinero y fechas *(próximo)* |
 | Pruebas | Jest (`jest-expo`), Testing Library · Maestro *(próximo)* | Jest 30, Testing Library 14 | Pruebas mínimas: solo lo que piden los criterios |
@@ -119,11 +119,11 @@ sequenceDiagram
 
 | Grupo | Rutas | Requiere | Historia |
 |---|---|---|---|
-| `(auth)` | login · registro · `invite/[token]` (enlace del correo o WhatsApp) | Nada | HU-10.03, HU-01.04 |
+| `(auth)` | login · registro · `invite/[token]` (enlace del correo o WhatsApp) | Sin sesión | HU-10.03 (login), HU-10.07 (registro e invitación) |
 | `select-tenant` | Selector de academia o "sin academia" | Sesión | HU-10.05 |
 | `(app)/(tabs)` | Barra inferior: Inicio · Buscar · Cobros · Academia; oculta en formularios | Sesión y academia | HU-02.15 a HU-02.17, HU-01.11; Cobros con EP-05 |
 
-Hoy solo existe la pantalla inicial de prueba (`app/index.tsx`), que muestra el nombre de la app.
+Hoy existen `(auth)/login` y `(app)/index`, un inicio provisional con «Salir» (con confirmación) hasta que lleguen las pestañas. El layout raíz protege cada grupo con `Stack.Protected`: sin sesión solo se ve el login y con sesión nunca. Un 401 de la API cierra la sesión, borra la caché de TanStack Query y vuelve al login con «Tu sesión terminó. Entra de nuevo».
 
 ## 3.8.5 Sistema de diseño en el código
 
@@ -170,7 +170,7 @@ flowchart LR
   EU --> GP
 ```
 
-- **En desarrollo:** `corepack pnpm start` en `apps/mobile` y Expo Go en el celular, o la versión web para mirar colores y espacios. La web es una aproximación: la prueba que vale es el celular.
+- **En desarrollo:** `corepack pnpm start` en `apps/mobile` y Expo Go en el celular, o la versión web para mirar colores y espacios. La web es una aproximación: la prueba que vale es el celular. Para que el celular llegue a Supabase y a la API locales: `apps/mobile/.env.local` (copia de `.env.example`) con la IP del PC en la red Wi-Fi, la API con `dotnet run --urls http://0.0.0.0:5080` (entorno `Development`) y, si el firewall de Windows bloquea, una regla de entrada para los puertos 5080 y 54321 en el perfil privado. El token sigue emitido por `127.0.0.1`, que es lo que la API valida.
 - **En el piloto** *(próximo, HU-10.06)*: Expo Build genera el perfil *preview*; se distribuye por TestFlight y la prueba interna de Google Play, y las correcciones de JavaScript llegan con Expo Update, sin pasar por las tiendas.
 
 ## 3.8.8 Qué existe y qué falta
@@ -180,8 +180,9 @@ flowchart LR
 | HU-10.01 | Proyecto Expo, tema y tokens, layout raíz, `Button` y `Text`, paquetes vacíos, lint y CI | Hecha |
 | HU-10.02 | Cliente generado del OpenAPI y TanStack Query; token y academia en cada llamada | Hecha |
 | HU-10.04 | Errores por `code` con mensajes en español; errores de validación en los campos; aviso de 401 para el cierre de sesión | Hecha |
-| HU-10.03 | Login, registro y cierre de sesión con Supabase; sesión en SecureStore | Pendiente |
+| HU-10.03 | Login y cierre de sesión con Supabase; sesión en SecureStore renovada sola; rutas protegidas; un 401 lleva al login | Hecha |
 | HU-10.05 | Elegir academia, recordarla y aplicar su color | Pendiente |
 | HU-10.06 | Builds del piloto y distribución | Pendiente |
+| HU-10.07 | Registro y aceptar una invitación desde el celular | Pendiente |
 
 El estado vive en la tabla de la épica ([EP-10](backlog/epic-10-mobile-foundations/README.md)); esta tabla resume qué pieza de la arquitectura trae cada historia.

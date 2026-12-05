@@ -214,7 +214,7 @@ academy-platform/
 
 | Área | Funcionalidad | HU | Móvil | Web | En el MVP |
 |---|---|---|---|---|---|
-| Acceso | Login, registro, cierre de sesión | HU-10.03 / HU-11.03 | ✅ | ✅ | Móvil |
+| Acceso | Login, registro, cierre de sesión | HU-10.03, HU-10.07 / HU-11.03 | ✅ | ✅ | Móvil |
 | | Selector de academia / "sin academia" | HU-01.02 | ✅ | ✅ | Móvil |
 | | Aceptar invitación (enlace) | HU-01.04 | ✅ | ✅ | Móvil |
 | | Crear academia | HU-01.01 | — | ✅ (plataforma) | Operador (Scalar) |
