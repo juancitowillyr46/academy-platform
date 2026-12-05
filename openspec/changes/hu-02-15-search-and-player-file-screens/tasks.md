@@ -10,7 +10,7 @@
 - [x] 2.1 `PlayerAge` (años cumplidos en una fecha) en `Features/`
 - [x] 2.2 `SearchPlayers`: parámetro `withoutConsent`, regla de rol, filtro, `HasActiveConsent` y `Age` en `PlayerListItem`, con `IAcademyClock`
 - [x] 2.3 `GetPlayer`: `Age` en `GetPlayerResponse`
-- [ ] 2.4 `EXPLAIN` del filtro sobre la semilla local (sin migración salvo aviso)
+- [x] 2.4 `EXPLAIN` del filtro sobre la semilla local (sin migración salvo aviso)
 - [x] 2.5 Regenerar `apps/api/openapi/v1.json` y `packages/api-client`; todas las pruebas de la API pasan
 
 ## 3. Móvil
@@ -29,6 +29,6 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 Aplicar los impactos en `docs/`: 3.5 de `architecture.md` (pantallas construidas)
+- [x] 5.1 Aplicar los impactos en `docs/`: 3.5 de `architecture.md` (pantallas construidas)
 - [ ] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
-- [ ] 5.3 `openspec validate --strict`
+- [x] 5.3 `openspec validate --strict`
