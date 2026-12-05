@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.31 · Última actualización: 2026-12-04
+> Estado: borrador v0.33 · Última actualización: 2026-12-04
 
 ## Índice
 
@@ -12,6 +12,7 @@
 | 1 | [context.md](context.md) | Contexto y alcance: producto, usuarios, fuera de alcance |
 | 2 | [decisions.md](decisions.md) | Decisiones de arquitectura (resumen de ADR) |
 | 3 | [architecture.md](architecture.md) | Componentes, módulos, puertos, estructura del monorepo, reparto móvil/web, diagramas, entorno de desarrollo local (3.7) |
+| 3.8 | [mobile-architecture.md](mobile-architecture.md) | Arquitectura y stack del móvil: componentes, flujo de una petición, navegación, sistema de diseño en el código, pruebas, distribución y estado por historia |
 | 4 | [security.md](security.md) | Multi-tenancy (barreras B1–B5), usuarios y membresías, protección de datos, marca blanca |
 | 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
@@ -107,3 +108,4 @@ Reglas:
 - v0.31: sistema de diseño del móvil en 6.5 (estilo flat; colores claros y oscuros con contraste calculado; tipografía, espacios, componentes y sus estados; modo oscuro que sigue al celular; azul por defecto y colores de marca blanca probados), HU-10.01, HU-10.05 y EP-08; nombre comercial propuesto: PlayerTech. Historias de pantallas HU-01.11, HU-02.15, HU-02.16 y HU-02.17; HU-01.10, HU-02.13 y HU-02.14 suman su parte de pantalla (cada historia nueva es de punta a punta); EP-10 pasa primero en el orden de iteraciones. HU-01.06 (cancelar una invitación) pasa al MVP y la búsqueda de jugadores muestra si falta la autorización (HU-02.15).
 - v0.30: la academia se gestiona desde el móvil y el operador no gestiona academias (ADR 0031, reemplaza a 0020); HU-01.10 (cambiar el nombre de la academia) y HU-02.13 (PPT, PEP, documento extranjero y contacto opcional).
 - v0.32: Expo SDK 58 y NativeWind v5 en versión candidata fijada (ADR 0032, reemplaza a 0019); HU-10.01 crea vacíos `packages/api-client` y `packages/domain`, y su tema incluye tipografía, espacios y radios.
+- v0.33: arquitectura y stack del móvil en un archivo propio ([3.8](mobile-architecture.md)), con diagramas de componentes, del flujo de una petición, del sistema de diseño y de la distribución.

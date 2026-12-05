@@ -261,7 +261,7 @@ academy-platform/
 
 ## 3.6 Diagramas de componentes
 
-Versiones completas: `docs/diagrams/componentes_movil.png` / `.svg` y `docs/diagrams/componentes_web.png` / `.svg`.
+Versiones completas: `docs/diagrams/componentes_movil.png` / `.svg` y `docs/diagrams/componentes_web.png` / `.svg`. La arquitectura del móvil, con sus diagramas y su stack, está en [3.8](mobile-architecture.md).
 
 ![Componentes del móvil](diagrams/componentes_movil.png)
 
