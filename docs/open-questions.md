@@ -37,6 +37,9 @@
 | Correo del owner mal escrito | No se puede corregir desde la API; mientras tanto se corrige a mano en la base y no se envía la invitación (HU-01.09) | Antes de crear la primera academia real |
 | Confirmación de correo en la nube | El proyecto en la nube debe exigir confirmar el correo. En local se confirma solo, y así la regla `EMAIL_NOT_CONFIRMED` (HU-01.04) no protege | Al crear el proyecto en la nube, antes de HU-00.08 |
 | Registro cerrado y clave secreta en la nube | El proyecto en la nube debe tener el registro público cerrado y la contraseña mínima en 8 (como `supabase/config.toml`), y la clave secreta solo como variable de entorno del servidor (ADR 0033, HU-01.12) | Al crear el proyecto en la nube, antes de HU-00.08 |
-| Token de invitación en el proxy | El token va en la URL de aceptar (HU-01.04): el proxy no debe guardar esa ruta en sus registros | En HU-00.08 |
+| Token de invitación en el proxy | El token va en la URL de aceptar (HU-01.04), de la vista previa y de la página `/invite/{token}` (HU-01.13): el proxy no debe guardar esas rutas en sus registros | En HU-00.08 |
+| Enlaces de instalación | Enlaces de App Store y Google Play (o de la distribución del piloto) para «Listo» de la página de invitación; mientras estén vacíos dice «Pide al dueño de tu academia el enlace para instalar PlayerTech» | En HU-10.06 |
+| Página de invitación en la nube | CORS de Supabase Auth desde el dominio de la API (en local se verificó `*`) y HTTPS del proxy | Al publicar la API (HU-00.08) |
+| Framework de la web | Revisar ADR 0018 (Angular) al empezar la web: React daría coherencia con el móvil | Al empezar la web |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |

@@ -8,4 +8,6 @@ MVP · M
 **Criterios de aceptación**
 *Por detallar al planearla: registro con correo y contraseña, confirmación del correo en la nube, pantalla `(auth)/invite/[token]` y llamada a `POST /api/v1/invitations/{token}/accept` (HU-01.04).*
 
+**Descartada (2026-12-05):** el Product Owner eligió que el enlace abra una página web servida por la API donde el invitado se une y acepta (ADR 0034). La reemplaza [HU-01.13](../epic-01-academies-members/hu-01-13-web-join-with-invitation.md); la app no necesita pantallas de invitación.
+
 **Notas técnicas:** viene de HU-10.03, que dejó fuera el registro (decisión del Product Owner, 2026-12-05).

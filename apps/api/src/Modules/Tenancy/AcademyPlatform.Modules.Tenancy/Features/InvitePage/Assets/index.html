@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="robots" content="noindex, nofollow">
+<title>Invitación · PlayerTech</title>
+<link rel="stylesheet" href="/invite/assets/app.css">
+<script type="module" src="/invite/assets/app.js"></script>
+</head>
+<body>
+<main>
+  <!-- HU-01.13: the invitation page. API values are written with textContent by app.js; this file never contains them. -->
+
+  <section id="loading" class="center" aria-live="polite">
+    <div class="spinner" aria-hidden="true"></div>
+    <p class="muted">Cargando la invitación…</p>
+  </section>
+
+  <section id="problem" class="center" hidden>
+    <div class="badge badge-danger" aria-hidden="true">!</div>
+    <h1 id="problem-title">Esta invitación ya no es válida</h1>
+    <p id="problem-text" class="muted">Pide una nueva a tu academia.</p>
+  </section>
+
+  <section id="join" hidden>
+    <p class="muted">Te invitaron a</p>
+    <h1 data-academy></h1>
+    <p class="muted role-line">como <strong data-role></strong></p>
+    <form id="join-form" novalidate>
+      <div class="field">
+        <label for="join-email">Correo</label>
+        <div class="input locked">
+          <input id="join-email" data-email type="email" autocomplete="username" readonly aria-readonly="true">
+          <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        </div>
+        <span class="hint">Es el correo de la invitación.</span>
+      </div>
+      <div class="field">
+        <label for="fullName">Nombre completo</label>
+        <div class="input"><input id="fullName" name="fullName" type="text" autocomplete="name" maxlength="100" required></div>
+        <span class="error" data-error-for="fullName" hidden></span>
+      </div>
+      <div class="field">
+        <label for="phone">Celular (opcional)</label>
+        <div class="input"><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+57 300 123 4567"></div>
+        <span class="hint">Con el indicativo del país, por ejemplo +57.</span>
+        <span class="error" data-error-for="phone" hidden></span>
+      </div>
+      <div class="field">
+        <label for="join-password">Crea tu clave</label>
+        <div class="input"><input id="join-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+        <span class="hint">Mínimo 8 caracteres. El iPhone puede proponerte una segura.</span>
+        <span class="error" data-error-for="password" hidden></span>
+      </div>
+      <p class="error form-error" data-form-error hidden></p>
+      <button type="submit" class="primary">Unirme a la academia</button>
+    </form>
+  </section>
+
+  <section id="accept" hidden>
+    <p class="muted">Te invitaron a</p>
+    <h1 data-academy></h1>
+    <p class="muted role-line">como <strong data-role></strong></p>
+    <p class="muted lead">Ya tienes cuenta en PlayerTech con este correo. Escribe tu clave para aceptar.</p>
+    <form id="accept-form" novalidate>
+      <div class="field">
+        <label for="accept-email">Correo</label>
+        <div class="input locked">
+          <input id="accept-email" data-email type="email" autocomplete="username" readonly aria-readonly="true">
+          <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>
+        </div>
+      </div>
+      <div class="field">
+        <label for="accept-password">Tu clave</label>
+        <div class="input"><input id="accept-password" name="password" type="password" autocomplete="current-password" maxlength="72" required></div>
+        <span class="hint">La misma con la que entras a PlayerTech.</span>
+        <span class="error" data-error-for="password" hidden></span>
+      </div>
+      <p class="error form-error" data-form-error hidden></p>
+      <button type="submit" class="primary">Aceptar invitación</button>
+    </form>
+  </section>
+
+  <section id="done" hidden>
+    <div class="badge badge-ok" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"></path></svg></div>
+    <h1 id="done-title"></h1>
+    <p class="muted lead" id="done-text"></p>
+    <div class="card">
+      <span class="label">Tu correo</span>
+      <strong data-email-text></strong>
+    </div>
+    <div class="grow"></div>
+    <a id="install" class="primary" hidden>Instalar PlayerTech</a>
+    <p id="no-install" class="muted center-text" hidden>Pide al dueño de tu academia el enlace para instalar PlayerTech.</p>
+  </section>
+</main>
+</body>
+</html>

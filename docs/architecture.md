@@ -18,7 +18,7 @@ Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docke
 
 | Módulo | Tablas | Responsabilidad |
 |---|---|---|
-| Tenancy | tenants, tenant_members, tenant_invitations, tenant_branding, tenant_legal_profiles, profiles | Academias, miembros, invitaciones, marca blanca. Barrera B3 |
+| Tenancy | tenants, tenant_members, tenant_invitations, tenant_branding, tenant_legal_profiles, profiles | Academias, miembros, invitaciones, marca blanca. Barrera B3. Sirve la página web del enlace de invitación (`/invite/{token}`, HU-01.13, ADR 0034) como recursos embebidos de `Features/InvitePage/` |
 | Platform | platform_admins, platform_plans, tenant_subscriptions, platform_payments | Planes, suscripciones, límites y funciones por plan |
 | People | people, guardians, players, player_positions, guardian_links, person_health, data_consents | Personas, roles, autorizaciones de datos |
 | Groups | groups, group_assignments, venues, schedule_templates, schedule_template_slots | Categorías, grupos, camisetas, lugares de entrenamiento y horarios |
