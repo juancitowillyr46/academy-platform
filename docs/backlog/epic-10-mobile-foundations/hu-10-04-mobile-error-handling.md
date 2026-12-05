@@ -3,7 +3,7 @@ MVP · S
 
 Épica: [EP-10](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-10-04-mobile-error-handling
+Spec: openspec/specs/mobile-error-handling
 
 **Descripción:** como usuario, quiero mensajes de error claros, para entender qué pasó. Los mensajes viven en `packages/domain`, que HU-10.01 crea vacío.
 

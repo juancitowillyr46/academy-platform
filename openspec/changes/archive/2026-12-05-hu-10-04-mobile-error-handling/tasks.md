@@ -13,4 +13,4 @@
 ## 3. Cierre
 
 - [x] 3.1 Aplicar los impactos en `docs/` (3.8); marcar HU-10.04 como Hecha; nota en `iterations.md`
-- [ ] 3.2 `openspec validate --strict`; typecheck, lint y tests del móvil en verde; CI `mobile.yml` en verde
+- [x] 3.2 `openspec validate --strict`; typecheck, lint y tests del móvil en verde; CI `mobile.yml` en verde
