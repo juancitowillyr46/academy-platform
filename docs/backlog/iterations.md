@@ -279,11 +279,24 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) la evaluación dijo que no había wireframe de login y sí existía («1 · Entrar»): revisar el lienzo completo antes de afirmar que algo falta; (2) el cliente de `openapi-fetch` guarda el `fetch` al crearse, así que en Jest el `fetch` simulado va en `jest.setup.js`; (3) las pruebas nuevas se corrieron después del código: se comprobó aparte que fallan sin él.
 
+## Iteración 27 · desde 2026-12-05
+
+**Objetivo:** elegir la academia, recordarla y ver su color.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-10.05](epic-10-mobile-foundations/hu-10-05-mobile-tenant-context-and-branding.md) Contexto de academia y marca | M | 1 | 1 (misma conversación que HU-10.03) | No | Hecha |
+
+**Decisiones de la evaluación:** "Cambiar de academia" va en Academia › Tu cuenta (wireframe 18) y, mientras tanto, en el inicio provisional; nuevo tablero «26 · Sin academia»; solo se aplican los cuatro colores probados (otro color → azul) y el seed pasa a esos colores; roles «Dueño», «Administrador», «Personal», «Solo consulta»; se entra con la academia guardada y se confirma en segundo plano. `MemberRole` vacío en el OpenAPI pasa a HU-00.12.
+
+**Revisión:** en el iPhone con Supabase local: Gloria (dos academias) ve el selector con su rol y el color de cada academia; Ana (una) entra directo; Felipe (ninguna) ve «Aún no tienes una academia». La academia se recuerda al reabrir, se cambia con «Cambiar de academia» y su color (verde, morado) se aplica a los botones, también dentro de la confirmación y en modo oscuro; otro usuario no la hereda. El seed pasó a colores probados (Los Pumas verde, Tigres morado). «Salir» se volvió un componente compartido.
+
+**Retrospectiva:** (1) la conversación siguió en la misma sesión que HU-10.03 a pedido del Product Owner; (2) `vars()` de NativeWind 5 rc.2 cambia los colores del tema en el celular, también dentro de un `Modal` (era la duda principal); (3) el Supabase falso de Jest pasó a `apps/mobile/test-support/` para compartirlo entre pruebas.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 27 | HU-10.05: contexto de academia y marca |
 | 28 | HU-10.07: aceptar una invitación desde el móvil (registro e `invite/[token]`) |
 | 29 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
 | 30 | HU-02.16: pantallas de corregir datos y agregar acudiente |

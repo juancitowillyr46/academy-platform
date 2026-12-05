@@ -34,5 +34,6 @@ Dejar lista la base técnica, segura y verificable, para construir las funcional
 | [HU-00.08](hu-00-08-pilot-deployment.md) | Despliegue del piloto en VPS Hostinger + Dokploy | MVP | M | EP-06 | Pendiente |
 | [HU-00.09](hu-00-09-isolation-suite.md) | Suite de aislamiento completa | MVP | M | EP-06 | Pendiente |
 | [HU-00.11](hu-00-11-invalid-list-value-field.md) | Indicar el campo de un valor fuera de lista | MVP | S | HU-00.06 | Pendiente |
+| [HU-00.12](hu-00-12-openapi-enum-values.md) | Documentar los valores de las listas cerradas en el OpenAPI | MVP | S | HU-00.07 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

@@ -17,7 +17,7 @@ Este archivo describe la arquitectura y el stack. Las reglas de código y el sis
 | Compilación de CSS | `react-native-css`, `lightningcss` | 4.0.0-rc.1 y 1.30.1 (fijadas) | Otra versión de `lightningcss` rompe la compilación |
 | Tipografía | Public Sans (`@expo-google-fonts/public-sans`) | 400 a 800 | Una familia por peso |
 | Datos del servidor | TanStack Query (`@tanstack/react-query`) | 5 | Caché, recarga y reintentos |
-| Estado de la app | Zustand *(próximo, HU-10.05)* · `useState` | — | Academia activa y preferencias |
+| Estado de la app | Zustand · `useState` | — | Academia activa y preferencias |
 | Formularios | React Hook Form · Zod | 7 | Validación tipada; `shared/errors` pone los errores de la API en los campos |
 | Sesión | `@supabase/supabase-js` + Expo SecureStore | — | Login y renovación automática del token (cada hora, en segundo plano, solo con la app abierta). La sesión mide unos 1800 bytes y SecureStore admite unos 2048 por valor: se guarda en trozos. En la web, `localStorage` |
 | Cliente de la API | `packages/api-client`: `openapi-typescript` (tipos generados) + `openapi-fetch` | 7 y 0.17 | Tipos generados del OpenAPI; llamadas tipadas con `fetch` |
@@ -77,7 +77,7 @@ flowchart TB
 
 ## 3.8.3 Flujo de una petición
 
-Desde que el usuario abre la app hasta que ve datos de su academia *(próximo: HU-10.02 a HU-10.05)*:
+Desde que el usuario abre la app hasta que ve datos de su academia:
 
 ```mermaid
 sequenceDiagram
@@ -120,10 +120,12 @@ sequenceDiagram
 | Grupo | Rutas | Requiere | Historia |
 |---|---|---|---|
 | `(auth)` | login · registro · `invite/[token]` (enlace del correo o WhatsApp) | Sin sesión | HU-10.03 (login), HU-10.07 (registro e invitación) |
-| `select-tenant` | Selector de academia o "sin academia" | Sesión | HU-10.05 |
+| `select-tenant` | Selector de academia (wireframe 2) o "sin academia" (wireframe 26); con una sola academia se entra directo | Sesión y sin academia activa | HU-10.05 |
 | `(app)/(tabs)` | Barra inferior: Inicio · Buscar · Cobros · Academia; oculta en formularios | Sesión y academia | HU-02.15 a HU-02.17, HU-01.11; Cobros con EP-05 |
 
-Hoy existen `(auth)/login` y `(app)/index`, un inicio provisional con «Salir» (con confirmación) hasta que lleguen las pestañas. El layout raíz protege cada grupo con `Stack.Protected`: sin sesión solo se ve el login y con sesión nunca. Un 401 de la API cierra la sesión, borra la caché de TanStack Query y vuelve al login con «Tu sesión terminó. Entra de nuevo».
+Hoy existen `(auth)/login`, `select-tenant` y `(app)/index`, un inicio provisional con el nombre de la academia, «Cambiar de academia» (con más de una) y «Salir» (con confirmación) hasta que lleguen las pestañas. El layout raíz protege cada grupo con `Stack.Protected` según la sesión y la academia activa. Un 401 de la API cierra la sesión, borra la caché de TanStack Query y la academia activa, y vuelve al login con «Tu sesión terminó. Entra de nuevo».
+
+**Academia activa y marca (HU-10.05):** `shared/tenant` la guarda en Zustand y en SecureStore junto con el usuario de la sesión; otro usuario nunca la hereda y cerrar sesión la borra. Al abrir la app se entra con la guardada y se confirma con `GET /api/v1/me/tenants`; si ya no está (miembro deshabilitado o academia suspendida), se va al selector. `shared/theme/brand.tsx` cambia `primary` y `primary-soft` (con `vars()` de NativeWind) solo con los cuatro colores probados de 6.5, en claro y oscuro; `null` u otro color dejan el azul. El rol se muestra como «Dueño», «Administrador», «Personal» o «Solo consulta»; `MemberRole` aún no lista sus valores en el OpenAPI (HU-00.12).
 
 ## 3.8.5 Sistema de diseño en el código
 
@@ -181,7 +183,7 @@ flowchart LR
 | HU-10.02 | Cliente generado del OpenAPI y TanStack Query; token y academia en cada llamada | Hecha |
 | HU-10.04 | Errores por `code` con mensajes en español; errores de validación en los campos; aviso de 401 para el cierre de sesión | Hecha |
 | HU-10.03 | Login y cierre de sesión con Supabase; sesión en SecureStore renovada sola; rutas protegidas; un 401 lleva al login | Hecha |
-| HU-10.05 | Elegir academia, recordarla y aplicar su color | Pendiente |
+| HU-10.05 | Elegir academia, recordarla por usuario y aplicar su color | Hecha |
 | HU-10.06 | Builds del piloto y distribución | Pendiente |
 | HU-10.07 | Registro y aceptar una invitación desde el celular | Pendiente |
 

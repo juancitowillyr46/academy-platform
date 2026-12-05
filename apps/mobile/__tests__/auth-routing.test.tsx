@@ -5,35 +5,13 @@ import AppIndex from "../app/(app)/index";
 import AuthLayout from "../app/(auth)/_layout";
 import LoginRoute from "../app/(auth)/login";
 import RootLayout from "../app/_layout";
+import SelectTenantRoute from "../app/select-tenant";
 import { api } from "@/shared/api/api";
 
-// A fake Supabase client: the session lives in memory and every change reaches the listener.
-jest.mock("@/shared/auth/supabase", () => {
-  let session: unknown = null;
-  let listener: ((event: string, session: unknown) => void) | undefined;
-  const auth = {
-    onAuthStateChange: jest.fn((callback: (event: string, session: unknown) => void) => {
-      listener = callback;
-      Promise.resolve().then(() => callback("INITIAL_SESSION", session));
-      return { data: { subscription: { unsubscribe: jest.fn() } } };
-    }),
-    getSession: jest.fn(async () => ({ data: { session }, error: null })),
-    signOut: jest.fn(async () => {
-      session = null;
-      listener?.("SIGNED_OUT", null);
-      return { error: null };
-    }),
-    signInWithPassword: jest.fn(),
-  };
-  return {
-    supabase: { auth },
-    setFakeSession: (value: unknown) => {
-      session = value;
-    },
-  };
-});
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- jest.mock factories must require lazily.
+jest.mock("@/shared/auth/supabase", () => require("../test-support/fake-supabase"));
 
-const { supabase, setFakeSession } = jest.requireMock("@/shared/auth/supabase");
+const { supabase, setFakeSession, fakeSession, respondWith, academy } = jest.requireMock("@/shared/auth/supabase");
 
 const routes = {
   _layout: RootLayout,
@@ -41,18 +19,14 @@ const routes = {
   "(app)/index": AppIndex,
   "(auth)/_layout": AuthLayout,
   "(auth)/login": LoginRoute,
+  "select-tenant": SelectTenantRoute,
 };
-
-const fakeSession = { access_token: "token-123", user: { id: "user-1", email: "ana.owner@test.com" } };
-
-function respondWith(status: number) {
-  (globalThis.fetch as jest.Mock).mockImplementation(async () => new Response(null, { status }));
-}
 
 beforeEach(() => {
   jest.clearAllMocks();
   setFakeSession(null);
-  respondWith(200);
+  // One academy: a signed-in user goes straight to the home screen.
+  respondWith(200, [academy("t-1", "Academia Los Pumas")]);
 });
 
 test("without a session, a route in (app) shows the login", async () => {
