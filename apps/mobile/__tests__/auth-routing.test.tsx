@@ -1,7 +1,8 @@
 import { act, renderRouter, screen } from "expo-router/testing-library";
 
 import AppLayout from "../app/(app)/_layout";
-import AppIndex from "../app/(app)/index";
+import AppIndex from "../app/(app)/(tabs)/index";
+import TabsLayout from "../app/(app)/(tabs)/_layout";
 import AuthLayout from "../app/(auth)/_layout";
 import LoginRoute from "../app/(auth)/login";
 import RootLayout from "../app/_layout";
@@ -16,7 +17,8 @@ const { supabase, setFakeSession, fakeSession, respondWith, academy } = jest.req
 const routes = {
   _layout: RootLayout,
   "(app)/_layout": AppLayout,
-  "(app)/index": AppIndex,
+  "(app)/(tabs)/_layout": TabsLayout,
+      "(app)/(tabs)/index": AppIndex,
   "(auth)/_layout": AuthLayout,
   "(auth)/login": LoginRoute,
   "select-tenant": SelectTenantRoute,

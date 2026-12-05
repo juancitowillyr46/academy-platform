@@ -15,13 +15,13 @@
 
 ## 3. Móvil
 
-- [ ] 3.1 Íconos con `react-native-svg` (inicio, buscar, más, llamar, WhatsApp, aviso) y etiquetas en español (estado, documento, parentesco)
-- [ ] 3.2 Rutas: `(app)/(tabs)` con Inicio y Buscar, y `(app)/players/[playerId]`; las pruebas de rutas que ya existen siguen pasando
-- [ ] 3.3 Inicio: activos, aviso sin autorización (no para VIEWER), Buscar, «Cambiar de academia» y «Salir»
-- [ ] 3.4 Buscar: texto con retardo, Activos/Todos, filtro desde el aviso, carga al bajar, vacío, carga y error
-- [ ] 3.5 Ficha: datos, acudientes con llamar y WhatsApp, según el rol
-- [ ] 3.6 «Más»: hacer principal, quitar y borrar con confirmación; errores de `packages/domain` sin cambiar la ficha
-- [ ] 3.7 `pnpm` lint, typecheck y Jest del móvil pasan
+- [x] 3.1 Íconos con `react-native-svg` (inicio, buscar, más, llamar, WhatsApp, aviso) y etiquetas en español (estado, documento, parentesco)
+- [x] 3.2 Rutas: `(app)/(tabs)` con Inicio y Buscar, y `(app)/players/[playerId]`; las pruebas de rutas que ya existen siguen pasando
+- [x] 3.3 Inicio: activos, aviso sin autorización (no para VIEWER), Buscar, «Cambiar de academia» y «Salir»
+- [x] 3.4 Buscar: texto con retardo, Activos/Todos, filtro desde el aviso, carga al bajar, vacío, carga y error
+- [x] 3.5 Ficha: datos, acudientes con llamar y WhatsApp, según el rol
+- [x] 3.6 «Más»: hacer principal, quitar y borrar con confirmación; errores de `packages/domain` sin cambiar la ficha
+- [x] 3.7 `pnpm` lint, typecheck y Jest del móvil pasan
 
 ## 4. Revisión manual en el iPhone `[M]`
 
