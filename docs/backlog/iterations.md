@@ -293,11 +293,21 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) la conversación siguió en la misma sesión que HU-10.03 a pedido del Product Owner; (2) `vars()` de NativeWind 5 rc.2 cambia los colores del tema en el celular, también dentro de un `Modal` (era la duda principal); (3) el Supabase falso de Jest pasó a `apps/mobile/test-support/` para compartirlo entre pruebas.
 
+## Iteración 28 · desde 2026-12-05
+
+**Objetivo:** que el invitado sin cuenta cree la suya desde la invitación y entre a la academia.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.12](epic-01-academies-members/hu-01-12-join-with-invitation.md) Unirse con una invitación | M | 1 | — | Sí | En curso |
+
+**Decisiones de la evaluación:** no hay registro abierto, las cuentas nacen solo de una invitación; el invitado elige su contraseña y el correo viene fijo de la invitación. La API crea la cuenta confirmada con la clave secreta de Supabase, solo en un adaptador (ADR 0033); después el móvil entra y acepta con HU-01.04. La vista previa dice si el correo ya tiene cuenta. Se cierra el registro público de Supabase (se comprobó que hoy acepta cuentas con la clave pública) y la contraseña mínima pasa a 8. HU-10.07 se parte: la API va en HU-01.12 y las pantallas siguen en HU-10.07; nueva HU-10.08 (recuperar la clave).
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 28 | HU-10.07: aceptar una invitación desde el móvil (registro e `invite/[token]`) |
+| 28b | HU-10.07: unirse o aceptar una invitación desde el móvil (pantallas 27 a 29) |
 | 29 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
 | 30 | HU-02.16: pantallas de corregir datos y agregar acudiente |
 | 31 | HU-02.17: pantallas de inscribir |

@@ -22,6 +22,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | POST | `/api/v1/platform/tenants/{id}/owner-invitation/send` | HU-01.09 |
 | POST | `/api/v1/tenants/{tenantId}/invitations/{invitationId}/revoke` | HU-01.06 |
 | POST | `/api/v1/invitations/{token}/accept` | HU-01.04 |
+| GET · POST | `/api/v1/invitations/{token}` · `/api/v1/invitations/{token}/join` | HU-01.12 |
 | GET | `/api/v1/tenants/{tenantId}/members` | HU-01.05 |
 | PATCH | `/api/v1/tenants/{tenantId}/members/{memberId}` | HU-01.05 |
 | GET · PUT | `/api/v1/tenants/{tenantId}/legal-profile` | HU-01.07 |
@@ -35,6 +36,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | [HU-01.03](hu-01-03-invite-member.md) | Invitar a un miembro | MVP | M | HU-01.01 | Hecha |
 | [HU-01.09](hu-01-09-send-owner-invitation.md) | Enviar la invitación del owner | MVP | S | HU-01.03 | Hecha |
 | [HU-01.04](hu-01-04-accept-invitation.md) | Aceptar una invitación | MVP | M | HU-01.03 | Hecha |
+| [HU-01.12](hu-01-12-join-with-invitation.md) | Unirse a una academia con una invitación | MVP | M | HU-01.04 | Pendiente |
 | [HU-01.05](hu-01-05-disable-or-reactivate-member.md) | Deshabilitar o reactivar un miembro | MVP | S | HU-01.04 | Hecha |
 | [HU-01.07](hu-01-07-manage-legal-profile.md) | Gestionar datos legales | MVP | S | HU-01.01 | Hecha |
 | [HU-01.10](hu-01-10-edit-academy-name.md) | Cambiar el nombre de la academia | MVP | S | HU-01.01, HU-01.11 | Pendiente |
