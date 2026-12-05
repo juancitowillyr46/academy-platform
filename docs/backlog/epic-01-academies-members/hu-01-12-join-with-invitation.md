@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-01.04
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-12-join-with-invitation
+Spec: openspec/specs/invitations
 
 **Descripción:** como invitado sin cuenta, quiero crear mi cuenta desde la invitación, eligiendo mi contraseña, para entrar a la academia sin pasos extra.
 
