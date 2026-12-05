@@ -275,6 +275,10 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Decisiones de la evaluación:** el registro sale de HU-10.03 y pasa a la nueva HU-10.07 (aceptar una invitación desde el móvil); la sesión se guarda en trozos en SecureStore; la llamada real del celular a la API se prueba aquí.
 
+**Revisión:** en el iPhone (Expo Go) contra Supabase local, el login funciona y muestra los errores en español; la sesión se guarda en SecureStore (en trozos) y sobrevive a cerrar la app; «Salir» pide confirmación (nuevo tablero «25 · ¿Salir?» en los wireframes); la llamada real a `GET /api/v1/me/tenants` responde desde el celular con la API en `0.0.0.0:5080`. Un 401 cierra la sesión, borra la caché y vuelve al login con «Tu sesión terminó. Entra de nuevo». «Salir» queda en un inicio provisional hasta la pestaña Academia (HU-01.11). Se agregaron Zod y el campo de texto y la confirmación del sistema de diseño.
+
+**Retrospectiva:** (1) la evaluación dijo que no había wireframe de login y sí existía («1 · Entrar»): revisar el lienzo completo antes de afirmar que algo falta; (2) el cliente de `openapi-fetch` guarda el `fetch` al crearse, así que en Jest el `fetch` simulado va en `jest.setup.js`; (3) las pruebas nuevas se corrieron después del código: se comprobó aparte que fallan sin él.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
