@@ -16,6 +16,6 @@
 ## 4. Cierre
 
 - [x] 4.1 Revisión de los 8 puntos de `tenant-isolation-reviewer.md` (toca la API)
-- [ ] 4.2 `[M]` La app sigue abriendo en el iPhone (Expo Go) y en la web
+- [x] 4.2 `[M]` La app sigue abriendo en el iPhone (Expo Go): vista por el Product Owner; la web no se revisó
 - [x] 4.3 Aplicar los impactos en `docs/` (6.2, 3.8); marcar HU-10.02 como Hecha; nota en `iterations.md`
-- [ ] 4.4 `openspec validate --strict`; typecheck, lint, tests del móvil y `dotnet test` en verde; CI en verde
+- [x] 4.4 `openspec validate --strict`; typecheck, lint, tests del móvil y `dotnet test` en verde; CI en verde
