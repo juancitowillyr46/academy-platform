@@ -5,6 +5,7 @@
 **Descripción**
 Que cada academia vea la plataforma con su identidad.
 - **Incluye:** configurar marca, marca por subdominio. **Futuro:** dominio propio, correos de Auth con la marca.
+- **Color (por refinar en HU-08.01):** la academia elige entre los colores probados de [6.5](../conventions.md#65-convenciones-del-móvil-expo--react-native), no un color libre, para que el texto se lea y no se confunda con el rojo de "vencido" ni con el ámbar de los avisos.
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|

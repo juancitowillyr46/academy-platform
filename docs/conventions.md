@@ -272,11 +272,91 @@ providePrimeNG({
 - **Estructura `features/` + `shared/`** con las mismas reglas que la web: una feature no importa otra; `shared/` no importa features. Verificado con lint.
 - **Academia activa** en `shared/tenant` (Zustand + SecureStore), no en la ruta. `shared/api` arma `/api/v1/tenants/{tenantId}/...` en cada llamada.
 - **API** solo a través de `packages/api-client`; errores por `code` con los mensajes de `packages/domain`.
-- **Marca blanca:** al elegir la academia se aplica su color primario a los tokens del tema.
-- **Diseño:** pensado para usar con una mano en la cancha: acciones principales al alcance del pulgar, pocos campos por paso, teclado numérico en montos, barra inferior (Inicio · Jugadores · Pagos · Más).
+- **Marca blanca:** al elegir la academia se aplica su color primario a los tokens del tema. Sin color propio, el azul de PlayerTech `#1D4ED8`. La academia elige entre los colores probados del sistema de diseño (HU-08.01).
+- **Estilo visual:** flat, según el sistema de diseño de abajo.
+- **Diseño:** pensado para usar con una mano en la cancha: acciones principales al alcance del pulgar, pocos campos por paso, teclado numérico en montos, barra inferior (Inicio · Buscar · Cobros · Academia), oculta en formularios (ADR 0031). Lo que aún no tiene API no se muestra, ni con datos de prueba: la pestaña Cobros y el recaudo del inicio aparecen con EP-05; los bocetos son la referencia.
 - **Variables `EXPO_PUBLIC_*`:** solo valores públicos (URL de la API, URL y *anon key* de Supabase). Nunca secretos: quedan dentro de la app.
 - **Comprobantes:** foto con la cámara o la galería (Expo SDK), subida mediante la API (`IFileStorage` arma la ruta con el tenant).
 - **Enlaces profundos:** `invite/[token]` abre la aceptación de invitación desde el correo o WhatsApp.
+
+**Sistema de diseño**
+
+Base para todas las pantallas; se afina en cada historia. Estilo flat: fondo liso, sin sombras, sin degradados y sin bloques oscuros; los bloques importantes se separan con un relleno gris, no con bordes. Las pantallas usan solo estos tokens (HU-10.01), nunca colores ni tamaños escritos a mano.
+
+*Colores*
+
+| Token | Uso | Claro | Oscuro |
+|---|---|---|---|
+| `background` | Fondo de pantalla | `#FFFFFF` | `#121614` |
+| `surface` | Bloques, campos, botones neutros, barra inferior | `#F1F3F2` | `#1D2320` |
+| `text` | Texto principal | `#17201B` | `#E9EDEB` |
+| `text-muted` | Texto secundario y etiquetas | `#5B625E` | `#A2ACA7` |
+| `neutral` | Barras de gráficos y separadores | `#CDD3CF` | `#3A443F` |
+| `primary` | Color de la academia: botón principal, enlaces, pestaña activa | tabla siguiente | tabla siguiente |
+| `on-primary` | Texto sobre `primary` | `#FFFFFF` | `#0E1411` |
+| `primary-soft` | Botón secundario, pestaña activa, ícono de sección, "Activo" | `primary` al 13 % sobre `background` | `primary` al 22 % sobre `background` |
+| `danger` / `danger-soft` | Solo lo vencido o lo que se debe; acciones de borrar o anular | `#B42318` / `#FCEBE9` | `#FF8A7A` / `#3A1C18` |
+| `warning` / `warning-soft` | Solo avisos | `#6B4500` / `#FFF3DA` | `#F5C26B` / `#33270F` |
+
+| Color de la academia (HU-08.01) | Claro | Oscuro |
+|---|---|---|
+| Azul (por defecto, PlayerTech) | `#1D4ED8` | `#8AB0FF` |
+| Verde | `#1E6B45` | `#5CC98F` |
+| Turquesa | `#0E7490` | `#5CC6DB` |
+| Morado | `#6D28D9` | `#B69CFF` |
+
+Contraste calculado (WCAG): todos los pares de texto de las dos tablas superan 4,5:1 en claro y en oscuro (texto principal 16,7:1 y 15,5:1; el más bajo, turquesa con texto blanco, 5,4:1). "Pagada" e "Inactivo" van en gris, no en verde: el color se reserva para lo que pide atención.
+
+*Tipografía* (Public Sans; números tabulares en montos y documentos)
+
+| Estilo | Tamaño / peso | Uso |
+|---|---|---|
+| Título de pantalla | 26 / 800 | Nombre del jugador, título de formulario |
+| Monto destacado | 34 / 800 | Recaudo, total pendiente |
+| Título de sección | 16 / 700 | "Datos del jugador", "Acudientes" |
+| Texto | 15–16 / 400 (600 en nombres) | Filas, campos, botones de texto |
+| Botón | 16–17 / 700 | Botones principal y secundario |
+| Secundario | 13 / 400 | Etiquetas de campo, detalles de fila |
+| Pestaña | 12 / 500 (700 activa) | Barra inferior; nada más pequeño que 12 |
+
+La app respeta el tamaño de letra del celular; las pantallas deben seguir legibles con la letra al 130 %.
+
+*Espacios, radios y toque*
+- Escala de espacios: 4, 8, 12, 16, 20, 24, 32. Margen lateral de pantalla 20; relleno de bloque 16; entre bloques 12; entre secciones 16–20.
+- Radios: 8 (cuadro del ícono de sección), 14 (botones, campos, avisos), 18 (bloques), pastilla completa (etiquetas de estado y pestaña activa).
+- Área de toque mínima 44 × 44; botón principal de 52 de alto. Acciones principales abajo, al alcance del pulgar.
+- Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas, 18 dentro del cuadro de sección. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
+
+*Componentes*
+
+| Componente | Tamaño | Estados y reglas |
+|---|---|---|
+| Botón principal | Alto 52, radio 14, `primary` + `on-primary` | Uno por pantalla. Presionado: 8 % más oscuro. Deshabilitado: 40 % de opacidad. Cargando: indicador y verbo en curso ("Guardando…"), no se puede tocar dos veces. El texto dice lo que pasa ("Registrar pago de $ 100.000") |
+| Botón secundario | Alto 46–52, radio 14, `primary-soft` con texto `primary` | Dentro de un bloque gris, fondo `background` con texto `text` |
+| Botón de texto | Alto mínimo 44, texto `primary` 15 / 700 | "Agregar", "Ver todo" |
+| Botón de peligro | Como el secundario, en `danger-soft` / `danger` | Borrar, anular, revertir. Siempre con confirmación |
+| Campo de texto | Alto 52, radio 14, relleno `surface`, sin borde | Etiqueta arriba (13), nunca solo el texto de ejemplo. Enfocado: borde 2 `primary`. Error: borde 2 `danger` y el mensaje debajo con ícono, diciendo cómo corregirlo. Deshabilitado: 50 % de opacidad. Montos con teclado numérico y "$" fijo |
+| Selector de opciones | Pastillas o rejilla de alto 48 | Elegida: `primary-soft`, borde 2 `primary` y marca de verificación. Medio de pago, tipo de documento, parentesco |
+| Interruptor | Nativo del sistema, encendido en `primary` | "Recibe avisos" |
+| Título de sección | Ícono 18 en cuadro de 30, `primary-soft` | Texto 16 / 700; acción opcional a la derecha (botón de texto) |
+| Bloque | `surface`, radio 18, relleno 16 | Solo para lo importante: máximo dos por pantalla |
+| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar o escribir en círculos de 44 sobre `surface` |
+| Etiqueta de estado | Alto 22, pastilla, 12–13 / 700 | Activo: `primary-soft` / `primary`. Vencida: `danger-soft` / `danger`. Pagada, Inactivo: `surface` / `text-muted`. Por vencer: solo texto `text-muted` |
+| Aviso | Alto mínimo 52, radio 14, `warning-soft` + ícono | Dice qué pasa y lleva a resolverlo ("3 jugadores sin autorización de datos · Ver") |
+| Avatar | 40 en listas, 56 en ficha | Iniciales en `primary` sobre `primary-soft` |
+| Encabezado | Alto 44–48 | Volver (44 × 44) a la izquierda, acción a la derecha |
+| Barra inferior | Alto 64 más la zona segura, fondo `surface` | Activa: pastilla 56 × 30 `primary-soft`, ícono `primary`, texto 12 / 700. Oculta en formularios (ADR 0031) |
+| Gráfico de barras | Barras `neutral`, el mes actual en `primary` | Etiquetas 12; un texto para el lector con todos los valores |
+| Confirmación | Hoja que sube desde abajo | Título, consecuencia en una frase y dos botones: "Cancelar" y la acción (en peligro si borra o anula) |
+| Mensaje breve | Abajo, sobre la barra, 3 s | Confirma con el mismo verbo del botón ("Pago registrado"). Fondo `text`, texto `background` |
+| Cargando | Bloques `surface` con la forma del contenido | Nunca una pantalla en blanco |
+| Error de pantalla | Ícono, qué pasó y botón "Reintentar" | Sin conexión o falla del servidor; mensajes de `packages/domain` |
+| Vacío | Una frase y la acción que lo resuelve | "Aún no hay jugadores" + "Inscribir" |
+
+*Modo oscuro*
+- Sigue la apariencia del celular; en el MVP no hay un ajuste propio en la app.
+- Mismos componentes y tamaños: solo cambian los tokens de la columna "Oscuro". `primary` usa su versión clara con texto oscuro (`on-primary`).
+- Sin negro puro (`#121614`) para que no canse la vista; el logo y las fotos no se invierten.
 
 **Ciclo de trabajo**
 1. Desarrollo: `npx expo start` en Windows; la app en el celular (Expo Go al inicio, *development build* después).

@@ -10,3 +10,4 @@ MVP · M
 2. `[M]` Metro resuelve `packages/api-client` y `packages/domain` del workspace de pnpm.
 3. `[V]` Typecheck y lint (con límites de importación) pasan en CI (`mobile.yml`).
 4. `[Unit]` La app renderiza el layout raíz con sus proveedores.
+5. `[M]` El tema define los tokens del estilo flat de [6.5](../../conventions.md#65-convenciones-del-móvil-expo--react-native) (primario, `surface`, textos, rojo y ámbar de estado), con el azul `#1D4ED8` como primario por defecto; las pantallas usan solo esos tokens, nunca colores fijos.

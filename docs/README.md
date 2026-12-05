@@ -3,7 +3,7 @@
 > Documentación de trabajo que consolida lo definido en las sesiones de análisis (noviembre 2026).
 > La carpeta `docs/` es la única fuente de verdad del proyecto.
 >
-> Estado: borrador v0.28 · Última actualización: 2026-12-02
+> Estado: borrador v0.31 · Última actualización: 2026-12-04
 
 ## Índice
 
@@ -104,3 +104,5 @@ Reglas:
 - v0.27: sin subagentes y con evaluación técnica antes de programar (ADR 0028, reemplaza a 0027).
 - v0.28: se mantiene OpenSpec, con una aprobación normal y dos en temas delicados (ADR 0029, cambia en parte a 0028).
 - v0.29: EP-01 cerrada en su parte MVP; OpenSpec con artefactos cortos en las historias normales (ADR 0030).
+- v0.31: sistema de diseño del móvil en 6.5 (estilo flat; colores claros y oscuros con contraste calculado; tipografía, espacios, componentes y sus estados; modo oscuro que sigue al celular; azul por defecto y colores de marca blanca probados), HU-10.01, HU-10.05 y EP-08; nombre comercial propuesto: PlayerTech. Historias de pantallas HU-01.11, HU-02.15, HU-02.16 y HU-02.17; HU-01.10, HU-02.13 y HU-02.14 suman su parte de pantalla (cada historia nueva es de punta a punta); EP-10 pasa primero en el orden de iteraciones. HU-01.06 (cancelar una invitación) pasa al MVP y la búsqueda de jugadores muestra si falta la autorización (HU-02.15).
+- v0.30: la academia se gestiona desde el móvil y el operador no gestiona academias (ADR 0031, reemplaza a 0020); HU-01.10 (cambiar el nombre de la academia) y HU-02.13 (PPT, PEP, documento extranjero y contacto opcional).
