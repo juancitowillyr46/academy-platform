@@ -49,6 +49,8 @@ public static class ApiConventionsExtensions
         json.PropertyNamingPolicy = JsonNamingPolicy.CamelCase;
         json.DictionaryKeyPolicy = JsonNamingPolicy.CamelCase;
         json.DefaultIgnoreCondition = JsonIgnoreCondition.Never;
+        // Numbers are numbers: "5" is rejected, and the contract types integers as integer only.
+        json.NumberHandling = JsonNumberHandling.Strict;
         json.Converters.Add(new UpperSnakeEnumJsonConverterFactory());
     }
 

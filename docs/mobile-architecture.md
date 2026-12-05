@@ -4,7 +4,7 @@ La app móvil es el canal principal del producto: owner, admin y staff gestionan
 
 Este archivo describe la arquitectura y el stack. Las reglas de código y el sistema de diseño están en [6.5](conventions.md#65-convenciones-del-móvil-expo--react-native); las decisiones, en los ADR 0019 (reemplazado), 0031 y 0032 de [decisions.md](decisions.md).
 
-**Estado:** la base existe desde HU-10.01 (proyecto, tema, layout raíz, paquetes vacíos, lint y CI). Lo que este archivo marca como *(próximo)* lo agregan las demás historias de EP-10 ([3.8.8](#388-qué-existe-y-qué-falta)).
+**Estado:** la base existe desde HU-10.01 (proyecto, tema, layout raíz, lint y CI) y el cliente de la API con TanStack Query desde HU-10.02. Lo que este archivo marca como *(próximo)* lo agregan las demás historias de EP-10 ([3.8.8](#388-qué-existe-y-qué-falta)).
 
 ## 3.8.1 Stack
 
@@ -16,11 +16,11 @@ Este archivo describe la arquitectura y el stack. Las reglas de código y el sis
 | Estilos | NativeWind + Tailwind CSS | NativeWind 5.0.0-rc.2 (fijada), Tailwind 4.3.5 | Utilidades `className` con los tokens del sistema de diseño |
 | Compilación de CSS | `react-native-css`, `lightningcss` | 4.0.0-rc.1 y 1.30.1 (fijadas) | Otra versión de `lightningcss` rompe la compilación |
 | Tipografía | Public Sans (`@expo-google-fonts/public-sans`) | 400 a 800 | Una familia por peso |
-| Datos del servidor | TanStack Query *(próximo, HU-10.02)* | — | Caché, recarga y reintentos |
+| Datos del servidor | TanStack Query (`@tanstack/react-query`) | 5 | Caché, recarga y reintentos |
 | Estado de la app | Zustand *(próximo, HU-10.05)* · `useState` | — | Academia activa y preferencias |
 | Formularios | React Hook Form + Zod *(próximo)* | — | Validación tipada; errores de la API en los campos |
 | Sesión | `@supabase/supabase-js` + Expo SecureStore *(próximo, HU-10.03)* | — | Login y renovación automática del token |
-| Cliente de la API | `packages/api-client` *(vacío; HU-10.02 lo genera)* | — | Tipos y llamadas generados del OpenAPI |
+| Cliente de la API | `packages/api-client`: `openapi-typescript` (tipos generados) + `openapi-fetch` | 7 y 0.17 | Tipos generados del OpenAPI; llamadas tipadas con `fetch` |
 | Dominio compartido | `packages/domain` *(vacío; HU-10.04 lo llena)* | — | Códigos de error con su mensaje en español, formato de dinero y fechas |
 | Pruebas | Jest (`jest-expo`), Testing Library · Maestro *(próximo)* | Jest 30, Testing Library 14 | Pruebas mínimas: solo lo que piden los criterios |
 | Lint | ESLint + `eslint-config-expo` + `eslint-plugin-boundaries` | ESLint 9 | Límites de importación entre features y `shared` |
@@ -110,7 +110,8 @@ sequenceDiagram
   end
 ```
 
-- La academia **nunca** viaja en el cuerpo: `shared/api` arma `/tenants/{tenantId}/...` con la academia activa en cada llamada.
+- La academia **nunca** viaja en el cuerpo: `shared/api` arma `/tenants/{tenantId}/...` con la academia activa en cada llamada; los tipos de la feature no tienen `tenantId`. Sin token, o sin academia en una ruta de academia, la llamada no sale.
+- `packages/api-client/src/schema.d.ts` se genera con `corepack pnpm --filter @academy-platform/api-client generate` cada vez que cambia `apps/api/openapi/v1.json`; `mobile.yml` falla si quedó desactualizado.
 - Los datos del servidor viven solo en TanStack Query; Zustand guarda la academia activa y las preferencias, nunca respuestas de la API.
 - Variables `EXPO_PUBLIC_*`: solo valores públicos (URL de la API, URL y *anon key* de Supabase). La clave `service_role` nunca llega a la app.
 
@@ -177,7 +178,7 @@ flowchart LR
 | Historia | Qué agrega | Estado |
 |---|---|---|
 | HU-10.01 | Proyecto Expo, tema y tokens, layout raíz, `Button` y `Text`, paquetes vacíos, lint y CI | Hecha |
-| HU-10.02 | Cliente generado del OpenAPI y TanStack Query; token y academia en cada llamada | Pendiente |
+| HU-10.02 | Cliente generado del OpenAPI y TanStack Query; token y academia en cada llamada | Hecha |
 | HU-10.04 | Errores por `code` con mensajes en español; errores de validación en los campos; un 401 cierra la sesión | Pendiente |
 | HU-10.03 | Login, registro y cierre de sesión con Supabase; sesión en SecureStore | Pendiente |
 | HU-10.05 | Elegir academia, recordarla y aplicar su color | Pendiente |

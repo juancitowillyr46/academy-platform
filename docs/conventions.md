@@ -136,11 +136,11 @@ Lo verifican las herramientas, no la revisión manual:
 
 **Respuestas:** recurso directo sin envoltorio; listas `{ items, page, pageSize, totalCount, totalPages }`; `?page&pageSize` (máx. 100; excepción: `GET /me/tenants` devuelve una lista simple, porque una persona pertenece a pocas academias), filtros con coma, `?sort=-campo`, `?search=`.
 
-**JSON:** propiedades camelCase; enums `SnakeCaseUpper`; ids uuid; fechas ISO 8601 (`2026-12-05`, `2026-12-04T00:10:00Z`); dinero número + `currency`; `null` explícito; booleanos `is/has/can`.
+**JSON:** propiedades camelCase; enums `SnakeCaseUpper`; ids uuid; fechas ISO 8601 (`2026-12-05`, `2026-12-04T00:10:00Z`); dinero número + `currency`; `null` explícito; booleanos `is/has/can`; los números van como número: `"5"` en lugar de `5` responde 400 (`JsonNumberHandling.Strict`).
 
 **Headers:** `Authorization: Bearer`; `Idempotency-Key` (obligatorio en `POST /payments`); `If-Match`/`ETag` (concurrencia con `xmin`); `X-Request-Id`; `Retry-After`.
 
-**Errores:** Problem Details (RFC 9457), `application/problem+json`, con `type`, `title`, `status`, `detail` (español), `instance`, `code` (MAYÚSCULAS), `traceId`, `errors` (validación). Recurso de otra academia → 404. Los 500 sin detalles internos.
+**Errores:** Problem Details (RFC 9457), `application/problem+json`, con `type`, `title`, `status`, `detail` (español), `instance`, `code` (MAYÚSCULAS), `traceId`, `errors` (validación). El contrato documenta todas las respuestas de error con un único esquema, `ApiProblem`, que incluye `code`, `traceId` y `errors`. Recurso de otra academia → 404. Los 500 sin detalles internos.
 
 **Catálogo inicial de códigos:** VALIDATION_ERROR (400), UNAUTHENTICATED (401), INSUFFICIENT_ROLE (403), TENANT_SUSPENDED (403), EMAIL_NOT_CONFIRMED (403), INVITATION_EMAIL_MISMATCH (403), PLAN_FEATURE_DISABLED (403), RESOURCE_NOT_FOUND (404), METHOD_NOT_ALLOWED (405), CHARGE_ALREADY_PAID (409), ALLOCATION_EXCEEDS_BALANCE (409), PAYER_NOT_LINKED (409), PAYMENT_ALREADY_INVOICED (409), SLUG_TAKEN (409), ALREADY_MEMBER (409), MEMBER_DISABLED (409), LAST_OWNER (409), DOCUMENT_ALREADY_EXISTS (409), GUARDIAN_NOT_LINKED (409), GUARDIAN_ALREADY_LINKED (409), GUARDIAN_IS_PRIMARY (409), GUARDIAN_HAS_CONSENTS (409), PERSON_MUST_BE_ADULT (409), PLAYER_HAS_CONSENTS (409), GUARDIAN_IN_USE (409), PERSON_HAS_OTHER_ROLE (409), CONSENT_ALREADY_EXISTS (409), NO_PENDING_INVITATION (409), JERSEY_NUMBER_TAKEN (409), VENUE_NAME_TAKEN (409), VENUE_IN_USE (409), SCHEDULE_TEMPLATE_IN_USE (409), INVITATION_EXPIRED (410), SCHEDULE_OVERLAP (422), CONCURRENCY_CONFLICT (412), PLAN_LIMIT_REACHED (422), RATE_LIMITED (429), INTERNAL_ERROR (500), EMAIL_NOT_SENT (503).
 

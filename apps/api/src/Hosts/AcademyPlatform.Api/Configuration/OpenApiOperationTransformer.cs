@@ -12,11 +12,22 @@ namespace AcademyPlatform.Api.Configuration;
 /// <param name="Instance">Request path.</param>
 /// <param name="Code">Error code in UPPER_SNAKE.</param>
 /// <param name="TraceId">Trace identifier.</param>
-public sealed record ApiProblem(string Type, string Title, int Status, string Detail, string? Instance, string Code, string TraceId);
+/// <param name="Errors">Validation errors by field (camelCase path), only with VALIDATION_ERROR.</param>
+public sealed record ApiProblem(
+    string Type,
+    string Title,
+    int Status,
+    string Detail,
+    string? Instance,
+    string Code,
+    string TraceId,
+    IReadOnlyDictionary<string, string[]>? Errors = null);
 
 /// <summary>Applies Bearer to protected endpoints and documents errors as Problem Details.</summary>
 internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
 {
+    public const string ProblemSchemaName = "ApiProblem";
+
     public async Task TransformAsync(OpenApiOperation operation, OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
         bool isProtected = context.Description.ActionDescriptor.EndpointMetadata.OfType<IAuthorizeData>().Any()
@@ -32,7 +43,7 @@ internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
         }
 
         operation.Responses ??= [];
-        IOpenApiSchema schema = await context.GetOrCreateSchemaAsync(typeof(ApiProblem), cancellationToken: cancellationToken);
+        IOpenApiSchema schema = await ProblemSchemaAsync(context, cancellationToken);
 
         if (isProtected)
         {
@@ -45,6 +56,31 @@ internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
         }
 
         AddProblem(operation, "500", "Error interno (INTERNAL_ERROR).", schema);
+
+        // Endpoints declare their errors with .ProducesProblem(), whose framework schema has no code,
+        // traceId or errors: every Problem Details response documents the body the API really sends.
+        foreach (IOpenApiResponse response in operation.Responses.Values)
+        {
+            if (response.Content?.TryGetValue("application/problem+json", out OpenApiMediaType? media) == true)
+            {
+                media.Schema = schema;
+            }
+        }
+    }
+
+    /// <summary>One shared component, referenced by every error response.</summary>
+    private static async Task<IOpenApiSchema> ProblemSchemaAsync(OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
+    {
+        OpenApiDocument document = context.Document!;
+        document.Components ??= new OpenApiComponents();
+        document.Components.Schemas ??= new Dictionary<string, IOpenApiSchema>();
+        if (!document.Components.Schemas.ContainsKey(ProblemSchemaName))
+        {
+            document.Components.Schemas[ProblemSchemaName] =
+                await context.GetOrCreateSchemaAsync(typeof(ApiProblem), cancellationToken: cancellationToken);
+        }
+
+        return new OpenApiSchemaReference(ProblemSchemaName, document);
     }
 
     private static void AddProblem(OpenApiOperation operation, string status, string description, IOpenApiSchema schema)

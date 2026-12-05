@@ -1,11 +1,12 @@
 name: mobile
 
-# Runs only when the mobile app or the shared packages change, so it cannot be a required check.
+# Runs only when the mobile app, the shared packages or the API contract change, so it cannot be a required check.
 on:
   pull_request:
     paths:
       - "apps/mobile/**"
       - "packages/**"
+      - "apps/api/openapi/v1.json"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -15,6 +16,7 @@ on:
     paths:
       - "apps/mobile/**"
       - "packages/**"
+      - "apps/api/openapi/v1.json"
       - "package.json"
       - "pnpm-lock.yaml"
       - "pnpm-workspace.yaml"
@@ -45,6 +47,12 @@ jobs:
       # corepack runs the exact pnpm of the root package.json (packageManager), as in local development.
       - name: Install
         run: corepack pnpm install --frozen-lockfile --filter "@academy-platform/mobile..."
+
+      # The client types come from the versioned contract: regenerate them and fail if they differ.
+      - name: API client is up to date
+        run: |
+          corepack pnpm --filter @academy-platform/api-client generate
+          git diff --exit-code -- ../../packages/api-client
 
       - name: Typecheck
         run: corepack pnpm typecheck

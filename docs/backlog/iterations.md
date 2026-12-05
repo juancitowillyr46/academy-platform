@@ -252,11 +252,21 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Revisión:** la app abre con el tema del sistema de diseño (colores, Public Sans, espacios y radios) y el Product Owner la vio funcionando. Antes de proponer, una prueba rápida llevó a Expo SDK 58 y a NativeWind v5 en versión candidata fijada (ADR 0032, reemplaza a 0019); `lightningcss` queda fijado en 1.30.1 y ESLint en 9. Los paquetes `api-client` y `domain` se crearon vacíos. Lint impide que una feature importe otra. Pendiente aparte: pnpm 12 ya no lee `pnpm.onlyBuiltDependencies` del `package.json` de la raíz.
 
+## Iteración 25 · desde 2026-12-04
+
+**Objetivo:** que la app llame a la API con tipos generados y muestre errores claros.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-10.02](epic-10-mobile-foundations/hu-10-02-mobile-api-client.md) Cliente de la API con TanStack Query | S | 1 | 1 | No | Hecha |
+| [HU-10.04](epic-10-mobile-foundations/hu-10-04-mobile-error-handling.md) Manejo de errores | S | 1 | — | No | En curso |
+
+**Revisión:** el cliente del móvil sale del OpenAPI (`openapi-typescript` y `openapi-fetch`) y pone el token y la academia activa en cada llamada; CI falla si el cliente quedó desactualizado. Para que los tipos sirvan, la API documenta `code`, `traceId` y `errors` en todos sus errores (un solo esquema, `ApiProblem`) y ya no acepta números escritos como texto. La llamada real desde el celular se prueba cuando exista la sesión (HU-10.03). El 401 que cierra la sesión pasó a HU-10.03, que lo conecta.
+
 ## Próximas (según dependencias)
 
 | Iteración | Historia y objetivo |
 |---|---|
-| 25 | HU-10.02 y HU-10.04: cliente de la API y manejo de errores |
 | 26 | HU-10.03: autenticación con Supabase en el móvil |
 | 27 | HU-10.05: contexto de academia y marca |
 | 28 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
