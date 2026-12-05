@@ -2,22 +2,22 @@
 
 ## 1. Pruebas primero
 
-- [ ] 1.1 `[Int]` En las pruebas de People: la ficha trae `firstName` y `lastName` para OWNER y VIEWER
-- [ ] 1.2 Confirmar que la prueba nueva falla
+- [x] 1.1 `[Int]` En las pruebas de People: la ficha trae `firstName` y `lastName` para OWNER y VIEWER
+- [x] 1.2 Confirmar que la prueba nueva falla
 
 ## 2. API
 
-- [ ] 2.1 `GetPlayerResponse`: `FirstName` y `LastName`
-- [ ] 2.2 Regenerar `apps/api/openapi/v1.json` y `packages/api-client`; todas las pruebas de la API pasan
+- [x] 2.1 `GetPlayerResponse`: `FirstName` y `LastName`
+- [x] 2.2 Regenerar `apps/api/openapi/v1.json` y `packages/api-client`; todas las pruebas de la API pasan
 
 ## 3. Móvil
 
-- [ ] 3.1 Rutas: la ficha a `players/[playerId]/index`, `players/[playerId]/edit` y `players/[playerId]/guardians/new`; las pruebas de rutas siguen pasando
-- [ ] 3.2 Campos: fecha DD/MM/AAAA, opciones en pastillas y conversión de errores de la API a campos
-- [ ] 3.3 Corregir datos: formulario lleno, solo lo que cambió, estado aparte, falla parcial con reintento y «Datos corregidos» en la ficha
-- [ ] 3.4 Agregar acudiente: formulario y vuelta a la ficha
-- [ ] 3.5 Entradas según el rol: «Corregir datos» en «Más» y «Agregar» en Acudientes
-- [ ] 3.6 `pnpm` lint, typecheck y Jest del móvil pasan
+- [x] 3.1 Rutas: la ficha a `players/[playerId]/index`, `players/[playerId]/edit` y `players/[playerId]/guardians/new`; las pruebas de rutas siguen pasando
+- [x] 3.2 Campos: fecha DD/MM/AAAA, opciones en pastillas y conversión de errores de la API a campos
+- [x] 3.3 Corregir datos: formulario lleno, solo lo que cambió, estado aparte, falla parcial con reintento y «Datos corregidos» en la ficha
+- [x] 3.4 Agregar acudiente: formulario y vuelta a la ficha
+- [x] 3.5 Entradas según el rol: «Corregir datos» en «Más» y «Agregar» en Acudientes
+- [x] 3.6 `pnpm` lint, typecheck y Jest del móvil pasan
 
 ## 4. Revisión manual en el iPhone `[M]`
 
@@ -26,4 +26,4 @@
 ## 5. Cierre
 
 - [ ] 5.1 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
-- [ ] 5.2 `openspec validate --strict`
+- [x] 5.2 `openspec validate --strict`

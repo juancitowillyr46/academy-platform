@@ -33,11 +33,12 @@ Sin cambios, solo los usa el móvil: `PATCH /people/{personId}`, `PATCH /players
     - lee la ficha (`usePlayer`) y llena el formulario;
     - envía a `PATCH /people` solo los campos que cambiaron; si nada cambió, no lo llama;
     - si cambió el estado, luego `PATCH /players`. Si el primero funciona y el segundo falla, queda en la pantalla con «Los datos se guardaron, pero el estado no. Toca Guardar para reintentar» y el reintento solo envía el estado;
-    - al terminar vuelve a la ficha con el mensaje «Datos corregidos» (parámetro de la ruta, que la ficha muestra una vez).
+    - al terminar vuelve a la ficha con el mensaje «Datos corregidos» (`notice.ts`).
   - `screens/add-guardian-screen.tsx`: tipo y número de documento, nombres, apellidos, celular (+57), parentesco (sin «El mismo jugador»), «Recibe avisos» (activado). Al guardar vuelve a la ficha.
-  - `components/date-field.tsx`: texto `DD/MM/AAAA` con teclado numérico, que agrega las barras al escribir y valida una fecha real y no futura; entrega `yyyy-MM-dd`.
-  - `components/choice-field.tsx`: opciones en pastillas para tipo de documento, estado y parentesco (sin dependencia nueva).
-  - `form-errors.ts`: convierte un `ProblemError` en errores por campo: `VALIDATION_ERROR` por nombre de campo de `errors`; `DOCUMENT_ALREADY_EXISTS` y `GUARDIAN_ALREADY_LINKED` en el documento; `PERSON_MUST_BE_ADULT` en la fecha; los demás, con el mensaje de `packages/domain`, arriba del botón.
+  - `form.ts`: la fecha `DD/MM/AAAA` (agrega las barras al escribir; valida una fecha real, desde 1900 y no futura; entrega `yyyy-MM-dd`), el celular (10 dígitos que empiezan por 3, enviado como `+57…`) y `formFailure`, que convierte un `ProblemError` en errores por campo: `VALIDATION_ERROR` por nombre de campo de `errors`; `DOCUMENT_ALREADY_EXISTS` y `GUARDIAN_ALREADY_LINKED` en el documento; `PERSON_MUST_BE_ADULT` en la fecha; un `VALIDATION_ERROR` sin campos (acudiente menor o el mismo jugador) y los demás, con el mensaje de `packages/domain` o su `detail`, arriba del botón.
+  - `components/choice-field.tsx`: opciones en pastillas para tipo de documento, estado y parentesco (sin dependencia nueva). `components/form-screen.tsx`: marco común (volver, título, campos, botón abajo).
+  - `notice.ts`: mensaje de una vez («Datos corregidos») que la ficha muestra unos segundos al volver.
+  - El documento usa teclado numérico, salvo el pasaporte, que lleva letras.
 - Validación local antes de enviar: obligatorios, fecha, celular de 10 dígitos que empieza por 3. Lo escrito queda en el estado de la pantalla; un error nunca la limpia.
 - Entrada: «Corregir datos» en «Más» solo para OWNER y ADMIN; «Agregar» en el título de Acudientes para OWNER, ADMIN y STAFF. El rol sale de `useActiveTenant().tenant.role`.
 

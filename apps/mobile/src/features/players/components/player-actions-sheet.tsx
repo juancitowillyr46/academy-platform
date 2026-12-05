@@ -7,6 +7,7 @@ import { Text } from "@/shared/ui/text";
 import type { PlayerGuardian } from "../labels";
 
 export type PlayerAction =
+  | { kind: "correct" }
   | { kind: "makePrimary"; guardian: PlayerGuardian }
   | { kind: "unlink"; guardian: PlayerGuardian }
   | { kind: "delete" };
@@ -20,7 +21,7 @@ interface PlayerActionsSheetProps {
   onClose: () => void;
 }
 
-// "Más" of the player file (board 6): only for OWNER and ADMIN. "Corregir datos" arrives with HU-02.16.
+// "Más" of the player file (board 6): only for OWNER and ADMIN.
 export function PlayerActionsSheet({ open, playerName, subtitle, guardians, onSelect, onClose }: PlayerActionsSheetProps) {
   const insets = useSafeAreaInsets();
   const primary = guardians.find((guardian) => guardian.isPrimary);
@@ -38,6 +39,11 @@ export function PlayerActionsSheet({ open, playerName, subtitle, guardians, onSe
           <Text variant="label" tone="muted" className="mb-3">
             {subtitle}
           </Text>
+          <ActionRow
+            title="Corregir datos"
+            detail="Nombres, documento, fecha de nacimiento o estado"
+            onPress={() => onSelect({ kind: "correct" })}
+          />
           {others.map((guardian) => (
             <ActionRow
               key={`primary-${guardian.id}`}
