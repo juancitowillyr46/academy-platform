@@ -17,4 +17,10 @@ public sealed class SupabaseAuthOptions
 
     /// <summary>Fallback with a symmetric secret (HS256). Empty = off; only if Auth publishes no asymmetric keys.</summary>
     public string? JwtSecret { get; set; }
+
+    /// <summary>
+    /// Supabase secret key, used only by <see cref="SupabaseUserAccounts"/> to create accounts (ADR 0033).
+    /// Only in User Secrets or an environment variable, never in appsettings. Empty = joining with an invitation fails.
+    /// </summary>
+    public string? SecretKey { get; set; }
 }

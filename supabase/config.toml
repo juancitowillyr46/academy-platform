@@ -18,6 +18,9 @@ smtp_port = 54325
 
 [auth]
 site_url = "http://127.0.0.1:3000"
+# Accounts are created only when joining with an invitation, by the API (HU-01.12, ADR 0033): public sign-up is closed.
+enable_signup = false
+minimum_password_length = 8
 
 # Services we do not use today: turned off to run 7 containers instead of 12 (docs/architecture.md 3.7).
 # The story that needs one turns it on here, in its PR.

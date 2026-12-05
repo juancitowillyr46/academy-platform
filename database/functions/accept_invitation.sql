@@ -1,4 +1,4 @@
--- HU-01.04: the session user accepts an invitation: creates the membership and marks the invitation as used.
+-- HU-01.04: the session user accepts an invitation: creates the membership and marks the invitation as used (and, HU-01.12, the profile).
 -- The user is auth.uid() (claims the API sets per connection) and the email comes from auth.users, never from a parameter.
 -- The academy and the role come from the invitation.
 -- security definer: there is no academy in the route, so RLS hides the invitation. Empty search_path: everything is qualified.
@@ -58,6 +58,16 @@ begin
     return query select case v_status when 'DISABLED' then 'MEMBER_DISABLED' else 'ALREADY_MEMBER' end, null::uuid, null::text, null::text;
     return;
   end if;
+
+  -- HU-01.12: an account created by joining brings its name and phone in its metadata; the profile is created once.
+  -- The user can change their own metadata with the public key: the name is trimmed and capped, an invalid phone stays null.
+  insert into public.profiles (id, full_name, phone, created_by, updated_by)
+  select v_actor, left(btrim(u.raw_user_meta_data ->> 'full_name'), 100),
+         case when u.raw_user_meta_data ->> 'phone' ~ '^\+[0-9]{8,15}$' then u.raw_user_meta_data ->> 'phone' end,
+         v_actor, v_actor
+  from auth.users u
+  where u.id = v_actor and coalesce(btrim(u.raw_user_meta_data ->> 'full_name'), '') <> ''
+  on conflict (id) do nothing;
 
   update public.tenant_invitations i
   set accepted_at = now(), updated_at = now(), updated_by = v_actor

@@ -21,6 +21,7 @@ Dejar lista la base de la app móvil para que cada historia de operación tenga 
 | [HU-10.04](hu-10-04-mobile-error-handling.md) | Manejo de errores | MVP | S | HU-10.02 | Hecha |
 | [HU-10.05](hu-10-05-mobile-tenant-context-and-branding.md) | Contexto de academia y marca | MVP | M | HU-10.03, HU-01.02 | Hecha |
 | [HU-10.06](hu-10-06-mobile-pilot-builds.md) | Builds y distribución del piloto | MVP | M | HU-10.05, HU-00.08 | Pendiente |
-| [HU-10.07](hu-10-07-mobile-accept-invitation.md) | Aceptar una invitación desde el móvil | MVP | M | HU-10.03, HU-01.04 | Pendiente |
+| [HU-10.07](hu-10-07-mobile-accept-invitation.md) | Aceptar una invitación desde el móvil | MVP | M | HU-10.03, HU-01.04, HU-01.12 | Pendiente |
+| [HU-10.08](hu-10-08-mobile-password-recovery.md) | Recuperar la clave desde el móvil | MVP | S | HU-10.03 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

@@ -20,6 +20,6 @@ Para cada punto responde OK o FALLA con `archivo:línea`:
 5. Cada tabla nueva en `public`: RLS activado y políticas en `database/`, dentro de la migración.
 6. Cada vista nueva con `security_invoker = true`.
 7. Cada endpoint de tenant nuevo tiene su test "A no lee ni escribe B".
-8. Ninguna referencia a `service_role` ni a `bypassrls`; la API se conecta como `app_api`.
+8. Ninguna referencia a `service_role` ni a `bypassrls`; la API se conecta como `app_api`. Única excepción (ADR 0033): la clave secreta de Supabase en el adaptador de cuentas de `Providers.Supabase` (`SupabaseUserAccounts`), que no toca la base.
 
 Devuelve la lista y un veredicto: **APROBADO** o **CAMBIOS NECESARIOS** (con la corrección sugerida en una línea por falla). Sé breve: una línea por comprobación, el veredicto y como máximo 3 observaciones no bloqueantes de una línea.

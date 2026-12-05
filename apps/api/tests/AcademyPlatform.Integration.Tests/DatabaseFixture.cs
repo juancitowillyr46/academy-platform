@@ -75,11 +75,11 @@ public sealed class DatabaseFixture : IAsyncLifetime
         await ExecuteAsync(File.ReadAllText(RepoPath("database", "roles", "app_api.sql")));
         await ExecuteAsync($"alter role app_api password '{AppApiPassword}'");
 
-        // The image ships an old auth.users; real Supabase Auth has this column (HU-01.01). Its owner is not postgres.
+        // The image ships an old auth.users; real Supabase Auth has these columns (HU-01.01, HU-01.12). Its owner is not postgres.
         await using (var admin = new NpgsqlConnection(_container.GetConnectionString()))
         {
             await admin.OpenAsync();
-            await using var command = new NpgsqlCommand("alter table auth.users add column if not exists email_confirmed_at timestamptz", admin);
+            await using var command = new NpgsqlCommand("alter table auth.users add column if not exists email_confirmed_at timestamptz, add column if not exists raw_user_meta_data jsonb", admin);
             await command.ExecuteNonQueryAsync();
         }
 
