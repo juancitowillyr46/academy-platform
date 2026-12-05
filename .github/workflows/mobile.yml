@@ -1,0 +1,56 @@
+name: mobile
+
+# Runs only when the mobile app or the shared packages change, so it cannot be a required check.
+on:
+  pull_request:
+    paths:
+      - "apps/mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/mobile.yml"
+  push:
+    branches: [main]
+    paths:
+      - "apps/mobile/**"
+      - "packages/**"
+      - "package.json"
+      - "pnpm-lock.yaml"
+      - "pnpm-workspace.yaml"
+      - ".github/workflows/mobile.yml"
+
+concurrency:
+  group: mobile-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      # corepack runs the exact pnpm of the root package.json (packageManager), as in local development.
+      - name: Install
+        run: corepack pnpm install --frozen-lockfile --filter "@academy-platform/mobile..."
+
+      - name: Typecheck
+        run: corepack pnpm typecheck
+
+      - name: Lint (import boundaries included)
+        run: corepack pnpm lint
+
+      - name: Test
+        run: corepack pnpm test --ci

@@ -1,3 +1,16 @@
+packages:
+  - apps/mobile
+  - packages/*
+
+# NativeWind v5 (release candidate, ADR 0032) breaks with lightningcss 1.30.2+;
+# react-native-css asks for exactly 1.30.1.
+overrides:
+  lightningcss: 1.30.1
+
+# @parcel/watcher ships prebuilt binaries; its install script is not needed.
+allowBuilds:
+  '@parcel/watcher': false
+
 minimumReleaseAgeExclude:
   - '@supabase/cli-darwin-arm64@3.5.0'
   - '@supabase/cli-darwin-x64@3.5.0'

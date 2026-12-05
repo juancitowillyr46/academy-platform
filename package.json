@@ -1,7 +1,7 @@
 {
   "name": "academy-platform",
   "private": true,
-  "description": "Repository development tools (the Supabase CLI lives here; it is not installed globally).",
+  "description": "Repository development tools (the Supabase CLI lives here; it is not installed globally) and the pnpm workspace (apps/mobile, packages/*).",
   "packageManager": "pnpm@12.25.1",
   "scripts": {
     "db:start": "supabase start",
