@@ -83,7 +83,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 |---|---|---|---|---|---|---|
 | 1 | EP-00 | Fundaciones técnicas (API) | MVP | HU-00.01 a HU-00.07, HU-00.10 | 8 M | Hecha |
 | 2 | EP-01 | Academias, miembros y acceso | MVP | HU-01.01, HU-01.02, HU-01.03, HU-01.09, HU-01.04, HU-01.05, HU-01.07, HU-01.10 | 5 S + 3 M | En curso |
-| 3 | EP-02 | Personas: jugadores y acudientes | MVP | HU-02.01, HU-02.02, HU-02.08, HU-02.03, HU-02.04, HU-02.09, HU-02.10, HU-02.12, HU-02.11 | 7 S + 2 M | Hecha |
+| 3 | EP-02 | Personas: jugadores y acudientes | MVP | HU-02.01, HU-02.02, HU-02.08, HU-02.03, HU-02.04, HU-02.09, HU-02.10, HU-02.12, HU-02.11, HU-02.13 | 7 S + 3 M | En curso |
 | 4 | EP-04 | Conceptos e inscripciones | MVP | HU-04.01, HU-04.02, HU-04.03, HU-04.04, HU-04.06, HU-04.05 | 3 S + 3 M | Pendiente |
 | 5 | EP-05 | Pagos y estado de cuenta | MVP | HU-05.01, HU-05.02, HU-05.03, HU-05.04, HU-05.05 | 3 S + 2 M | Pendiente |
 | 6 | EP-07 | Notificaciones | MVP | HU-07.01 | 1 S | Pendiente |
