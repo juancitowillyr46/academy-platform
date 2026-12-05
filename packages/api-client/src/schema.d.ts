@@ -486,6 +486,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             fullName: string;
+            firstName: string;
+            lastName: string;
             /** Format: date */
             birthDate: null | string;
             /** Format: int32 */

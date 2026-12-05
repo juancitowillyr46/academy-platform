@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,6 +17,9 @@ import { GuardianRow } from "../components/guardian-row";
 import { PlayerActionsSheet, type PlayerAction } from "../components/player-actions-sheet";
 import { StatusTag } from "../components/player-row";
 import { ageText, dateText, DOCUMENT_LABELS, label, STATUS_LABELS } from "../labels";
+import { usePlayerNotice } from "../notice";
+
+const NOTICE_MS = 4000;
 
 // Player file (board 5): player data, then guardians. What is owed arrives with EP-05.
 export function PlayerScreen({ playerId }: { playerId: string }) {
@@ -30,6 +33,16 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const canManage = role === "OWNER" || role === "ADMIN";
+  const canAddGuardian = canManage || role === "STAFF";
+
+  // "Datos corregidos" after a form saves: shown once, for a few seconds.
+  const notice = usePlayerNotice((state) => (state.notice?.playerId === playerId ? state.notice.text : null));
+  const clearNotice = usePlayerNotice((state) => state.clear);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(clearNotice, NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice, clearNotice]);
 
   const run = (action: PlayerAction) => {
     setActionError(null);
@@ -42,6 +55,10 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
 
   const select = (action: PlayerAction) => {
     setMenuOpen(false);
+    if (action.kind === "correct") {
+      router.push(`/players/${playerId}/edit`);
+      return;
+    }
     // Making another guardian primary changes nothing irreversible: no confirmation.
     if (action.kind === "makePrimary") run(action);
     else setConfirming(action);
@@ -73,6 +90,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           </View>
 
+          {notice ? (
+            <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
+              <Text variant="name" className="text-primary">
+                {notice}
+              </Text>
+            </View>
+          ) : null}
+
           {actionError ? (
             <View className="rounded-field bg-danger-soft px-4 py-3">
               <Text className="text-danger">{actionError}</Text>
@@ -87,7 +112,11 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             <DataRow name="Estado" value={label(STATUS_LABELS, player.status)} />
           </Section>
 
-          <Section title="Acudientes" plain>
+          <Section
+            title="Acudientes"
+            plain
+            action={canAddGuardian ? { label: "Agregar", onPress: () => router.push(`/players/${playerId}/guardians/new`) } : undefined}
+          >
             {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} />
@@ -135,12 +164,28 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   );
 }
 
-function Section({ title, plain = false, children }: { title: string; plain?: boolean; children: React.ReactNode }) {
+interface SectionProps {
+  title: string;
+  plain?: boolean;
+  action?: { label: string; onPress: () => void };
+  children: React.ReactNode;
+}
+
+function Section({ title, plain = false, action, children }: SectionProps) {
   return (
     <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {title}
-      </Text>
+      <View className="flex-row items-center justify-between">
+        <Text variant="section" accessibilityRole="header">
+          {title}
+        </Text>
+        {action ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`${action.label} acudiente`} onPress={action.onPress} className="min-h-11 justify-center px-2 active:opacity-60">
+            <Text variant="name" className="text-primary">
+              {action.label}
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
       {/* Guardians sit on the background: their call and WhatsApp circles are `surface` (6.5). */}
       {plain ? <View>{children}</View> : <View className="rounded-block bg-surface px-4 py-2">{children}</View>}
     </View>
