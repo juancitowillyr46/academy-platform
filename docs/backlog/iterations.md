@@ -259,9 +259,11 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
 | [HU-10.02](epic-10-mobile-foundations/hu-10-02-mobile-api-client.md) Cliente de la API con TanStack Query | S | 1 | 1 | No | Hecha |
-| [HU-10.04](epic-10-mobile-foundations/hu-10-04-mobile-error-handling.md) Manejo de errores | S | 1 | — | No | En curso |
+| [HU-10.04](epic-10-mobile-foundations/hu-10-04-mobile-error-handling.md) Manejo de errores | S | 1 | 1 (misma conversación que HU-10.02) | No | Hecha |
 
-**Revisión:** el cliente del móvil sale del OpenAPI (`openapi-typescript` y `openapi-fetch`) y pone el token y la academia activa en cada llamada; CI falla si el cliente quedó desactualizado. Para que los tipos sirvan, la API documenta `code`, `traceId` y `errors` en todos sus errores (un solo esquema, `ApiProblem`) y ya no acepta números escritos como texto. La llamada real desde el celular se prueba cuando exista la sesión (HU-10.03). El 401 que cierra la sesión pasó a HU-10.03, que lo conecta.
+**Revisión:** el cliente del móvil sale del OpenAPI (`openapi-typescript` y `openapi-fetch`) y pone el token y la academia activa en cada llamada; CI falla si el cliente quedó desactualizado. Para que los tipos sirvan, la API documenta `code`, `traceId` y `errors` en todos sus errores (un solo esquema, `ApiProblem`) y ya no acepta números escritos como texto. La llamada real desde el celular se prueba cuando exista la sesión (HU-10.03). El 401 que cierra la sesión pasó a HU-10.03, que lo conecta. Los errores de la API se muestran en español según su `code` (39 mensajes revisados por el Product Owner); un código desconocido muestra el código de soporte, y los errores de validación se marcan en los campos del formulario.
+
+**Retrospectiva:** (1) el Product Owner preguntó por el nombre `ApiProblem` y se entendió como un pedido de renombrarlo: se descartó; ante una pregunta, responder antes de cambiar; (2) Expo en una terminal no interactiva no dibuja el QR: se dibuja como texto en el chat con la dirección `exp://`; (3) las dos historias en ramas encadenadas sobre el PR de HU-10.01 obligan a actualizar la base al fusionar.
 
 ## Próximas (según dependencias)
 
