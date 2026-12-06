@@ -69,7 +69,9 @@ export function MembersScreen() {
       await revoke.mutateAsync(invitation.id);
     } catch (error) {
       setFailure(error instanceof ProblemError ? toUserMessage(error.problem) : NO_CONNECTION);
+      return;
     }
+    showNotice("Invitación cancelada");
   };
 
   const select = (action: { status: MemberStatus; member: Member }) => {
