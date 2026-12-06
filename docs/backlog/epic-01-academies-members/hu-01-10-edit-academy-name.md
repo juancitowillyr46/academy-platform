@@ -14,7 +14,7 @@ Cambio: openspec/changes/hu-01-10-edit-academy-name
 5. `[Int]` Dada una academia suspendida, entonces responde 403 `TENANT_SUSPENDED` y nada cambia.
 6. `[Int]` La base impide que la API cambie cualquier otra columna de `tenants` (`slug`, `status`, `suspended_reason`, `business_type`, `timezone`, `currency`, `settings`), aunque el código lo intente.
 7. `[Int]` Dado un cambio, entonces queda en `audit_logs` con su autor, el nombre anterior y el nuevo. Guardar el mismo nombre responde 200 y no agrega historial.
-8. `[M]` En el móvil, la pantalla "Datos de la academia" (boceto 19, fila del bloque "Tu academia" en la pestaña Academia) deja al owner cambiar el nombre con "Guardar cambios" y muestra, en "Lo cambia soporte", la zona horaria, la moneda y la dirección web; un admin la ve sin poder cambiar nada.
+8. `[M]` En el móvil, la pantalla "Datos de la academia" (boceto 19, fila del bloque "Tu academia" en la pestaña Academia) deja al owner cambiar el nombre con "Guardar cambios" (con la ayuda "Así aparece tu academia para tu equipo y los acudientes." y el aviso "Nombre guardado") y muestra, sin título, la zona horaria, la moneda y la dirección web con la nota "Estos datos los configura la plataforma." y el ícono de información; un admin la ve sin poder cambiar nada.
 9. `[Int]` Dado un owner o admin, cuando consulta la academia, entonces recibe `id`, `name`, `slug`, `timezone` y `currency` → 200; un STAFF o VIEWER recibe 403 `INSUFFICIENT_ROLE`, y un miembro de otra academia, 404.
 
 **Contrato**

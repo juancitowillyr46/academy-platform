@@ -13,7 +13,7 @@ Cambio: openspec/changes/hu-01-06-revoke-invitation
 4. `[Int]` Dado un STAFF o VIEWER, entonces responde 403 `INSUFFICIENT_ROLE`; dada una invitación de otra academia, 404. La base también lo impide.
 5. `[Int]` Dado el mismo correo después de cancelar, cuando se invita otra vez, entonces se crea una invitación nueva.
 6. `[Int]` La cancelación queda en `audit_logs` con su autor.
-7. `[M]` En el móvil, al tocar una invitación pendiente en "Miembros" (HU-01.11) se abre su hoja de acciones (boceto 21b) con "Cancelar invitación", que pide confirmación ("El enlace dejará de servir") y actualiza la lista. La invitación del dueño(a) no tiene acciones.
+7. `[M]` En el móvil, al tocar una invitación pendiente en "Miembros" (HU-01.11) se abre su hoja de acciones (boceto 21b) con "Cancelar invitación", que pide confirmación ("El enlace dejará de servir"), actualiza la lista y muestra el aviso "Invitación cancelada". La invitación del dueño(a) no tiene acciones.
 8. `[Int]` Dada la invitación del dueño(a), que envía la plataforma (HU-01.09), cuando un owner o admin la cancela, entonces responde 403 `INSUFFICIENT_ROLE` y nada cambia; la base también lo impide.
 
 **Contrato**
