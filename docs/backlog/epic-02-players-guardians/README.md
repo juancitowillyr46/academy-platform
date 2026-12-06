@@ -36,7 +36,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.11](hu-02-11-delete-person.md) | Borrar un jugador o un acudiente | MVP | M | HU-02.09 | Hecha |
 | [HU-02.13](hu-02-13-documents-and-contact.md) | Ampliar los documentos y el contacto de las personas | MVP | M | HU-02.04, HU-02.10, HU-02.16, HU-02.17 | Pendiente |
 | [HU-02.14](hu-02-14-search-and-view-guardians.md) | Buscar y ver acudientes | MVP | M | HU-02.03, HU-02.08, HU-02.15 a HU-02.17 | Pendiente |
-| [HU-02.15](hu-02-15-search-and-player-file-screens.md) | Pantallas de inicio, buscar y ficha del jugador | MVP | M | HU-10.05, HU-02.08, HU-02.04, HU-02.09, HU-02.11 | Pendiente |
+| [HU-02.15](hu-02-15-search-and-player-file-screens.md) | Pantallas de inicio, buscar y ficha del jugador | MVP | M | HU-10.05, HU-02.08, HU-02.04, HU-02.09, HU-02.11 | Hecha |
 | [HU-02.16](hu-02-16-edit-player-and-add-guardian-screens.md) | Pantallas de corregir datos y agregar acudiente | MVP | S | HU-02.15, HU-02.10, HU-02.12, HU-02.03 | Pendiente |
 | [HU-02.17](hu-02-17-enroll-player-screens.md) | Pantallas de inscribir: jugador, acudiente y autorización | MVP | M | HU-02.15, HU-02.01, HU-02.02 | Pendiente |
 | [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | Post-MVP | S | HU-02.01 | Pendiente |

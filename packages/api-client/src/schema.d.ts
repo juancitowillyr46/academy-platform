@@ -481,13 +481,15 @@ export interface components {
             exp: null | number;
         };
         DocumentType: unknown;
-        /** @description Documents and phones are `null` for VIEWER. */
+        /** @description Documents and phones are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15). */
         GetPlayerResponse: {
             /** Format: uuid */
             id: string;
             fullName: string;
             /** Format: date */
             birthDate: null | string;
+            /** Format: int32 */
+            age: null | number;
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: null | string;
             status: components["schemas"]["PlayerStatus"];
@@ -671,14 +673,18 @@ export interface components {
             relationship: components["schemas"]["Relationship"];
             isPrimary: boolean;
         };
+        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15). */
         PlayerListItem: {
             /** Format: uuid */
             id: string;
             fullName: string;
             /** Format: date */
             birthDate: null | string;
+            /** Format: int32 */
+            age: null | number;
             status: components["schemas"]["PlayerStatus"];
             primaryGuardianName: null | string;
+            hasActiveConsent: null | boolean;
         };
         PlayerStatus: unknown;
         PreviewInvitationResponse: {
@@ -1554,6 +1560,7 @@ export interface operations {
             query?: {
                 search?: string;
                 status?: string;
+                withoutConsent?: boolean;
                 page?: number;
                 pageSize?: number;
             };
@@ -1585,6 +1592,15 @@ export interface operations {
             };
             /** @description No autenticado (UNAUTHENTICATED). */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

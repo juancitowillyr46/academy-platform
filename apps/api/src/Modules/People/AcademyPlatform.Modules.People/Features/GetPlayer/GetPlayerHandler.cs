@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.People.Persistence;
+using AcademyPlatform.Modules.Tenancy.Contracts;
 using AcademyPlatform.Shared.Contracts;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
@@ -7,7 +8,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.People.Features.GetPlayer;
 
-public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant)
+public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAcademyClock clock)
 {
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
 
@@ -38,7 +39,8 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant)
                 x.Person.Id, x.Person.FirstName + " " + x.Person.LastName, showPrivate ? x.Person.Phone : null, x.Link.Relationship, x.Link.IsPrimary))
             .ToListAsync(ct);
 
+        DateOnly today = await clock.TodayAsync(ct);
         return new GetPlayerResponse(
-            playerId, $"{player.FirstName} {player.LastName}", player.BirthDate, player.DocumentType, player.DocumentNumber, player.Status, guardians, new PlayerBalance(0, 0));
+            playerId, $"{player.FirstName} {player.LastName}", player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Status, guardians, new PlayerBalance(0, 0));
     }
 }

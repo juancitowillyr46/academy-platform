@@ -2,11 +2,12 @@ using AcademyPlatform.Modules.People.Persistence;
 
 namespace AcademyPlatform.Modules.People.Features.GetPlayer;
 
-/// <summary>Documents and phones are <c>null</c> for VIEWER.</summary>
+/// <summary>Documents and phones are <c>null</c> for VIEWER. <c>Age</c>: completed years today in the academy's time zone (HU-02.15).</summary>
 public sealed record GetPlayerResponse(
     Guid Id,
     string FullName,
     DateOnly? BirthDate,
+    int? Age,
     DocumentType? DocumentType,
     string? DocumentNumber,
     PlayerStatus Status,

@@ -1,0 +1,190 @@
+import { useState } from "react";
+import { Pressable, ScrollView, View } from "react-native";
+import { router } from "expo-router";
+import { SafeAreaView } from "react-native-safe-area-context";
+
+import { toUserMessage } from "@academy-platform/domain";
+
+import { problemOf, ProblemError } from "@/shared/api/problem-error";
+import { useActiveTenant } from "@/shared/tenant/active-tenant";
+import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
+import { BackIcon, PersonIcon, PlayersIcon } from "@/shared/ui/icons";
+import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { SectionTitle } from "@/shared/ui/section-title";
+import { Text } from "@/shared/ui/text";
+
+import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
+import { GuardianRow } from "../components/guardian-row";
+import { ActionsSheet, guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions-sheet";
+import { StatusTag } from "../components/player-row";
+import { ageText, dateText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+
+interface OpenSheet {
+  title: string;
+  subtitle: string;
+  actions: SheetAction[];
+}
+
+// Player file (board 5): initials, name, status and age; player data in two columns, then guardians. What is owed arrives with EP-05.
+export function PlayerScreen({ playerId }: { playerId: string }) {
+  const role = useActiveTenant((state) => state.tenant?.role);
+  const { data: player, isPending, error, refetch } = usePlayer(playerId);
+  const makePrimary = useMakePrimary();
+  const unlink = useUnlinkGuardian();
+  const deletePlayer = useDeletePlayer();
+  const [sheet, setSheet] = useState<OpenSheet | null>(null);
+  const [confirming, setConfirming] = useState<PlayerAction | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
+
+  const canManage = role === "OWNER" || role === "ADMIN";
+
+  const run = (action: PlayerAction) => {
+    setActionError(null);
+    const onError = (failure: Error) =>
+      setActionError(failure instanceof ProblemError ? toUserMessage(failure.problem) : "No pudimos conectarnos. Revisa tu conexión.");
+    if (action.kind === "makePrimary") makePrimary.mutate({ playerId, guardianId: action.guardian.id }, { onError });
+    if (action.kind === "unlink") unlink.mutate({ playerId, guardianId: action.guardian.id }, { onError });
+    if (action.kind === "delete") deletePlayer.mutate({ playerId }, { onError, onSuccess: () => router.back() });
+  };
+
+  const select = (action: PlayerAction) => {
+    setSheet(null);
+    // Making another guardian primary changes nothing irreversible: no confirmation.
+    if (action.kind === "makePrimary") run(action);
+    else setConfirming(action);
+  };
+
+  const openGuardian = (guardian: PlayerGuardian, guardians: PlayerGuardian[]) => {
+    const actions = guardianActions(guardian, guardians);
+    if (!canManage || actions.length === 0) return undefined;
+    return () => setSheet({ title: guardian.fullName, subtitle: label(RELATIONSHIP_LABELS, guardian.relationship), actions });
+  };
+
+  return (
+    <SafeAreaView testID="player-screen" edges={["top"]} className="flex-1 bg-background">
+      <View className="h-14 flex-row items-center justify-between px-3">
+        <Pressable accessibilityRole="button" accessibilityLabel="Volver" onPress={() => router.back()} className="h-11 w-11 items-center justify-center active:opacity-60">
+          <BackIcon />
+        </Pressable>
+        {canManage && player ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Más acciones para ${player.fullName}`}
+            onPress={() => setSheet({ title: player.fullName, subtitle: ageText(player.age) ?? "", actions: playerActions(player.fullName) })}
+            className="min-h-11 justify-center rounded-full bg-surface px-4 active:opacity-60"
+          >
+            <Text variant="label" className="font-bold">
+              Más
+            </Text>
+          </Pressable>
+        ) : null}
+      </View>
+
+      {isPending ? <LoadingState /> : null}
+      {error ? <ErrorState problem={problemOf(error)} onRetry={() => void refetch()} /> : null}
+
+      {player ? (
+        <ScrollView contentContainerClassName="gap-6 px-5 pb-10">
+          <View className="flex-row items-center gap-4">
+            <View aria-hidden className="h-14 w-14 items-center justify-center rounded-full bg-primary-soft">
+              <Text variant="section" className="text-primary">
+                {initials(player.fullName)}
+              </Text>
+            </View>
+            <View className="flex-1 gap-1">
+              <Text variant="title">{player.fullName}</Text>
+              <View className="flex-row items-center gap-2">
+                <StatusTag status={player.status} />
+                {ageText(player.age) ? <Text tone="muted">{ageText(player.age)}</Text> : null}
+              </View>
+            </View>
+          </View>
+
+          {actionError ? (
+            <View className="rounded-field bg-danger-soft px-4 py-3">
+              <Text className="text-danger">{actionError}</Text>
+            </View>
+          ) : null}
+
+          <Section title="Datos del jugador" icon={<PersonIcon tone="primary" size={18} />}>
+            <View className="flex-row flex-wrap gap-y-4">
+              {player.documentNumber ? <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}`} /> : null}
+              {dateText(player.birthDate) ? <DataCell name="Nacimiento" value={dateText(player.birthDate)!} /> : null}
+            </View>
+          </Section>
+
+          <Section title="Acudientes" icon={<PlayersIcon tone="primary" size={18} />}>
+            {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
+            {player.guardians.map((guardian) => (
+              <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
+            ))}
+          </Section>
+        </ScrollView>
+      ) : null}
+
+      <ActionsSheet
+        open={sheet !== null}
+        title={sheet?.title ?? ""}
+        subtitle={sheet?.subtitle ?? ""}
+        actions={sheet?.actions ?? []}
+        onSelect={select}
+        onClose={() => setSheet(null)}
+      />
+
+      <ConfirmDialog
+        open={confirming?.kind === "unlink"}
+        title={confirming?.kind === "unlink" ? `¿Quitar a ${confirming.guardian.fullName} como acudiente?` : ""}
+        message={`Deja de ser acudiente de ${player?.fullName ?? "este jugador"}. Sus datos siguen registrados en la academia.`}
+        confirmLabel="Quitar"
+        danger
+        onConfirm={() => {
+          if (confirming) run(confirming);
+          setConfirming(null);
+        }}
+        onCancel={() => setConfirming(null)}
+      />
+      <ConfirmDialog
+        open={confirming?.kind === "delete"}
+        title={`¿Borrar a ${player?.fullName ?? "este jugador"}?`}
+        message="Se borra el jugador y los acudientes que queden sin jugadores. Úsalo solo si se registró por error."
+        confirmLabel="Borrar"
+        danger
+        onConfirm={() => {
+          if (confirming) run(confirming);
+          setConfirming(null);
+        }}
+        onCancel={() => setConfirming(null)}
+      />
+    </SafeAreaView>
+  );
+}
+
+function Section({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
+  return (
+    <View className="gap-3">
+      <SectionTitle icon={icon} title={title} action={action} />
+      {children}
+    </View>
+  );
+}
+
+/** Board 5: label above, value below, two per row. */
+function DataCell({ name, value }: { name: string; value: string }) {
+  return (
+    <View className="w-1/2 gap-0.5 pr-3">
+      <Text variant="label" tone="muted">
+        {name}
+      </Text>
+      <Text variant="name">{value}</Text>
+    </View>
+  );
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join("");
+}
