@@ -18,9 +18,19 @@
 - [x] 3.5 Invitar (22)
 - [x] 3.6 `pnpm` lint, typecheck y Jest del móvil pasan
 
+## 3b. Ajustes aprobados tras la prueba en el celular (2026-12-06)
+
+- [ ] 3b.1 Pestaña Academia: rol sin «Tu rol:» y listas blancas con líneas divisorias (`menu-card`)
+- [ ] 3b.2 Avisos «Datos legales guardados», «Se deshabilitó a <nombre>» y «Se reactivó a <nombre>»
+- [ ] 3b.3 Nota informativa con ícono en `shared/ui`, usada en Miembros e Invitar
+- [ ] 3b.4 Azul `#1D4ED8` para toda academia: la app no usa `primaryColor` y la página de invitación no agrega la clase de marca
+- [ ] 3b.5 Página de invitación: celular con bandera y «+57» fijo; envía `+57` + dígitos
+- [ ] 3b.6 6.5 de `conventions.md`: voz de tú, aviso de confirmación, nota informativa, listas blancas y un solo color hasta HU-08.01
+- [ ] 3b.7 Lint, typecheck y Jest del móvil, y las pruebas de la página de invitación (arquitectura e integración) pasan
+
 ## 4. Revisión manual en el celular `[M]`
 
-- [ ] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
+- [ ] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6, 8 y 9 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
 
 ## 5. Cierre
 
