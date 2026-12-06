@@ -24,11 +24,11 @@
 
 ## 4. Prueba manual en el iPhone `[M]`
 
-- [ ] 4.1 Con Supabase local y la API en la LAN: unirse sin cuenta, aceptar con cuenta, clave incorrecta, invitación vencida, academia suspendida, validación, ya miembro, «Listo» con y sin enlaces, claro y oscuro, color verde y uno no probado. Detener Supabase y la API al terminar
+- [x] 4.1 Con Supabase local y la API en la LAN: unirse sin cuenta, aceptar con cuenta, clave incorrecta, invitación vencida, academia suspendida, validación, ya miembro, «Listo» con y sin enlaces, claro y oscuro, color verde y uno no probado. Detener Supabase y la API al terminar
 
 ## 5. Cierre
 
 - [x] 5.1 Regenerar `apps/api/openapi/v1.json` (no debe cambiar: la página no entra al OpenAPI)
 - [x] 5.2 Aplicar los impactos en `docs/`: 4.3 de `security.md`, 3.2 de `architecture.md`
-- [ ] 5.3 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-01
-- [ ] 5.4 `openspec validate --strict`
+- [x] 5.3 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-01
+- [x] 5.4 `openspec validate --strict`

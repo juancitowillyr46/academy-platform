@@ -301,7 +301,7 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 |---|---|---|---|---|---|
 | [HU-01.12](epic-01-academies-members/hu-01-12-join-with-invitation.md) Unirse con una invitación | M | 1 | 1 | Sí | Hecha |
 | [HU-10.07](epic-10-mobile-foundations/hu-10-07-mobile-accept-invitation.md) Aceptar una invitación desde el móvil | M | 1 | — | No | Descartada |
-| [HU-01.13](epic-01-academies-members/hu-01-13-web-join-with-invitation.md) Página web para unirse con una invitación | M | 1 | — | No | En curso |
+| [HU-01.13](epic-01-academies-members/hu-01-13-web-join-with-invitation.md) Página web para unirse con una invitación | M | 1 | 1 | No | Hecha |
 
 **Decisiones de la evaluación:** no hay registro abierto, las cuentas nacen solo de una invitación; el invitado elige su contraseña y el correo viene fijo de la invitación. La API crea la cuenta confirmada con la clave secreta de Supabase, solo en un adaptador (ADR 0033); después el móvil entra y acepta con HU-01.04. La vista previa dice si el correo ya tiene cuenta. Se cierra el registro público de Supabase (se comprobó que hoy acepta cuentas con la clave pública) y la contraseña mínima pasa a 8. HU-10.07 se parte: la API va en HU-01.12 y las pantallas siguen en HU-10.07; nueva HU-10.08 (recuperar la clave).
 
