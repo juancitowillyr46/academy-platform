@@ -7,6 +7,7 @@ import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
 import { CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
+import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
@@ -96,14 +97,12 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
           ItemSeparatorComponent={() => <View className="h-px bg-neutral" />}
           ListHeaderComponent={
             data.items.length > 0 ? (
-              <View className="min-h-11 flex-row items-center gap-2 pt-4 pb-1">
-                <PersonIcon tone="textMuted" size={20} />
-                <Text variant="section" accessibilityRole="header" className="flex-1">
-                  Jugadores
-                </Text>
-                <Text variant="label" tone="muted">
-                  {data.totalCount === 1 ? "1 jugador" : `${data.totalCount} jugadores`}
-                </Text>
+              <View className="pt-4 pb-1">
+                <SectionTitle
+                  icon={<PersonIcon tone="primary" size={18} />}
+                  title="Jugadores"
+                  detail={data.totalCount === 1 ? "1 jugador" : `${data.totalCount} jugadores`}
+                />
               </View>
             ) : undefined
           }

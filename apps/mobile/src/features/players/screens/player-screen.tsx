@@ -10,6 +10,7 @@ import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { BackIcon, PersonIcon, PlayersIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
@@ -105,14 +106,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           ) : null}
 
-          <Section title="Datos del jugador" icon={<PersonIcon tone="textMuted" size={20} />}>
+          <Section title="Datos del jugador" icon={<PersonIcon tone="primary" size={18} />}>
             <View className="flex-row flex-wrap gap-y-4">
               {player.documentNumber ? <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}`} /> : null}
               {dateText(player.birthDate) ? <DataCell name="Nacimiento" value={dateText(player.birthDate)!} /> : null}
             </View>
           </Section>
 
-          <Section title="Acudientes" icon={<PlayersIcon tone="textMuted" size={20} />}>
+          <Section title="Acudientes" icon={<PlayersIcon tone="primary" size={18} />}>
             {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
@@ -161,13 +162,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
 function Section({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <View className="gap-3">
-      <View className="min-h-11 flex-row items-center gap-2">
-        {icon}
-        <Text variant="section" accessibilityRole="header" className="flex-1">
-          {title}
-        </Text>
-        {action}
-      </View>
+      <SectionTitle icon={icon} title={title} action={action} />
       {children}
     </View>
   );
