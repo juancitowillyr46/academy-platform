@@ -37,6 +37,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | [HU-01.09](hu-01-09-send-owner-invitation.md) | Enviar la invitación del owner | MVP | S | HU-01.03 | Hecha |
 | [HU-01.04](hu-01-04-accept-invitation.md) | Aceptar una invitación | MVP | M | HU-01.03 | Hecha |
 | [HU-01.12](hu-01-12-join-with-invitation.md) | Unirse a una academia con una invitación | MVP | M | HU-01.04 | Hecha |
+| [HU-01.13](hu-01-13-web-join-with-invitation.md) | Página web para unirse con una invitación | MVP | M | HU-01.12 | Hecha |
 | [HU-01.05](hu-01-05-disable-or-reactivate-member.md) | Deshabilitar o reactivar un miembro | MVP | S | HU-01.04 | Hecha |
 | [HU-01.07](hu-01-07-manage-legal-profile.md) | Gestionar datos legales | MVP | S | HU-01.01 | Hecha |
 | [HU-01.10](hu-01-10-edit-academy-name.md) | Cambiar el nombre de la academia | MVP | S | HU-01.01, HU-01.11 | Pendiente |

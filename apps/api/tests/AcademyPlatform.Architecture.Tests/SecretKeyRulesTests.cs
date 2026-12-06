@@ -21,4 +21,23 @@ public sealed class SecretKeyRulesTests
     [InlineData("\"Key\": \"sb_secret_abc\"")]
     public void Rule_reports_each_reference(string line) =>
         Assert.Single(SecretKeyRules.ValidateSource("Feature.cs", [line]));
+
+    // [Arq] HU-01.13 criterion 3: the rule also checks the files of the invitation page.
+    [Theory]
+    [InlineData("app.js", "const key = 'sb_secret_abc';")]
+    [InlineData("index.html", "<meta name=\"key\" content=\"sb_secret_abc\">")]
+    [InlineData("app.css", "/* service_role */")]
+    public void Rule_checks_the_page_files(string file, string line)
+    {
+        string root = Directory.CreateTempSubdirectory("secret-key-rules").FullName;
+        try
+        {
+            File.WriteAllText(Path.Combine(root, file), line);
+            Assert.Single(SecretKeyRules.Validate(root));
+        }
+        finally
+        {
+            Directory.Delete(root, recursive: true);
+        }
+    }
 }

@@ -110,3 +110,4 @@ Reglas:
 - v0.32: Expo SDK 58 y NativeWind v5 en versión candidata fijada (ADR 0032, reemplaza a 0019); HU-10.01 crea vacíos `packages/api-client` y `packages/domain`, y su tema incluye tipografía, espacios y radios.
 - v0.33: arquitectura y stack del móvil en un archivo propio ([3.8](mobile-architecture.md)), con diagramas de componentes, del flujo de una petición, del sistema de diseño y de la distribución.
 - v0.34: las cuentas nacen solo de una invitación: registro público de Supabase Auth cerrado y la API crea la cuenta al unirse, con la clave secreta solo en un adaptador (ADR 0033, HU-01.12); HU-10.08 (recuperar la clave).
+- v0.35: el enlace de invitación abre una página web mínima servida por la API, con los estilos de la app (ADR 0034, HU-01.13); HU-10.07 descartada.
