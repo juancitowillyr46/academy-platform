@@ -20,7 +20,7 @@
 
 - [x] 4.1 Pantalla «Datos de la academia» (19) y su fila en la pestaña Academia
 - [x] 4.2 `pnpm` lint, typecheck y Jest del móvil pasan
-- [ ] 4.3 Ajustes aprobados tras la prueba en el celular (2026-12-06): ayuda del nombre, datos de la plataforma sin título y con la nota informativa con ícono; lint, typecheck y Jest pasan
+- [x] 4.3 Ajustes aprobados tras la prueba en el celular (2026-12-06): ayuda del nombre, datos de la plataforma sin título y con la nota informativa con ícono; lint, typecheck y Jest pasan
 
 ## 5. Revisión manual en el celular `[M]`
 
