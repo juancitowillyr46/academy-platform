@@ -7,7 +7,7 @@ import { useSession } from "@/shared/auth/session";
 import { SignOutButton } from "@/shared/auth/sign-out-button";
 import { selectActiveTenant, type ActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
-import { useBrandColor } from "@/shared/theme/brand";
+import { useThemeColor } from "@/shared/theme/colors";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { Text } from "@/shared/ui/text";
 
@@ -56,7 +56,7 @@ function AcademyList({ tenants }: { tenants: ActiveTenant[] }) {
 }
 
 function AcademyRow({ tenant }: { tenant: ActiveTenant }) {
-  const color = useBrandColor(tenant.primaryColor);
+  const color = useThemeColor("primary");
   // Last two words, as in the wireframe: "Academia Los Pumas" → "LP".
   const initials = tenant.displayName
     .split(/\s+/)
