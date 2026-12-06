@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-01.12
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-01-13-web-join-with-invitation
+Spec: openspec/specs/invitation-page
 
 **Descripción:** como invitado, quiero abrir el enlace de la invitación en el navegador del celular, unirme o escribir mi clave y aceptar ahí mismo, para entrar a la academia sin pegar enlaces en la app.
 
