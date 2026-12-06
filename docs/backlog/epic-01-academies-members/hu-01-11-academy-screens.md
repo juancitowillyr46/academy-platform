@@ -2,7 +2,7 @@
 MVP · M · Depende de: HU-10.05, HU-01.03, HU-01.05, HU-01.07
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-01-11-academy-screens
+Spec: openspec/specs/mobile-academy
 
 **Descripción:** como owner o admin, quiero gestionar los datos legales y el equipo de mi academia desde el celular, para no depender de la plataforma (ADR 0031).
 
