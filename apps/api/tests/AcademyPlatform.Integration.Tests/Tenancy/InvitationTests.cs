@@ -74,6 +74,25 @@ public sealed partial class InvitationTests : IAsyncLifetime, IDisposable
         Assert.DoesNotContain(Hash(token), changes, StringComparison.Ordinal);
     }
 
+    // HU-01.13 criterion 9: the email link opens the invitation page of the API.
+    [Fact]
+    public async Task Email_link_opens_the_invitation_page()
+    {
+        using HttpResponseMessage response = await InviteAsync(_owner, _tenant, NewEmail());
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        string token = TokenOf(Assert.Single(_emails.Sent));
+
+        Match link = LinkInText().Match(_emails.Sent[0].Text);
+        Assert.True(link.Success, _emails.Sent[0].Text);
+        var url = new Uri(link.Value);
+        Assert.Equal($"/invite/{token}", url.AbsolutePath);
+
+        using HttpClient client = _factory.CreateClient();
+        using HttpResponseMessage page = await client.GetAsync(new Uri(url.AbsolutePath, UriKind.Relative));
+        Assert.Equal(HttpStatusCode.OK, page.StatusCode);
+        Assert.Equal("text/html", page.Content.Headers.ContentType?.MediaType);
+    }
+
     // Criterion 1: an admin may invite another admin.
     [Fact]
     public async Task Admin_invites_an_admin()
@@ -277,6 +296,9 @@ public sealed partial class InvitationTests : IAsyncLifetime, IDisposable
 
     [GeneratedRegex(@"/([A-Za-z0-9_-]{43})\s")]
     private static partial Regex TokenInLink();
+
+    [GeneratedRegex(@"https?://\S+")]
+    private static partial Regex LinkInText();
 
     private static async Task<Guid> IdOfAsync(HttpResponseMessage response) =>
         (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();

@@ -50,7 +50,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         {
             JsonElement page = await PageAsync(user, $"search={Uri.EscapeDataString(search)}");
             JsonElement item = Assert.Single(page.GetProperty("items").EnumerateArray());
-            Assert.Equal(["id", "fullName", "birthDate", "status", "primaryGuardianName"], item.EnumerateObject().Select(p => p.Name));
+            Assert.Equal(["id", "fullName", "birthDate", "age", "status", "primaryGuardianName", "hasActiveConsent"], item.EnumerateObject().Select(p => p.Name));
             Assert.Equal(player, item.GetProperty("id").GetGuid());
             Assert.Equal("José Núñez", item.GetProperty("fullName").GetString());
             Assert.Equal("2016-05-14", item.GetProperty("birthDate").GetString());
@@ -91,6 +91,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
     }
 
     // Criteria 3 and 4.
+    // HU-02.16 criterion 5: the profile also has the first and last names, for every role.
     [Theory]
     [InlineData("OWNER", true)]
     [InlineData("ADMIN", true)]
@@ -108,12 +109,13 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         using HttpResponseMessage response = await GetAsync(user, $"{Url(_tenant)}/{player}");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        int age = await AgeAsync(_tenant, "2016-05-14");
         string phone = seesPrivateData ? "\"+573100000001\"" : "null";
         string other = seesPrivateData ? "\"+573100000002\"" : "null";
         string type = seesPrivateData ? "\"TI\"" : "null";
         string number = seesPrivateData ? "\"1088\"" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"id":"{{{player}}}","fullName":"Juan Pérez","birthDate":"2016-05-14","documentType":{{{type}}},"documentNumber":{{{number}}},"status":"ACTIVE",
+            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"status":"ACTIVE",
              "guardians":[
               {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true},
               {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false}],
@@ -121,6 +123,64 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
             """);
         JsonElement actual = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(JsonElement.DeepEquals(expected.RootElement, actual), actual.ToString());
+    }
+
+    // HU-02.15 criterion 7: age in the academy's time zone, active GENERAL consent and the filter of players without it.
+    [Fact]
+    public async Task Search_has_age_and_consent_and_filters_players_without_consent()
+    {
+        // An academy far from UTC: its today often differs from the server's.
+        await _db.ExecuteAsync($"update public.tenants set timezone = 'Pacific/Kiritimati' where id = '{_tenant}'");
+        Guid staff = await CreateMemberAsync(_tenant, "STAFF");
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        Guid grantor = await CreatePersonAsync(_tenant, "Laura", "Ríos");
+        Guid consented = await CreatePlayerAsync(_tenant, "Ana", "Consent");
+        Guid revoked = await CreatePlayerAsync(_tenant, "Bea", "Consent");
+        Guid healthOnly = await CreatePlayerAsync(_tenant, "Carla", "Consent");
+        Guid none = await CreatePlayerAsync(_tenant, "Dora", "Consent");
+        await CreatePlayerAsync(_tenant, "Eva", "Consent", status: "INACTIVE");
+        await ConsentAsync(_tenant, consented, grantor, "GENERAL", revokedAt: null);
+        await ConsentAsync(_tenant, revoked, grantor, "GENERAL", revokedAt: "now()");
+        await ConsentAsync(_tenant, healthOnly, grantor, "HEALTH", revokedAt: null);
+
+        // Another academy: a person with the same name and an active GENERAL consent does not count.
+        Guid other = await CreateTenantAsync();
+        Guid otherPlayer = await CreatePlayerAsync(other, "Dora", "Consent");
+        await ConsentAsync(other, otherPlayer, await CreatePersonAsync(other, "Otra", "Madre"), "GENERAL", revokedAt: null);
+
+        // Birthday today in the academy (turns 10) and tomorrow (still 9).
+        await _db.ExecuteAsync($"""
+            update public.people set birth_date = (now() at time zone 'Pacific/Kiritimati')::date - interval '10 years' where id = '{consented}';
+            update public.people set birth_date = (now() at time zone 'Pacific/Kiritimati')::date + interval '1 day' - interval '10 years' where id = '{revoked}';
+            update public.people set birth_date = null where id = '{none}';
+            """);
+
+        JsonElement all = await PageAsync(staff, "search=consent&status=ACTIVE");
+        var items = all.GetProperty("items").EnumerateArray().ToDictionary(i => i.GetProperty("id").GetGuid());
+        Assert.Equal(4, items.Count);
+        Assert.True(items[consented].GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False(items[revoked].GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False(items[healthOnly].GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False(items[none].GetProperty("hasActiveConsent").GetBoolean());
+        Assert.Equal(10, items[consented].GetProperty("age").GetInt32());
+        Assert.Equal(9, items[revoked].GetProperty("age").GetInt32());
+        Assert.Equal(await AgeAsync(_tenant, "2016-05-14"), items[healthOnly].GetProperty("age").GetInt32());
+        Assert.Equal(JsonValueKind.Null, items[none].GetProperty("age").ValueKind);
+
+        JsonElement without = await PageAsync(staff, "status=ACTIVE&withoutConsent=true");
+        Assert.Equal(3, without.GetProperty("totalCount").GetInt32());
+        Assert.Equal(
+            new[] { revoked, healthOnly, none }.Order(),
+            without.GetProperty("items").EnumerateArray().Select(i => i.GetProperty("id").GetGuid()).Order());
+
+        using HttpResponseMessage profile = await GetAsync(staff, $"{Url(_tenant)}/{consented}");
+        Assert.Equal(10, (await profile.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("age").GetInt32());
+
+        // VIEWER cannot read consents (RLS): no value and no filter.
+        JsonElement seenByViewer = await PageAsync(viewer, "search=consent&status=ACTIVE");
+        Assert.All(seenByViewer.GetProperty("items").EnumerateArray(), i => Assert.Equal(JsonValueKind.Null, i.GetProperty("hasActiveConsent").ValueKind));
+        using HttpResponseMessage filtered = await GetAsync(viewer, $"{Url(_tenant)}?withoutConsent=true");
+        await AssertProblemAsync(filtered, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
     }
 
     // Criterion 4.
@@ -312,6 +372,13 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         await _db.ExecuteAsync($"insert into public.players (tenant_id, person_id, status, joined_at) values ('{tenant}', '{player}', '{status}', '2026-01-01')");
         return player;
     }
+
+    private Task ConsentAsync(Guid tenant, Guid subject, Guid grantor, string purpose, string? revokedAt) =>
+        _db.ExecuteAsync($"insert into public.data_consents (id, tenant_id, subject_person_id, granted_by_person_id, purpose, policy_version, channel, granted_at, revoked_at) values ('{Guid.CreateVersion7()}', '{tenant}', '{subject}', '{grantor}', '{purpose}', '1.0', 'APP', now(), {revokedAt ?? "null"})");
+
+    // Oracle: PostgreSQL's age() on the academy's today.
+    private async Task<int> AgeAsync(Guid tenant, string birthDate) =>
+        await _db.ScalarAsync<int>($"select extract(year from age((now() at time zone t.timezone)::date, date '{birthDate}'))::int from public.tenants t where t.id = '{tenant}'");
 
     private Task LinkAsync(Guid tenant, Guid guardian, Guid player, string relationship, bool primary)
     {

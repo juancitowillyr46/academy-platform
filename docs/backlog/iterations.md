@@ -300,12 +300,16 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
 | [HU-01.12](epic-01-academies-members/hu-01-12-join-with-invitation.md) Unirse con una invitación | M | 1 | 1 | Sí | Hecha |
+| [HU-10.07](epic-10-mobile-foundations/hu-10-07-mobile-accept-invitation.md) Aceptar una invitación desde el móvil | M | 1 | — | No | Descartada |
+| [HU-01.13](epic-01-academies-members/hu-01-13-web-join-with-invitation.md) Página web para unirse con una invitación | M | 1 | 1 | No | Hecha |
 
 **Decisiones de la evaluación:** no hay registro abierto, las cuentas nacen solo de una invitación; el invitado elige su contraseña y el correo viene fijo de la invitación. La API crea la cuenta confirmada con la clave secreta de Supabase, solo en un adaptador (ADR 0033); después el móvil entra y acepta con HU-01.04. La vista previa dice si el correo ya tiene cuenta. Se cierra el registro público de Supabase (se comprobó que hoy acepta cuentas con la clave pública) y la contraseña mínima pasa a 8. HU-10.07 se parte: la API va en HU-01.12 y las pantallas siguen en HU-10.07; nueva HU-10.08 (recuperar la clave).
 
 **Revisión:** pruebas de integración con un doble del puerto de cuentas (vista previa, unirse, 409, validación, perfil al aceptar, aislamiento y permisos de `preview_invitation`), prueba de arquitectura de la clave secreta y E2E en Supabase local: el registro público responde `signup_disabled`, y unirse con una invitación real (correo leído de Mailpit) permite entrar, aceptar y queda el perfil con nombre y celular; unirse otra vez responde 409. Sin pantallas: la prueba en el celular llega con HU-10.07.
 
 **Retrospectiva:** (1) la evaluación encontró que Supabase aceptaba cuentas con la clave pública aunque la app no tuviera registro; (2) el flujo de invitación se rediseñó con el Product Owner (el invitado elige su contraseña) y la API se separó de las pantallas; (3) la prueba del seed contaba todos los perfiles: se acotó a los usuarios del seed.
+
+**Decisiones de HU-10.07 (2026-12-05):** en la evaluación, pegar el enlace en la app resultó largo para el invitado (instalar, abrir, pegar, crear la cuenta). El Product Owner eligió que el enlace abra una página web mínima servida por la API (ADR 0034): ahí se une o escribe su clave, acepta y queda listo para entrar en la app. HU-10.07 queda descartada y la reemplaza HU-01.13 (delicada: seguridad). La página usa los estilos de la app; los enlaces de instalación son configurables y, mientras estén vacíos, pide el enlace al dueño de la academia. Pantallas 27 a 29 del canvas pasan a ser de la web; se quitó «Pegar enlace» y el botón «Actualizar» de «Sin academia». Se anota revisar ADR 0018 (Angular) al empezar la web.
 
 ## Iteración 29 · desde 2026-12-05
 
@@ -327,4 +331,4 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | 30 | **Academia** (pestaña Academia, bocetos 18 a 22): datos de la academia, datos legales para los recibos, miembros e invitar. Diseño aprobado el 2026-12-06 | HU-01.11, HU-01.10 (con `GET /tenants/{tenantId}`, delicada: permisos), HU-01.06 |
 | 31 | **Jugadores**: ajustes de diseño de HU-02.15 y HU-02.16, inscribir, documentos y acudientes | HU-02.17, HU-02.13, HU-02.14 y una historia para los ajustes |
 | 32 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
-| Después | Entrar desde el móvil con una invitación (HU-10.07); facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |
+| Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |

@@ -1,0 +1,115 @@
+import type { ApiProblem } from "@academy-platform/domain";
+import type { components } from "@academy-platform/api-client";
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+
+import { api } from "@/shared/api/api";
+import { ProblemError } from "@/shared/api/problem-error";
+import { useActiveTenant } from "@/shared/tenant/active-tenant";
+
+import type { PlayerListItem, PlayerProfile } from "./labels";
+
+const PAGE_SIZE = 20;
+
+export interface PlayerFilters {
+  search: string;
+  /** Only active players, or every status. */
+  onlyActive: boolean;
+  /** Only players without an active GENERAL consent (HU-02.15); never for VIEWER. */
+  withoutConsent: boolean;
+}
+
+/** Keys of everything about the active academy's players, invalidated together after a change. */
+export const playersKey = (tenantId: string | undefined) => ["players", tenantId] as const;
+
+export function usePlayerSearch(filters: PlayerFilters) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useInfiniteQuery({
+    queryKey: [...playersKey(tenantId), "search", filters],
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/players", {
+        params: {
+          query: {
+            search: filters.search.trim() || undefined,
+            status: filters.onlyActive ? "ACTIVE" : undefined,
+            withoutConsent: filters.withoutConsent ? true : undefined,
+            page: pageParam,
+            pageSize: PAGE_SIZE,
+          },
+        },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
+    select: (result) => ({
+      items: result.pages.flatMap((page) => page.items) as PlayerListItem[],
+      totalCount: result.pages[0]?.totalCount ?? 0,
+    }),
+  });
+}
+
+export function usePlayer(playerId: string) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "detail", playerId],
+    queryFn: async (): Promise<PlayerProfile> => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/players/{playerId}", {
+        params: { path: { playerId } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+  });
+}
+
+/** Runs a change and, when it works, refreshes every player query of the academy. Errors stay on the screen. */
+function usePlayerChange<T>(change: (input: T) => Promise<{ error?: unknown; response: Response }>) {
+  const queryClient = useQueryClient();
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useMutation({
+    mutationFn: async (input: T) => {
+      const { error, response } = await change(input);
+      if (!response.ok) throw new ProblemError((error as Partial<ApiProblem> | undefined) ?? null);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: playersKey(tenantId) }),
+  });
+}
+
+export const useMakePrimary = () =>
+  usePlayerChange(({ playerId, guardianId }: { playerId: string; guardianId: string }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/players/{playerId}/guardians/{guardianId}", {
+      params: { path: { playerId, guardianId } },
+      body: { isPrimary: true, relationship: null, receivesNotifications: null },
+    }),
+  );
+
+export const useUnlinkGuardian = () =>
+  usePlayerChange(({ playerId, guardianId }: { playerId: string; guardianId: string }) =>
+    api.DELETE("/api/v1/tenants/{tenantId}/players/{playerId}/guardians/{guardianId}", {
+      params: { path: { playerId, guardianId } },
+    }),
+  );
+
+export const useDeletePlayer = () =>
+  usePlayerChange(({ playerId }: { playerId: string }) =>
+    api.DELETE("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } } }),
+  );
+
+type Schemas = components["schemas"];
+
+/** Only the fields sent change (HU-02.10); the player's id is its person id. */
+export const useCorrectPerson = () =>
+  usePlayerChange(({ personId, body }: { personId: string; body: Schemas["CorrectPersonRequest"] }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/people/{personId}", { params: { path: { personId } }, body }),
+  );
+
+export const useChangeStatus = () =>
+  usePlayerChange(({ playerId, status }: { playerId: string; status: string }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } }, body: { status } }),
+  );
+
+export const useLinkGuardian = () =>
+  usePlayerChange(({ playerId, body }: { playerId: string; body: Schemas["LinkGuardianRequest"] }) =>
+    api.POST("/api/v1/tenants/{tenantId}/players/{playerId}/guardians", { params: { path: { playerId } }, body }),
+  );

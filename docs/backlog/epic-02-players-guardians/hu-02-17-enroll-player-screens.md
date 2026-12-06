@@ -12,10 +12,12 @@ MVP · M · Depende de: HU-02.15, HU-02.01, HU-02.02
 4. `[M]` Dado que la autorización falla después de registrar al jugador, entonces el jugador queda inscrito, la app lo dice y deja reintentar la autorización desde la ficha; no se registra dos veces.
 5. `[M]` Dado un error en un campo, entonces vuelve al paso donde está el campo, con el mensaje en el campo y sin perder lo escrito.
 6. `[M]` Las pantallas siguen el sistema de diseño de 6.5: indican el paso ("Paso 1 de 2"), un botón principal "Continuar", sin barra inferior; volver atrás conserva lo escrito.
+7. `[M]` Dada la ficha de un jugador, entonces los datos del jugador muestran "Autorización de datos": "Vigente, de <quien la dio>" o "Falta", como en la pantalla 5 de los bocetos; un VIEWER no la ve.
+8. `[Int]` Dada la ficha (`GET /players/{playerId}`), entonces trae la autorización GENERAL vigente (fecha y nombre de quien la dio) o `null` si no tiene; para un VIEWER, que no puede leer autorizaciones, siempre `null`.
 
-**Contrato:** sin rutas nuevas. Usa `POST /players` y `POST /consents`.
+**Contrato:** sin rutas nuevas. `GET /players/{playerId}` agrega la autorización GENERAL vigente (`null` para VIEWER). Usa `POST /players` y `POST /consents`.
 
-**Notas técnicas:** pantallas 11 y 12 de los bocetos. El paso 3 (paquete y cobros) lo agrega EP-04; el contador pasa entonces a "de 3". Buscar al acudiente por documento ("Ya está registrado") llega con HU-02.14. Prueba unitaria solo del criterio 3, porque decide qué llamadas se hacen (6.3).
+**Notas técnicas:** pantallas 11 y 12 de los bocetos. Los criterios 7 y 8 vienen de la prueba de HU-02.15 en el celular (2026-12-06): el Product Owner decidió mostrar la autorización en la ficha aquí, donde ya se registra y se reintenta. El paso 3 (paquete y cobros) lo agrega EP-04; el contador pasa entonces a "de 3". Buscar al acudiente por documento ("Ya está registrado") llega con HU-02.14. Prueba unitaria solo del criterio 3, porque decide qué llamadas se hacen (6.3).
 
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —

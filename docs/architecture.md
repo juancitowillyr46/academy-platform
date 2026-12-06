@@ -18,7 +18,7 @@ Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docke
 
 | Módulo | Tablas | Responsabilidad |
 |---|---|---|
-| Tenancy | tenants, tenant_members, tenant_invitations, tenant_branding, tenant_legal_profiles, profiles | Academias, miembros, invitaciones, marca blanca. Barrera B3 |
+| Tenancy | tenants, tenant_members, tenant_invitations, tenant_branding, tenant_legal_profiles, profiles | Academias, miembros, invitaciones, marca blanca. Barrera B3. Sirve la página web del enlace de invitación (`/invite/{token}`, HU-01.13, ADR 0034) como recursos embebidos de `Features/InvitePage/` |
 | Platform | platform_admins, platform_plans, tenant_subscriptions, platform_payments | Planes, suscripciones, límites y funciones por plan |
 | People | people, guardians, players, player_positions, guardian_links, person_health, data_consents | Personas, roles, autorizaciones de datos |
 | Groups | groups, group_assignments, venues, schedule_templates, schedule_template_slots | Categorías, grupos, camisetas, lugares de entrenamiento y horarios |
@@ -228,7 +228,7 @@ academy-platform/
 | | Vincular acudiente adicional, cambiar principal | HU-02.03, HU-02.04 | ✅ | ✅ | Móvil |
 | | Corregir datos, quitar acudiente, cambiar estado, borrar (owner, admin) | HU-02.09–HU-02.12 | ✅ Desde la ficha | ✅ | Móvil |
 | | Buscar jugador | HU-02.08 | ✅ Búsqueda | ✅ Tabla con filtros | Móvil |
-| | Ficha del jugador | — | ✅ Resumida (acudientes, qué debe) | ✅ Completa | Móvil |
+| | Ficha del jugador | HU-02.08, HU-02.15 | ✅ Resumida (acudientes, qué debe) | ✅ Completa | Móvil |
 | | Posiciones, salud | HU-02.05, HU-02.06 | — | ✅ | Post-MVP |
 | Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | ✅ | ✅ | Móvil (crear) / Post-MVP |
 | | Lugares de entrenamiento | HU-03.05 | ✅ | ✅ | Móvil |
@@ -258,7 +258,7 @@ academy-platform/
 
 **Navegación del móvil:** barra inferior con Inicio, Buscar, Cobros y Academia; se oculta en formularios y flujos (ADR 0031). Acciones de gestión según el rol: lo que el rol no permite no se muestra.
 
-**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas.
+**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas. **Construidas:** login (HU-10.03), selector de academia y «sin academia» (HU-10.05), inicio, buscar y ficha del jugador con «Más» (HU-02.15; barra inferior con Inicio y Buscar: Cobros y Academia se agregan con EP-05 y HU-01.11).
 
 ## 3.6 Diagramas de componentes
 

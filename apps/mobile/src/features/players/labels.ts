@@ -1,0 +1,35 @@
+import type { components } from "@academy-platform/api-client";
+
+type Schemas = components["schemas"];
+
+// Spanish labels of the API codes shown in the player screens.
+export const STATUS_LABELS: Record<string, string> = { ACTIVE: "Activo", INACTIVE: "Inactivo", GRADUATED: "Graduado" };
+
+export const DOCUMENT_LABELS: Record<string, string> = { CC: "CC", TI: "TI", RC: "RC", CE: "CE", PA: "Pasaporte" };
+
+export const RELATIONSHIP_LABELS: Record<string, string> = {
+  MOTHER: "Mamá",
+  FATHER: "Papá",
+  GRANDPARENT: "Abuelo o abuela",
+  UNCLE_AUNT: "Tío o tía",
+  SELF: "El mismo jugador",
+  OTHER: "Otro",
+};
+
+// The OpenAPI does not list the enum values yet (HU-00.12): codes arrive as `unknown`.
+export const label = (labels: Record<string, string>, code: unknown) => (typeof code === "string" ? (labels[code] ?? code) : "");
+
+export const ageText = (age: number | null | undefined) => (age == null ? null : age === 1 ? "1 año" : `${age} años`);
+
+const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
+
+/** `2015-03-01` → `1 de marzo de 2015`; the date has no time zone (6.2). */
+export function dateText(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const [year, month, day] = value.split("-").map(Number);
+  return `${day} de ${MONTHS[month - 1]} de ${year}`;
+}
+
+export type PlayerListItem = Schemas["PlayerListItem"];
+export type PlayerProfile = Schemas["GetPlayerResponse"];
+export type PlayerGuardian = Schemas["PlayerGuardian"];

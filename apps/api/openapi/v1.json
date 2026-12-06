@@ -1253,6 +1253,13 @@
             }
           },
           {
+            "name": "withoutConsent",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -1282,6 +1289,16 @@
           },
           "400": {
             "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
             "content": {
               "application/problem+json": {
                 "schema": {
@@ -2877,7 +2894,10 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "birthDate",
+          "age",
           "documentType",
           "documentNumber",
           "status",
@@ -2893,12 +2913,25 @@
           "fullName": {
             "type": "string"
           },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
           "birthDate": {
             "type": [
               "null",
               "string"
             ],
             "format": "date"
+          },
+          "age": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
           },
           "documentType": {
             "oneOf": [
@@ -2929,7 +2962,7 @@
             "$ref": "#/components/schemas/PlayerBalance"
           }
         },
-        "description": "Documents and phones are `null` for VIEWER."
+        "description": "Documents and phones are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15)."
       },
       "GuardianData": {
         "required": [
@@ -3603,8 +3636,10 @@
           "id",
           "fullName",
           "birthDate",
+          "age",
           "status",
-          "primaryGuardianName"
+          "primaryGuardianName",
+          "hasActiveConsent"
         ],
         "type": "object",
         "properties": {
@@ -3622,6 +3657,13 @@
             ],
             "format": "date"
           },
+          "age": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
           "status": {
             "$ref": "#/components/schemas/PlayerStatus"
           },
@@ -3630,8 +3672,15 @@
               "null",
               "string"
             ]
+          },
+          "hasActiveConsent": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           }
-        }
+        },
+        "description": "int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15)."
       },
       "PlayerStatus": { },
       "PreviewInvitationResponse": {
