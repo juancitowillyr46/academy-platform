@@ -2,6 +2,7 @@
 MVP · S · Depende de: HU-01.01, HU-01.11
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
+Cambio: openspec/changes/hu-01-10-edit-academy-name
 
 **Descripción:** como owner, quiero corregir el nombre de mi academia desde el celular, para que mi equipo y los acudientes la vean bien escrita sin pedírselo a la plataforma.
 
@@ -23,7 +24,7 @@ MVP · S · Depende de: HU-01.01, HU-01.11
 - Respuesta: `{ id, name }`
 - Errores: 400 `VALIDATION_ERROR` · 401 `UNAUTHENTICATED` · 403 `INSUFFICIENT_ROLE` · 403 `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND`
 
-**Notas técnicas:** hoy `tenants` solo tiene política de lectura y la API tiene `UPDATE` sobre todas las tablas. Se agrega la política `tenants_update` (solo OWNER de la academia de la ruta) y se le quita a `app_api` el `UPDATE` de la tabla, devolviéndolo solo en `name`, `updated_at` y `updated_by` (en `database/roles/app_api.sql`, como ya se hace con `audit_logs`). `tenants` no es una tabla del tenant (`ITenantEntity`), así que hoy sus cambios no llegan a `audit_logs`: el diseño decide cómo registrar este (`tenant_id` = `id` de la academia). La consulta (criterio 9) existe porque la pantalla 19 lee el nombre y muestra los datos que cambia soporte; ninguna ruta los entregaba (decisión del Product Owner, 2026-12-06). Cambiar la zona horaria, la moneda, la dirección web y las etiquetas queda fuera: las cambia soporte (ADR 0031). Logo, colores y nombre visible siguen en HU-08.01.
+**Notas técnicas:** hoy `tenants` solo tiene política de lectura y la API tiene `UPDATE` sobre todas las tablas. Se agrega la política `tenants_update` (solo OWNER de la academia de la ruta) y se le quita a `app_api` el `UPDATE` de la tabla, devolviéndolo solo en `name`, `updated_at` y `updated_by` (en `database/roles/app_api.sql`, como ya se hace con `audit_logs`). `tenants` no es una tabla del tenant (`ITenantEntity`), así que hoy sus cambios no llegan a `audit_logs`: se registra en el mismo `audit_logs` con `tenant_id` = `id` de la academia, igual que los demás cambios (decisión del Product Owner, 2026-12-06). La consulta (criterio 9) existe porque la pantalla 19 lee el nombre y muestra los datos que cambia soporte; ninguna ruta los entregaba (decisión del Product Owner, 2026-12-06). Cambiar la zona horaria, la moneda, la dirección web y las etiquetas queda fuera: las cambia soporte (ADR 0031). Logo, colores y nombre visible siguen en HU-08.01.
 
 **Impacto en arquitectura:** —
 **Impacto en documentación:** [5.2 y 5.4](../../data-model.md) (`tenants` con historial en `audit_logs` y su política de cambio), [4.3](../../security.md#43-usuarios-tenants-y-membresías) (permisos de columna de `app_api` en `tenants`).

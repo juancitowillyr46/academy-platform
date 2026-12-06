@@ -2,6 +2,7 @@
 MVP · M · Depende de: HU-10.05, HU-01.03, HU-01.05, HU-01.07
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
+Cambio: openspec/changes/hu-01-11-academy-screens
 
 **Descripción:** como owner o admin, quiero gestionar los datos legales y el equipo de mi academia desde el celular, para no depender de la plataforma (ADR 0031).
 
@@ -16,7 +17,7 @@ MVP · M · Depende de: HU-10.05, HU-01.03, HU-01.05, HU-01.07
 
 **Contrato:** sin rutas nuevas. Usa `GET · PUT /legal-profile`, `GET /members`, `PATCH /members/{memberId}` y `GET · POST /invitations`.
 
-**Notas técnicas:** pantallas 18, 20, 21, 21b y 22 de los bocetos, con el diseño aprobado el 2026-12-06 (flujo Academia, ADR 0035). Quedan fuera: cambiar el nombre (HU-01.10, que agrega la fila "Datos de la academia" y su pantalla 19), cancelar una invitación (HU-01.06, que agrega su hoja de acciones) y conceptos y paquetes (EP-04: la fila no se muestra hasta que exista). Cambiar el rol de un miembro no está en el MVP (sin historia ni API). La lista de municipios es fija en el código porque cambia muy poco; no hay ruta nueva. Pruebas: revisión manual (6.3) y la unitaria de la lista de municipios.
+**Notas técnicas:** pantallas 18, 20, 21, 21b y 22 de los bocetos, con el diseño aprobado el 2026-12-06 (flujo Academia, ADR 0035). Quedan fuera: cambiar el nombre (HU-01.10, que agrega la fila "Datos de la academia" y su pantalla 19), cancelar una invitación (HU-01.06, que agrega su hoja de acciones) y conceptos y paquetes (EP-04: la fila no se muestra hasta que exista). Cambiar el rol de un miembro no está en el MVP (sin historia ni API). La lista de municipios es fija en el código porque cambia muy poco; no hay ruta nueva. Sale de la DIVIPOLA publicada por el DANE (datos públicos) y el archivo dice su fuente y su fecha (decisión del Product Owner, 2026-12-06). Pruebas: revisión manual (6.3) y la unitaria de la lista de municipios.
 
 **Impacto en arquitectura:** —
 **Impacto en documentación:** [3.5](../../architecture.md#35-reparto-de-funcionalidades-móvil-y-web) (pantallas construidas); [5.4](../../data-model.md#54-diccionario-de-datos) (`tenant_legal_profiles.city_code`: de la lista DIVIPOLA de la app).
