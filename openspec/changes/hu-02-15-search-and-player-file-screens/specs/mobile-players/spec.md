@@ -14,24 +14,24 @@ El inicio SHALL mostrar cuántos jugadores activos hay, el aviso «N jugadores s
 - **THEN** ve el número de activos y el aviso con su número, y Buscar se abre con el filtro «sin autorización»
 
 ### Requirement: Buscar jugadores
-Buscar SHALL listar los jugadores que coinciden por nombre o documento, con su edad, su acudiente principal, su estado y «Falta autorización de datos» si no la tiene; por defecto solo activos, con el filtro «Todos». La lista SHALL cargar más al bajar.
+Buscar SHALL listar los jugadores que coinciden por nombre o documento, con su edad, su acudiente principal, su estado y «Falta autorización de datos» si no la tiene; por defecto solo activos, con el filtro «Todos». El teclado SHALL cerrarse al deslizar la lista, al tocar fuera o con «Buscar», y una «×» SHALL borrar el texto. La lista SHALL cargar más al bajar.
 
 #### Scenario: [M] Buscar y cargar más
-- **WHEN** escribe parte de un nombre, cambia a «Todos» y baja hasta el final de una lista de más de 20
-- **THEN** ve los que coinciden con su edad, acudiente, estado y aviso, y la lista carga la página siguiente
+- **WHEN** escribe parte de un nombre, desliza la lista, cambia a «Todos» y baja hasta el final de una lista de más de 20
+- **THEN** el teclado se cierra, ve los que coinciden con su edad, acudiente, estado y aviso, y la lista carga la página siguiente
 
 ### Requirement: Ficha del jugador
-La ficha SHALL mostrar, en este orden, los datos del jugador y sus acudientes, con llamar y escribir por WhatsApp si tienen celular. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
+La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; los datos del jugador en dos columnas y sus acudientes, cada sección con su ícono, con llamar y escribir por WhatsApp si tienen celular. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
 
 #### Scenario: [M] Ficha con acudientes
 - **WHEN** toca un jugador con dos acudientes con celular
 - **THEN** ve sus datos y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp
 
 ### Requirement: Acciones de la ficha
-Para OWNER y ADMIN, «Más» SHALL ofrecer hacer principal a otro acudiente, quitar un acudiente y borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia. «Corregir datos» SHALL NOT aparecer hasta HU-02.16.
+Para OWNER y ADMIN, tocar un acudiente SHALL abrir sus acciones (hacerlo principal si no lo es, quitarlo) y «Más» (texto) SHALL ofrecer borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia. «Editar datos» SHALL NOT aparecer hasta HU-02.16.
 
 #### Scenario: [M] Hacer principal, quitar y borrar
-- **WHEN** un admin hace principal a otro acudiente, quita al que ya no es principal y borra a un jugador registrado por error
+- **WHEN** un admin toca un acudiente y lo hace principal, toca al que ya no es principal y lo quita, y desde «Más» borra a un jugador registrado por error
 - **THEN** cada acción pide lo que corresponde, la ficha se actualiza y, al borrar, vuelve a Buscar sin el jugador
 
 ### Requirement: Acciones según el rol

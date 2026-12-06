@@ -8,24 +8,30 @@ import { toUserMessage } from "@academy-platform/domain";
 import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { BackIcon, MoreIcon } from "@/shared/ui/icons";
+import { BackIcon, PersonIcon, PlayersIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
 import { GuardianRow } from "../components/guardian-row";
-import { PlayerActionsSheet, type PlayerAction } from "../components/player-actions-sheet";
+import { ActionsSheet, guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions-sheet";
 import { StatusTag } from "../components/player-row";
-import { ageText, dateText, DOCUMENT_LABELS, label, STATUS_LABELS } from "../labels";
+import { ageText, dateText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 
-// Player file (board 5): player data, then guardians. What is owed arrives with EP-05.
+interface OpenSheet {
+  title: string;
+  subtitle: string;
+  actions: SheetAction[];
+}
+
+// Player file (board 5): initials, name, status and age; player data in two columns, then guardians. What is owed arrives with EP-05.
 export function PlayerScreen({ playerId }: { playerId: string }) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   const makePrimary = useMakePrimary();
   const unlink = useUnlinkGuardian();
   const deletePlayer = useDeletePlayer();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [sheet, setSheet] = useState<OpenSheet | null>(null);
   const [confirming, setConfirming] = useState<PlayerAction | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -41,10 +47,16 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   };
 
   const select = (action: PlayerAction) => {
-    setMenuOpen(false);
+    setSheet(null);
     // Making another guardian primary changes nothing irreversible: no confirmation.
     if (action.kind === "makePrimary") run(action);
     else setConfirming(action);
+  };
+
+  const openGuardian = (guardian: PlayerGuardian, guardians: PlayerGuardian[]) => {
+    const actions = guardianActions(guardian, guardians);
+    if (!canManage || actions.length === 0) return undefined;
+    return () => setSheet({ title: guardian.fullName, subtitle: label(RELATIONSHIP_LABELS, guardian.relationship), actions });
   };
 
   return (
@@ -54,8 +66,15 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
           <BackIcon />
         </Pressable>
         {canManage && player ? (
-          <Pressable accessibilityRole="button" accessibilityLabel="Más" onPress={() => setMenuOpen(true)} className="h-11 min-w-11 flex-row items-center justify-center gap-1 px-2 active:opacity-60">
-            <MoreIcon tone="primary" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Más acciones para ${player.fullName}`}
+            onPress={() => setSheet({ title: player.fullName, subtitle: ageText(player.age) ?? "", actions: playerActions(player.fullName) })}
+            className="min-h-11 justify-center rounded-full bg-surface px-4 active:opacity-60"
+          >
+            <Text variant="label" className="font-bold">
+              Más
+            </Text>
           </Pressable>
         ) : null}
       </View>
@@ -65,11 +84,18 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
 
       {player ? (
         <ScrollView contentContainerClassName="gap-6 px-5 pb-10">
-          <View className="gap-2">
-            <Text variant="title">{player.fullName}</Text>
-            <View className="flex-row items-center gap-2">
-              <StatusTag status={player.status} />
-              {ageText(player.age) ? <Text tone="muted">{ageText(player.age)}</Text> : null}
+          <View className="flex-row items-center gap-4">
+            <View aria-hidden className="h-14 w-14 items-center justify-center rounded-full bg-primary-soft">
+              <Text variant="section" className="text-primary">
+                {initials(player.fullName)}
+              </Text>
+            </View>
+            <View className="flex-1 gap-1">
+              <Text variant="title">{player.fullName}</Text>
+              <View className="flex-row items-center gap-2">
+                <StatusTag status={player.status} />
+                {ageText(player.age) ? <Text tone="muted">{ageText(player.age)}</Text> : null}
+              </View>
             </View>
           </View>
 
@@ -79,33 +105,30 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           ) : null}
 
-          <Section title="Datos del jugador">
-            {player.documentNumber ? (
-              <DataRow name="Documento" value={`${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}`} />
-            ) : null}
-            {dateText(player.birthDate) ? <DataRow name="Nacimiento" value={dateText(player.birthDate)!} /> : null}
-            <DataRow name="Estado" value={label(STATUS_LABELS, player.status)} />
+          <Section title="Datos del jugador" icon={<PersonIcon tone="textMuted" size={20} />}>
+            <View className="flex-row flex-wrap gap-y-4">
+              {player.documentNumber ? <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}`} /> : null}
+              {dateText(player.birthDate) ? <DataCell name="Nacimiento" value={dateText(player.birthDate)!} /> : null}
+            </View>
           </Section>
 
-          <Section title="Acudientes" plain>
+          <Section title="Acudientes" icon={<PlayersIcon tone="textMuted" size={20} />}>
             {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
             {player.guardians.map((guardian) => (
-              <GuardianRow key={guardian.id} guardian={guardian} />
+              <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
             ))}
           </Section>
         </ScrollView>
       ) : null}
 
-      {player ? (
-        <PlayerActionsSheet
-          open={menuOpen}
-          playerName={player.fullName}
-          subtitle={[label(STATUS_LABELS, player.status), ageText(player.age)].filter(Boolean).join(", ")}
-          guardians={player.guardians}
-          onSelect={select}
-          onClose={() => setMenuOpen(false)}
-        />
-      ) : null}
+      <ActionsSheet
+        open={sheet !== null}
+        title={sheet?.title ?? ""}
+        subtitle={sheet?.subtitle ?? ""}
+        actions={sheet?.actions ?? []}
+        onSelect={select}
+        onClose={() => setSheet(null)}
+      />
 
       <ConfirmDialog
         open={confirming?.kind === "unlink"}
@@ -135,25 +158,38 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   );
 }
 
-function Section({ title, plain = false, children }: { title: string; plain?: boolean; children: React.ReactNode }) {
+function Section({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <View className="gap-2">
-      <Text variant="section" accessibilityRole="header">
-        {title}
-      </Text>
-      {/* Guardians sit on the background: their call and WhatsApp circles are `surface` (6.5). */}
-      {plain ? <View>{children}</View> : <View className="rounded-block bg-surface px-4 py-2">{children}</View>}
+    <View className="gap-3">
+      <View className="min-h-11 flex-row items-center gap-2">
+        {icon}
+        <Text variant="section" accessibilityRole="header" className="flex-1">
+          {title}
+        </Text>
+        {action}
+      </View>
+      {children}
     </View>
   );
 }
 
-function DataRow({ name, value }: { name: string; value: string }) {
+/** Board 5: label above, value below, two per row. */
+function DataCell({ name, value }: { name: string; value: string }) {
   return (
-    <View className="min-h-11 flex-row items-center justify-between gap-3 py-2">
-      <Text tone="muted">{name}</Text>
-      <Text variant="name" className="shrink text-right">
-        {value}
+    <View className="w-1/2 gap-0.5 pr-3">
+      <Text variant="label" tone="muted">
+        {name}
       </Text>
+      <Text variant="name">{value}</Text>
     </View>
   );
+}
+
+function initials(name: string): string {
+  return name
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((word) => word[0]!.toUpperCase())
+    .join("");
 }

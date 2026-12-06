@@ -1,12 +1,12 @@
 import { useEffect, useState } from "react";
-import { FlatList, Pressable, TextInput, View } from "react-native";
+import { FlatList, Keyboard, Pressable, TextInput, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { SearchIcon } from "@/shared/ui/icons";
+import { CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
@@ -55,7 +55,8 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
 
   return (
     <SafeAreaView testID="search-screen" edges={["top"]} className="flex-1 bg-background">
-      <View className="gap-4 px-5 pt-4">
+      {/* Tapping outside the field closes the keyboard, so the tab bar is reachable again. */}
+      <Pressable accessible={false} onPress={Keyboard.dismiss} className="gap-4 px-5 pt-4">
         <Text variant="title" accessibilityRole="header">
           Buscar
         </Text>
@@ -69,15 +70,21 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
             onChangeText={setText}
             autoCorrect={false}
             returnKeyType="search"
+            onSubmitEditing={Keyboard.dismiss}
             className="flex-1 text-body font-regular text-text"
           />
+          {text ? (
+            <Pressable accessibilityRole="button" accessibilityLabel="Borrar búsqueda" onPress={() => setText("")} className="-mr-2 h-11 w-11 items-center justify-center active:opacity-60">
+              <CloseIcon tone="textMuted" size={18} />
+            </Pressable>
+          ) : null}
         </View>
         <View className="flex-row gap-2">
           <Chip label="Activos" selected={onlyActive && !withoutConsent} onPress={() => { setOnlyActive(true); setWithoutConsent(false); }} />
           <Chip label="Todos" selected={!onlyActive && !withoutConsent} onPress={() => { setOnlyActive(false); setWithoutConsent(false); }} />
           {withoutConsent ? <Chip label="Sin autorización" selected onPress={() => setWithoutConsent(false)} /> : null}
         </View>
-      </View>
+      </Pressable>
 
       {isPending ? <LoadingState /> : null}
       {error ? <ErrorState problem={problemOf(error)} onRetry={() => void refetch()} /> : null}
@@ -89,9 +96,15 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
           ItemSeparatorComponent={() => <View className="h-px bg-neutral" />}
           ListHeaderComponent={
             data.items.length > 0 ? (
-              <Text variant="label" tone="muted" className="pt-4 pb-1">
-                {data.totalCount === 1 ? "1 jugador" : `${data.totalCount} jugadores`}
-              </Text>
+              <View className="min-h-11 flex-row items-center gap-2 pt-4 pb-1">
+                <PersonIcon tone="textMuted" size={20} />
+                <Text variant="section" accessibilityRole="header" className="flex-1">
+                  Jugadores
+                </Text>
+                <Text variant="label" tone="muted">
+                  {data.totalCount === 1 ? "1 jugador" : `${data.totalCount} jugadores`}
+                </Text>
+              </View>
             ) : undefined
           }
           ListEmptyComponent={<EmptyState message={empty} />}
@@ -101,6 +114,7 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
           }}
           onEndReachedThreshold={0.5}
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           contentContainerClassName="px-5 pb-6"
         />
       ) : null}
