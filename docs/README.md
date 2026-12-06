@@ -17,6 +17,7 @@
 | 5 | [data-model.md](data-model.md) | Diagrama, convenciones de tablas, diccionario de datos, reglas de integridad, listas cerradas, vistas |
 | 6 | [conventions.md](conventions.md) | Convenciones de código .NET, API REST, frontend (Angular) y móvil (Expo) |
 | 6.3 | [testing.md](testing.md) | Estrategia de pruebas y marcas de verificación |
+| 6.3.1 | [test-inventory.md](test-inventory.md) | Inventario de pruebas: cada prueba con su suite, clase, historia y criterio |
 | 7 | [backlog/README.md](backlog/README.md) | Cómo se trabaja el backlog (OpenSpec e iteraciones), orden de trabajo, estado de las épicas y un ejemplo de punta a punta (7.3) |
 | 7 | [backlog/iterations.md](backlog/iterations.md) | Registro de iteraciones: objetivo, historias, sesiones estimadas y reales, revisión y retrospectiva |
 | 7 | [backlog/epic-NN-*/](backlog/) | Una carpeta por épica: `README.md` con la épica y su tabla de historias, y un archivo por historia |
@@ -111,3 +112,4 @@ Reglas:
 - v0.33: arquitectura y stack del móvil en un archivo propio ([3.8](mobile-architecture.md)), con diagramas de componentes, del flujo de una petición, del sistema de diseño y de la distribución.
 - v0.34: las cuentas nacen solo de una invitación: registro público de Supabase Auth cerrado y la API crea la cuenta al unirse, con la clave secreta solo en un adaptador (ADR 0033, HU-01.12); HU-10.08 (recuperar la clave).
 - v0.35: el enlace de invitación abre una página web mínima servida por la API, con los estilos de la app (ADR 0034, HU-01.13); HU-10.07 descartada.
+- v0.36: inventario de pruebas ([6.3.1](test-inventory.md)), actualizado a mano en el mismo commit que crea, renombra o borra una prueba.

@@ -2,6 +2,8 @@
 
 **Principio:** solo lo que puede romperse en silencio merece un test automatizado. Cada criterio de aceptación se marca según cómo se verifica.
 
+**Inventario:** cada prueba está listada en [6.3.1](test-inventory.md) con su historia y criterio. Quien crea, renombra o borra una prueba actualiza su fila en el mismo commit.
+
 | Marca | Tipo | Qué prueba | Base de datos |
 |---|---|---|---|
 | `[Unit]` | Unitaria | Una pieza aislada (conversor, interceptor, regla) | Ninguna |
