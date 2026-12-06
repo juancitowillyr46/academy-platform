@@ -9,7 +9,7 @@ La pestaña «Academia» SHALL mostrar las iniciales, el nombre de la academia y
 
 #### Scenario: [M] Pestaña Academia según el rol
 - **WHEN** un owner, admin, staff o viewer abre la pestaña Academia
-- **THEN** el owner y el admin ven «Tu academia» con sus conteos y «Tu cuenta», el staff y el viewer solo su rol y «Tu cuenta», y el rol dice «Dueño(a)», «Administrador(a)», «Staff» o «Solo consulta»
+- **THEN** el owner y el admin ven «Tu academia» con sus conteos y «Tu cuenta», el staff y el viewer solo su rol y «Tu cuenta», y el rol dice «Administrador(a) principal», «Administrador(a)», «Staff» o «Solo consulta»
 
 ### Requirement: The owner edits the legal data
 El owner SHALL completar y guardar los datos legales con «Guardar cambios»; el admin SHALL verlos sin poder cambiarlos.
@@ -54,7 +54,7 @@ La app y la página web de la invitación (HU-01.13) SHALL usar el azul `#1D4ED8
 - **THEN** todo se ve en azul `#1D4ED8`
 
 ### Requirement: The invitation page phone has a fixed +57 with the flag
-El celular de la página web de la invitación SHALL llevar fijo «+57» con la bandera, como en la app; se escribe solo el número y SHALL enviarse como `+57` seguido de los dígitos. Sigue siendo opcional.
+El celular de la página web de la invitación SHALL llevar fijo «+57» con la bandera, como en la app; se escribe solo el número y SHALL enviarse como `+57` seguido de los dígitos. Sigue siendo opcional. La página SHALL nombrar los roles igual que la app.
 
 #### Scenario: [M] Unirse con celular
 - **WHEN** alguien escribe «300 123 4567» y se une
