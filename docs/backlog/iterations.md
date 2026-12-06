@@ -324,11 +324,24 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Retrospectiva:** (1) cada prueba en el celular abrió temas de otras historias (autorización de datos, fecha de ingreso, selector de documento): se trabajaba por partes; (2) el Product Owner cambió la forma de trabajar a flujos completos (ADR 0035) y aclaró el objetivo: aprender, portafolio y estar listo si aparece una academia; (3) los ajustes de diseño acordados el 2026-12-06 (botón «⋯», fechas «01-MAR-2015», «En la academia desde», documento en una línea, bandera con +57, «Cancelar» en Buscar) pasan al flujo de jugadores.
 
+## Iteración 30 · 2026-12-06
+
+**Objetivo:** gestionar la academia desde el celular (flujo Academia, ADR 0035): datos de la academia, datos legales, miembros, invitar y cancelar invitaciones.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-01.11](epic-01-academies-members/hu-01-11-academy-screens.md) Pantallas de la academia: datos legales, miembros e invitar | M | 1 | No registradas | No | Hecha |
+| [HU-01.10](epic-01-academies-members/hu-01-10-edit-academy-name.md) Cambiar el nombre de la academia | S | 1 | No registradas | Sí | Hecha |
+| [HU-01.06](epic-01-academies-members/hu-01-06-revoke-invitation.md) Cancelar una invitación | S | 1 | No registradas | No | Hecha |
+
+**Revisión:** primer flujo completo: concepto y bocetos aprobados, las tres historias propuestas juntas, una aprobación y código historia por historia en PR apilados (54, 55, 56). El Product Owner probó el flujo dos veces en su iPhone con Supabase local. Tras la primera prueba pidió ajustes que se hicieron primero en los bocetos y luego en las historias: azul para todas las academias hasta HU-08.01 (también en la página de invitación), celular con bandera en la página web, el rol sin «Tu rol:», listas blancas, un aviso después de cada acción, notas informativas con ícono, la voz de tú (6.5) y el owner como «Administrador(a) principal» en vez de «Dueño(a)». `tenant_branding.display_name` pasó a opcional para que el nombre nuevo se vea. Además: inventario de pruebas a mano ([6.3.1](../test-inventory.md), PR 57). 521 pruebas de integración, 66 de arquitectura, 54 unitarias y 13 del móvil en verde; las 6 E2E necesitan Supabase local.
+
+**Retrospectiva:** (1) trabajar por flujo dejó probar todo junto en el celular, pero la prueba trajo cambios de diseño que tocaron las tres historias y la página de HU-01.13: los ajustes pasan primero por los bocetos y la historia; (2) los PR apilados obligan a pasar cada cambio de rama en rama (fusiones hacia arriba, sin reescribir historia); (3) el seed daba un nombre visible y un color a cada academia, y eso escondía el cambio de nombre y confundía el color: los datos de prueba deben parecerse a los reales; (4) una regla de arquitectura (`RawSqlRules`) descartó `for update` en HU-01.06: se usó `RepeatableRead` con reintento.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
 |---|---|---|
-| 30 | **Academia** (pestaña Academia, bocetos 18 a 22): datos de la academia, datos legales para los recibos, miembros e invitar. Diseño aprobado el 2026-12-06 | HU-01.11, HU-01.10 (con `GET /tenants/{tenantId}`, delicada: permisos), HU-01.06 |
 | 31 | **Jugadores**: ajustes de diseño de HU-02.15 y HU-02.16, inscribir, documentos y acudientes | HU-02.17, HU-02.13, HU-02.14 y una historia para los ajustes |
 | 31b | **Corrección:** error 500 al registrar el mismo jugador a la vez | HU-02.18 |
 | 32 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
