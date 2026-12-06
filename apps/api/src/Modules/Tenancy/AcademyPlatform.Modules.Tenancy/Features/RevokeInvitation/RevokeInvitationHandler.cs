@@ -15,7 +15,7 @@ public sealed class RevokeInvitationHandler(AppDbContext db)
     private const int MaxAttempts = 5;
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe.", StatusCodes.Status404NotFound);
-    private static readonly Error OwnerInvitation = new("INSUFFICIENT_ROLE", "Sin permiso", "La invitación del dueño(a) solo la cancela la plataforma.", StatusCodes.Status403Forbidden);
+    private static readonly Error OwnerInvitation = new("INSUFFICIENT_ROLE", "Sin permiso", "La invitación del administrador(a) principal solo la cancela la plataforma.", StatusCodes.Status403Forbidden);
     private static readonly Error NotPending = new("INVITATION_NOT_PENDING", "Invitación no pendiente", "La invitación ya fue aceptada o cancelada.", StatusCodes.Status409Conflict);
 
     public async Task<Result<RevokeInvitationResponse>> Handle(Guid invitationId, CancellationToken ct)
