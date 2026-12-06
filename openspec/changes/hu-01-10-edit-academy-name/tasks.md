@@ -24,11 +24,11 @@
 
 ## 5. Revisión manual en el celular `[M]`
 
-- [ ] 5.1 Criterio 8 con owner y admin, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
+- [x] 5.1 Criterio 8 con owner y admin, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
 
 ## 6. Cierre
 
 - [x] 6.1 Aplicar los impactos en `docs/`: 5.2 y 5.4 de `data-model.md` (también `tenant_branding.display_name`), 4.3 de `security.md`
 - [x] 6.2 Autorrevisión de aislamiento (8 puntos); pedir la revisión del Product Owner en el PR (permisos). Sin hallazgos en los 8 puntos
-- [ ] 6.3 Marcar la historia como Hecha en la tabla de EP-01
-- [ ] 6.4 `openspec validate --strict`
+- [x] 6.3 Marcar la historia como Hecha en la tabla de EP-01
+- [x] 6.4 `openspec validate --strict`
