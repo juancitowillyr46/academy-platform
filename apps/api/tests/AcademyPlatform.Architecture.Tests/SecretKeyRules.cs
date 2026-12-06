@@ -17,6 +17,9 @@ internal static partial class SecretKeyRules
         "Hosts/AcademyPlatform.Api/Migrations/20261207120000_RevokeClientRolePrivileges.cs",
     ];
 
+    // HU-01.13: the files of the invitation page are checked too.
+    private static readonly string[] SourceExtensions = [".cs", ".json", ".html", ".js", ".css"];
+
     [GeneratedRegex(@"SecretKey|service_role|sb_secret_", RegexOptions.IgnoreCase)]
     private static partial Regex SecretKey();
 
@@ -27,7 +30,7 @@ internal static partial class SecretKeyRules
         foreach (string file in Directory.EnumerateFiles(srcRoot, "*.*", SearchOption.AllDirectories))
         {
             string relative = Path.GetRelativePath(srcRoot, file).Replace('\\', '/');
-            bool source = file.EndsWith(".cs", StringComparison.Ordinal) || file.EndsWith(".json", StringComparison.Ordinal);
+            bool source = SourceExtensions.Any(e => file.EndsWith(e, StringComparison.Ordinal));
             if (!source || Allowed.Contains(relative, StringComparer.Ordinal) || file.Contains($"{separator}obj{separator}") || file.Contains($"{separator}bin{separator}"))
             {
                 continue;
