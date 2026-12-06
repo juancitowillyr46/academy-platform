@@ -6,13 +6,13 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
+import { ChoiceField } from "@/shared/ui/choice-field";
 import { DateField } from "@/shared/ui/date-field";
+import { FormScreen } from "@/shared/ui/form-screen";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 
 import { useChangeStatus, useCorrectPerson, usePlayer } from "../api";
-import { ChoiceField } from "../components/choice-field";
-import { FormScreen } from "../components/form-screen";
 import { DOCUMENT_PATTERN, formFailure } from "../form";
 import type { PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";

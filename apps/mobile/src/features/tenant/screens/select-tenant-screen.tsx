@@ -1,22 +1,15 @@
-import { toUserMessage, type ApiProblem } from "@academy-platform/domain";
+import { roleLabel, toUserMessage, type ApiProblem } from "@academy-platform/domain";
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useSession } from "@/shared/auth/session";
 import { SignOutButton } from "@/shared/auth/sign-out-button";
-import { selectActiveTenant, type ActiveTenant, type MemberRole } from "@/shared/tenant/active-tenant";
+import { selectActiveTenant, type ActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
 import { useBrandColor } from "@/shared/theme/brand";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { Text } from "@/shared/ui/text";
-
-const ROLE_LABELS: Record<MemberRole, string> = {
-  OWNER: "Dueño",
-  ADMIN: "Administrador",
-  STAFF: "Personal",
-  VIEWER: "Solo consulta",
-};
 
 // Wireframes "2 · Elegir academia" and "26 · Sin academia"; with one academy the user goes straight in.
 export function SelectTenantScreen() {
@@ -70,7 +63,7 @@ function AcademyRow({ tenant }: { tenant: ActiveTenant }) {
     .slice(-2)
     .map((word) => word[0]?.toUpperCase())
     .join("");
-  const role = tenant.role ? ROLE_LABELS[tenant.role] : null;
+  const role = tenant.role ? roleLabel(tenant.role) : null;
 
   return (
     <Pressable

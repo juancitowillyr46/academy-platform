@@ -3,9 +3,7 @@ import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { problemOf } from "@/shared/api/problem-error";
-import { SignOutButton } from "@/shared/auth/sign-out-button";
-import { clearActiveTenant, useActiveTenant } from "@/shared/tenant/active-tenant";
-import { useMyTenants } from "@/shared/tenant/use-my-tenants";
+import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { AlertIcon, ChevronIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
@@ -15,10 +13,9 @@ import { useHomeCounts } from "../api";
 
 // Home (board 3), HU-02.15: active players, the missing consent warning and Buscar.
 // Not shown until their stories: Inscribir (HU-02.17), collection and overdue payments (EP-05).
-// "Cambiar de academia" and "Salir" move to Academia › Tu cuenta with HU-01.11.
+// "Cambiar de academia" and "Salir" are in Academia › Tu cuenta (HU-01.11).
 export function HomeScreen() {
   const tenant = useActiveTenant((state) => state.tenant);
-  const { data: myTenants } = useMyTenants();
   const { data: counts, isPending, error, refetch } = useHomeCounts();
 
   return (
@@ -68,16 +65,6 @@ export function HomeScreen() {
           <SearchIcon tone="onPrimary" size={20} />
           <ButtonText>Buscar jugador</ButtonText>
         </Button>
-
-        <View className="grow" />
-        <View className="gap-3">
-          {myTenants && myTenants.length > 1 ? (
-            <Button variant="secondary" onPress={() => void clearActiveTenant()}>
-              <ButtonText>Cambiar de academia</ButtonText>
-            </Button>
-          ) : null}
-          <SignOutButton />
-        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -8,10 +8,12 @@ import { Text } from "@/shared/ui/text";
 type InputProps = Omit<TextInputProps, "className"> & {
   label: string;
   error?: string;
+  /** Fixed text before the value, such as the phone's "🇨🇴 +57" (6.5). */
+  prefix?: string;
 };
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, error, onFocus, onBlur, editable = true, ...props },
+  { label, error, prefix, onFocus, onBlur, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -22,22 +24,29 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
       <Text variant="label" className="font-semibold">
         {label}
       </Text>
-      <TextInput
-        ref={ref}
-        accessibilityLabel={label}
-        editable={editable}
-        aria-invalid={error ? true : undefined}
-        className={`h-13 rounded-field bg-surface px-4 text-body font-regular text-text ${border}`}
-        onFocus={(event) => {
-          setFocused(true);
-          onFocus?.(event);
-        }}
-        onBlur={(event) => {
-          setFocused(false);
-          onBlur?.(event);
-        }}
-        {...props}
-      />
+      <View className={`h-13 flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
+        {prefix ? (
+          <Text aria-hidden className="font-semibold">
+            {prefix}
+          </Text>
+        ) : null}
+        <TextInput
+          ref={ref}
+          accessibilityLabel={label}
+          editable={editable}
+          aria-invalid={error ? true : undefined}
+          className="h-full flex-1 text-body font-regular text-text"
+          onFocus={(event) => {
+            setFocused(true);
+            onFocus?.(event);
+          }}
+          onBlur={(event) => {
+            setFocused(false);
+            onBlur?.(event);
+          }}
+          {...props}
+        />
+      </View>
       {error ? (
         <View className="flex-row items-center gap-2">
           <View aria-hidden className="h-4 w-4 items-center justify-center rounded-full bg-danger">

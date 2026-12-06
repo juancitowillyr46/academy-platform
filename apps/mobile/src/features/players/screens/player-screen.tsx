@@ -7,6 +7,7 @@ import { toUserMessage } from "@academy-platform/domain";
 
 import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
+import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { BackIcon, PersonIcon, PlayersIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
@@ -15,7 +16,7 @@ import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
 import { GuardianRow } from "../components/guardian-row";
-import { ActionsSheet, guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions-sheet";
+import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
 import { ageText, dateText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";

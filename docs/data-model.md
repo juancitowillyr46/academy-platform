@@ -227,7 +227,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | tax_id_dv | text | Sí | NIT: obligatorio y correcto (módulo 11); CC: vacío (API) | Dígito de verificación | `7` |
 | tax_regime | text | No | VAT_RESPONSIBLE, NOT_VAT_RESPONSIBLE, SIMPLE_REGIME | Régimen | `NOT_VAT_RESPONSIBLE` |
 | address | text | No | — | Dirección | `Cra 10 # 20-30` |
-| city_code | text | No | Código DANE, 5 dígitos (API) | Municipio | `66001` (Pereira) |
+| city_code | text | No | Código DANE, 5 dígitos (API); el móvil lo elige de la lista DIVIPOLA de `packages/domain` | Municipio | `66001` (Pereira) |
 | phone | text | Sí | — | Teléfono | `+573101234567` |
 | email | text | No | — | Correo de facturación | `facturacion@lospumas.co` |
 | data_policy_version | text | Sí | — | Versión de su política de datos | `1.0` |

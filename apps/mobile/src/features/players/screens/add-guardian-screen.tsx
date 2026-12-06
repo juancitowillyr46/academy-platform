@@ -8,13 +8,13 @@ import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useThemeColor } from "@/shared/theme/colors";
+import { ChoiceField } from "@/shared/ui/choice-field";
+import { FormScreen } from "@/shared/ui/form-screen";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { useLinkGuardian, usePlayer } from "../api";
-import { ChoiceField } from "../components/choice-field";
-import { FormScreen } from "../components/form-screen";
 import { DOCUMENT_PATTERN, formFailure, isMobile, toPhone } from "../form";
 import type { PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
