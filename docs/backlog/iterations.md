@@ -1,6 +1,6 @@
 # Iteraciones
 
-Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una historia a la vez, terminada al fusionarla. Desde la 30, por flujo (ADR 0034): concepto, diseño, historias y código de un recorrido de la app, terminado cuando sus historias están fusionadas y el flujo se probó en el celular. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
+Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una historia a la vez, terminada al fusionarla. Desde la 30, por flujo (ADR 0035): concepto, diseño, historias y código de un recorrido de la app, terminado cuando sus historias están fusionadas y el flujo se probó en el celular. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
 
 ## Iteración 1 · desde 2026-12-01
 
@@ -318,9 +318,9 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Revisión:** el Product Owner probó las dos en su iPhone con Supabase local. Pidió el teclado de Buscar que se cierra, la ficha como la pantalla 5, las acciones del acudiente en su fila, el calendario para las fechas y «Editar datos» en lugar de «Corregir»; se hicieron antes de cerrar. Las dos se aceptaron sin registro de cada rol y modo.
 
-**Retrospectiva:** (1) cada prueba en el celular abrió temas de otras historias (autorización de datos, fecha de ingreso, selector de documento): se trabajaba por partes; (2) el Product Owner cambió la forma de trabajar a flujos completos (ADR 0034) y aclaró el objetivo: aprender, portafolio y estar listo si aparece una academia; (3) los ajustes de diseño acordados el 2026-12-06 (botón «⋯», fechas «01-MAR-2015», «En la academia desde», documento en una línea, bandera con +57, «Cancelar» en Buscar) pasan al flujo de jugadores.
+**Retrospectiva:** (1) cada prueba en el celular abrió temas de otras historias (autorización de datos, fecha de ingreso, selector de documento): se trabajaba por partes; (2) el Product Owner cambió la forma de trabajar a flujos completos (ADR 0035) y aclaró el objetivo: aprender, portafolio y estar listo si aparece una academia; (3) los ajustes de diseño acordados el 2026-12-06 (botón «⋯», fechas «01-MAR-2015», «En la academia desde», documento en una línea, bandera con +57, «Cancelar» en Buscar) pasan al flujo de jugadores.
 
-## Próximos flujos (ADR 0034)
+## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
 |---|---|---|
