@@ -31,10 +31,10 @@
 
 ## 4. Revisión manual en el celular `[M]`
 
-- [ ] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6, 8 y 9 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
+- [x] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6, 8 y 9 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo). Detener Supabase, la API y Metro al terminar
 
 ## 5. Cierre
 
 - [x] 5.1 Aplicar los impactos en `docs/`: 3.5 de `architecture.md` y 5.4 de `data-model.md` (`city_code`)
-- [ ] 5.2 Marcar la historia como Hecha en la tabla de EP-01
-- [ ] 5.3 `openspec validate --strict`
+- [x] 5.2 Marcar la historia como Hecha en la tabla de EP-01
+- [x] 5.3 `openspec validate --strict`
