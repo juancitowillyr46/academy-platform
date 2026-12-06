@@ -123,3 +123,10 @@ export const DownIcon = (props: IconProps) => (
     <Path d="M6 9l6 6 6-6" />
   </Icon>
 );
+
+export const InfoIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Circle cx={12} cy={12} r={9} />
+    <Path d="M12 11v5M12 8h.01" />
+  </Icon>
+);

@@ -11,7 +11,6 @@ import { queryClient } from "@/shared/api/query-client";
 import { SessionProvider, useSession } from "@/shared/auth/session";
 import { clearActiveTenant, hydrateActiveTenant, selectActiveTenant, useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
-import { BrandProvider } from "@/shared/theme/brand";
 import { appFonts } from "@/shared/theme/fonts";
 import { GluestackUIProvider } from "@/shared/ui/gluestack-ui-provider";
 
@@ -53,19 +52,17 @@ function RootNavigator() {
 
   const signedIn = session !== null;
   return (
-    <BrandProvider primaryColor={signedIn ? (tenant?.primaryColor ?? null) : null}>
-      <Stack screenOptions={{ headerShown: false }}>
-        <Stack.Protected guard={signedIn && tenant !== null}>
-          <Stack.Screen name="(app)" />
-        </Stack.Protected>
-        <Stack.Protected guard={signedIn && tenant === null}>
-          <Stack.Screen name="select-tenant" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
-          <Stack.Screen name="(auth)" />
-        </Stack.Protected>
-      </Stack>
-    </BrandProvider>
+    <Stack screenOptions={{ headerShown: false }}>
+      <Stack.Protected guard={signedIn && tenant !== null}>
+        <Stack.Screen name="(app)" />
+      </Stack.Protected>
+      <Stack.Protected guard={signedIn && tenant === null}>
+        <Stack.Screen name="select-tenant" />
+      </Stack.Protected>
+      <Stack.Protected guard={!signedIn}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+    </Stack>
   );
 }
 

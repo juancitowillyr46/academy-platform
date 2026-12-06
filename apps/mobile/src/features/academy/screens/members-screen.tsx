@@ -11,6 +11,7 @@ import { ActionsSheet, type SheetAction } from "@/shared/ui/actions-sheet";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { BackIcon, ChatIcon, ChevronIcon, PlayersIcon } from "@/shared/ui/icons";
+import { InfoNote } from "@/shared/ui/info-note";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
@@ -35,8 +36,9 @@ export function MembersScreen() {
   const [failure, setFailure] = useState<string | null>(null);
   const notice = useAcademyNotice((state) => state.notice);
   const clearNotice = useAcademyNotice((state) => state.clear);
+  const showNotice = useAcademyNotice((state) => state.show);
 
-  // "Invitación enviada" after inviting: shown once, for a few seconds.
+  // The notice after an action ("Invitación enviada", "Se deshabilitó a…"): shown once, for a few seconds.
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(clearNotice, 4000);
@@ -52,7 +54,9 @@ export function MembersScreen() {
       await changeStatus.mutateAsync({ memberId: member.id, status });
     } catch (error) {
       setFailure(error instanceof ProblemError ? toUserMessage(error.problem) : NO_CONNECTION);
+      return;
     }
+    showNotice(status === "DISABLED" ? `Se deshabilitó a ${firstName(member)}` : `Se reactivó a ${firstName(member)}`);
   };
 
   const select = (action: { status: MemberStatus; member: Member }) => {
@@ -123,9 +127,7 @@ export function MembersScreen() {
             ))}
 
             {isOwner ? (
-              <Text variant="label" tone="muted" className="mt-2">
-                Toca a alguien para ver qué puedes hacer.
-              </Text>
+              <InfoNote className="mt-2">Toca a alguien para ver qué puedes hacer.</InfoNote>
             ) : null}
           </>
         ) : null}

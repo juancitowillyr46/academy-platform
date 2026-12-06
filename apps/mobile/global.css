@@ -6,7 +6,7 @@
 /*
  * Design system tokens (docs/conventions.md 6.5). Screens use only these utilities,
  * never hard-coded colors or sizes. Light values live in :root, dark values follow the phone.
- * primary is the academy color; HU-10.05 replaces it at runtime. Default: PlayerTech blue.
+ * primary is PlayerTech blue for every academy until white label (HU-08.01, HU-01.11).
  */
 :root {
   --background: #ffffff;
