@@ -1,4 +1,5 @@
 import type { ApiProblem } from "@academy-platform/domain";
+import type { components } from "@academy-platform/api-client";
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { api } from "@/shared/api/api";
@@ -93,4 +94,22 @@ export const useUnlinkGuardian = () =>
 export const useDeletePlayer = () =>
   usePlayerChange(({ playerId }: { playerId: string }) =>
     api.DELETE("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } } }),
+  );
+
+type Schemas = components["schemas"];
+
+/** Only the fields sent change (HU-02.10); the player's id is its person id. */
+export const useCorrectPerson = () =>
+  usePlayerChange(({ personId, body }: { personId: string; body: Schemas["CorrectPersonRequest"] }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/people/{personId}", { params: { path: { personId } }, body }),
+  );
+
+export const useChangeStatus = () =>
+  usePlayerChange(({ playerId, status }: { playerId: string; status: string }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } }, body: { status } }),
+  );
+
+export const useLinkGuardian = () =>
+  usePlayerChange(({ playerId, body }: { playerId: string; body: Schemas["LinkGuardianRequest"] }) =>
+    api.POST("/api/v1/tenants/{tenantId}/players/{playerId}/guardians", { params: { path: { playerId } }, body }),
   );

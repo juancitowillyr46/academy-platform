@@ -94,3 +94,18 @@ export const CloseIcon = (props: IconProps) => (
     <Path d="M6 6l12 12M18 6L6 18" />
   </Icon>
 );
+
+/** Date fields (6.5): opens the calendar. */
+export const CalendarIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M5 5h14a1 1 0 011 1v13a1 1 0 01-1 1H5a1 1 0 01-1-1V6a1 1 0 011-1z" />
+    <Path d="M4 10h16M8 3v4M16 3v4" />
+  </Icon>
+);
+
+/** The chosen option of a selector (6.5). */
+export const CheckIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M5 12.5l4.5 4.5L19 7.5" />
+  </Icon>
+);

@@ -336,6 +336,7 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 | Botón de texto | Alto mínimo 44, texto `primary` 15 / 700 | "Agregar", "Ver todo" |
 | Botón de peligro | Como el secundario, en `danger-soft` / `danger` | Borrar, anular, revertir. Siempre con confirmación |
 | Campo de texto | Alto 52, radio 14, relleno `surface`, sin borde | Etiqueta arriba (13), nunca solo el texto de ejemplo. Enfocado: borde 2 `primary`. Error: borde 2 `danger` y el mensaje debajo con ícono, diciendo cómo corregirlo. Deshabilitado: 50 % de opacidad. Montos con teclado numérico y "$" fijo |
+| Campo de fecha | Como el campo de texto; muestra DD/MM/AAAA | Al tocarlo abre el calendario nativo del sistema (`@react-native-community/datetimepicker`), nunca se escribe a mano. Sin fechas futuras cuando no aplican (nacimiento). Para todas las fechas de la app (HU-02.16) |
 | Selector de opciones | Pastillas o rejilla de alto 48 | Elegida: `primary-soft`, borde 2 `primary` y marca de verificación. Medio de pago, tipo de documento, parentesco |
 | Interruptor | Nativo del sistema, encendido en `primary` | "Recibe avisos" |
 | Título de sección | Ícono 18 en cuadro de 30, `primary-soft` | Texto 16 / 700; acción opcional a la derecha (botón de texto) |

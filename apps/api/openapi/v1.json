@@ -2894,6 +2894,8 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "birthDate",
           "age",
           "documentType",
@@ -2909,6 +2911,12 @@
             "format": "uuid"
           },
           "fullName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "birthDate": {

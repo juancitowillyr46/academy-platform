@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -18,6 +18,9 @@ import { GuardianRow } from "../components/guardian-row";
 import { ActionsSheet, guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions-sheet";
 import { StatusTag } from "../components/player-row";
 import { ageText, dateText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { usePlayerNotice } from "../notice";
+
+const NOTICE_MS = 4000;
 
 interface OpenSheet {
   title: string;
@@ -37,6 +40,16 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   const [actionError, setActionError] = useState<string | null>(null);
 
   const canManage = role === "OWNER" || role === "ADMIN";
+  const canAddGuardian = canManage || role === "STAFF";
+
+  // "Datos guardados" after a form saves: shown once, for a few seconds.
+  const notice = usePlayerNotice((state) => (state.notice?.playerId === playerId ? state.notice.text : null));
+  const clearNotice = usePlayerNotice((state) => state.clear);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(clearNotice, NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [notice, clearNotice]);
 
   const run = (action: PlayerAction) => {
     setActionError(null);
@@ -49,6 +62,10 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
 
   const select = (action: PlayerAction) => {
     setSheet(null);
+    if (action.kind === "edit") {
+      router.push(`/players/${playerId}/edit`);
+      return;
+    }
     // Making another guardian primary changes nothing irreversible: no confirmation.
     if (action.kind === "makePrimary") run(action);
     else setConfirming(action);
@@ -100,6 +117,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           </View>
 
+          {notice ? (
+            <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
+              <Text variant="name" className="text-primary">
+                {notice}
+              </Text>
+            </View>
+          ) : null}
+
           {actionError ? (
             <View className="rounded-field bg-danger-soft px-4 py-3">
               <Text className="text-danger">{actionError}</Text>
@@ -113,7 +138,24 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           </Section>
 
-          <Section title="Acudientes" icon={<PlayersIcon tone="primary" size={18} />}>
+          <Section
+            title="Acudientes"
+            icon={<PlayersIcon tone="primary" size={18} />}
+            action={
+              canAddGuardian ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Agregar acudiente"
+                  onPress={() => router.push(`/players/${playerId}/guardians/new`)}
+                  className="min-h-11 justify-center px-2 active:opacity-60"
+                >
+                  <Text variant="name" className="text-primary">
+                    Agregar
+                  </Text>
+                </Pressable>
+              ) : undefined
+            }
+          >
             {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
