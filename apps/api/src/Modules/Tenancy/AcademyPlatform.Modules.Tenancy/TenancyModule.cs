@@ -12,6 +12,7 @@ using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
 using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 using AcademyPlatform.Modules.Tenancy.Features.PreviewInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.RenameTenant;
+using AcademyPlatform.Modules.Tenancy.Features.RevokeInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.SaveLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.SendOwnerInvitation;
 using AcademyPlatform.Modules.Tenancy.Infrastructure;
@@ -47,7 +48,8 @@ public static class TenancyModule
             .AddScoped<GetLegalProfileHandler>()
             .AddScoped<SaveLegalProfileHandler>()
             .AddScoped<GetTenantHandler>()
-            .AddScoped<RenameTenantHandler>();
+            .AddScoped<RenameTenantHandler>()
+            .AddScoped<RevokeInvitationHandler>();
 
     public static IEndpointRouteBuilder MapTenancyEndpoints(this IEndpointRouteBuilder app)
     {
@@ -68,6 +70,7 @@ public static class TenancyModule
         SaveLegalProfileEndpoint.Map(tenant);
         GetTenantEndpoint.Map(tenant);
         RenameTenantEndpoint.Map(tenant);
+        RevokeInvitationEndpoint.Map(tenant);
         return app;
     }
 }

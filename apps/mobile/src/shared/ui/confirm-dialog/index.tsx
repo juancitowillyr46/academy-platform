@@ -11,12 +11,14 @@ interface ConfirmDialogProps {
   title: string;
   message: string;
   confirmLabel: string;
+  /** "Cancelar" unless the action itself is a cancellation ("Cancelar invitación"). */
+  cancelLabel?: string;
   danger?: boolean;
   onConfirm: () => void;
   onCancel: () => void;
 }
 
-export function ConfirmDialog({ open, title, message, confirmLabel, danger = false, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({ open, title, message, confirmLabel, cancelLabel = "Cancelar", danger = false, onConfirm, onCancel }: ConfirmDialogProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -36,7 +38,7 @@ export function ConfirmDialog({ open, title, message, confirmLabel, danger = fal
             <ButtonText>{confirmLabel}</ButtonText>
           </Button>
           <Button variant="secondary" onPress={onCancel}>
-            <ButtonText>Cancelar</ButtonText>
+            <ButtonText>{cancelLabel}</ButtonText>
           </Button>
         </View>
       </View>

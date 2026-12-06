@@ -34,6 +34,7 @@ export const errorMessages: Readonly<Record<string, string>> = {
   VENUE_IN_USE: "Esa sede está en uso.",
   SCHEDULE_TEMPLATE_IN_USE: "Ese horario está en uso.",
   INVITATION_EXPIRED: "La invitación venció. Pide una nueva.",
+  INVITATION_NOT_PENDING: "Esa invitación ya fue aceptada o cancelada.",
   SCHEDULE_OVERLAP: "El horario se cruza con otro.",
   CONCURRENCY_CONFLICT: "Alguien cambió estos datos. Recarga e intenta de nuevo.",
   PLAN_LIMIT_REACHED: "Llegaste al límite de tu plan.",

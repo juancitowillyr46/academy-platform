@@ -145,3 +145,8 @@ export function useRenameAcademy() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: detailsKey(tenantId) }),
   });
 }
+
+export const useRevokeInvitation = () =>
+  useTeamChange((invitationId: string) =>
+    api.POST("/api/v1/tenants/{tenantId}/invitations/{invitationId}/revoke", { params: { path: { invitationId } } }),
+  );

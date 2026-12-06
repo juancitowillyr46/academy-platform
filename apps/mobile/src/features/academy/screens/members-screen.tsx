@@ -15,14 +15,15 @@ import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
-import { useChangeMemberStatus, useInvitations, useMembers, type Invitation, type Member, type MemberStatus } from "../api";
+import { useChangeMemberStatus, useInvitations, useMembers, useRevokeInvitation, type Invitation, type Member, type MemberStatus } from "../api";
 import { firstName, initials, memberName, plural } from "../labels";
 import { useAcademyNotice } from "../notice";
 
 const NO_CONNECTION = "No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.";
 
 // Board 21 "Miembros" and its action sheet 21b (HU-01.11). Rows have no buttons: the owner taps another member
-// to disable or reactivate them. Invitations get their actions with HU-01.06.
+// to disable or reactivate them; the owner or admin taps a pending invitation to cancel it (HU-01.06). The OWNER
+// invitation has no actions: only the platform cancels or renews it.
 export function MembersScreen() {
   const isOwner = useActiveTenant((state) => state.tenant?.role === "OWNER");
   const { session } = useSession();
@@ -30,8 +31,11 @@ export function MembersScreen() {
   const members = useMembers();
   const invitations = useInvitations();
   const changeStatus = useChangeMemberStatus();
+  const revoke = useRevokeInvitation();
   const [selected, setSelected] = useState<Member | null>(null);
   const [confirming, setConfirming] = useState<Member | null>(null);
+  const [selectedInvitation, setSelectedInvitation] = useState<Invitation | null>(null);
+  const [revoking, setRevoking] = useState<Invitation | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const notice = useAcademyNotice((state) => state.notice);
   const clearNotice = useAcademyNotice((state) => state.clear);
@@ -50,6 +54,15 @@ export function MembersScreen() {
     setFailure(null);
     try {
       await changeStatus.mutateAsync({ memberId: member.id, status });
+    } catch (error) {
+      setFailure(error instanceof ProblemError ? toUserMessage(error.problem) : NO_CONNECTION);
+    }
+  };
+
+  const cancelInvitation = async (invitation: Invitation) => {
+    setFailure(null);
+    try {
+      await revoke.mutateAsync(invitation.id);
     } catch (error) {
       setFailure(error instanceof ProblemError ? toUserMessage(error.problem) : NO_CONNECTION);
     }
@@ -119,10 +132,14 @@ export function MembersScreen() {
             <SectionTitle icon={<ChatIcon tone="primary" size={18} />} title="Invitaciones pendientes" detail={String(invitations.data.length)} />
             {invitations.data.length === 0 ? <EmptyState message="No hay invitaciones pendientes." /> : null}
             {invitations.data.map((invitation) => (
-              <InvitationRow key={invitation.id} invitation={invitation} />
+              <InvitationRow
+                key={invitation.id}
+                invitation={invitation}
+                onPress={invitation.role === "OWNER" ? undefined : () => setSelectedInvitation(invitation)}
+              />
             ))}
 
-            {isOwner ? (
+            {isOwner || invitations.data.some((invitation) => invitation.role !== "OWNER") ? (
               <Text variant="label" tone="muted" className="mt-2">
                 Toca a alguien para ver qué puedes hacer.
               </Text>
@@ -147,6 +164,33 @@ export function MembersScreen() {
           onClose={() => setSelected(null)}
         />
       ) : null}
+      {selectedInvitation ? (
+        <ActionsSheet
+          open
+          title={selectedInvitation.email}
+          subtitle={`${roleLabel(selectedInvitation.role)} · vence el ${shortDate(selectedInvitation.expiresAt)}`}
+          actions={[{ title: "Cancelar invitación", detail: "El enlace dejará de servir", danger: true, action: selectedInvitation }]}
+          onSelect={(invitation) => {
+            setSelectedInvitation(null);
+            setRevoking(invitation);
+          }}
+          onClose={() => setSelectedInvitation(null)}
+        />
+      ) : null}
+      <ConfirmDialog
+        open={revoking !== null}
+        title="¿Cancelar la invitación?"
+        message={revoking ? `El enlace que le llegó a ${revoking.email} dejará de servir. Puedes invitarle otra vez cuando quieras.` : ""}
+        confirmLabel="Cancelar invitación"
+        cancelLabel="Volver"
+        danger
+        onConfirm={() => {
+          const invitation = revoking;
+          setRevoking(null);
+          if (invitation) void cancelInvitation(invitation);
+        }}
+        onCancel={() => setRevoking(null)}
+      />
       <ConfirmDialog
         open={confirming !== null}
         title={confirming ? `¿Deshabilitar a ${firstName(confirming)}?` : ""}
@@ -213,16 +257,32 @@ function MemberRow({ member, me, onPress }: { member: Member; me: boolean; onPre
   );
 }
 
-function InvitationRow({ invitation }: { invitation: Invitation }) {
+function InvitationRow({ invitation, onPress }: { invitation: Invitation; onPress?: () => void }) {
   const detail = `${roleLabel(invitation.role)} · vence el ${shortDate(invitation.expiresAt)}`;
+  const content = (
+    <>
+      <View className="min-w-0 flex-1 gap-0.5">
+        <Text variant="name" numberOfLines={1}>
+          {invitation.email}
+        </Text>
+        <Text variant="label" tone="muted">
+          {detail}
+        </Text>
+      </View>
+      {onPress ? <ChevronIcon tone="textMuted" size={18} /> : null}
+    </>
+  );
+  const className = "min-h-16 flex-row items-center gap-3 border-b border-surface";
+  if (!onPress) {
+    return (
+      <View className={className} accessible accessibilityLabel={`${invitation.email}, ${detail}`}>
+        {content}
+      </View>
+    );
+  }
   return (
-    <View className="min-h-16 justify-center gap-0.5 border-b border-surface" accessible accessibilityLabel={`${invitation.email}, ${detail}`}>
-      <Text variant="name" numberOfLines={1}>
-        {invitation.email}
-      </Text>
-      <Text variant="label" tone="muted">
-        {detail}
-      </Text>
-    </View>
+    <Pressable accessibilityRole="button" accessibilityLabel={`${invitation.email}, ${detail}. Ver acciones`} onPress={onPress} className={`${className} active:opacity-60`}>
+      {content}
+    </Pressable>
   );
 }
