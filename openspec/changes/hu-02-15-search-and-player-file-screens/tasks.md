@@ -22,6 +22,7 @@
 - [x] 3.5 Ficha: datos, acudientes con llamar y WhatsApp, según el rol
 - [x] 3.6 «Más»: hacer principal, quitar y borrar con confirmación; errores de `packages/domain` sin cambiar la ficha
 - [x] 3.7 `pnpm` lint, typecheck y Jest del móvil pasan
+- [x] 3.8 Correcciones de la prueba en el celular (2026-12-06): teclado de Buscar que se cierra y «×»; ficha como la pantalla 5 (iniciales, dos columnas, íconos, «Más» como texto); acciones del acudiente en su fila
 
 ## 4. Revisión manual en el iPhone `[M]`
 

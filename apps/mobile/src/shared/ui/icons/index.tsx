@@ -79,3 +79,18 @@ export const PlayersIcon = (props: IconProps) => (
     <Path d="M18 14.5a6.5 6.5 0 013.5 5.5" />
   </Icon>
 );
+
+/** One person: the "Datos del jugador" section and the players list (boards 4 and 5). */
+export const PersonIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Circle cx={12} cy={8} r={4} />
+    <Path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6" />
+  </Icon>
+);
+
+/** Cancel and go back (boards 8 and 9), and clear a text field. */
+export const CloseIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M6 6l12 12M18 6L6 18" />
+  </Icon>
+);
