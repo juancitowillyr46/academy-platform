@@ -126,7 +126,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
       <Text tone="muted">Salen en los recibos de pago y dicen quién responde por los datos de los jugadores.</Text>
       {isOwner ? null : (
         <View className="rounded-field bg-surface px-4 py-3">
-          <Text>Solo el dueño(a) de la academia puede cambiarlos.</Text>
+          <Text>Solo el administrador(a) principal puede cambiarlos.</Text>
         </View>
       )}
       <Controller

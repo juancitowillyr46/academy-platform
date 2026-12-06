@@ -26,6 +26,7 @@
 - [x] 3b.4 Azul `#1D4ED8` para toda academia: la app no usa `primaryColor` y la página de invitación no agrega la clase de marca
 - [x] 3b.5 Página de invitación: celular con bandera y «+57» fijo; envía `+57` + dígitos
 - [x] 3b.6 6.5 de `conventions.md`: voz de tú, aviso de confirmación, nota informativa, listas blancas y un solo color hasta HU-08.01
+- [x] 3b.8 El owner se llama «Administrador(a) principal» en la app, la página de invitación y 6.5; ningún texto dice «dueño»; la página usa las etiquetas de rol de la app
 - [x] 3b.7 Lint, typecheck y Jest del móvil, y las pruebas de la página de invitación (arquitectura e integración) pasan
 
 ## 4. Revisión manual en el celular `[M]`

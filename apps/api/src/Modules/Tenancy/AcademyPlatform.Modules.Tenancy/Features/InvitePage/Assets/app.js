@@ -2,7 +2,8 @@
 // Rules (architecture tests): the session lives only in this module's memory (no browser storage, no cookies),
 // and every value from the API is written with textContent.
 
-const ROLES = { OWNER: "Dueño", ADMIN: "Administrador", STAFF: "Personal", VIEWER: "Solo consulta" };
+// Same role labels as the app (packages/domain roles.ts, 6.5).
+const ROLES = { OWNER: "Administrador(a) principal", ADMIN: "Administrador(a)", STAFF: "Staff", VIEWER: "Solo consulta" };
 const MESSAGES = {
   INVITATION_EXPIRED: ["Esta invitación ya no es válida", "Pide una nueva a tu academia."],
   TENANT_SUSPENDED: ["Esta academia no está disponible", "Habla con tu academia."],

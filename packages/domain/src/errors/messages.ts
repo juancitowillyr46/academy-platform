@@ -17,7 +17,7 @@ export const errorMessages: Readonly<Record<string, string>> = {
   SLUG_TAKEN: "Ese identificador ya está en uso.",
   ALREADY_MEMBER: "Esa persona ya es miembro de la academia.",
   MEMBER_DISABLED: "Ese miembro está desactivado.",
-  LAST_OWNER: "La academia necesita al menos un dueño.",
+  LAST_OWNER: "La academia necesita al menos un administrador(a) principal.",
   DOCUMENT_ALREADY_EXISTS: "Ya existe una persona con ese documento.",
   GUARDIAN_NOT_LINKED: "Ese acudiente no está vinculado al jugador.",
   GUARDIAN_ALREADY_LINKED: "Ese acudiente ya está vinculado al jugador.",

@@ -326,7 +326,7 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 - Radios: 8 (cuadro del ícono de sección), 14 (botones, campos, avisos), 18 (bloques), pastilla completa (etiquetas de estado y pestaña activa).
 - Área de toque mínima 44 × 44; botón principal de 52 de alto. Acciones principales abajo, al alcance del pulgar.
 - Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas, 18 dentro del cuadro de sección. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
-- Textos sin suponer el género de la persona: roles "Dueño(a)", "Administrador(a)", "Staff" y "Solo consulta" (2026-12-06). Fechas cortas como en la tarjeta de identidad ("01-MAR-2015") donde solo se leen; DD/MM/AAAA en los campos de fecha.
+- Textos sin suponer el género de la persona: roles "Administrador(a) principal" (el owner: describe lo que hace, no la propiedad del negocio), "Administrador(a)", "Staff" y "Solo consulta"; ningún texto dice "dueño" (2026-12-06). Fechas cortas como en la tarjeta de identidad ("01-MAR-2015") donde solo se leen; DD/MM/AAAA en los campos de fecha.
 - La app le habla al usuario de tú (segunda persona del singular: "Tu academia", "Te invitaron") y de las demás personas en tercera ("No podrá entrar"). Es lo habitual en apps de consumo en Colombia y da textos más cortos; nunca se mezcla con usted. Un documento formal (recibo) va impersonal (2026-12-06).
 
 *Componentes*
