@@ -272,7 +272,7 @@ providePrimeNG({
 - **Estructura `features/` + `shared/`** con las mismas reglas que la web: una feature no importa otra; `shared/` no importa features. Verificado con lint.
 - **Academia activa** en `shared/tenant` (Zustand + SecureStore), no en la ruta. `shared/api` arma `/api/v1/tenants/{tenantId}/...` en cada llamada.
 - **API** solo a través de `packages/api-client`; errores por `code` con los mensajes de `packages/domain`.
-- **Marca blanca:** al elegir la academia se aplica su color primario a los tokens del tema. Sin color propio, el azul de PlayerTech `#1D4ED8`. La academia elige entre los colores probados del sistema de diseño (HU-08.01).
+- **Marca blanca:** hasta HU-08.01 toda academia usa el azul de PlayerTech `#1D4ED8`, en la app y en la página de invitación, aunque tenga un color guardado (decisión del Product Owner, 2026-12-06, HU-01.11). Con HU-08.01, al elegir la academia se aplicará su color primario a los tokens del tema, elegido entre los colores probados del sistema de diseño.
 - **Estilo visual:** flat, según el sistema de diseño de abajo.
 - **Diseño:** pensado para usar con una mano en la cancha: acciones principales al alcance del pulgar, pocos campos por paso, teclado numérico en montos, barra inferior (Inicio · Buscar · Cobros · Academia), oculta en formularios (ADR 0031). Lo que aún no tiene API no se muestra, ni con datos de prueba: la pestaña Cobros y el recaudo del inicio aparecen con EP-05; los bocetos son la referencia.
 - **Variables `EXPO_PUBLIC_*`:** solo valores públicos (URL de la API, URL y *anon key* de Supabase). Nunca secretos: quedan dentro de la app.
@@ -292,7 +292,7 @@ Base para todas las pantallas; se afina en cada historia. Estilo flat: fondo lis
 | `text` | Texto principal | `#17201B` | `#E9EDEB` |
 | `text-muted` | Texto secundario y etiquetas | `#5B625E` | `#A2ACA7` |
 | `neutral` | Barras de gráficos y separadores | `#CDD3CF` | `#3A443F` |
-| `primary` | Color de la academia: botón principal, enlaces, pestaña activa | tabla siguiente | tabla siguiente |
+| `primary` | Azul de PlayerTech (color de la academia desde HU-08.01): botón principal, enlaces, pestaña activa | tabla siguiente | tabla siguiente |
 | `on-primary` | Texto sobre `primary` | `#FFFFFF` | `#0E1411` |
 | `primary-soft` | Botón secundario, pestaña activa, ícono de sección, "Activo" | `primary` al 13 % sobre `background` | `primary` al 22 % sobre `background` |
 | `danger` / `danger-soft` | Solo lo vencido o lo que se debe; acciones de borrar o anular | `#B42318` / `#FCEBE9` | `#FF8A7A` / `#3A1C18` |
@@ -327,6 +327,7 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 - Área de toque mínima 44 × 44; botón principal de 52 de alto. Acciones principales abajo, al alcance del pulgar.
 - Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas, 18 dentro del cuadro de sección. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
 - Textos sin suponer el género de la persona: roles "Dueño(a)", "Administrador(a)", "Staff" y "Solo consulta" (2026-12-06). Fechas cortas como en la tarjeta de identidad ("01-MAR-2015") donde solo se leen; DD/MM/AAAA en los campos de fecha.
+- La app le habla al usuario de tú (segunda persona del singular: "Tu academia", "Te invitaron") y de las demás personas en tercera ("No podrá entrar"). Es lo habitual en apps de consumo en Colombia y da textos más cortos; nunca se mezcla con usted. Un documento formal (recibo) va impersonal (2026-12-06).
 
 *Componentes*
 
@@ -343,16 +344,17 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 | Interruptor | Nativo del sistema, encendido en `primary` | "Recibe avisos" |
 | Título de sección | Ícono 18 en cuadro de 30, `primary-soft` | Texto 16 / 700; acción opcional a la derecha (botón de texto) |
 | Bloque | `surface`, radio 18, relleno 16 | Solo para lo importante: máximo dos por pantalla |
-| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar o escribir en círculos de 44 sobre `surface`. Sin botones de acción en la fila: si tiene acciones, muestra "›" y al tocarla se abre su hoja de acciones |
+| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar o escribir en círculos de 44 sobre `surface`. Sin botones de acción en la fila: si tiene acciones, muestra "›" y al tocarla se abre su hoja de acciones. Las listas de opciones (pestaña Academia) van en blanco con una línea `surface` bajo cada fila, como las demás listas |
 | Hoja de acciones | Hoja que sube desde abajo, como la confirmación | Arriba, de quién son las acciones; cada acción con su consecuencia en una línea (en `danger` si quita o deshabilita) y "Cerrar". Lo que no se puede deshacer pide confirmación. El mismo componente para la ficha ("⋯"), los acudientes, los miembros y las invitaciones |
 | Etiqueta de estado | Alto 22, pastilla, 12–13 / 700 | Activo: `primary-soft` / `primary`. Vencida: `danger-soft` / `danger`. Pagada, Inactivo: `surface` / `text-muted`. Por vencer: solo texto `text-muted` |
 | Aviso | Alto mínimo 52, radio 14, `warning-soft` + ícono | Dice qué pasa y lleva a resolverlo ("3 jugadores sin autorización de datos · Ver") |
+| Nota informativa | Texto 13 `text-muted` después del ícono de información 16 | Explica cómo funciona algo ("Estos datos los configura la plataforma.", "Toca a alguien para ver qué puedes hacer."). La ayuda que va justo debajo de un campo no lleva ícono |
 | Avatar | 40 en listas, 56 en ficha | Iniciales en `primary` sobre `primary-soft` |
 | Encabezado | Alto 44–48 | Volver (44 × 44) a la izquierda, acción a la derecha |
 | Barra inferior | Alto 64 más la zona segura, fondo `surface` | Activa: pastilla 56 × 30 `primary-soft`, ícono `primary`, texto 12 / 700. Oculta en formularios (ADR 0031) |
 | Gráfico de barras | Barras `neutral`, el mes actual en `primary` | Etiquetas 12; un texto para el lector con todos los valores |
 | Confirmación | Hoja que sube desde abajo | Título, consecuencia en una frase y dos botones: "Cancelar" y la acción (en peligro si borra o anula) |
-| Mensaje breve | Abajo, sobre la barra, 3 s | Confirma con el mismo verbo del botón ("Pago registrado"). Fondo `text`, texto `background` |
+| Mensaje breve | Arriba del contenido, radio 14, `primary-soft` con texto `primary`, 4 s | Sale después de cada acción que cambia algo y dice qué pasó, con el mismo verbo ("Invitación enviada", "Se deshabilitó a Diego", "Datos legales guardados") (2026-12-06) |
 | Cargando | Bloques `surface` con la forma del contenido | Nunca una pantalla en blanco |
 | Error de pantalla | Ícono, qué pasó y botón "Reintentar" | Sin conexión o falla del servidor; mensajes de `packages/domain` |
 | Vacío | Una frase y la acción que lo resuelve | "Aún no hay jugadores" + "Inscribir" |

@@ -11,10 +11,9 @@ import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { selectActiveTenant, useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
 import { FormScreen } from "@/shared/ui/form-screen";
-import { ShieldIcon } from "@/shared/ui/icons";
+import { InfoNote } from "@/shared/ui/info-note";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
-import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useAcademyDetails, useRenameAcademy } from "../api";
@@ -30,7 +29,7 @@ const schema = z.object({
 type DetailsForm = z.infer<typeof schema>;
 
 // Board 19 "Datos de la academia" (HU-01.10): the owner renames the academy; an admin only sees it.
-// Time zone, currency and web address are changed by support (ADR 0031).
+// Time zone, currency and web address are set by the platform (ADR 0031).
 export function AcademyDetailsScreen() {
   const { data, isPending, error, refetch } = useAcademyDetails();
   if (data) return <AcademyDetailsForm details={data} />;
@@ -100,14 +99,14 @@ function AcademyDetailsForm({ details }: { details: { name: string; slug: string
         )}
       />
       <Text variant="label" tone="muted" className="-mt-3">
-        Lo ven tu equipo y los acudientes, y sale en los recibos.
+        Así aparece tu academia para tu equipo y los acudientes.
       </Text>
-      <SectionTitle icon={<ShieldIcon tone="primary" size={18} />} title="Lo cambia soporte" />
-      <View className="flex-row flex-wrap gap-y-3.5 pl-10">
+      <View className="mt-2 flex-row flex-wrap gap-y-3.5">
         <Detail name="Zona horaria" value={timezoneLabel(details.timezone)} />
         <Detail name="Moneda" value={currencyLabel(details.currency)} />
         <Detail name="Dirección web" value={details.slug} />
       </View>
+      <InfoNote className="-mt-2">Estos datos los configura la plataforma.</InfoNote>
     </FormScreen>
   );
 }
