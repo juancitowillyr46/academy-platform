@@ -60,11 +60,12 @@ public sealed class DatabasePrivilegesTests(DatabaseFixture db)
     }
 
     // [Int] Direct app_api keeps its legitimate select/insert/update and has no DELETE, TRUNCATE or REFERENCES/TRIGGER on any table.
-    // The only exception is DELETE on guardian_links, a pure relation (HU-02.09).
+    // The only exception is DELETE on guardian_links, a pure relation (HU-02.09). In tenants it only updates name, updated_at and updated_by (HU-01.10).
     [Fact]
     public async Task App_api_keeps_only_its_legitimate_privileges()
     {
-        Assert.True(await db.ScalarAsync<bool>("select has_table_privilege('app_api', 'public.tenants', 'SELECT') and has_table_privilege('app_api', 'public.tenants', 'UPDATE') and has_table_privilege('app_api', 'public.tenant_members', 'INSERT')"));
+        Assert.True(await db.ScalarAsync<bool>("select has_table_privilege('app_api', 'public.tenants', 'SELECT') and has_column_privilege('app_api', 'public.tenants', 'name', 'UPDATE') and has_table_privilege('app_api', 'public.tenant_members', 'INSERT')"));
+        Assert.False(await db.ScalarAsync<bool>("select has_table_privilege('app_api', 'public.tenants', 'UPDATE') or has_column_privilege('app_api', 'public.tenants', 'slug', 'UPDATE') or has_column_privilege('app_api', 'public.tenants', 'status', 'UPDATE')"));
         Assert.Equal("guardian_links:DELETE", await db.ScalarAsync<string>("""
             select string_agg(c.relname || ':' || p, ', ')
             from pg_class c cross join unnest(array['DELETE','TRUNCATE','REFERENCES','TRIGGER']) p

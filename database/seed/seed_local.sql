@@ -91,10 +91,11 @@ insert into public.tenant_members (id, tenant_id, user_id, role, status) values
   ('30000000-0000-0000-0000-000000000006', '20000000-0000-0000-0000-000000000003', '10000000-0000-0000-0000-000000000006', 'OWNER', 'ACTIVE')
 on conflict (id) do nothing;
 
-insert into public.tenant_branding (tenant_id, display_name, primary_color, secondary_color) values
-  ('20000000-0000-0000-0000-000000000001', 'Academia Los Pumas FC', '#1E6B45', '#F2C200'),
-  ('20000000-0000-0000-0000-000000000002', 'Tigres FC',             '#6D28D9', '#212529'),
-  ('20000000-0000-0000-0000-000000000003', 'Academia Los Halcones', '#1C4E80', '#F2C200')
+-- Without display_name: the app shows the academy's name, so renaming it (HU-01.10) shows at once.
+insert into public.tenant_branding (tenant_id, primary_color, secondary_color) values
+  ('20000000-0000-0000-0000-000000000001', '#1E6B45', '#F2C200'),
+  ('20000000-0000-0000-0000-000000000002', '#6D28D9', '#212529'),
+  ('20000000-0000-0000-0000-000000000003', '#1C4E80', '#F2C200')
 on conflict (tenant_id) do nothing;
 
 insert into public.tenant_legal_profiles (tenant_id, legal_name, tax_id_type, tax_id, tax_id_dv, tax_regime, address, city_code, email) values

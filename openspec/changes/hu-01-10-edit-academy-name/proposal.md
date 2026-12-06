@@ -14,6 +14,7 @@ El owner necesita corregir el nombre de su academia desde el celular, para que s
 - **Base de datos**:
   - política `tenants_update`, solo para el OWNER de la academia de la ruta;
   - `app_api` pierde el `UPDATE` de la tabla `tenants` y lo recupera solo en `name`, `updated_at` y `updated_by`.
+- **Nombre visible opcional**: `tenant_branding.display_name` admite `null`; sin él, la app muestra el nombre de la academia. La semilla local deja de ponerlo (decisión del Product Owner, 2026-12-06).
 - **Historial**: el interceptor de auditoría registra los cambios de `tenants` en `audit_logs`, con `tenant_id` igual al `id` de la academia (decisión del Product Owner, 2026-12-06).
 - **Móvil**:
   - pantalla «Datos de la academia» (boceto 19), con el nombre editable para el owner y «Lo cambia soporte»: zona horaria, moneda y dirección web;

@@ -85,7 +85,7 @@ public sealed class RlsPolicyTests(DatabaseFixture db)
         Assert.Equal(0, await ExecuteAsync(Gloria, Pumas, $"update public.tenant_branding set display_name = 'hack' where tenant_id = '{Tigres}'"));
         Assert.Equal(0, await ExecuteAsync(Gloria, Pumas, $"update public.tenant_members set status = 'DISABLED' where tenant_id = '{Tigres}'"));
         Assert.Equal(1, await ExecuteAsync(Gloria, Tigres, $"update public.tenant_branding set display_name = display_name where tenant_id = '{Tigres}'"));
-        Assert.Equal("Tigres FC", await db.ScalarAsync<string>($"select display_name from public.tenant_branding where tenant_id = '{Tigres}'"));
+        Assert.Null(await db.ScalarAsync<string>($"select display_name from public.tenant_branding where tenant_id = '{Tigres}'")); // the seed sets none (HU-01.10)
         // With A's route only A's rows are visible, even for a member of B.
         Assert.Equal(0, await CountAsync(Gloria, Pumas, $"select count(*) from public.tenant_members where tenant_id = '{Tigres}'"));
     }

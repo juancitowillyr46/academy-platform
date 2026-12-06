@@ -3,6 +3,7 @@ using AcademyPlatform.Modules.Tenancy.Features.AcceptInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 using AcademyPlatform.Modules.Tenancy.Features.GetLegalProfile;
+using AcademyPlatform.Modules.Tenancy.Features.GetTenant;
 using AcademyPlatform.Modules.Tenancy.Features.InviteMember;
 using AcademyPlatform.Modules.Tenancy.Features.InvitePage;
 using AcademyPlatform.Modules.Tenancy.Features.JoinWithInvitation;
@@ -10,6 +11,7 @@ using AcademyPlatform.Modules.Tenancy.Features.ListInvitations;
 using AcademyPlatform.Modules.Tenancy.Features.ListMembers;
 using AcademyPlatform.Modules.Tenancy.Features.ListMyTenants;
 using AcademyPlatform.Modules.Tenancy.Features.PreviewInvitation;
+using AcademyPlatform.Modules.Tenancy.Features.RenameTenant;
 using AcademyPlatform.Modules.Tenancy.Features.SaveLegalProfile;
 using AcademyPlatform.Modules.Tenancy.Features.SendOwnerInvitation;
 using AcademyPlatform.Modules.Tenancy.Infrastructure;
@@ -43,7 +45,9 @@ public static class TenancyModule
             .AddScoped<ListMembersHandler>()
             .AddScoped<ChangeMemberStatusHandler>()
             .AddScoped<GetLegalProfileHandler>()
-            .AddScoped<SaveLegalProfileHandler>();
+            .AddScoped<SaveLegalProfileHandler>()
+            .AddScoped<GetTenantHandler>()
+            .AddScoped<RenameTenantHandler>();
 
     public static IEndpointRouteBuilder MapTenancyEndpoints(this IEndpointRouteBuilder app)
     {
@@ -62,6 +66,8 @@ public static class TenancyModule
         ChangeMemberStatusEndpoint.Map(tenant);
         GetLegalProfileEndpoint.Map(tenant);
         SaveLegalProfileEndpoint.Map(tenant);
+        GetTenantEndpoint.Map(tenant);
+        RenameTenantEndpoint.Map(tenant);
         return app;
     }
 }

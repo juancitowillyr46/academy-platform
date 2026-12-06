@@ -9,7 +9,7 @@ El OWNER de la academia de la ruta SHALL poder cambiar su nombre con `PATCH /api
 
 #### Scenario: [Int] El owner cambia el nombre
 - **WHEN** un owner envía un nombre nuevo
-- **THEN** responde 200 con `id` y `name`, y `GET /api/v1/me/tenants` trae el nombre nuevo
+- **THEN** responde 200 con `id` y `name`, y `GET /api/v1/me/tenants` trae el nombre nuevo como `name` y como `branding.displayName`, también si la academia tiene marca sin nombre visible
 
 ### Requirement: The name is validated and trimmed
 El nombre SHALL quitar los espacios al inicio y al final; vacío, solo espacios o de más de 100 caracteres SHALL responder 400 `VALIDATION_ERROR` con el campo `name`.

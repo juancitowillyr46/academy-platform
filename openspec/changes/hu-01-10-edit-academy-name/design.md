@@ -17,7 +17,8 @@ Otra academia, una suspendida y el rol los resuelven el filtro de la ruta (`Tena
 - `Modules/Tenancy/.../Features/RenameTenant/`: endpoint, request, validator (FluentValidation sobre el nombre recortado: no vacío, ≤ 100), handler y response. El handler recorta, carga la academia, y solo guarda si el nombre cambió.
 - `database/policies/tenants.sql`: `tenants_update` para `app_api`, `using` y `with check` con `id = app.tenant_id and public.has_role(id, array['OWNER'])`.
 - `database/roles/app_api.sql`: después del grant general, `revoke update on public.tenants from app_api;` y `grant update (name, updated_at, updated_by) on public.tenants to app_api;`. Se repite ahí porque ese archivo corre después de las migraciones con el grant general, como el `revoke` de `audit_logs`.
-- Migración `AddTenantRename`: aplica la política y los dos permisos. Sin cambios del modelo.
+- Migración `AddTenantRename`: aplica la política y los dos permisos, y deja `tenant_branding.display_name` sin `not null` (`TenantBranding.DisplayName` pasa a `string?`).
+- `database/seed/seed_local.sql`: la marca de las academias de prueba sin `display_name`.
 - `Shared.Infrastructure/Persistence/AuditSaveChangesInterceptor.cs`: ver abajo.
 - Móvil: `app/(app)/academy/details.tsx`, la pantalla en `src/features/academy/` con `FormScreen` y la fila «Datos de la academia» en la pestaña.
 
@@ -27,6 +28,8 @@ Otra academia, una suspendida y el rol los resuelven el filtro de la ruta (`Tena
 - **Mismo nombre.** Si el nombre recortado es igual, el handler no llama a `SaveChanges`: responde 200 sin historial ni `updated_at` nuevo.
 - **Cambios simultáneos.** Gana el último; `tenants` no tiene control de concurrencia y no lo pide la historia.
 - **Permiso de columna.** EF solo envía las columnas modificadas (`name`, `updated_at`, `updated_by`), así que el permiso de columna basta. Si un cambio futuro de `tenants` necesita otra columna, tendrá que concederla en su historia.
+
+- **Nombre visible.** `list_my_tenants` y `preview_invitation` ya usan `coalesce(b.display_name, t.name)`, así que no cambian. La respuesta sigue dando `branding.displayName` siempre con valor. HU-08.01 decidirá cómo se pone un nombre visible distinto.
 
 ## Riesgos
 

@@ -118,3 +118,30 @@ export function useSaveLegalProfile() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: legalKey(tenantId) }),
   });
 }
+
+const detailsKey = (tenantId: string | undefined) => ["academy", tenantId, "details"] as const;
+
+/** The academy's name and what support changes (board 19, HU-01.10): OWNER and ADMIN. */
+export function useAcademyDetails() {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useQuery({
+    queryKey: detailsKey(tenantId),
+    queryFn: async (): Promise<Schemas["GetTenantResponse"]> => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}");
+      if (error || !data) return fail(error);
+      return data;
+    },
+  });
+}
+
+export function useRenameAcademy() {
+  const queryClient = useQueryClient();
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useMutation({
+    mutationFn: async (name: string) => {
+      const { error, response } = await api.PATCH("/api/v1/tenants/{tenantId}", { body: { name } });
+      if (!response.ok) fail(error);
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: detailsKey(tenantId) }),
+  });
+}

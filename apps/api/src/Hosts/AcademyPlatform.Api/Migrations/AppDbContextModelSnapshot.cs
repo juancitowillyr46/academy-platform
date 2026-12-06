@@ -631,7 +631,6 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnName("custom_domain_verified_at");
 
                     b.Property<string>("DisplayName")
-                        .IsRequired()
                         .HasColumnType("text")
                         .HasColumnName("display_name");
 
