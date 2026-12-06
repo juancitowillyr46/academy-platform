@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.15, HU-02.10, HU-02.12, HU-02.03
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-16-edit-player-and-add-guardian-screens
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner o admin, quiero editar los datos de un jugador y, con mi equipo, agregarle un acudiente desde el celular, para mantener la ficha al día sin un computador.
 
