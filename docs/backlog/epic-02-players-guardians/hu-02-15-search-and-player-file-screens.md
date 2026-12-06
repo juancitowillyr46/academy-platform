@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-10.05, HU-02.08, HU-02.04, HU-02.09, HU-02.11
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-15-search-and-player-file-screens
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como miembro, quiero buscar a un jugador desde el celular y ver su ficha con sus acudientes, para atender rápido a una familia en la cancha.
 
