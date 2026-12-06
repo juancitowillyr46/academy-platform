@@ -99,7 +99,7 @@ function NoAcademy() {
         Aún no tienes una academia
       </Text>
       <Text tone="muted" className="mt-2">
-        Pide al dueño de tu academia que te invite a este correo:
+        Pide al administrador(a) principal de tu academia que te invite a este correo:
       </Text>
       <Text variant="name" className="mt-4 rounded-field bg-surface px-4 py-3.5">
         {session?.user.email}

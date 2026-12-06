@@ -88,7 +88,7 @@ function AcademyDetailsForm({ details }: { details: { name: string; slug: string
     >
       {isOwner ? null : (
         <View className="rounded-field bg-surface px-4 py-3">
-          <Text>Solo el dueño(a) de la academia puede cambiar el nombre.</Text>
+          <Text>Solo el administrador(a) principal puede cambiar el nombre.</Text>
         </View>
       )}
       <Controller
