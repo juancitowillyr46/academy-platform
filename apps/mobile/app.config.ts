@@ -19,7 +19,7 @@ const config: ExpoConfig = {
     },
   },
   web: { favicon: "./assets/favicon.png" },
-  plugins: ["expo-router", "expo-font", "expo-splash-screen"],
+  plugins: ["expo-router", "expo-font", "expo-splash-screen", "@react-native-community/datetimepicker"],
 };
 
 export default config;

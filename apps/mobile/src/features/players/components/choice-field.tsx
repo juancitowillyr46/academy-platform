@@ -1,5 +1,6 @@
 import { Pressable, View } from "react-native";
 
+import { CheckIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
 interface ChoiceFieldProps {
@@ -11,7 +12,7 @@ interface ChoiceFieldProps {
   hint?: string;
 }
 
-// A short closed list as pills (6.5): the chosen one is `primary`, the rest `surface`; at least 44 high.
+// Option selector of the design system (6.5): pills 48 high; the chosen one is `primary-soft` with a 2 px `primary` border and a check.
 export function ChoiceField({ label, options, value, onChange, error, hint }: ChoiceFieldProps) {
   return (
     <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={label}>
@@ -28,9 +29,10 @@ export function ChoiceField({ label, options, value, onChange, error, hint }: Ch
               accessibilityState={{ selected }}
               accessibilityLabel={option.label}
               onPress={() => onChange(option.value)}
-              className={`min-h-11 justify-center rounded-full px-4 active:opacity-70 ${selected ? "bg-primary" : "bg-surface"} ${error ? "border-2 border-danger" : ""}`}
+              className={`min-h-12 flex-row items-center gap-1.5 rounded-full border-2 px-4 active:opacity-70 ${selected ? "border-primary bg-primary-soft" : error ? "border-danger bg-surface" : "border-transparent bg-surface"}`}
             >
-              <Text variant="name" className={selected ? "text-on-primary" : undefined}>
+              {selected ? <CheckIcon tone="primary" size={16} /> : null}
+              <Text variant="name" className={selected ? "text-primary" : undefined}>
                 {option.label}
               </Text>
             </Pressable>

@@ -13,11 +13,12 @@
 ## 3. Móvil
 
 - [x] 3.1 Rutas: la ficha a `players/[playerId]/index`, `players/[playerId]/edit` y `players/[playerId]/guardians/new`; las pruebas de rutas siguen pasando
-- [x] 3.2 Campos: fecha DD/MM/AAAA, opciones en pastillas y conversión de errores de la API a campos
-- [x] 3.3 Corregir datos: formulario lleno, solo lo que cambió, estado aparte, falla parcial con reintento y «Datos corregidos» en la ficha
+- [x] 3.2 Campos: fecha, opciones en pastillas y conversión de errores de la API a campos
+- [x] 3.3 Editar datos: formulario lleno, solo lo que cambió, estado aparte, falla parcial con reintento y «Datos guardados» en la ficha
 - [x] 3.4 Agregar acudiente: formulario y vuelta a la ficha
-- [x] 3.5 Entradas según el rol: «Corregir datos» en «Más» y «Agregar» en Acudientes
+- [x] 3.5 Entradas según el rol: «Editar datos» en «Más» y «Agregar» en Acudientes
 - [x] 3.6 `pnpm` lint, typecheck y Jest del móvil pasan
+- [x] 3.7 Correcciones de la prueba en el celular (2026-12-06): calendario nativo compartido (`src/shared/ui/date-field`, regla en 6.5), «Editar datos», «Guardar cambios» y «Datos guardados», «×» en los formularios, selector de opciones de 6.5, integración de las correcciones de HU-02.15
 
 ## 4. Revisión manual en el iPhone `[M]`
 

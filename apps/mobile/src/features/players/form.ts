@@ -2,30 +2,6 @@ import { fieldErrors, toUserMessage, type ApiProblem } from "@academy-platform/d
 
 import { ProblemError } from "@/shared/api/problem-error";
 
-/** Typing `14052016` gives `14/05/2016`: the slashes are added while the digits are written. */
-export function maskDate(text: string): string {
-  const digits = text.replace(/\D/g, "").slice(0, 8);
-  return [digits.slice(0, 2), digits.slice(2, 4), digits.slice(4)].filter(Boolean).join("/");
-}
-
-/** `2016-05-14` → `14/05/2016`. */
-export const toDisplayDate = (value: string | null | undefined) => {
-  if (!value) return "";
-  const [year, month, day] = value.split("-");
-  return `${day}/${month}/${year}`;
-};
-
-/** `14/05/2016` → `2016-05-14`, or `null` when it is not a real date between 1900 and today. */
-export function toIsoDate(text: string, today = new Date()): string | null {
-  const match = /^(\d{2})\/(\d{2})\/(\d{4})$/.exec(text);
-  if (!match) return null;
-  const [day, month, year] = [Number(match[1]), Number(match[2]), Number(match[3])];
-  const date = new Date(year, month - 1, day);
-  if (date.getFullYear() !== year || date.getMonth() !== month - 1 || date.getDate() !== day) return null;
-  if (year < 1900 || date > today) return null;
-  return `${match[3]}-${match[2]}-${match[1]}`;
-}
-
 /** Colombian mobile numbers are written without the country code: `300 123 4567` → `+573001234567`. */
 export const toPhone = (text: string) => `+57${text.replace(/\D/g, "")}`;
 

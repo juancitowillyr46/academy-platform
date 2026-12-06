@@ -2,12 +2,12 @@
 
 ## ADDED Requirements
 
-### Requirement: Corregir los datos del jugador
-Para OWNER y ADMIN, «Corregir datos» en «Más» SHALL abrir un formulario con nombres, apellidos, documento y fecha de nacimiento (DD/MM/AAAA, teclado numérico) llenos con los datos actuales; al guardar SHALL enviar solo lo que cambió y volver a la ficha con «Datos corregidos».
+### Requirement: Editar los datos del jugador
+Para OWNER y ADMIN, «Editar datos» en «Más» SHALL abrir un formulario con nombres, apellidos, documento y fecha de nacimiento (elegida en el calendario, mostrada como DD/MM/AAAA) llenos con los datos actuales; «Guardar cambios» SHALL enviar solo lo que cambió y volver a la ficha con «Datos guardados».
 
-#### Scenario: [M] Corregir nombre y fecha
-- **WHEN** un admin corrige el apellido y la fecha de nacimiento y toca «Guardar corrección»
-- **THEN** vuelve a la ficha con los datos nuevos, la edad recalculada y el mensaje «Datos corregidos»
+#### Scenario: [M] Editar nombre y fecha
+- **WHEN** un admin cambia el apellido, elige otra fecha de nacimiento en el calendario y toca «Guardar cambios»
+- **THEN** vuelve a la ficha con los datos nuevos, la edad recalculada y el mensaje «Datos guardados»
 
 ### Requirement: Cambiar el estado del jugador
 En el mismo formulario, el estado (activo, inactivo, graduado) SHALL guardarse con su propio endpoint; si los datos se guardan y el estado falla, la pantalla SHALL decir qué faltó y dejar reintentar sin perder lo escrito.
@@ -31,8 +31,8 @@ Un campo mal escrito o un error de la API SHALL mostrarse en su campo, diciendo 
 - **THEN** cada mensaje aparece en su campo y los demás datos siguen escritos
 
 ### Requirement: Diseño de los formularios
-Los formularios SHALL seguir 6.5: un campo por línea, teclado numérico en documento, fecha y celular, botón principal abajo con el verbo de la acción y sin barra inferior.
+Los formularios SHALL seguir 6.5: un campo por línea, teclado numérico en documento y celular, fechas en el calendario, «×» para cancelar, botón principal abajo con el verbo de la acción y sin barra inferior.
 
 #### Scenario: [M] Formularios en claro y oscuro
 - **WHEN** abre los dos formularios en modo claro y oscuro
-- **THEN** usan los tokens de 6.5, los teclados indicados y el botón abajo, sin barra inferior
+- **THEN** usan los tokens de 6.5, los teclados indicados, el calendario, la «×» y el botón abajo, sin barra inferior

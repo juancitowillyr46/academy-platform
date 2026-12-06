@@ -6,13 +6,14 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
+import { DateField } from "@/shared/ui/date-field";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 
 import { useChangeStatus, useCorrectPerson, usePlayer } from "../api";
 import { ChoiceField } from "../components/choice-field";
 import { FormScreen } from "../components/form-screen";
-import { DOCUMENT_PATTERN, formFailure, maskDate, toDisplayDate, toIsoDate } from "../form";
+import { DOCUMENT_PATTERN, formFailure } from "../form";
 import type { PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
@@ -30,6 +31,9 @@ const STATUS_OPTIONS = [
   { value: "GRADUATED", label: "Graduado" },
 ] as const;
 
+// The API accepts birth dates from 1900 (HU-02.10).
+const OLDEST = new Date(1900, 0, 1);
+
 const FIELDS = ["firstName", "lastName", "documentType", "documentNumber", "birthDate"] as const;
 
 const schema = z.object({
@@ -37,7 +41,7 @@ const schema = z.object({
   lastName: z.string().trim().min(1, "Escribe los apellidos.").max(100, "Usa máximo 100 letras."),
   documentType: z.string().min(1, "Elige el tipo de documento."),
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
-  birthDate: z.string().refine((text) => text === "" || toIsoDate(text) !== null, "Escribe una fecha real como DD/MM/AAAA, que no sea futura."),
+  birthDate: z.string().nullable(),
   status: z.string(),
 });
 
@@ -62,7 +66,7 @@ const savedOf = (player: PlayerProfile): Saved => ({
   status: typeof player.status === "string" ? player.status : "ACTIVE",
 });
 
-// Board 8 "Corregir datos" (HU-02.16): OWNER and ADMIN, from "Más" in the player file.
+// Board 8 "Editar datos" (HU-02.16): OWNER and ADMIN, from "Más" in the player file.
 export function EditPlayerScreen({ playerId }: { playerId: string }) {
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   if (player) return <EditPlayerForm player={player} />;
@@ -88,7 +92,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
     formState: { errors, isSubmitting },
   } = useForm<EditForm>({
     resolver: zodResolver(schema),
-    defaultValues: { ...initial, birthDate: toDisplayDate(initial.birthDate) },
+    defaultValues: initial,
   });
 
   // Passports have letters; the other documents are numbers.
@@ -96,12 +100,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
 
   const onSubmit = handleSubmit(async (form) => {
     setFormError(null);
-    const birthDate = form.birthDate === "" ? null : toIsoDate(form.birthDate);
-    if (birthDate === null && saved.birthDate !== null) {
-      setError("birthDate", { message: "Escribe la fecha de nacimiento como DD/MM/AAAA." });
-      return;
-    }
-    const next: Saved = { ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim(), documentNumber: form.documentNumber.trim(), birthDate };
+    const next: Saved = { ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim(), documentNumber: form.documentNumber.trim() };
 
     // Only what changed; a null field stays as it is (HU-02.10).
     const changed = <K extends keyof Saved>(key: K) => (next[key] !== saved[key] ? next[key] : null);
@@ -137,22 +136,22 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         // The data is saved and the status is not: say what is missing; the retry only sends the status (criterion 2).
         setFormError(
           personChanged
-            ? `Los datos se guardaron, pero el estado no. ${reason ?? ""} Toca «Guardar corrección» para intentarlo de nuevo.`
+            ? `Los datos se guardaron, pero el estado no. ${reason ?? ""} Toca «Guardar cambios» para intentarlo de nuevo.`
             : reason,
         );
         return;
       }
     }
 
-    if (personChanged || next.status !== saved.status) showNotice(player.id, "Datos corregidos");
+    if (personChanged || next.status !== saved.status) showNotice(player.id, "Datos guardados");
     router.back();
   });
 
   return (
     <FormScreen
       testID="edit-player-screen"
-      title={`Corregir datos de ${player.firstName.split(" ")[0]}`}
-      submitLabel="Guardar corrección"
+      title={`Editar datos de ${player.firstName.split(" ")[0]}`}
+      submitLabel="Guardar cambios"
       submitting={isSubmitting}
       formError={formError}
       onSubmit={() => void onSubmit()}
@@ -197,17 +196,8 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       <Controller
         control={control}
         name="birthDate"
-        render={({ field: { onChange, onBlur, value } }) => (
-          <Input
-            label="Fecha de nacimiento"
-            placeholder="DD/MM/AAAA"
-            value={value}
-            onChangeText={(text) => onChange(maskDate(text))}
-            onBlur={onBlur}
-            error={errors.birthDate?.message}
-            keyboardType="number-pad"
-            maxLength={10}
-          />
+        render={({ field: { onChange, value } }) => (
+          <DateField label="Fecha de nacimiento" value={value} onChange={onChange} error={errors.birthDate?.message} maximumDate={new Date()} minimumDate={OLDEST} />
         )}
       />
       <Controller
