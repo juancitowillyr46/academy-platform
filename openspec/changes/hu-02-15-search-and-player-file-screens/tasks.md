@@ -26,10 +26,10 @@
 
 ## 4. Revisión manual en el iPhone `[M]`
 
-- [ ] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6 y 8 con owner, admin, staff y viewer, en claro y oscuro. Detener Supabase, la API y Metro al terminar
+- [x] 4.1 Con Supabase local, la API en la LAN y Expo Go: criterios 1 a 6 y 8 con owner, admin, staff y viewer, en claro y oscuro. Detener Supabase, la API y Metro al terminar. Probado por el Product Owner en su iPhone (2026-12-06), sin registro de cada rol y modo; aceptada así; los ajustes de diseño acordados ese día pasan al flujo de jugadores (forma de trabajo por flujo)
 
 ## 5. Cierre
 
 - [x] 5.1 Aplicar los impactos en `docs/`: 3.5 de `architecture.md` (pantallas construidas)
-- [ ] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
+- [x] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
 - [x] 5.3 `openspec validate --strict`
