@@ -1,6 +1,6 @@
 # Iteraciones
 
-Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objetivo y una historia a la vez, y termina cuando está fusionada. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
+Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una historia a la vez, terminada al fusionarla. Desde la 30, por flujo (ADR 0034): concepto, diseño, historias y código de un recorrido de la app, terminado cuando sus historias están fusionadas y el flujo se probó en el celular. Cómo se trabaja: [7.1](README.md#71-cómo-se-trabaja-el-backlog).
 
 ## Iteración 1 · desde 2026-12-01
 
@@ -307,17 +307,24 @@ Registro de iteraciones por objetivo (ADR 0028): cada iteración tiene un objeti
 
 **Retrospectiva:** (1) la evaluación encontró que Supabase aceptaba cuentas con la clave pública aunque la app no tuviera registro; (2) el flujo de invitación se rediseñó con el Product Owner (el invitado elige su contraseña) y la API se separó de las pantallas; (3) la prueba del seed contaba todos los perfiles: se acotó a los usuarios del seed.
 
-## Próximas (según dependencias)
+## Iteración 29 · desde 2026-12-05
 
-| Iteración | Historia y objetivo |
-|---|---|
-| 28b | HU-10.07: unirse o aceptar una invitación desde el móvil (pantallas 27 a 29) |
-| 29 | HU-02.15: pantallas de inicio, buscar y ficha del jugador, y aviso de autorización en la búsqueda (delicada: datos de menores) |
-| 30 | HU-02.16: pantallas de corregir datos y agregar acudiente |
-| 31 | HU-02.17: pantallas de inscribir |
-| 32 | HU-01.11: pantallas de la academia |
-| 33 | HU-01.06: cancelar una invitación, con su botón en "Miembros" |
-| 34 | HU-01.10: cambiar el nombre de la academia, con su pantalla (delicada: permisos; ADR 0031) |
-| 35 | HU-02.13: ampliar los documentos y el contacto, con sus pantallas (datos personales de menores) |
-| 36 | HU-02.14: buscar y ver acudientes, con sus pantallas |
-| 37 | HU-04.01: configurar conceptos de cobro (evaluar; empieza EP-04) |
+**Objetivo:** ver, buscar y corregir jugadores desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.15](epic-02-players-guardians/hu-02-15-search-and-player-file-screens.md) Pantallas de inicio, buscar y ficha del jugador | M | 1 | No registradas | No | Hecha |
+| [HU-02.16](epic-02-players-guardians/hu-02-16-edit-player-and-add-guardian-screens.md) Pantallas de editar datos y agregar acudiente | S | 1 | No registradas | No | Hecha |
+
+**Revisión:** el Product Owner probó las dos en su iPhone con Supabase local. Pidió el teclado de Buscar que se cierra, la ficha como la pantalla 5, las acciones del acudiente en su fila, el calendario para las fechas y «Editar datos» en lugar de «Corregir»; se hicieron antes de cerrar. Las dos se aceptaron sin registro de cada rol y modo.
+
+**Retrospectiva:** (1) cada prueba en el celular abrió temas de otras historias (autorización de datos, fecha de ingreso, selector de documento): se trabajaba por partes; (2) el Product Owner cambió la forma de trabajar a flujos completos (ADR 0034) y aclaró el objetivo: aprender, portafolio y estar listo si aparece una academia; (3) los ajustes de diseño acordados el 2026-12-06 (botón «⋯», fechas «01-MAR-2015», «En la academia desde», documento en una línea, bandera con +57, «Cancelar» en Buscar) pasan al flujo de jugadores.
+
+## Próximos flujos (ADR 0034)
+
+| Iteración | Flujo | Historias |
+|---|---|---|
+| 30 | **Academia** (pestaña Academia, bocetos 18 a 22): datos de la academia, datos legales para los recibos, miembros e invitar. Diseño aprobado el 2026-12-06 | HU-01.11, HU-01.10 (con `GET /tenants/{tenantId}`, delicada: permisos), HU-01.06 |
+| 31 | **Jugadores**: ajustes de diseño de HU-02.15 y HU-02.16, inscribir, documentos y acudientes | HU-02.17, HU-02.13, HU-02.14 y una historia para los ajustes |
+| 32 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| Después | Entrar desde el móvil con una invitación (HU-10.07); facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |
