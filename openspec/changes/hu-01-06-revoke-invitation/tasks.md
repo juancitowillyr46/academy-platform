@@ -15,6 +15,7 @@
 
 - [x] 3.1 Hoja de acciones de la invitación en «Miembros» con «Cancelar invitación» y su confirmación; sin acciones para la del dueño(a)
 - [x] 3.2 `pnpm` lint, typecheck y Jest del móvil pasan
+- [ ] 3.3 Aviso «Invitación cancelada» al cancelar (ajuste aprobado tras la prueba en el celular, 2026-12-06); lint, typecheck y Jest pasan
 
 ## 4. Revisión manual en el celular `[M]`
 
