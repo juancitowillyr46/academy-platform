@@ -3,6 +3,10 @@
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
+    <!-- HU-01.13: the invitation page, served from a fixed list by InvitePageEndpoint. -->
+    <EmbeddedResource Include="Features/InvitePage/Assets/*" LogicalName="InvitePage/%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
   <ItemGroup>

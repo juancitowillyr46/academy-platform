@@ -675,10 +675,7 @@ export interface components {
             relationship: components["schemas"]["Relationship"];
             isPrimary: boolean;
         };
-        /**
-         * @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent;
-         *             `null` for VIEWER, who cannot read consents (HU-02.15).
-         */
+        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15). */
         PlayerListItem: {
             /** Format: uuid */
             id: string;
