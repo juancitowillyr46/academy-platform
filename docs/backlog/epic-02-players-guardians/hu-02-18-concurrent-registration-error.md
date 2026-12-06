@@ -1,0 +1,17 @@
+# HU-02.18 Corregir el error 500 al registrar el mismo jugador a la vez
+MVP · S · Depende de: HU-02.01
+
+Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
+
+**Descripción:** como owner, admin o staff, quiero que dos registros simultáneos del mismo jugador terminen siempre en "registrado" y "ya existe", para no ver un error del servidor ni dudar si quedó guardado.
+
+**Criterios de aceptación**
+1. `[Int]` Dados dos registros del mismo jugador a la vez, repetidos al menos 20 veces seguidas, entonces en cada repetición uno responde 201, el otro 409 `DOCUMENT_ALREADY_EXISTS`, y queda un solo jugador, una persona por documento y un vínculo. Nunca 500.
+2. `[Int]` Dados dos jugadores distintos con el mismo acudiente nuevo a la vez, repetidos al menos 20 veces seguidas, entonces ambos responden 201 y queda un solo acudiente. Nunca 500.
+3. `[Int]` Dado un error de la base que no sea un registro duplicado, entonces sigue respondiendo 500 sin datos internos (no se oculta como 409).
+
+**Contrato:** sin cambios. `POST /api/v1/tenants/{tenantId}/players` (HU-02.01).
+
+**Notas técnicas:** la prueba `RegisterPlayerTests.The_same_player_at_once` (criterio 11 de HU-02.01) falló una vez en CI el 2026-12-06 con `[Created, InternalServerError]` y pasó al repetirla, en CI y en local. El registro de CI no guarda la excepción del servidor, así que la causa no está comprobada. El manejador reintenta solo ante `23505` (único violado); otras causas posibles, sin verificar: un error distinto de PostgreSQL en la carrera (por ejemplo, una llave foránea o un bloqueo) o el quinto reintento agotado. La evaluación técnica empieza por reproducirlo en un ciclo y registrar la excepción.
+**Impacto en arquitectura:** —
+**Impacto en documentación:** —

@@ -330,5 +330,6 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 |---|---|---|
 | 30 | **Academia** (pestaña Academia, bocetos 18 a 22): datos de la academia, datos legales para los recibos, miembros e invitar. Diseño aprobado el 2026-12-06 | HU-01.11, HU-01.10 (con `GET /tenants/{tenantId}`, delicada: permisos), HU-01.06 |
 | 31 | **Jugadores**: ajustes de diseño de HU-02.15 y HU-02.16, inscribir, documentos y acudientes | HU-02.17, HU-02.13, HU-02.14 y una historia para los ajustes |
+| 31b | **Corrección:** error 500 al registrar el mismo jugador a la vez | HU-02.18 |
 | 32 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |

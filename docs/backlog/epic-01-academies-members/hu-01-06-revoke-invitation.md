@@ -12,7 +12,7 @@ MVP · S · Depende de: HU-01.03, HU-01.11
 4. `[Int]` Dado un STAFF o VIEWER, entonces responde 403 `INSUFFICIENT_ROLE`; dada una invitación de otra academia, 404. La base también lo impide.
 5. `[Int]` Dado el mismo correo después de cancelar, cuando se invita otra vez, entonces se crea una invitación nueva.
 6. `[Int]` La cancelación queda en `audit_logs` con su autor.
-7. `[M]` En el móvil, "Cancelar" en las invitaciones pendientes de "Miembros" (HU-01.11) pide confirmación ("El enlace dejará de servir") y actualiza la lista.
+7. `[M]` En el móvil, al tocar una invitación pendiente en "Miembros" (HU-01.11) se abre su hoja de acciones (boceto 21b) con "Cancelar invitación", que pide confirmación ("El enlace dejará de servir") y actualiza la lista.
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/invitations/{invitationId}/revoke` (OWNER, ADMIN) → 200 `{ id, revokedAt }`

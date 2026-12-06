@@ -326,22 +326,25 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 - Radios: 8 (cuadro del ícono de sección), 14 (botones, campos, avisos), 18 (bloques), pastilla completa (etiquetas de estado y pestaña activa).
 - Área de toque mínima 44 × 44; botón principal de 52 de alto. Acciones principales abajo, al alcance del pulgar.
 - Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas, 18 dentro del cuadro de sección. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
+- Textos sin suponer el género de la persona: roles "Dueño(a)", "Administrador(a)", "Staff" y "Solo consulta" (2026-12-06). Fechas cortas como en la tarjeta de identidad ("01-MAR-2015") donde solo se leen; DD/MM/AAAA en los campos de fecha.
 
 *Componentes*
 
 | Componente | Tamaño | Estados y reglas |
 |---|---|---|
-| Botón principal | Alto 52, radio 14, `primary` + `on-primary` | Uno por pantalla. Presionado: 8 % más oscuro. Deshabilitado: 40 % de opacidad. Cargando: indicador y verbo en curso ("Guardando…"), no se puede tocar dos veces. El texto dice lo que pasa ("Registrar pago de $ 100.000") |
+| Botón principal | Alto 52, radio 14, `primary` + `on-primary` | Uno por pantalla. Presionado: 8 % más oscuro. Deshabilitado: 40 % de opacidad. Cargando: indicador y verbo en curso ("Guardando…"), no se puede tocar dos veces. Al editar algo que ya existe dice siempre "Guardar cambios" (el título ya dice qué se edita); al crear, enviar o con una consecuencia dice lo que pasa ("Agregar a Carlos", "Enviar invitación", "Registrar pago de $ 100.000") |
 | Botón secundario | Alto 46–52, radio 14, `primary-soft` con texto `primary` | Dentro de un bloque gris, fondo `background` con texto `text` |
 | Botón de texto | Alto mínimo 44, texto `primary` 15 / 700 | "Agregar", "Ver todo" |
 | Botón de peligro | Como el secundario, en `danger-soft` / `danger` | Borrar, anular, revertir. Siempre con confirmación |
-| Campo de texto | Alto 52, radio 14, relleno `surface`, sin borde | Etiqueta arriba (13), nunca solo el texto de ejemplo. Enfocado: borde 2 `primary`. Error: borde 2 `danger` y el mensaje debajo con ícono, diciendo cómo corregirlo. Deshabilitado: 50 % de opacidad. Montos con teclado numérico y "$" fijo |
+| Campo de texto | Alto 52, radio 14, relleno `surface`, sin borde | Etiqueta arriba (13), nunca solo el texto de ejemplo. Enfocado: borde 2 `primary`. Error: borde 2 `danger` y el mensaje debajo con ícono, diciendo cómo corregirlo. Deshabilitado: 50 % de opacidad. Montos con teclado numérico y "$" fijo. Celular y teléfono con "+57" fijo y la bandera de Colombia, sin escribir el código. Un campo opcional lo dice en la etiqueta: "Correo (opcional)" |
+| Documento | Una línea: lista compacta del tipo ("TI ▾", ancho 92) y el número; con NIT, también el DV | La lista de tipos se abre al tocarla; las pastillas ocupaban demasiado espacio para el tipo de documento |
 | Campo de fecha | Como el campo de texto; muestra DD/MM/AAAA | Al tocarlo abre el calendario nativo del sistema (`@react-native-community/datetimepicker`), nunca se escribe a mano. Sin fechas futuras cuando no aplican (nacimiento). Para todas las fechas de la app (HU-02.16) |
-| Selector de opciones | Pastillas o rejilla de alto 48 | Elegida: `primary-soft`, borde 2 `primary` y marca de verificación. Medio de pago, tipo de documento, parentesco |
+| Selector de opciones | Pastillas o rejilla de alto 48; tarjetas cuando cada opción necesita una explicación | Elegida: `primary-soft`, borde 2 `primary` y marca de verificación. Medio de pago, parentesco, estado; tarjetas para el rol al invitar |
 | Interruptor | Nativo del sistema, encendido en `primary` | "Recibe avisos" |
 | Título de sección | Ícono 18 en cuadro de 30, `primary-soft` | Texto 16 / 700; acción opcional a la derecha (botón de texto) |
 | Bloque | `surface`, radio 18, relleno 16 | Solo para lo importante: máximo dos por pantalla |
-| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar o escribir en círculos de 44 sobre `surface` |
+| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar o escribir en círculos de 44 sobre `surface`. Sin botones de acción en la fila: si tiene acciones, muestra "›" y al tocarla se abre su hoja de acciones |
+| Hoja de acciones | Hoja que sube desde abajo, como la confirmación | Arriba, de quién son las acciones; cada acción con su consecuencia en una línea (en `danger` si quita o deshabilita) y "Cerrar". Lo que no se puede deshacer pide confirmación. El mismo componente para la ficha ("⋯"), los acudientes, los miembros y las invitaciones |
 | Etiqueta de estado | Alto 22, pastilla, 12–13 / 700 | Activo: `primary-soft` / `primary`. Vencida: `danger-soft` / `danger`. Pagada, Inactivo: `surface` / `text-muted`. Por vencer: solo texto `text-muted` |
 | Aviso | Alto mínimo 52, radio 14, `warning-soft` + ícono | Dice qué pasa y lleva a resolverlo ("3 jugadores sin autorización de datos · Ver") |
 | Avatar | 40 en listas, 56 en ficha | Iniciales en `primary` sobre `primary-soft` |
