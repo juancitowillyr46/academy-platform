@@ -9,6 +9,7 @@ import { z } from "zod";
 import { ProblemError } from "@/shared/api/problem-error";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { CheckIcon } from "@/shared/ui/icons";
+import { InfoNote } from "@/shared/ui/info-note";
 import { Input } from "@/shared/ui/input";
 import { Text } from "@/shared/ui/text";
 
@@ -82,9 +83,7 @@ export function InviteScreen() {
           />
         )}
       />
-      <Text variant="label" tone="muted" className="-mt-3">
-        Le llega un enlace para entrar. Vence en 7 días.
-      </Text>
+      <InfoNote className="-mt-3">Le llega un enlace para entrar. Vence en 7 días.</InfoNote>
       <Controller
         control={control}
         name="role"

@@ -57,7 +57,7 @@ export function AcademyScreen() {
             <Text variant="title" accessibilityRole="header" numberOfLines={2}>
               {tenant?.displayName}
             </Text>
-            {tenant?.role ? <Text tone="muted">Tu rol: {roleLabel(tenant.role)}</Text> : null}
+            {tenant?.role ? <Text tone="muted">{roleLabel(tenant.role)}</Text> : null}
           </View>
         </View>
 

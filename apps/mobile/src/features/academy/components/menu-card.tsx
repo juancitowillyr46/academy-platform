@@ -12,17 +12,17 @@ export interface MenuRow {
   onPress: () => void;
 }
 
-// Card of rows (board 18): `surface` block, rows of at least 60 with title and detail, separated by a background line.
+// List of rows (board 18): white like the rows of "Miembros", rows of at least 60 with title and detail, each over a surface line.
 export function MenuCard({ rows }: { rows: MenuRow[] }) {
   return (
-    <View className="rounded-block bg-surface px-4">
-      {rows.map((row, index) => (
+    <View>
+      {rows.map((row) => (
         <Pressable
           key={row.title}
           accessibilityRole="button"
           accessibilityLabel={row.detail ? `${row.title}. ${row.detail}` : row.title}
           onPress={row.onPress}
-          className={`min-h-15 flex-row items-center gap-3 py-2.5 active:opacity-60 ${index < rows.length - 1 ? "border-b border-background" : ""}`}
+          className="min-h-15 flex-row items-center gap-3 border-b border-surface py-2.5 active:opacity-60"
         >
           <View className="flex-1 gap-0.5">
             <Text variant="name" className={row.danger ? "text-danger" : undefined}>
