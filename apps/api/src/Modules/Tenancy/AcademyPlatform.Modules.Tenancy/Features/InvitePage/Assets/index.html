@@ -44,8 +44,10 @@
       </div>
       <div class="field">
         <label for="phone">Celular (opcional)</label>
-        <div class="input"><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+57 300 123 4567"></div>
-        <span class="hint">Con el indicativo del país, por ejemplo +57.</span>
+        <div class="input">
+          <span class="prefix"><svg width="22" height="15" viewBox="0 0 22 15" role="img" aria-label="Colombia"><rect width="22" height="7.5" fill="#FCD116"></rect><rect y="7.5" width="22" height="3.75" fill="#003893"></rect><rect y="11.25" width="22" height="3.75" fill="#CE1126"></rect></svg>+57</span>
+          <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="tel" placeholder="300 123 4567">
+        </div>
         <span class="error" data-error-for="phone" hidden></span>
       </div>
       <div class="field">
@@ -93,7 +95,7 @@
     </div>
     <div class="grow"></div>
     <a id="install" class="primary" hidden>Instalar PlayerTech</a>
-    <p id="no-install" class="muted center-text" hidden>Pide al dueño de tu academia el enlace para instalar PlayerTech.</p>
+    <p id="no-install" class="muted center-text" hidden>Pide al administrador(a) principal de tu academia el enlace para instalar PlayerTech.</p>
   </section>
 </main>
 </body>

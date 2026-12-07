@@ -1,10 +1,10 @@
 import { Pressable, View } from "react-native";
 import type { BottomTabBarProps } from "expo-router/js-tabs";
 
-import { HomeIcon, SearchIcon } from "@/shared/ui/icons";
+import { HomeIcon, SearchIcon, ShieldIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
-const ICONS: Record<string, typeof HomeIcon> = { index: HomeIcon, search: SearchIcon };
+const ICONS: Record<string, typeof HomeIcon> = { index: HomeIcon, search: SearchIcon, academy: ShieldIcon };
 
 // Bottom bar of the design system (6.5): height 64 plus the safe area, `surface` background;
 // active tab: 56 × 30 `primary-soft` pill, `primary` icon, 12 / 700 text.

@@ -36,15 +36,7 @@
   }
 }
 
-/* Tested academy colors; any other keeps PlayerTech blue. */
-.brand-1e6b45 { --primary: #1e6b45; --primary-soft: #e2ece7; }
-.brand-0e7490 { --primary: #0e7490; --primary-soft: #e0edf1; }
-.brand-6d28d9 { --primary: #6d28d9; --primary-soft: #ece3fa; }
-@media (prefers-color-scheme: dark) {
-  .brand-1e6b45 { --primary: #5cc98f; --primary-soft: #223d2f; }
-  .brand-0e7490 { --primary: #5cc6db; --primary-soft: #223d40; }
-  .brand-6d28d9 { --primary: #b69cff; --primary-soft: #363348; }
-}
+/* PlayerTech blue for every academy until white label (HU-08.01, HU-01.11). */
 
 * { box-sizing: border-box; }
 html, body { margin: 0; background: var(--background); color: var(--text); }
@@ -102,6 +94,17 @@ label, .label { font-size: 13px; font-weight: 600; }
   font-size: 16px; /* 16px keeps Safari from zooming on focus */
 }
 .input input::placeholder { color: var(--text-muted); }
+/* Fixed country code of the phone, as in the app: flag and "+57" before a divider. */
+.prefix {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-right: 10px;
+  border-right: 1px solid var(--neutral);
+  color: var(--text-muted);
+  font-size: 16px;
+}
+.prefix svg { flex-shrink: 0; border-radius: 2px; }
 .locked input { color: var(--text-muted); }
 .lock { width: 18px; height: 18px; fill: none; stroke: var(--text-muted); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
 .field.invalid .input { border-color: var(--danger); }

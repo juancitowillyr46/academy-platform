@@ -1,0 +1,106 @@
+import { useState } from "react";
+import { FlatList, KeyboardAvoidingView, Modal, Platform, Pressable, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+
+import { Button, ButtonText } from "@/shared/ui/button";
+import { CheckIcon } from "@/shared/ui/icons";
+import { Text } from "@/shared/ui/text";
+
+export interface PickerOption {
+  value: string;
+  label: string;
+  detail?: string;
+}
+
+interface PickerSheetProps {
+  open: boolean;
+  title: string;
+  selected: string | null;
+  /** Fixed options, or a search over a long list (municipalities). */
+  options?: readonly PickerOption[];
+  search?: (text: string) => PickerOption[];
+  searchHint?: string;
+  onSelect: (value: string) => void;
+  onClose: () => void;
+}
+
+// List of a selector (6.5): a sheet from the bottom; a long list starts with a search field.
+export function PickerSheet({ open, title, selected, options, search, searchHint, onSelect, onClose }: PickerSheetProps) {
+  const insets = useSafeAreaInsets();
+  const [text, setText] = useState("");
+  const items = search ? search(text) : (options ?? []);
+  const close = () => {
+    setText("");
+    onClose();
+  };
+
+  return (
+    <Modal visible={open} transparent animationType="slide" onRequestClose={close}>
+      <KeyboardAvoidingView className="flex-1 justify-end" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+        <Pressable accessibilityLabel="Cerrar" className="absolute inset-0 bg-text opacity-40" onPress={close} />
+        <View accessibilityViewIsModal className={`gap-3 rounded-t-block bg-background px-6 pt-7 ${search ? "h-4/5" : ""}`} style={{ paddingBottom: insets.bottom + 24 }}>
+          <Text variant="section" accessibilityRole="header">
+            {title}
+          </Text>
+          {search ? (
+            <TextInput
+              accessibilityLabel={`Buscar ${title.toLowerCase()}`}
+              placeholder="Buscar"
+              value={text}
+              onChangeText={setText}
+              autoFocus
+              autoCorrect={false}
+              className="h-13 rounded-field bg-surface px-4 text-body font-regular text-text"
+            />
+          ) : null}
+          {search && !text.trim() && searchHint ? (
+            <Text variant="label" tone="muted">
+              {searchHint}
+            </Text>
+          ) : null}
+          {search && text.trim() && items.length === 0 ? (
+            <Text variant="label" tone="muted">
+              No encontramos ese nombre.
+            </Text>
+          ) : null}
+          <FlatList
+            className={search ? "flex-1" : undefined}
+            data={items}
+            keyExtractor={(item) => item.value}
+            keyboardShouldPersistTaps="handled"
+            renderItem={({ item }) => {
+              const chosen = item.value === selected;
+              return (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityState={{ selected: chosen }}
+                  accessibilityLabel={item.detail ? `${item.label}, ${item.detail}` : item.label}
+                  onPress={() => {
+                    onSelect(item.value);
+                    close();
+                  }}
+                  className="min-h-13 flex-row items-center gap-3 border-b border-surface py-2 active:opacity-60"
+                >
+                  <View className="flex-1 gap-0.5">
+                    <Text variant="name" className={chosen ? "text-primary" : undefined}>
+                      {item.label}
+                    </Text>
+                    {item.detail ? (
+                      <Text variant="label" tone="muted">
+                        {item.detail}
+                      </Text>
+                    ) : null}
+                  </View>
+                  {chosen ? <CheckIcon tone="primary" size={18} /> : null}
+                </Pressable>
+              );
+            }}
+          />
+          <Button variant="secondary" onPress={close}>
+            <ButtonText>Cerrar</ButtonText>
+          </Button>
+        </View>
+      </KeyboardAvoidingView>
+    </Modal>
+  );
+}

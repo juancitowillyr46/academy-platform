@@ -109,3 +109,24 @@ export const CheckIcon = (props: IconProps) => (
     <Path d="M5 12.5l4.5 4.5L19 7.5" />
   </Icon>
 );
+
+/** The academy: tab Academia and the "Tu academia" section (board 18). */
+export const ShieldIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6l8-3z" />
+  </Icon>
+);
+
+/** A field that opens a list (6.5 "Selector"). */
+export const DownIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M6 9l6 6 6-6" />
+  </Icon>
+);
+
+export const InfoIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Circle cx={12} cy={12} r={9} />
+    <Path d="M12 11v5M12 8h.01" />
+  </Icon>
+);

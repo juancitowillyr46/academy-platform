@@ -2,8 +2,8 @@
 // Rules (architecture tests): the session lives only in this module's memory (no browser storage, no cookies),
 // and every value from the API is written with textContent.
 
-const TESTED_COLORS = ["#1D4ED8", "#1E6B45", "#0E7490", "#6D28D9"];
-const ROLES = { OWNER: "Dueño", ADMIN: "Administrador", STAFF: "Personal", VIEWER: "Solo consulta" };
+// Same role labels as the app (packages/domain roles.ts, 6.5).
+const ROLES = { OWNER: "Administrador(a) principal", ADMIN: "Administrador(a)", STAFF: "Staff", VIEWER: "Solo consulta" };
 const MESSAGES = {
   INVITATION_EXPIRED: ["Esta invitación ya no es válida", "Pide una nueva a tu academia."],
   TENANT_SUSPENDED: ["Esta academia no está disponible", "Habla con tu academia."],
@@ -13,7 +13,8 @@ const MESSAGES = {
   UNKNOWN: ["Algo salió mal", "Vuelve a abrir el enlace en un momento."],
 };
 const BAD_CREDENTIALS = "Correo o clave incorrectos.";
-const PHONE = /^\+[0-9]{8,15}$/;
+// The phone is written without the country code, as in the app: "300 123 4567" is sent as "+573001234567".
+const PHONE_DIGITS = /^[0-9]{10}$/;
 
 const token = decodeURIComponent(location.pathname.split("/").filter(Boolean)[1] ?? "");
 let config = null;
@@ -190,20 +191,20 @@ function onJoin(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const fullName = form.fullName.value.trim();
-  const phone = form.phone.value.replace(/[\s()-]/g, "");
+  const digits = form.phone.value.replace(/\D/g, "");
   const password = form.password.value;
 
   clearErrors(form);
   const problems = [
     !fullName && ["fullName", "Escribe tu nombre."],
-    phone && !PHONE.test(phone) && ["phone", "El celular empieza con + y tiene de 8 a 15 dígitos."],
+    digits && !PHONE_DIGITS.test(digits) && ["phone", "Escribe los 10 dígitos, como 310 123 4567."],
     (password.length < 8 || password.length > 72) && ["password", "La clave tiene de 8 a 72 caracteres."],
   ].filter(Boolean);
   for (const [name, message] of problems) setFieldError(form, name, message);
   if (problems.length > 0) return;
 
   submitWith(form, async () => {
-    await request(invitationUrl("/join"), json({ fullName, password, phone: phone || null }));
+    await request(invitationUrl("/join"), json({ fullName, password, phone: digits ? `+57${digits}` : null }));
     await signIn(password);
     return accept();
   });
@@ -243,8 +244,6 @@ async function start() {
     return;
   }
 
-  const color = (invitation.primaryColor ?? "").toUpperCase();
-  if (TESTED_COLORS.includes(color)) document.documentElement.classList.add(`brand-${color.slice(1).toLowerCase()}`);
   for (const element of $$("[data-academy]")) element.textContent = invitation.academyName;
   for (const element of $$("[data-role]")) element.textContent = ROLES[invitation.role] ?? invitation.role;
   for (const element of $$("[data-email]")) element.value = invitation.email;

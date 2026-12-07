@@ -4,7 +4,7 @@ import type { AuthError } from "@supabase/supabase-js";
 const messages: Record<string, string> = {
   invalid_credentials: "El correo o la contraseña no coinciden.",
   email_not_confirmed: "Confirma tu correo antes de entrar. Revisa tu bandeja de entrada.",
-  user_banned: "Tu cuenta está bloqueada. Habla con el dueño de tu academia.",
+  user_banned: "Tu cuenta está bloqueada. Habla con el administrador(a) principal de tu academia.",
   over_request_rate_limit: "Hiciste muchos intentos. Espera unos minutos y vuelve a intentarlo.",
 };
 

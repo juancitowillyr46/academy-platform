@@ -1,3 +1,6 @@
 // Shared by the mobile app and the web: error codes with their Spanish messages (HU-10.04).
 export { errorMessages } from "./errors/messages";
 export { fieldErrors, toUserMessage, type ApiProblem } from "./errors/problem";
+export { municipalities, searchMunicipalities, findMunicipality, type Municipality } from "./municipalities";
+export { roleLabel, roleLabels } from "./roles";
+export { shortDate } from "./dates";

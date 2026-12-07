@@ -1,22 +1,15 @@
-import { toUserMessage, type ApiProblem } from "@academy-platform/domain";
+import { roleLabel, toUserMessage, type ApiProblem } from "@academy-platform/domain";
 import { useEffect } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { useSession } from "@/shared/auth/session";
 import { SignOutButton } from "@/shared/auth/sign-out-button";
-import { selectActiveTenant, type ActiveTenant, type MemberRole } from "@/shared/tenant/active-tenant";
+import { selectActiveTenant, type ActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
-import { useBrandColor } from "@/shared/theme/brand";
+import { useThemeColor } from "@/shared/theme/colors";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { Text } from "@/shared/ui/text";
-
-const ROLE_LABELS: Record<MemberRole, string> = {
-  OWNER: "Dueño",
-  ADMIN: "Administrador",
-  STAFF: "Personal",
-  VIEWER: "Solo consulta",
-};
 
 // Wireframes "2 · Elegir academia" and "26 · Sin academia"; with one academy the user goes straight in.
 export function SelectTenantScreen() {
@@ -63,14 +56,14 @@ function AcademyList({ tenants }: { tenants: ActiveTenant[] }) {
 }
 
 function AcademyRow({ tenant }: { tenant: ActiveTenant }) {
-  const color = useBrandColor(tenant.primaryColor);
+  const color = useThemeColor("primary");
   // Last two words, as in the wireframe: "Academia Los Pumas" → "LP".
   const initials = tenant.displayName
     .split(/\s+/)
     .slice(-2)
     .map((word) => word[0]?.toUpperCase())
     .join("");
-  const role = tenant.role ? ROLE_LABELS[tenant.role] : null;
+  const role = tenant.role ? roleLabel(tenant.role) : null;
 
   return (
     <Pressable
@@ -106,7 +99,7 @@ function NoAcademy() {
         Aún no tienes una academia
       </Text>
       <Text tone="muted" className="mt-2">
-        Pide al dueño de tu academia que te invite a este correo:
+        Pide al administrador(a) principal de tu academia que te invite a este correo:
       </Text>
       <Text variant="name" className="mt-4 rounded-field bg-surface px-4 py-3.5">
         {session?.user.email}
