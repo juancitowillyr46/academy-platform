@@ -26,6 +26,7 @@ public static class EnumColumns
         new(typeof(InvoicingProvider), "tenant_legal_profiles", "invoicing_provider"),
         new(typeof(DocumentType), "people", "document_type"),
         new(typeof(DominantFoot), "players", "dominant_foot"),
+        new(typeof(Gender), "people", "gender"),
         new(typeof(PlayerStatus), "players", "status"),
         new(typeof(Position), "player_positions", "position"),
         new(typeof(InvoiceDocumentType), "guardians", "invoice_document_type"),

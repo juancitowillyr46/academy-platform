@@ -6,13 +6,13 @@ namespace AcademyPlatform.UnitTests.People;
 
 public class CorrectPersonValidatorTests
 {
-    private static readonly CorrectPersonRequest Empty = new(null, null, null, null, null, null, null);
+    private static readonly CorrectPersonRequest Empty = new(null, null, null, null, null, null, null, null);
 
     // [Unit] HU-02.10, criterion 4.
     [Fact]
     public async Task Each_field_is_checked()
     {
-        Assert.Empty(await ErrorsAsync(new("Juan", "Pérez", DocumentType.Ti, "ab123", new DateOnly(2016, 5, 14), "+573101234567", "juan@mail.test")));
+        Assert.Empty(await ErrorsAsync(new("Juan", "Pérez", DocumentType.Ti, "ab123", new DateOnly(2016, 5, 14), "+573101234567", "juan@mail.test", null)));
         Assert.Empty(await ErrorsAsync(Empty with { Phone = "+573101234567" }));
         Assert.Equal(["FirstName"], await ErrorsAsync(Empty with { FirstName = " " }));
         Assert.Equal(["LastName"], await ErrorsAsync(Empty with { LastName = new string('a', 101) }));
