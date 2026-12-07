@@ -94,6 +94,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
     // HU-02.16 criterion 5: the profile also has the first and last names, for every role.
     // HU-02.19 criterion 4: and the date the player joined, for every role.
     // HU-02.13 criterion 2: and the player's phone and email, null for VIEWER.
+    // [Int] HU-02.14 criterion 4: and whether each guardian receives the notices.
     [Theory]
     [InlineData("OWNER", true)]
     [InlineData("ADMIN", true)]
@@ -108,6 +109,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         Guid primary = await CreatePersonAsync(_tenant, "María", "Zapata", phone: "+573100000001");
         await LinkAsync(_tenant, secondary, player, "FATHER", false);
         await LinkAsync(_tenant, primary, player, "MOTHER", true);
+        await _db.ExecuteAsync($"update public.guardian_links set receives_notifications = false where guardian_id = '{secondary}'");
 
         using HttpResponseMessage response = await GetAsync(user, $"{Url(_tenant)}/{player}");
 
@@ -122,8 +124,8 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         using var expected = JsonDocument.Parse($$$"""
             {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"status":"ACTIVE","joinedAt":"2026-01-01",
              "guardians":[
-              {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true},
-              {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false}],
+              {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true,"receivesNotifications":true},
+              {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false,"receivesNotifications":false}],
              "balance":{"pending":0,"overdue":0}}
             """);
         JsonElement actual = await response.Content.ReadFromJsonAsync<JsonElement>();
