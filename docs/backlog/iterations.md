@@ -344,7 +344,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
-| [HU-02.18](epic-02-players-guardians/hu-02-18-concurrent-registration-error.md) Corregir el error 500 al registrar el mismo jugador a la vez | S | 1 | — | No | Propuesta aprobada |
+| [HU-02.18](epic-02-players-guardians/hu-02-18-concurrent-registration-error.md) Corregir el error 500 al registrar el mismo jugador a la vez | S | 1 | 1 | No | Hecha |
 | [HU-02.19](epic-02-players-guardians/hu-02-19-player-screens-design-adjustments.md) Ajustes de diseño de las pantallas de jugadores (nueva) | M | 1 | — | No | Propuesta aprobada |
 | [HU-02.13](epic-02-players-guardians/hu-02-13-documents-and-contact.md) Ampliar los documentos y el contacto de las personas | M | 1 | — | Sí | Propuesta aprobada |
 | [HU-02.14](epic-02-players-guardians/hu-02-14-search-and-view-guardians.md) Buscar y ver acudientes | M | 1 | — | No | Propuesta aprobada |
