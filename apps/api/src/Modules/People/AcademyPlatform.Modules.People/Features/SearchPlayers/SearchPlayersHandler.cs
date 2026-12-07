@@ -12,7 +12,6 @@ namespace AcademyPlatform.Modules.People.Features.SearchPlayers;
 public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant, IAcademyClock clock)
 {
     private const int DefaultPageSize = 20;
-    private const int MaxSearchLength = 100;
 
     private static readonly Error InvalidSearch = new("VALIDATION_ERROR", "Datos inválidos", "search admite hasta 100 caracteres, sin caracteres de control.", StatusCodes.Status400BadRequest);
     private static readonly Error InvalidStatus = new("VALIDATION_ERROR", "Datos inválidos", "status tiene un valor desconocido.", StatusCodes.Status400BadRequest);
@@ -21,8 +20,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
 
     public async Task<Result<PagedResult<PlayerListItem>>> Handle(string? search, string? status, bool? withoutConsent, int? page, int? pageSize, CancellationToken ct)
     {
-        // Control characters: PostgreSQL rejects NUL in text.
-        if (search is not null && (search.Length > MaxSearchLength || search.Any(char.IsControl)))
+        if (PersonSearch.IsInvalid(search))
         {
             return InvalidSearch;
         }
@@ -52,7 +50,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             filtered = filtered.Where(p => statuses.Contains(p.Status));
         }
 
-        IQueryable<Person> matches = Search(search);
+        IQueryable<Person> matches = db.Set<Person>().Matching(search, PrivateData.IsVisible(tenant));
         var players = filtered.Join(matches, p => p.PersonId, n => n.Id, (p, n) => new { Player = p, Person = n });
 
         int size = Math.Clamp(pageSize ?? DefaultPageSize, 1, PagedResult<PlayerListItem>.MaxPageSize);
@@ -79,30 +77,5 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
         List<PlayerListItem> items = [.. rows.Select(r => new PlayerListItem(
             r.Id, r.FullName, r.BirthDate, PlayerAge.On(r.BirthDate, today), r.Status, r.PrimaryGuardianName, r.HasActiveConsent))];
         return PagedResult<PlayerListItem>.Create(items, number, size, total);
-    }
-
-    /// <summary>Every word in the full name, in any order; or the complete document, only for the roles that see it.</summary>
-    private IQueryable<Person> Search(string? search)
-    {
-        string[] words = search?.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries) ?? [];
-        if (words.Length == 0)
-        {
-            return db.Set<Person>();
-        }
-
-        IQueryable<Person> byName = db.Set<Person>();
-        foreach (string pattern in words.Select(SearchText.ContainsPattern))
-        {
-            byName = byName.Where(n => EF.Functions.Like(SearchText.Normalize(n.FirstName + " " + n.LastName), SearchText.Normalize(pattern), "\\"));
-        }
-
-        if (!PrivateData.IsVisible(tenant))
-        {
-            return byName;
-        }
-
-        string document = search!.Trim().ToUpperInvariant();
-        IQueryable<Guid> nameIds = byName.Select(n => n.Id);
-        return db.Set<Person>().Where(n => n.DocumentNumber == document || nameIds.Contains(n.Id));
     }
 }
