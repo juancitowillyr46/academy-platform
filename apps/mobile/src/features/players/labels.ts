@@ -60,3 +60,14 @@ export function dateText(value: string | null | undefined): string | null {
 export type PlayerListItem = Schemas["PlayerListItem"];
 export type PlayerProfile = Schemas["GetPlayerResponse"];
 export type PlayerGuardian = Schemas["PlayerGuardian"];
+export type GuardianListItem = Schemas["GuardianListItem"];
+export type GuardianProfile = Schemas["GetGuardianResponse"];
+
+/** Colombian mobiles as written on the boards: `+573001234567` → `300 123 4567`; other numbers as saved. */
+export function phoneText(phone: string | null | undefined): string | null {
+  if (!phone) return null;
+  const local = /^\+57(3\d{2})(\d{3})(\d{4})$/.exec(phone);
+  return local ? `${local[1]} ${local[2]} ${local[3]}` : phone;
+}
+
+export const playersInCharge = (count: number) => (count === 1 ? "1 jugador a cargo" : `${count} jugadores a cargo`);

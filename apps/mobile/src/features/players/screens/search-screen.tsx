@@ -6,18 +6,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
+import { CloseIcon, PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
-import { usePlayerSearch } from "../api";
+import { useGuardianSearch, usePlayerSearch } from "../api";
+import { ListRow } from "../components/guardian-list-row";
 import { PlayerRow } from "../components/player-row";
+import { playersInCharge, type GuardianListItem } from "../labels";
 
 const SEARCH_DELAY_MS = 300;
 
 // Buscar (board 4): players by name or document; active by default, "Todos" for the rest.
-// Guardians in the search arrive with HU-02.14.
+// With text, the guardians that match go below the players, without the player filters (HU-02.14).
 interface SearchScreenProps {
   /** Opened from the home warning: only active players without consent. */
   initialWithoutConsent?: boolean;
@@ -51,6 +53,8 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
     onlyActive: onlyActive || withoutConsent,
     withoutConsent,
   });
+
+  const guardians = useGuardianSearch(search);
 
   const empty = search.trim() ? "No hay jugadores con ese nombre" : withoutConsent ? "Todos los jugadores activos tienen autorización de datos" : "Aún no hay jugadores";
 
@@ -108,7 +112,14 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
             ) : undefined
           }
           ListEmptyComponent={<EmptyState message={empty} />}
-          ListFooterComponent={isFetchingNextPage ? <LoadingState /> : undefined}
+          ListFooterComponent={
+            <>
+              {isFetchingNextPage ? <LoadingState /> : null}
+              {search.trim() && guardians.data && guardians.data.items.length > 0 ? (
+                <GuardianSection items={guardians.data.items} totalCount={guardians.data.totalCount} />
+              ) : null}
+            </>
+          }
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}
@@ -119,6 +130,19 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
         />
       ) : null}
     </SafeAreaView>
+  );
+}
+
+function GuardianSection({ items, totalCount }: { items: GuardianListItem[]; totalCount: number }) {
+  return (
+    <View className="pt-4">
+      <View className="pb-1">
+        <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Acudientes" detail={totalCount === 1 ? "1 acudiente" : `${totalCount} acudientes`} />
+      </View>
+      {items.map((guardian) => (
+        <ListRow key={guardian.id} title={guardian.fullName} detail={playersInCharge(guardian.playersCount)} onPress={() => router.push(`/guardians/${guardian.id}`)} />
+      ))}
+    </View>
   );
 }
 
