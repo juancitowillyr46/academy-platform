@@ -3405,6 +3405,7 @@
           "dominantFoot",
           "primaryPosition",
           "otherPositions",
+          "hasActiveConsent",
           "guardians",
           "balance"
         ],
@@ -3510,6 +3511,12 @@
           },
           "otherPositions": {
             "type": "array"
+          },
+          "hasActiveConsent": {
+            "type": [
+              "null",
+              "boolean"
+            ]
           },
           "guardians": {
             "type": "array",
