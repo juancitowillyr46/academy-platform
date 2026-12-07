@@ -26,7 +26,7 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | GET | `/api/v1/tenants/{tenantId}/members` | HU-01.05 |
 | PATCH | `/api/v1/tenants/{tenantId}/members/{memberId}` | HU-01.05 |
 | GET · PUT | `/api/v1/tenants/{tenantId}/legal-profile` | HU-01.07 |
-| PATCH | `/api/v1/tenants/{tenantId}` | HU-01.10 |
+| GET · PATCH | `/api/v1/tenants/{tenantId}` | HU-01.10 |
 | POST | `/api/v1/tenants` (autorregistro) | HU-01.08 |
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
