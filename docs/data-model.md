@@ -310,6 +310,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | document_number | text | Sí | Único `(tenant_id, document_type, document_number)` entre los no borrados; obligatorio al registrar, 3 a 20 letras o números, en mayúsculas (API) | Número | `1088123456` |
 | phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para el acudiente que recibe avisos (API, HU-02.13); se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
 | email | text | Sí | Se cambia pero no se vacía (API) | Correo (en menores, opcional) | `null` |
+| gender | text | Sí | FEMALE, MALE, UNDISCLOSED («Prefiere no decir»); opcional; dato personal: `null` para VIEWER y fuera del historial (HU-02.20) | Género | `FEMALE` |
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
 | anonymized_at | timestamptz | Sí | — | Anonimización a solicitud | `null` |
 
@@ -334,6 +335,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | dominant_foot | text | Sí | RIGHT, LEFT, BOTH | Pie dominante | `LEFT` |
 | status | text | No | ACTIVE, INACTIVE, GRADUATED | Estado | `ACTIVE` |
 | joined_at | date | No | — | Ingreso como jugador | `2027-01-10` |
+| league_card_number | text | Sí | 1 a 20 letras o números, en mayúsculas (API); puede repetirse entre jugadores; se cambia pero no se vacía; `null` para VIEWER y fuera del historial (HU-02.20) | Carné de la liga | `AB123` |
 | attributes | jsonb | No | Default `{}` | Extras de la academia | `{"talla_uniforme":"M"}` |
 
 **`player_positions`** — PK `(player_id, position)`; RLS: leen los miembros activos, y crean, cambian y borran OWNER y ADMIN (HU-02.05); relación pura con borrado real, que queda en `audit_logs`
@@ -612,6 +614,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | agreement_acceptances.channel | APP, WEB, OPERATOR |
 | method (pagos) | CASH, TRANSFER, NEQUI, DAVIPLATA, CARD |
 | people.document_type | CC, TI, RC, CE, PA, PPT, PEP, FOREIGN_ID |
+| people.gender | FEMALE, MALE, UNDISCLOSED |
 | guardians.invoice_document_type | CC, NIT, CE |
 | guardians.notify_channel | WHATSAPP, EMAIL |
 | players.dominant_foot | RIGHT, LEFT, BOTH |
