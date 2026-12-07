@@ -356,7 +356,7 @@ namespace AcademyPlatform.Api.Migrations
 
                     b.ToTable("people", null, t =>
                         {
-                            t.HasCheckConstraint("ck_people_document_type", "document_type in ('CC', 'TI', 'RC', 'CE', 'PA')");
+                            t.HasCheckConstraint("ck_people_document_type", "document_type in ('CC', 'TI', 'RC', 'CE', 'PA', 'PPT', 'PEP', 'FOREIGN_ID')");
                         });
                 });
 

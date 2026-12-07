@@ -26,8 +26,9 @@ public sealed class LinkGuardianValidator : AbstractValidator<LinkGuardianReques
         RuleFor(x => x.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty()
             .Matches("^[A-Za-z0-9]{3,20}\\z").WithMessage("El documento tiene de 3 a 20 letras o números, sin puntos ni espacios.");
-        RuleFor(x => x.Phone).Cascade(CascadeMode.Stop).NotEmpty()
-            .Matches("^\\+[0-9]{8,15}\\z").WithMessage("El celular empieza con + y tiene de 8 a 15 dígitos.");
+        // The phone is needed only to receive the payment notices (HU-02.13); when sent, it is always checked.
+        RuleFor(x => x.Phone).NotEmpty().When(x => x.ReceivesNotifications != false);
+        RuleFor(x => x.Phone).Matches("^\\+[0-9]{8,15}\\z").WithMessage("El celular empieza con + y tiene de 8 a 15 dígitos.").When(x => x.Phone is not null);
         RuleFor(x => x.Email).Cascade(CascadeMode.Stop).MaximumLength(254).EmailAddress()
             .Matches("^[!-~]+\\z").WithMessage("El correo no es válido.");
     }

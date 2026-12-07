@@ -3131,6 +3131,8 @@
           "age",
           "documentType",
           "documentNumber",
+          "phone",
+          "email",
           "status",
           "joinedAt",
           "guardians",
@@ -3181,6 +3183,18 @@
               "string"
             ]
           },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/PlayerStatus"
           },
@@ -3198,7 +3212,7 @@
             "$ref": "#/components/schemas/PlayerBalance"
           }
         },
-        "description": "Documents and phones are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15)."
+        "description": "Documents, phones and emails are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15)."
       },
       "GetTenantResponse": {
         "required": [

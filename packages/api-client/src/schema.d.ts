@@ -505,7 +505,7 @@ export interface components {
             exp: null | number;
         };
         DocumentType: unknown;
-        /** @description Documents and phones are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15). */
+        /** @description Documents, phones and emails are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15). */
         GetPlayerResponse: {
             /** Format: uuid */
             id: string;
@@ -518,6 +518,8 @@ export interface components {
             age: null | number;
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: null | string;
+            phone: null | string;
+            email: null | string;
             status: components["schemas"]["PlayerStatus"];
             /** Format: date */
             joinedAt: string;

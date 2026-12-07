@@ -23,6 +23,8 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
                 n.BirthDate,
                 DocumentType = showPrivate ? n.DocumentType : null,
                 DocumentNumber = showPrivate ? n.DocumentNumber : null,
+                Phone = showPrivate ? n.Phone : null,
+                Email = showPrivate ? n.Email : null,
                 p.Status,
                 p.JoinedAt,
             })
@@ -42,6 +44,6 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
 
         DateOnly today = await clock.TodayAsync(ct);
         return new GetPlayerResponse(
-            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Status, player.JoinedAt, guardians, new PlayerBalance(0, 0));
+            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Phone, player.Email, player.Status, player.JoinedAt, guardians, new PlayerBalance(0, 0));
     }
 }

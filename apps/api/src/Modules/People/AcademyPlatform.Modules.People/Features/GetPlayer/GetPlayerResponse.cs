@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.People.Persistence;
 
 namespace AcademyPlatform.Modules.People.Features.GetPlayer;
 
-/// <summary>Documents and phones are <c>null</c> for VIEWER. <c>Age</c>: completed years today in the academy's time zone (HU-02.15).</summary>
+/// <summary>Documents, phones and emails are <c>null</c> for VIEWER. <c>Age</c>: completed years today in the academy's time zone (HU-02.15).</summary>
 /// <remarks><c>FirstName</c> and <c>LastName</c> fill the correction form (HU-02.16); <c>JoinedAt</c> is the date the player joined (HU-02.19).</remarks>
 public sealed record GetPlayerResponse(
     Guid Id,
@@ -13,6 +13,8 @@ public sealed record GetPlayerResponse(
     int? Age,
     DocumentType? DocumentType,
     string? DocumentNumber,
+    string? Phone,
+    string? Email,
     PlayerStatus Status,
     DateOnly JoinedAt,
     IReadOnlyList<PlayerGuardian> Guardians,

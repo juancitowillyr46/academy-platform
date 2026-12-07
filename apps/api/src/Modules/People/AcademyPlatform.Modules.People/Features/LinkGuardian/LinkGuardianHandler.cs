@@ -22,6 +22,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
     private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest);
     private static readonly Error AlreadyLinked = new("GUARDIAN_ALREADY_LINKED", "Acudiente ya vinculado", "Esa persona ya es acudiente del jugador.", StatusCodes.Status409Conflict);
+    private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "Para recibir los avisos de pago, el acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
     public async Task<Result<LinkGuardianResponse>> Handle(Guid playerId, LinkGuardianRequest request, CancellationToken ct)
     {
@@ -69,6 +70,12 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         if (await db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == person.Id && l.PlayerId == playerId, ct))
         {
             return AlreadyLinked;
+        }
+
+        // The payment notices go to the phone (HU-02.13); a saved guardian without one cannot receive them.
+        if (request.ReceivesNotifications != false && string.IsNullOrEmpty(person.Phone))
+        {
+            return PhoneRequired;
         }
 
         if (!await db.Set<Guardian>().AnyAsync(g => g.PersonId == person.Id, ct))
