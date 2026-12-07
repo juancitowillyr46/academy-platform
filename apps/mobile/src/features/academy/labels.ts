@@ -34,3 +34,10 @@ export const INVITED_ROLES: readonly { value: InvitedRole; title: string; detail
 ];
 
 export const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+// What support changes (board 19): the codes the API stores, in words.
+const TIMEZONES: Record<string, string> = { "America/Bogota": "Bogotá" };
+const CURRENCIES: Record<string, string> = { COP: "Peso colombiano" };
+
+export const timezoneLabel = (code: string) => TIMEZONES[code] ?? code;
+export const currencyLabel = (code: string) => CURRENCIES[code] ?? code;

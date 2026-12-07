@@ -61,7 +61,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 - `id uuid` (v7 generado en la API); `tenant_id` obligatorio en tablas del tenant; `created_at` y `updated_at` en todas.
 - FK compuestas `(tenant_id, …)` hacia las tablas padre (índice único `(tenant_id, id)` en cada padre).
 - Dinero `numeric(12,2)`. Listas cerradas: `text` + `check`, MAYÚSCULAS.
-- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de auditoría (`AuditSaveChangesInterceptor`, distinto del de tenant y registrado antes) desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` (con `actor_type = SYSTEM` si no hay usuario) cada alta, cambio y borrado de las tablas del tenant, con los campos modificados. Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`. Únicas excepciones al interceptor: las funciones `create_tenant` (filas CREATE del alta de una academia), `renew_owner_invitation` (fila UPDATE al enviar la invitación OWNER) y `accept_invitation` (fila CREATE de la membresía y UPDATE de la invitación), con el mismo formato y en la misma transacción, porque su autor todavía no es miembro y RLS rechazaría su fila.
+- **Auditoría:** `created_by` y `updated_by` (→ `auth.users`) en todas las tablas, junto a `created_at` y `updated_at`; las llena el interceptor de auditoría (`AuditSaveChangesInterceptor`, distinto del de tenant y registrado antes) desde `ICurrentUser` (vacías cuando actúa el worker). El mismo interceptor escribe en `audit_logs` (con `actor_type = SYSTEM` si no hay usuario) cada alta, cambio y borrado de las tablas del tenant, con los campos modificados, y los cambios de la propia academia (`tenants`, con `tenant_id` = su `id`, HU-01.10). Excepción: `audit_logs` es inmutable: no lleva `created_by`/`updated_by`; el actor es `user_id`. Únicas excepciones al interceptor: las funciones `create_tenant` (filas CREATE del alta de una academia), `renew_owner_invitation` (fila UPDATE al enviar la invitación OWNER) y `accept_invitation` (fila CREATE de la membresía y UPDATE de la invitación), con el mismo formato y en la misma transacción, porque su autor todavía no es miembro y RLS rechazaría su fila.
 - **Tres conceptos distintos, sin columna `status` genérica:**
 
 | Concepto | Pregunta | Columna | Ejemplo |
@@ -81,8 +81,8 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 | Personas | **Borrado lógico** si se registró por error y no tiene cobros; **anonimización** (`anonymized_at`) ante una solicitud legal, porque el borrado lógico no cumple una solicitud de supresión | `people`, `guardians`, `players` |
 | Relaciones puras | Borrado físico, registrado en `audit_logs` | `guardian_links`, `package_items`, `player_positions` |
 
-- **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor de auditoría. Los índices únicos de estas tablas son parciales (`where deleted_at is null`). `tenants` y `profiles` solo llevan columnas de auditoría, sin filas en `audit_logs`.
-- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales (solo lo tiene en `guardian_links`, HU-02.09), y `audit_logs` es inmutable (sin `UPDATE`). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
+- **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor de auditoría. Los índices únicos de estas tablas son parciales (`where deleted_at is null`). `profiles` solo lleva columnas de auditoría, sin filas en `audit_logs`; los cambios de `tenants` sí quedan en `audit_logs` (HU-01.10).
+- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales (solo lo tiene en `guardian_links`, HU-02.09), `audit_logs` es inmutable (sin `UPDATE`) y en `tenants` solo puede cambiar `name`, `updated_at` y `updated_by` (HU-01.10). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
 - Normalizado hasta FNBC, salvo excepciones conscientes: `tenant_id` repetido, montos y responsables históricos en `charges`, `charges.status`, campos jsonb (`settings`, `attributes`, `limits`, `features`).
 
 ## 5.3 Tablas por zona
@@ -149,7 +149,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | avatar_path | text | Sí | Ruta en Storage | Foto de perfil | `avatars/1000…0001.jpg` |
 | last_tenant_id | uuid | Sí | FK → tenants | Última academia usada | `2000…0001` |
 
-**`tenants`** — cada negocio cliente
+**`tenants`** — cada negocio cliente; RLS: la leen sus miembros y solo su OWNER cambia el nombre (HU-01.10); el resto lo cambia la plataforma
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -204,7 +204,7 @@ Escenario: **Academia Los Pumas** (`2000…0001`). Ana Restrepo es la owner; Die
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | tenant_id | uuid | No | PK, FK → tenants | Academia | `2000…0001` |
-| display_name | text | No | — | Nombre visible | `Academia Los Pumas FC` |
+| display_name | text | Sí | Vacío = se muestra `tenants.name` (HU-01.10) | Nombre visible | `Academia Los Pumas FC` |
 | logo_path | text | Sí | Ruta en Storage | Logo | `branding/2000…0001/logo.png` |
 | icon_path | text | Sí | Ruta en Storage | Ícono / favicon | `branding/2000…0001/icon.png` |
 | primary_color | text | Sí | `#RRGGBB` | Color principal | `#0B5D1E` |

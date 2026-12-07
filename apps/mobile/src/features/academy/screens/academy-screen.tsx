@@ -18,7 +18,7 @@ import { initials, plural } from "../labels";
 import { useAcademyNotice } from "../notice";
 
 // Board 18 "Academia" (HU-01.11). OWNER and ADMIN see "Tu academia"; everyone sees "Tu cuenta".
-// Not shown until their stories: "Datos de la academia" (HU-01.10) and "Conceptos y paquetes" (EP-04).
+// "Datos de la academia" comes with HU-01.10. Not shown until its epic: "Conceptos y paquetes" (EP-04).
 export function AcademyScreen() {
   const tenant = useActiveTenant((state) => state.tenant);
   const manages = tenant?.role === "OWNER" || tenant?.role === "ADMIN";
@@ -27,7 +27,7 @@ export function AcademyScreen() {
   const notice = useAcademyNotice((state) => state.notice);
   const clearNotice = useAcademyNotice((state) => state.clear);
 
-  // "Datos legales guardados" after the form: shown once, for a few seconds.
+  // "Nombre guardado" or "Datos legales guardados" after a form: shown once, for a few seconds.
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(clearNotice, 4000);
@@ -105,6 +105,7 @@ function TeamSection() {
       <SectionTitle icon={<ShieldIcon tone="primary" size={18} />} title="Tu academia" />
       <MenuCard
         rows={[
+          { title: "Datos de la academia", detail: "Nombre que ven tu equipo y los acudientes", onPress: () => router.push("/academy/details") },
           { title: "Datos legales", detail: "Razón social, NIT y contacto de los recibos", onPress: () => router.push("/academy/legal") },
           { title: "Miembros", detail: team, onPress: () => router.push("/academy/members") },
         ]}

@@ -9,7 +9,8 @@ namespace AcademyPlatform.Modules.Tenancy.Persistence;
 public sealed class TenantBranding : ITenantEntity, IAuditable
 {
     public Guid TenantId { get; set; }
-    public string DisplayName { get; set; } = "";
+    /// <summary>Visible name chosen in HU-08.01; <c>null</c> shows the academy's name (HU-01.10).</summary>
+    public string? DisplayName { get; set; }
     public string? LogoPath { get; set; }
     public string? IconPath { get; set; }
     public string? PrimaryColor { get; set; }
