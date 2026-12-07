@@ -9,6 +9,12 @@ export const isMobile = (text: string) => /^3\d{9}$/.test(text.replace(/\D/g, ""
 
 export const DOCUMENT_PATTERN = /^[A-Za-z0-9]{3,20}$/;
 
+/** Passports and foreign documents have letters; the other documents are numbers. */
+export const documentKeyboard = (type: string | undefined) => (type === "PA" || type === "FOREIGN_ID" ? "default" : "number-pad");
+
+/** Saved phones are `+57` and ten digits; the forms show the ten digits. */
+export const localPhone = (phone: string | null) => (phone?.startsWith("+57") ? phone.slice(3) : (phone ?? ""));
+
 export interface FormFailure {
   /** Messages by form field; the field names are the API's (`firstName`, `documentNumber`…). */
   fields: Record<string, string>;
@@ -27,6 +33,8 @@ export function formFailure(error: unknown, fields: readonly string[]): FormFail
     case "DOCUMENT_ALREADY_EXISTS":
     case "GUARDIAN_ALREADY_LINKED":
       return { fields: { documentNumber: message }, form: null };
+    case "GUARDIAN_PHONE_REQUIRED":
+      return { fields: { phone: message }, form: null };
     case "PERSON_MUST_BE_ADULT":
       return { fields: { birthDate: problem.detail ?? message }, form: null };
     case "VALIDATION_ERROR": {

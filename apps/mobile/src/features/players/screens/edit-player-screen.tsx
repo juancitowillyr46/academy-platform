@@ -13,14 +13,17 @@ import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { OptionField } from "@/shared/ui/select-field";
 
 import { useCorrectPerson, usePlayer } from "../api";
-import { DOCUMENT_PATTERN, formFailure } from "../form";
+import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, toPhone } from "../form";
 import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 // The API accepts birth dates from 1900 (HU-02.10).
 const OLDEST = new Date(1900, 0, 1);
 
-const FIELDS = ["firstName", "lastName", "documentType", "documentNumber", "birthDate"] as const;
+// A phone saved from another country keeps its code and is shown as it is.
+const FOREIGN_PHONE = /^\+[0-9]{8,15}$/;
+
+const FIELDS = ["firstName", "lastName", "documentType", "documentNumber", "birthDate", "phone", "email"] as const;
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "Escribe los nombres.").max(100, "Usa máximo 100 letras."),
@@ -28,6 +31,9 @@ const schema = z.object({
   documentType: z.string().min(1, "Elige el tipo de documento."),
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
   birthDate: z.string().nullable().refine((value): boolean => value !== null, "Elige la fecha de nacimiento."),
+  // Optional; checked only when written (HU-02.13).
+  phone: z.string().refine((value): boolean => !value.trim() || isMobile(value) || FOREIGN_PHONE.test(value), "Escribe los 10 dígitos del celular, como 300 123 4567."),
+  email: z.string().trim().refine((value): boolean => !value || z.email().safeParse(value).success, "Escribe un correo como nombre@correo.com."),
 });
 
 type EditForm = z.infer<typeof schema>;
@@ -39,6 +45,8 @@ interface Saved {
   documentType: string;
   documentNumber: string;
   birthDate: string | null;
+  phone: string;
+  email: string;
 }
 
 const savedOf = (player: PlayerProfile): Saved => ({
@@ -47,6 +55,8 @@ const savedOf = (player: PlayerProfile): Saved => ({
   documentType: typeof player.documentType === "string" ? player.documentType : "",
   documentNumber: player.documentNumber ?? "",
   birthDate: player.birthDate,
+  phone: localPhone(player.phone),
+  email: player.email ?? "",
 });
 
 // Board 8 "Datos personales" (HU-02.16, HU-02.19): OWNER and ADMIN, from "Editar" in that section of the player file.
@@ -76,12 +86,23 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
     defaultValues: saved,
   });
 
-  // Passports have letters; the other documents are numbers.
-  const documentKeyboard = useWatch({ control, name: "documentType" }) === "PA" ? "default" : "number-pad";
+  const keyboard = documentKeyboard(useWatch({ control, name: "documentType" }));
 
   const onSubmit = handleSubmit(async (form) => {
     setFormError(null);
-    const next: Saved = { ...form, firstName: form.firstName.trim(), lastName: form.lastName.trim(), documentNumber: form.documentNumber.trim() };
+    const next: Saved = {
+      ...form,
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      documentNumber: form.documentNumber.trim(),
+      phone: form.phone.trim(),
+      email: form.email.trim(),
+    };
+
+    // The phone and the email are changed, never erased (HU-02.13).
+    const erased = (["phone", "email"] as const).filter((key) => saved[key] && !next[key]);
+    for (const key of erased) setError(key, { message: key === "phone" ? "El celular no se puede borrar; puedes cambiarlo." : "El correo no se puede borrar; puedes cambiarlo." });
+    if (erased.length > 0) return;
 
     // Only what changed; a null field stays as it is (HU-02.10).
     const changed = <K extends keyof Saved>(key: K) => (next[key] !== saved[key] ? next[key] : null);
@@ -91,8 +112,8 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       documentType: changed("documentType"),
       documentNumber: changed("documentNumber"),
       birthDate: changed("birthDate"),
-      phone: null,
-      email: null,
+      phone: next.phone === saved.phone ? null : FOREIGN_PHONE.test(next.phone) ? next.phone : toPhone(next.phone),
+      email: changed("email"),
     };
     // One call per screen (HU-02.19); nothing changed, nothing is sent.
     if (Object.values(body).some((value) => value !== null)) {
@@ -151,7 +172,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.documentNumber?.message}
-            keyboardType={documentKeyboard}
+            keyboardType={keyboard}
             autoCapitalize="characters"
             autoCorrect={false}
           />
@@ -162,6 +183,41 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         name="birthDate"
         render={({ field: { onChange, value } }) => (
           <DateField label="Fecha de nacimiento" required value={value} onChange={onChange} error={errors.birthDate?.message} maximumDate={new Date()} minimumDate={OLDEST} />
+        )}
+      />
+      <Controller
+        control={control}
+        name="phone"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            label="Celular"
+            placeholder="300 123 4567"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.phone?.message}
+            keyboardType="phone-pad"
+            autoComplete="off"
+            maxLength={14}
+          />
+        )}
+      />
+      <Controller
+        control={control}
+        name="email"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            label="Correo"
+            placeholder="nombre@correo.com"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.email?.message}
+            keyboardType="email-address"
+            autoCapitalize="none"
+            autoComplete="off"
+            autoCorrect={false}
+          />
         )}
       />
     </FormScreen>

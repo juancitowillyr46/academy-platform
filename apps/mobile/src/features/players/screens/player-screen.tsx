@@ -135,11 +135,17 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
           >
             <View className="flex-row flex-wrap gap-y-4">
-              {/* VIEWER does not receive the document: the cell is not shown (HU-02.08). */}
+              {/* VIEWER does not receive the document or the contact: those cells are not shown (HU-02.08, HU-02.13). */}
               {role !== "VIEWER" ? (
                 <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}` : null} />
               ) : null}
               <DataCell name="Nacimiento" value={dateText(player.birthDate)} />
+              {role !== "VIEWER" ? (
+                <>
+                  <DataCell name="Celular" value={player.phone} />
+                  <DataCell name="Correo" value={player.email} />
+                </>
+              ) : null}
             </View>
           </Section>
 
