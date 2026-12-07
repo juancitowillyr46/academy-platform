@@ -521,6 +521,7 @@ export interface components {
             exp: null | number;
         };
         DocumentType: unknown;
+        DominantFoot: unknown;
         /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
         GetGuardianResponse: {
             /** Format: uuid */
@@ -550,6 +551,9 @@ export interface components {
             status: components["schemas"]["PlayerStatus"];
             /** Format: date */
             joinedAt: string;
+            dominantFoot: null | components["schemas"]["DominantFoot"];
+            primaryPosition: null | components["schemas"]["Position"];
+            otherPositions: unknown[];
             guardians: components["schemas"]["PlayerGuardian"][];
             balance: components["schemas"]["PlayerBalance"];
         };
@@ -785,6 +789,7 @@ export interface components {
             hasActiveConsent: null | boolean;
         };
         PlayerStatus: unknown;
+        Position: unknown;
         PreviewInvitationResponse: {
             academyName: string;
             primaryColor: null | string;
@@ -857,11 +862,14 @@ export interface components {
         TaxIdType: unknown;
         TaxRegime: unknown;
         TenantStatus: unknown;
-        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined the academy (HU-02.19). */
+        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). */
         UpdatePlayerRequest: {
             status: null | components["schemas"]["PlayerStatus"];
             /** Format: date */
             joinedAt: null | string;
+            primaryPosition: null | components["schemas"]["Position"];
+            otherPositions: null | unknown[];
+            dominantFoot: null | components["schemas"]["DominantFoot"];
         };
         UpdatePlayerResponse: {
             /** Format: uuid */

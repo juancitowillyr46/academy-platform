@@ -3317,6 +3317,7 @@
         "description": "Response of `GET /dev/me`: what the token says."
       },
       "DocumentType": { },
+      "DominantFoot": { },
       "GetGuardianResponse": {
         "required": [
           "id",
@@ -3387,6 +3388,9 @@
           "email",
           "status",
           "joinedAt",
+          "dominantFoot",
+          "primaryPosition",
+          "otherPositions",
           "guardians",
           "balance"
         ],
@@ -3453,6 +3457,29 @@
           "joinedAt": {
             "type": "string",
             "format": "date"
+          },
+          "dominantFoot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DominantFoot"
+              }
+            ]
+          },
+          "primaryPosition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Position"
+              }
+            ]
+          },
+          "otherPositions": {
+            "type": "array"
           },
           "guardians": {
             "type": "array",
@@ -4328,6 +4355,7 @@
         "description": "int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15)."
       },
       "PlayerStatus": { },
+      "Position": { },
       "PreviewInvitationResponse": {
         "required": [
           "academyName",
@@ -4618,7 +4646,10 @@
       "UpdatePlayerRequest": {
         "required": [
           "status",
-          "joinedAt"
+          "joinedAt",
+          "primaryPosition",
+          "otherPositions",
+          "dominantFoot"
         ],
         "type": "object",
         "properties": {
@@ -4638,9 +4669,35 @@
               "string"
             ],
             "format": "date"
+          },
+          "primaryPosition": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Position"
+              }
+            ]
+          },
+          "otherPositions": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "dominantFoot": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DominantFoot"
+              }
+            ]
           }
         },
-        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined the academy (HU-02.19)."
+        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05)."
       },
       "UpdatePlayerResponse": {
         "required": [

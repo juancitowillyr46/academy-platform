@@ -8,6 +8,9 @@ public enum NotifyChannel { Whatsapp, Email }
 
 public enum DominantFoot { Right, Left, Both }
 
+/// <summary>Playing positions, in the order the file lists them (HU-02.05).</summary>
+public enum Position { Goalkeeper, Defender, Midfielder, Forward }
+
 public enum PlayerStatus { Active, Inactive, Graduated }
 
 public enum ConsentPurpose { General, Health, Images }
