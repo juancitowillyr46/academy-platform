@@ -338,11 +338,33 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Retrospectiva:** (1) trabajar por flujo dejó probar todo junto en el celular, pero la prueba trajo cambios de diseño que tocaron las tres historias y la página de HU-01.13: los ajustes pasan primero por los bocetos y la historia; (2) los PR apilados obligan a pasar cada cambio de rama en rama (fusiones hacia arriba, sin reescribir historia); (3) el seed daba un nombre visible y un color a cada academia, y eso escondía el cambio de nombre y confundía el color: los datos de prueba deben parecerse a los reales; (4) una regla de arquitectura (`RawSqlRules`) descartó `for update` en HU-01.06: se usó `RepeatableRead` con reintento.
 
+## Iteración 31 · desde 2026-12-06
+
+**Objetivo:** buscar jugadores y acudientes y mantener su ficha al día desde el celular (flujo «Buscar y fichas», ADR 0035): ficha con datos personales y del jugador, acudientes, documentos de familias migrantes, posición, pie, género, carné de la liga y la autorización de datos registrada desde la ficha.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-02.18](epic-02-players-guardians/hu-02-18-concurrent-registration-error.md) Corregir el error 500 al registrar el mismo jugador a la vez | S | 1 | — | No | Propuesta aprobada |
+| [HU-02.19](epic-02-players-guardians/hu-02-19-player-screens-design-adjustments.md) Ajustes de diseño de las pantallas de jugadores (nueva) | M | 1 | — | No | Propuesta aprobada |
+| [HU-02.13](epic-02-players-guardians/hu-02-13-documents-and-contact.md) Ampliar los documentos y el contacto de las personas | M | 1 | — | Sí | Propuesta aprobada |
+| [HU-02.14](epic-02-players-guardians/hu-02-14-search-and-view-guardians.md) Buscar y ver acudientes | M | 1 | — | No | Propuesta aprobada |
+| [HU-02.05](epic-02-players-guardians/hu-02-05-register-positions-and-foot.md) Registrar posiciones y pie dominante (pasa al MVP) | M | 1 | — | Sí | Propuesta aprobada |
+| [HU-02.20](epic-02-players-guardians/hu-02-20-gender-and-league-card.md) Registrar el género y el carné de la liga (nueva) | S | 1 | — | Sí | Propuesta aprobada |
+| [HU-02.21](epic-02-players-guardians/hu-02-21-register-consent-from-player-file.md) Registrar la autorización de datos desde la ficha (nueva) | S | 1 | — | No | Propuesta aprobada |
+
+**Concepto y diseño:** el Product Owner revisó los bocetos del bloque «Buscar y fichas» (4, 5, 5b, 7, 7b, 8, 8b, 9, 10 y 11b) y pidió: la autorización como «Sí» o «No» sin aviso rojo y con un ícono para registrarla; la ficha en dos secciones (datos personales y datos del jugador) con «Editar» en cada una; el celular y el correo del jugador visibles; listas de selección en una hoja (con buscador si tienen más de 10 opciones) en lugar de pastillas, salvo la autorización; sin «(opcional)», los obligatorios con « *» y una nota; «Sin registrar» en gris para un dato vacío; las notas seguidas bajo un solo ícono; sin «Cancelar» en Buscar ni el aviso de autorización en cada fila (lo reemplaza el filtro «Sin autorización»); las iniciales cuando no hay foto. La inscripción (bocetos 11 a 13, HU-02.17 y su parte de HU-02.13) pasa al flujo siguiente. La foto del jugador (boceto 8c) queda dibujada para una historia posterior.
+
+**Decisiones (2026-12-06):** HU-02.18 se reproduce primero con 20 repeticiones y, si es un bloqueo mutuo (`40P01`), entra en el reintento; buscar un acudiente por documento exacto solo para OWNER, ADMIN y STAFF (VIEWER → 403); el celular y el correo se cambian, nunca se vacían (sale el criterio 3 de HU-02.13); «En la academia desde» es `players.joined_at` y se puede editar; la fecha de nacimiento sigue obligatoria al inscribir; el género es opcional (Femenino, Masculino, Prefiere no decir); el carné de la liga tiene de 1 a 20 letras o números, sin exigir que sea único; la camiseta se queda con los grupos (EP-03); el pie dominante va en «Datos del jugador»; un opcional con valor siempre se valida; VIEWER no recibe los datos personales del jugador. La versión de la política en la autorización es un valor fijo «1.0» en `packages/domain` hasta resolver la sección 9 de open-questions.md (`tenant_legal_profiles.data_policy_version` existe pero no se expone).
+
+**Propuesta:** los siete cambios de OpenSpec se propusieron juntos y el Product Owner los aprobó el 2026-12-06, después de revisar los códigos que se guardan en cada lista cerrada (por ejemplo, el género como `FEMALE`, `MALE` y `UNDISCLOSED`). Decisiones de diseño aprobadas con ellos: `ChangePlayerStatus` pasa a `UpdatePlayer` (misma ruta, roles y respuesta) para sumar los datos del jugador; `app_api` recibe `DELETE` en `player_positions`, segunda relación pura después de `guardian_links`.
+
+**Orden:** HU-02.18 (solo API) → HU-02.19 (reorganiza las pantallas y la hoja de selección compartida) → HU-02.13 → HU-02.14 → HU-02.05 → HU-02.20 → HU-02.21, cada una con su rama y PR apilado sobre la anterior.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
 |---|---|---|
-| 31 | **Jugadores**: ajustes de diseño de HU-02.15 y HU-02.16, inscribir, documentos y acudientes | HU-02.17, HU-02.13, HU-02.14 y una historia para los ajustes |
-| 31b | **Corrección:** error 500 al registrar el mismo jugador a la vez | HU-02.18 |
-| 32 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| 32 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
+| Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
+| 33 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |

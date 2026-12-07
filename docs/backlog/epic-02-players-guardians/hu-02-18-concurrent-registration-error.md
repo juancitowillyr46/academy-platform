@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-02-18-concurrent-registration-error
+
 **Descripción:** como owner, admin o staff, quiero que dos registros simultáneos del mismo jugador terminen siempre en "registrado" y "ya existe", para no ver un error del servidor ni dudar si quedó guardado.
 
 **Criterios de aceptación**
@@ -12,6 +14,6 @@ MVP · S · Depende de: HU-02.01
 
 **Contrato:** sin cambios. `POST /api/v1/tenants/{tenantId}/players` (HU-02.01).
 
-**Notas técnicas:** la prueba `RegisterPlayerTests.The_same_player_at_once` (criterio 11 de HU-02.01) falló una vez en CI el 2026-12-06 con `[Created, InternalServerError]` y pasó al repetirla, en CI y en local. El registro de CI no guarda la excepción del servidor, así que la causa no está comprobada. El manejador reintenta solo ante `23505` (único violado); otras causas posibles, sin verificar: un error distinto de PostgreSQL en la carrera (por ejemplo, una llave foránea o un bloqueo) o el quinto reintento agotado. La evaluación técnica empieza por reproducirlo en un ciclo y registrar la excepción.
+**Notas técnicas:** la prueba `RegisterPlayerTests.The_same_player_at_once` (criterio 11 de HU-02.01) falló una vez en CI el 2026-12-06 con `[Created, InternalServerError]` y pasó al repetirla, en CI y en local. El registro de CI no guarda la excepción del servidor, así que la causa no está comprobada. El manejador reintenta solo ante `23505` (único violado); otras causas posibles, sin verificar: un error distinto de PostgreSQL en la carrera (por ejemplo, una llave foránea o un bloqueo) o el quinto reintento agotado. La evaluación técnica empieza por reproducirlo en un ciclo y registrar la excepción. Hipótesis sin verificar (evaluación del flujo 31): un bloqueo mutuo (`40P01`) entre las dos inserciones de personas, que pueden quedar en orden contrario porque los ids v7 creados en el mismo milisegundo no tienen orden fijo. Decisión del Product Owner (2026-12-06): reproducir primero con las 20 repeticiones; si se confirma, el bloqueo mutuo entra en el mismo reintento.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
