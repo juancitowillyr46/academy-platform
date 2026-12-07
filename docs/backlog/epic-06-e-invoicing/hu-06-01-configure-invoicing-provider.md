@@ -15,5 +15,7 @@ MVP · S · Depende de: HU-01.07
 - Petición: `{ provider, credentials: { ... } }`
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 409 `LEGAL_PROFILE_INCOMPLETE`
 
+**Notas técnicas:** desde HU-02.13, `people.document_type` acepta también PPT, PEP y FOREIGN_ID; el documento de facturación (`guardians.invoice_document_type`: CC, NIT, CE) no cambió. Aquí se revisa con los tipos que acepta la DIAN y cómo se factura a un acudiente con PPT, PEP o documento extranjero.
+
 **Impacto en arquitectura:** primer uso de Vault desde `Providers.Supabase`.
 **Impacto en documentación:** catálogo de errores ([6.2](../../conventions.md#62-api-rest)): `LEGAL_PROFILE_INCOMPLETE`.
