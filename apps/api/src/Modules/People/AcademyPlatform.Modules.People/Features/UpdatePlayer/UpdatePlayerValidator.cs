@@ -7,9 +7,9 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
 {
     public UpdatePlayerValidator(IAcademyClock clock)
     {
-        // At least one field (HU-02.19, HU-02.05); without any, the error names the status, as before HU-02.19.
+        // At least one field (HU-02.19, HU-02.05, HU-02.20); without any, the error names the status, as before HU-02.19.
         RuleFor(x => x.Status).Cascade(CascadeMode.Stop)
-            .NotNull().When(x => x is { JoinedAt: null, PrimaryPosition: null, OtherPositions: null, DominantFoot: null })
+            .NotNull().When(x => x is { JoinedAt: null, PrimaryPosition: null, OtherPositions: null, DominantFoot: null, LeagueCardNumber: null })
             .WithMessage("Envía al menos un dato del jugador.")
             .IsInEnum();
         RuleFor(x => x.JoinedAt)
@@ -29,5 +29,7 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
             .When(x => x.OtherPositions is not null);
 
         RuleFor(x => x.DominantFoot).IsInEnum();
+        RuleFor(x => x.LeagueCardNumber).Matches("^[A-Za-z0-9]{1,20}\\z").WithMessage("El carné tiene de 1 a 20 letras o números, sin espacios.")
+            .When(x => x.LeagueCardNumber is not null);
     }
 }

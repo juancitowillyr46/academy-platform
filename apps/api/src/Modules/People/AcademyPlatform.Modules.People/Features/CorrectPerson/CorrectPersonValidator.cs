@@ -30,7 +30,8 @@ public sealed class CorrectPersonValidator : AbstractValidator<CorrectPersonRequ
         RuleFor(x => x.Email).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(254).EmailAddress()
             .Matches("^[!-~]+\\z").WithMessage("El correo no es válido.")
             .When(x => x.Email is not null);
-        RuleFor(x => x).Must(x => x is not { FirstName: null, LastName: null, DocumentType: null, DocumentNumber: null, BirthDate: null, Phone: null, Email: null })
+        RuleFor(x => x.Gender).IsInEnum();
+        RuleFor(x => x).Must(x => x is not { FirstName: null, LastName: null, DocumentType: null, DocumentNumber: null, BirthDate: null, Phone: null, Email: null, Gender: null })
             .OverridePropertyName("body").WithMessage("Envía al menos un dato para corregir.");
     }
 }

@@ -3080,7 +3080,8 @@
           "documentNumber",
           "birthDate",
           "phone",
-          "email"
+          "email",
+          "gender"
         ],
         "type": "object",
         "properties": {
@@ -3130,9 +3131,19 @@
               "null",
               "string"
             ]
+          },
+          "gender": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
           }
         },
-        "description": "Only what is sent changes; `null` means \"not sent\". Nothing can be emptied."
+        "description": "Only what is sent changes; `null` means \"not sent\". Nothing can be emptied. `Gender`: HU-02.20."
       },
       "CorrectPersonResponse": {
         "required": [
@@ -3318,6 +3329,7 @@
       },
       "DocumentType": { },
       "DominantFoot": { },
+      "Gender": { },
       "GetGuardianResponse": {
         "required": [
           "id",
@@ -3386,8 +3398,10 @@
           "documentNumber",
           "phone",
           "email",
+          "gender",
           "status",
           "joinedAt",
+          "leagueCardNumber",
           "dominantFoot",
           "primaryPosition",
           "otherPositions",
@@ -3451,12 +3465,28 @@
               "string"
             ]
           },
+          "gender": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/Gender"
+              }
+            ]
+          },
           "status": {
             "$ref": "#/components/schemas/PlayerStatus"
           },
           "joinedAt": {
             "type": "string",
             "format": "date"
+          },
+          "leagueCardNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           },
           "dominantFoot": {
             "oneOf": [
@@ -3491,7 +3521,7 @@
             "$ref": "#/components/schemas/PlayerBalance"
           }
         },
-        "description": "Documents, phones and emails are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15)."
+        "description": "Documents, phones, emails, gender and league card are `null` for VIEWER (HU-02.20). `Age`: completed years today in the academy's time zone (HU-02.15)."
       },
       "GetTenantResponse": {
         "required": [
@@ -4649,7 +4679,8 @@
           "joinedAt",
           "primaryPosition",
           "otherPositions",
-          "dominantFoot"
+          "dominantFoot",
+          "leagueCardNumber"
         ],
         "type": "object",
         "properties": {
@@ -4695,9 +4726,15 @@
                 "$ref": "#/components/schemas/DominantFoot"
               }
             ]
+          },
+          "leagueCardNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         },
-        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05)."
+        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). `LeagueCardNumber`: saved in capitals (HU-02.20)."
       },
       "UpdatePlayerResponse": {
         "required": [

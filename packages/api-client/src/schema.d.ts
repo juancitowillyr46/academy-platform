@@ -469,7 +469,7 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
         };
-        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. */
+        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. `Gender`: HU-02.20. */
         CorrectPersonRequest: {
             firstName: null | string;
             lastName: null | string;
@@ -479,6 +479,7 @@ export interface components {
             birthDate: null | string;
             phone: null | string;
             email: null | string;
+            gender: null | components["schemas"]["Gender"];
         };
         CorrectPersonResponse: {
             /** Format: uuid */
@@ -522,6 +523,7 @@ export interface components {
         };
         DocumentType: unknown;
         DominantFoot: unknown;
+        Gender: unknown;
         /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
         GetGuardianResponse: {
             /** Format: uuid */
@@ -533,7 +535,7 @@ export interface components {
             email: null | string;
             players: components["schemas"]["GuardianPlayer"][];
         };
-        /** @description Documents, phones and emails are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15). */
+        /** @description Documents, phones, emails, gender and league card are `null` for VIEWER (HU-02.20). `Age`: completed years today in the academy's time zone (HU-02.15). */
         GetPlayerResponse: {
             /** Format: uuid */
             id: string;
@@ -548,9 +550,11 @@ export interface components {
             documentNumber: null | string;
             phone: null | string;
             email: null | string;
+            gender: null | components["schemas"]["Gender"];
             status: components["schemas"]["PlayerStatus"];
             /** Format: date */
             joinedAt: string;
+            leagueCardNumber: null | string;
             dominantFoot: null | components["schemas"]["DominantFoot"];
             primaryPosition: null | components["schemas"]["Position"];
             otherPositions: unknown[];
@@ -862,7 +866,7 @@ export interface components {
         TaxIdType: unknown;
         TaxRegime: unknown;
         TenantStatus: unknown;
-        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). */
+        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). `LeagueCardNumber`: saved in capitals (HU-02.20). */
         UpdatePlayerRequest: {
             status: null | components["schemas"]["PlayerStatus"];
             /** Format: date */
@@ -870,6 +874,7 @@ export interface components {
             primaryPosition: null | components["schemas"]["Position"];
             otherPositions: null | unknown[];
             dominantFoot: null | components["schemas"]["DominantFoot"];
+            leagueCardNumber: null | string;
         };
         UpdatePlayerResponse: {
             /** Format: uuid */

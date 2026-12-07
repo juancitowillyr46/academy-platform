@@ -36,6 +36,7 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
 
         player.Status = request.Status ?? player.Status;
         player.DominantFoot = request.DominantFoot ?? player.DominantFoot;
+        player.LeagueCardNumber = request.LeagueCardNumber?.ToUpperInvariant() ?? player.LeagueCardNumber;
         if (request.OtherPositions is { } others)
         {
             await ReplacePositionsAsync(player, request.PrimaryPosition, others, ct);

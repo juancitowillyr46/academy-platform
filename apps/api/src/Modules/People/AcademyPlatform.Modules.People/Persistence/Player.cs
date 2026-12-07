@@ -13,6 +13,10 @@ public sealed class Player : ITenantEntity, IAuditable, ISoftDeletable
     public DominantFoot? DominantFoot { get; set; }
     public PlayerStatus Status { get; set; } = PlayerStatus.Active;
     public DateOnly JoinedAt { get; set; }
+
+    /// <summary>Number of the league card, in capitals; it may repeat between players (HU-02.20).</summary>
+    [AuditIgnore]
+    public string? LeagueCardNumber { get; set; }
     [AuditIgnore]
     public string Attributes { get; set; } = "{}";
     public DateTimeOffset CreatedAt { get; set; }
