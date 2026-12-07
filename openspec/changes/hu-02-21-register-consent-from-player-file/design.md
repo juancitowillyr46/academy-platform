@@ -56,6 +56,12 @@ Errores de `POST /consents`: los de HU-02.02, sin cambios.
 - unitaria (Jest) del criterio 5;
 - el resto `[M]`.
 
+## Desviaciones en la implementación
+
+- «Cómo la dio» no trae una opción elegida: si se toca «Registrar autorización» sin elegir, la hoja pide «Elige cómo dio la autorización.» sin llamar a la API.
+- El ícono solo aparece si el jugador tiene al menos un acudiente (incluido el vínculo SELF de un mayor), porque sin acudiente no hay quién la dé.
+- El ícono nuevo es `EditIcon` (hoja con lápiz, como en el boceto 5).
+
 ## Risks / Trade-offs
 
 - [La versión «1.0» no corresponde al texto que firmó la familia] → se acepta como decisión del Product Owner; queda abierta en la sección 9 de `open-questions.md`.

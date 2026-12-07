@@ -21,7 +21,7 @@
 | Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
 | Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |
 | Representante legal | Un acudiente vinculado puede no ser el representante legal del menor (HU-02.02). ¿Limitar por parentesco o pedir un soporte? | Antes del piloto con datos reales |
-| Texto oficial de la autorización | Dónde guarda cada academia el texto y su versión vigente. Hoy se guarda la versión que envía la app, sin comprobarla (HU-02.02) | Antes del piloto con datos reales |
+| Texto oficial de la autorización | Dónde guarda cada academia el texto y su versión vigente. Hoy se guarda la versión que envía la app, sin comprobarla (HU-02.02); desde la ficha la app envía el valor fijo «1.0» de `DATA_POLICY_VERSION` en `packages/domain` (HU-02.21, decisión del 2026-12-06). `tenant_legal_profiles.data_policy_version` existe pero ninguna ruta lo expone: al resolver este punto, la app debe enviar la versión de la academia | Antes del piloto con datos reales |
 | Efecto de revocar una autorización | Hoy solo queda la fecha (HU-02.02). ¿Qué datos se ocultan o anonimizan, y en qué plazo? | Antes del piloto con datos reales |
 | Menor que cumple 18 años | La autorización que dio su acudiente sigue vigente (HU-02.02). ¿Debe autorizar de nuevo por sí mismo? | Antes del piloto con datos reales |
 | Contrato de transmisión | Texto del contrato academia–plataforma | Antes del piloto |
