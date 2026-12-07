@@ -75,3 +75,10 @@ La pantalla «Datos de la academia» (boceto 19) SHALL dejar al owner cambiar el
 #### Scenario: [M] Cambiar el nombre en el celular
 - **WHEN** un owner cambia el nombre y toca «Guardar cambios», y cuando un admin abre la pantalla
 - **THEN** se ve el aviso «Nombre guardado», el nombre nuevo se ve en la pestaña Academia, y el admin ve los datos sin campos editables
+
+### Requirement: Owners and admins revoke an invitation from its action sheet
+Al tocar una invitación pendiente en «Miembros», el owner o admin SHALL ver su hoja de acciones con «Cancelar invitación», que pide confirmación («El enlace dejará de servir»), actualiza la lista y muestra el aviso «Invitación cancelada». La invitación del dueño(a) SHALL no tener acciones.
+
+#### Scenario: [M] Cancelar desde el celular
+- **WHEN** un owner o admin toca una invitación pendiente, elige «Cancelar invitación» y confirma
+- **THEN** la invitación sale de la lista y se ve «Invitación cancelada»; la fila de la invitación del dueño(a) no muestra «›» ni abre la hoja
