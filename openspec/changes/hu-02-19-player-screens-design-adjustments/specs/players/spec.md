@@ -6,8 +6,8 @@
 La ficha (`GET /players/{playerId}`) SHALL traer `joinedAt` (fecha ISO en que entró a la academia) para todos los roles.
 
 #### Scenario: [Int] Fecha de ingreso en la ficha
-- **WHEN** un owner y un viewer piden la ficha de un jugador registrado hoy
-- **THEN** ambos reciben `joinedAt` con la fecha de hoy en la zona horaria de la academia
+- **WHEN** cada rol pide la ficha de un jugador que entró a la academia el 2026-01-01
+- **THEN** todos, también el viewer, reciben `joinedAt` «2026-01-01»
 
 ### Requirement: Owners and admins correct the date the player joined
 OWNER y ADMIN SHALL poder cambiar `joinedAt` con `PATCH /players/{playerId}`; una fecha futura o anterior al nacimiento SHALL responder 400 `VALIDATION_ERROR` en `joinedAt`, y lo que no se envía SHALL NOT cambiar.

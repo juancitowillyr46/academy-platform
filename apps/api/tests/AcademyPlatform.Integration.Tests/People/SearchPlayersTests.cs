@@ -92,6 +92,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
 
     // Criteria 3 and 4.
     // HU-02.16 criterion 5: the profile also has the first and last names, for every role.
+    // HU-02.19 criterion 4: and the date the player joined, for every role.
     [Theory]
     [InlineData("OWNER", true)]
     [InlineData("ADMIN", true)]
@@ -115,7 +116,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         string type = seesPrivateData ? "\"TI\"" : "null";
         string number = seesPrivateData ? "\"1088\"" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"status":"ACTIVE",
+            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"status":"ACTIVE","joinedAt":"2026-01-01",
              "guardians":[
               {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true},
               {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false}],

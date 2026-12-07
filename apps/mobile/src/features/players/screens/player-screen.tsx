@@ -9,7 +9,7 @@ import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { BackIcon, PersonIcon, PlayersIcon } from "@/shared/ui/icons";
+import { BackIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
@@ -29,7 +29,8 @@ interface OpenSheet {
   actions: SheetAction[];
 }
 
-// Player file (board 5): initials, name, status and age; player data in two columns, then guardians. What is owed arrives with EP-05.
+// Player file (board 5): initials, name, status and age; personal data and player data in two columns, each with "Editar"
+// for OWNER and ADMIN (HU-02.19), then guardians. What is owed arrives with EP-05.
 export function PlayerScreen({ playerId }: { playerId: string }) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
@@ -63,10 +64,6 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
 
   const select = (action: PlayerAction) => {
     setSheet(null);
-    if (action.kind === "edit") {
-      router.push(`/players/${playerId}/edit`);
-      return;
-    }
     // Making another guardian primary changes nothing irreversible: no confirmation.
     if (action.kind === "makePrimary") run(action);
     else setConfirming(action);
@@ -132,10 +129,27 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           ) : null}
 
-          <Section title="Datos del jugador" icon={<PersonIcon tone="primary" size={18} />}>
+          <Section
+            title="Datos personales"
+            icon={<PersonIcon tone="primary" size={18} />}
+            action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
+          >
             <View className="flex-row flex-wrap gap-y-4">
-              {player.documentNumber ? <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}`} /> : null}
-              {dateText(player.birthDate) ? <DataCell name="Nacimiento" value={dateText(player.birthDate)!} /> : null}
+              {/* VIEWER does not receive the document: the cell is not shown (HU-02.08). */}
+              {role !== "VIEWER" ? (
+                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}` : null} />
+              ) : null}
+              <DataCell name="Nacimiento" value={dateText(player.birthDate)} />
+            </View>
+          </Section>
+
+          <Section
+            title="Datos del jugador"
+            icon={<ShirtIcon tone="primary" size={18} />}
+            action={canManage ? <EditLink label="Editar datos del jugador" onPress={() => router.push(`/players/${playerId}/player-data`)} /> : undefined}
+          >
+            <View className="flex-row flex-wrap gap-y-4">
+              <DataCell name="En la academia desde" value={dateText(player.joinedAt)} />
             </View>
           </Section>
 
@@ -211,15 +225,26 @@ function Section({ title, icon, action, children }: { title: string; icon: React
   );
 }
 
-/** Board 5: label above, value below, two per row. */
-function DataCell({ name, value }: { name: string; value: string }) {
+/** Board 5: label above, value below, two per row; an empty value says "Sin registrar" in gray, never blank (HU-02.19). */
+function DataCell({ name, value }: { name: string; value: string | null }) {
   return (
     <View className="w-1/2 gap-0.5 pr-3">
       <Text variant="label" tone="muted">
         {name}
       </Text>
-      <Text variant="name">{value}</Text>
+      {value ? <Text variant="name">{value}</Text> : <Text tone="muted">Sin registrar</Text>}
     </View>
+  );
+}
+
+/** "Editar" of a section of the file (OWNER and ADMIN). */
+function EditLink({ label: accessibilityLabel, onPress }: { label: string; onPress: () => void }) {
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={accessibilityLabel} onPress={onPress} className="min-h-11 justify-center px-2 active:opacity-60">
+      <Text variant="name" className="text-primary">
+        Editar
+      </Text>
+    </Pressable>
   );
 }
 

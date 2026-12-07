@@ -1,5 +1,4 @@
 using AcademyPlatform.Modules.People.Features.ChangeGuardianLink;
-using AcademyPlatform.Modules.People.Features.ChangePlayerStatus;
 using AcademyPlatform.Modules.People.Features.CorrectPerson;
 using AcademyPlatform.Modules.People.Features.DeleteGuardian;
 using AcademyPlatform.Modules.People.Features.DeletePlayer;
@@ -11,6 +10,7 @@ using AcademyPlatform.Modules.People.Features.RegisterPlayer;
 using AcademyPlatform.Modules.People.Features.RevokeConsent;
 using AcademyPlatform.Modules.People.Features.SearchPlayers;
 using AcademyPlatform.Modules.People.Features.UnlinkGuardian;
+using AcademyPlatform.Modules.People.Features.UpdatePlayer;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -32,7 +32,7 @@ public static class PeopleModule
             .AddScoped<ChangeGuardianLinkHandler>()
             .AddScoped<UnlinkGuardianHandler>()
             .AddScoped<CorrectPersonHandler>()
-            .AddScoped<ChangePlayerStatusHandler>()
+            .AddScoped<UpdatePlayerHandler>()
             .AddScoped<DeletePlayerHandler>()
             .AddScoped<DeleteGuardianHandler>()
             .AddScoped<RegisterConsentHandler>()
@@ -49,7 +49,7 @@ public static class PeopleModule
         ChangeGuardianLinkEndpoint.Map(tenant);
         UnlinkGuardianEndpoint.Map(tenant);
         CorrectPersonEndpoint.Map(tenant);
-        ChangePlayerStatusEndpoint.Map(tenant);
+        UpdatePlayerEndpoint.Map(tenant);
         DeletePlayerEndpoint.Map(tenant);
         DeleteGuardianEndpoint.Map(tenant);
         RegisterConsentEndpoint.Map(tenant);

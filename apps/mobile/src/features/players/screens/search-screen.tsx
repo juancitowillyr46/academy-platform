@@ -83,7 +83,8 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
         <View className="flex-row gap-2">
           <Chip label="Activos" selected={onlyActive && !withoutConsent} onPress={() => { setOnlyActive(true); setWithoutConsent(false); }} />
           <Chip label="Todos" selected={!onlyActive && !withoutConsent} onPress={() => { setOnlyActive(false); setWithoutConsent(false); }} />
-          {withoutConsent ? <Chip label="Sin autorización" selected onPress={() => setWithoutConsent(false)} /> : null}
+          {/* HU-02.19: the consent filter replaces the warning in each row; VIEWER cannot read consents. */}
+          {role !== "VIEWER" ? <Chip label="Sin autorización" selected={withoutConsent} onPress={() => setWithoutConsent(true)} /> : null}
         </View>
       </Pressable>
 

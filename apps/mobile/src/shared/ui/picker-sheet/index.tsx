@@ -16,7 +16,7 @@ interface PickerSheetProps {
   open: boolean;
   title: string;
   selected: string | null;
-  /** Fixed options, or a search over a long list (municipalities). */
+  /** Fixed options (with more than 10, the sheet adds a search field), or a search over a long list (municipalities). */
   options?: readonly PickerOption[];
   search?: (text: string) => PickerOption[];
   searchHint?: string;
@@ -24,10 +24,22 @@ interface PickerSheetProps {
   onClose: () => void;
 }
 
-// List of a selector (6.5): a sheet from the bottom; a long list starts with a search field.
-export function PickerSheet({ open, title, selected, options, search, searchHint, onSelect, onClose }: PickerSheetProps) {
+/** Options from which the sheet shows a search field (6.5, HU-02.19). */
+export const SEARCH_FROM = 11;
+
+const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+
+/** Options whose label or detail contains the text, without accents or case. */
+export function filterOptions(options: readonly PickerOption[], text: string): PickerOption[] {
+  const wanted = fold(text);
+  return wanted ? options.filter((option) => fold(`${option.label} ${option.detail ?? ""}`).includes(wanted)) : [...options];
+}
+
+// List of a selector (6.5): a sheet from the bottom, shared by every form; a long list starts with a search field.
+export function PickerSheet({ open, title, selected, options, search: searchList, searchHint, onSelect, onClose }: PickerSheetProps) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
+  const search = searchList ?? ((options?.length ?? 0) >= SEARCH_FROM ? (value: string) => filterOptions(options ?? [], value) : undefined);
   const items = search ? search(text) : (options ?? []);
   const close = () => {
     setText("");

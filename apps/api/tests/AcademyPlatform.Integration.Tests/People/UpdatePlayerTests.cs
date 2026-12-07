@@ -7,10 +7,10 @@ using AcademyPlatform.Integration.Tests.Tenancy;
 
 namespace AcademyPlatform.Integration.Tests.People;
 
-/// <summary>HU-02.12: changing the status of a player, through the API and directly in the database as <c>app_api</c>.</summary>
+/// <summary>HU-02.12 and HU-02.19: changing the status and the join date of a player, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
-public sealed class ChangePlayerStatusTests : IAsyncLifetime, IDisposable
+public sealed class UpdatePlayerTests : IAsyncLifetime, IDisposable
 {
     private readonly DatabaseFixture _db;
     private readonly TenantApiFactory _factory;
@@ -19,7 +19,7 @@ public sealed class ChangePlayerStatusTests : IAsyncLifetime, IDisposable
     private Guid _player;
     private Guid _guardian;
 
-    public ChangePlayerStatusTests(DatabaseFixture db)
+    public UpdatePlayerTests(DatabaseFixture db)
     {
         ArgumentNullException.ThrowIfNull(db);
         _db = db;
@@ -97,10 +97,14 @@ public sealed class ChangePlayerStatusTests : IAsyncLifetime, IDisposable
         (Guid playerB, _) = await CreatePlayerAsync(adminB, tenantB, "1088123456", "42123456");
         string before = await RowAsync(tenantB);
 
+        // HU-02.19 criterion 5: the join date is isolated too.
         foreach (Guid tenant in (Guid[])[_tenant, tenantB])
         {
-            using HttpResponseMessage response = await ChangeAsync(_admin, tenant, playerB, Status("INACTIVE"));
-            await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+            foreach (JsonObject body in (JsonObject[])[Status("INACTIVE"), JoinedAt("2024-02-01")])
+            {
+                using HttpResponseMessage response = await ChangeAsync(_admin, tenant, playerB, body);
+                await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+            }
         }
 
         Assert.Equal(0, await SqlAsync(_admin, tenantB, Update(tenantB)));
@@ -178,6 +182,31 @@ public sealed class ChangePlayerStatusTests : IAsyncLifetime, IDisposable
             """));
     }
 
+    // [Int] HU-02.19 criterion 5: the join date alone; never in the future or before the birth date (2016-05-14).
+    [Fact]
+    public async Task Corrects_the_date_the_player_joined()
+    {
+        using (HttpResponseMessage response = await ChangeAsync(_admin, _tenant, _player, JoinedAt("2023-03-01")))
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        }
+
+        Assert.Equal(1, await CountAsync($"players where person_id = '{_player}' and joined_at = '2023-03-01' and status = 'ACTIVE' and updated_by = '{_admin}'"));
+        string before = await RowAsync(_tenant);
+        string future = DateOnly.FromDateTime(DateTime.UtcNow.AddDays(2)).ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+
+        foreach (string date in (string[])[future, "2016-05-13"])
+        {
+            using HttpResponseMessage response = await ChangeAsync(_admin, _tenant, _player, JoinedAt(date));
+
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("VALIDATION_ERROR", body.GetProperty("code").GetString());
+            Assert.Equal(["joinedAt"], body.GetProperty("errors").EnumerateObject().Select(p => p.Name));
+            Assert.Equal(before, await RowAsync(_tenant));
+        }
+    }
+
     // Contract: 401.
     [Fact]
     public async Task A_session_is_required()
@@ -191,6 +220,8 @@ public sealed class ChangePlayerStatusTests : IAsyncLifetime, IDisposable
     private static string Url(Guid tenant, Guid player) => $"/api/v1/tenants/{tenant}/players/{player}";
 
     private static JsonObject Status(string status) => new() { ["status"] = status };
+
+    private static JsonObject JoinedAt(string date) => new() { ["joinedAt"] = date };
 
     private static string Update(Guid tenant) =>
         $"with u as (update public.players set status = 'INACTIVE' where tenant_id = '{tenant}' returning 1) select count(*) from u";

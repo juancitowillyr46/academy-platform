@@ -1,10 +1,14 @@
+import { useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { DownIcon } from "@/shared/ui/icons";
+import { PickerSheet, type PickerOption } from "@/shared/ui/picker-sheet";
 import { Text } from "@/shared/ui/text";
 
 interface SelectFieldProps {
   label: string;
+  /** Adds " *" to the label (6.5); the form says once what it means. */
+  required?: boolean;
   /** Text of the chosen option; the placeholder shows while there is none. */
   value: string | null;
   placeholder?: string;
@@ -14,11 +18,11 @@ interface SelectFieldProps {
 }
 
 // Field that opens a list (6.5): looks like a text field, height 52, with a down arrow; the list opens in a sheet.
-export function SelectField({ label, value, placeholder = "Elegir", error, editable = true, onPress }: SelectFieldProps) {
+export function SelectField({ label, required = false, value, placeholder = "Elegir", error, editable = true, onPress }: SelectFieldProps) {
   return (
     <View className={`gap-2 ${editable ? "" : "opacity-50"}`}>
       <Text variant="label" className="font-semibold">
-        {label}
+        {required ? `${label} *` : label}
       </Text>
       <Pressable
         accessibilityRole="button"
@@ -39,5 +43,30 @@ export function SelectField({ label, value, placeholder = "Elegir", error, edita
         </Text>
       ) : null}
     </View>
+  );
+}
+
+interface OptionFieldProps {
+  label: string;
+  required?: boolean;
+  /** Title of the sheet when the label is not enough ("Es su" → "Parentesco"). */
+  sheetTitle?: string;
+  options: readonly PickerOption[];
+  /** Code of the chosen option, or `null`/empty when none. */
+  value: string | null;
+  onChange: (value: string) => void;
+  error?: string;
+  editable?: boolean;
+}
+
+/** A list of options in a form (6.5, board 11b): the one-line field and its shared sheet, searchable from 11 options. */
+export function OptionField({ label, sheetTitle, required = false, options, value, onChange, error, editable = true }: OptionFieldProps) {
+  const [open, setOpen] = useState(false);
+  const chosen = options.find((option) => option.value === value);
+  return (
+    <>
+      <SelectField label={label} required={required} value={chosen?.label ?? null} error={error} editable={editable} onPress={() => setOpen(true)} />
+      <PickerSheet open={open} title={sheetTitle ?? label} selected={value || null} options={options} onSelect={onChange} onClose={() => setOpen(false)} />
+    </>
   );
 }

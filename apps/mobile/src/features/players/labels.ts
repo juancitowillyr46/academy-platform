@@ -7,6 +7,21 @@ export const STATUS_LABELS: Record<string, string> = { ACTIVE: "Activo", INACTIV
 
 export const DOCUMENT_LABELS: Record<string, string> = { CC: "CC", TI: "TI", RC: "RC", CE: "CE", PA: "Pasaporte" };
 
+/** Options of the forms' lists (board 11b): name and code. */
+export const DOCUMENT_OPTIONS = [
+  { value: "TI", label: "Tarjeta de identidad", detail: "TI" },
+  { value: "RC", label: "Registro civil", detail: "RC" },
+  { value: "CC", label: "Cédula de ciudadanía", detail: "CC" },
+  { value: "CE", label: "Cédula de extranjería", detail: "CE" },
+  { value: "PA", label: "Pasaporte", detail: "PA" },
+] as const;
+
+export const STATUS_OPTIONS = [
+  { value: "ACTIVE", label: "Activo", detail: "Entrena en la academia" },
+  { value: "INACTIVE", label: "Inactivo", detail: "Dejó la academia; se conserva su historial" },
+  { value: "GRADUATED", label: "Graduado", detail: "Terminó su formación en la academia" },
+] as const;
+
 export const RELATIONSHIP_LABELS: Record<string, string> = {
   MOTHER: "Mamá",
   FATHER: "Papá",

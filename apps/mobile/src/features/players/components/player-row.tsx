@@ -1,11 +1,11 @@
 import { Pressable, View } from "react-native";
 
-import { AlertIcon, ChevronIcon } from "@/shared/ui/icons";
+import { ChevronIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
 import { ageText, label, STATUS_LABELS, type PlayerListItem } from "../labels";
 
-/** A player in Buscar (6.5 list row): name, age and primary guardian, status and the missing consent warning. */
+/** A player in Buscar (6.5 list row): name, age and primary guardian, and status. The missing consent is a filter, not a warning (HU-02.19). */
 export function PlayerRow({ player, onPress }: { player: PlayerListItem; onPress: () => void }) {
   const detail = [ageText(player.age), player.primaryGuardianName ? `acudiente ${player.primaryGuardianName}` : null]
     .filter(Boolean)
@@ -24,14 +24,6 @@ export function PlayerRow({ player, onPress }: { player: PlayerListItem; onPress
           <Text variant="label" tone="muted">
             {detail}
           </Text>
-        ) : null}
-        {player.hasActiveConsent === false ? (
-          <View className="flex-row items-center gap-1">
-            <AlertIcon tone="warning" size={14} />
-            <Text variant="label" className="font-semibold text-warning">
-              Falta autorización de datos
-            </Text>
-          </View>
         ) : null}
       </View>
       <StatusTag status={player.status} />

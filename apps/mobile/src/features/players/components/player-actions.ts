@@ -3,16 +3,14 @@ import type { SheetAction as PlayerSheetAction } from "@/shared/ui/actions-sheet
 import type { PlayerGuardian } from "../labels";
 
 export type PlayerAction =
-  | { kind: "edit" }
   | { kind: "makePrimary"; guardian: PlayerGuardian }
   | { kind: "unlink"; guardian: PlayerGuardian }
   | { kind: "delete" };
 
 export type SheetAction = PlayerSheetAction<PlayerAction>;
 
-/** "Más": what is done to the player. */
+/** "Más": only deleting; the data is edited from each section of the file (HU-02.19). */
 export const playerActions = (playerName: string): SheetAction[] => [
-  { title: "Editar datos", detail: "Nombres, documento, fecha de nacimiento o estado", action: { kind: "edit" } },
   {
     title: `Borrar a ${playerName.split(" ")[0]}`,
     detail: "Solo si se registró por error. No se puede con autorización vigente",

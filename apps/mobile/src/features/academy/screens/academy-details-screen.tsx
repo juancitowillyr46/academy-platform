@@ -84,6 +84,7 @@ function AcademyDetailsForm({ details }: { details: { name: string; slug: string
       submitLabel={isOwner ? "Guardar cambios" : undefined}
       submitting={isSubmitting}
       formError={formError}
+      requiredNote={isOwner}
       onSubmit={() => void onSubmit()}
     >
       {isOwner ? null : (
@@ -95,7 +96,7 @@ function AcademyDetailsForm({ details }: { details: { name: string; slug: string
         control={control}
         name="name"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombre de la academia" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.name?.message} editable={isOwner} autoCapitalize="words" maxLength={100} />
+          <Input label="Nombre de la academia" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.name?.message} editable={isOwner} autoCapitalize="words" maxLength={100} />
         )}
       />
       <Text variant="label" tone="muted" className="-mt-3">

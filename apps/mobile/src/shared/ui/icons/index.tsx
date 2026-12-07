@@ -130,3 +130,10 @@ export const InfoIcon = (props: IconProps) => (
     <Path d="M12 11v5M12 8h.01" />
   </Icon>
 );
+
+/** A player's data in the academy: position, join date, league card (board 5, HU-02.19). */
+export const ShirtIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M9 3l-5 3 2 4 2-1v12h8V9l2 1 2-4-5-3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3z" />
+  </Icon>
+);

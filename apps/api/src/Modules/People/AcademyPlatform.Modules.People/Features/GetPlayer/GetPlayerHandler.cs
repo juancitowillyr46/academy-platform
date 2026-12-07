@@ -24,6 +24,7 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
                 DocumentType = showPrivate ? n.DocumentType : null,
                 DocumentNumber = showPrivate ? n.DocumentNumber : null,
                 p.Status,
+                p.JoinedAt,
             })
             .SingleOrDefaultAsync(ct);
         if (player is null)
@@ -41,6 +42,6 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
 
         DateOnly today = await clock.TodayAsync(ct);
         return new GetPlayerResponse(
-            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Status, guardians, new PlayerBalance(0, 0));
+            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Status, player.JoinedAt, guardians, new PlayerBalance(0, 0));
     }
 }

@@ -7,13 +7,15 @@ import { Text } from "@/shared/ui/text";
 // focused: 2 px `primary` border; with an error: 2 px `danger` border and the message below with an icon.
 type InputProps = Omit<TextInputProps, "className"> & {
   label: string;
+  /** Adds " *" to the label (6.5); the form says once what it means. */
+  required?: boolean;
   error?: string;
   /** Fixed text before the value, such as the phone's "🇨🇴 +57" (6.5). */
   prefix?: string;
 };
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, error, prefix, onFocus, onBlur, editable = true, ...props },
+  { label, required = false, error, prefix, onFocus, onBlur, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -22,7 +24,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
   return (
     <View className={`gap-2 ${editable ? "" : "opacity-50"}`}>
       <Text variant="label" className="font-semibold">
-        {label}
+        {required ? `${label} *` : label}
       </Text>
       <View className={`h-13 flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
         {prefix ? (

@@ -10,6 +10,8 @@ import { Text } from "@/shared/ui/text";
 
 interface DateFieldProps {
   label: string;
+  /** Adds " *" to the label (6.5); the form says once what it means. */
+  required?: boolean;
   /** `yyyy-MM-dd` (dates have no time zone, 6.2), or `null` when empty. */
   value: string | null;
   onChange: (value: string) => void;
@@ -35,7 +37,7 @@ const toDisplay = (value: string) => {
 
 // Date field of the design system (6.5): looks like a text field and shows DD/MM/AAAA; tapping it opens the system calendar.
 // Android opens its own dialog; iOS shows the inline calendar in a bottom sheet with "Listo".
-export function DateField({ label, value, onChange, error, maximumDate, minimumDate }: DateFieldProps) {
+export function DateField({ label, required = false, value, onChange, error, maximumDate, minimumDate }: DateFieldProps) {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(() => (value ? toDate(value) : (maximumDate ?? new Date())));
   const primary = useThemeColor("primary");
@@ -65,7 +67,7 @@ export function DateField({ label, value, onChange, error, maximumDate, minimumD
   return (
     <View className="gap-2">
       <Text variant="label" className="font-semibold">
-        {label}
+        {required ? `${label} *` : label}
       </Text>
       <Pressable
         accessibilityRole="button"
