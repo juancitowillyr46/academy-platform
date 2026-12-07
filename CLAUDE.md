@@ -17,7 +17,7 @@ Stories are worked by flow (ADR 0035): first the concept and the design of every
 
 1. **Check it is ready:** it has acceptance criteria and a contract, its dependencies are Done, its tables exist in section 5.4 (`docs/data-model.md`). If not, stop and say what is missing.
 2. **Evaluate, then propose (OpenSpec):** first the technical evaluation (see Iterations). Then `/openspec-propose` with the story file as input. The change is named like the story file (`openspec/changes/hu-NN-MM-<slug>/`): proposal, spec delta (one requirement and one scenario per criterion, with its marker `[Unit]`, `[Arq]`, `[Int]`, `[E2E]`), design (contract, files, migration) and tasks (tests first). Add the line `Cambio: openspec/changes/hu-NN-MM-<slug>` to the story file. Keep the artifacts of regular stories short, without repeating the story (ADR 0030); delicate ones stay complete. Run `openspec validate --strict`. Hand over the evaluation and the changes of the whole flow together and **wait for approval before writing any test or code** (ADR 0029, 0035).
-3. **Apply:** `/openspec-apply-change`. Tests first, then the code until they pass. Keep tests minimal: only what the criteria ask for.
+3. **Apply:** `/openspec-apply-change`. Tests first, then the code until they pass. Keep tests minimal: only what the criteria ask for. Every test created, renamed or deleted updates its row in `docs/test-inventory.md` (6.3.1) by hand, in the same commit; no script generates it.
 4. **Close:**
    - regenerate `apps/api/openapi/v1.json`;
    - apply the story's "Impacto en arquitectura / documentación" in the affected `docs/` files;
