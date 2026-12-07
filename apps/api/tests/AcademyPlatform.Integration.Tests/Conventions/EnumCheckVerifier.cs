@@ -27,6 +27,7 @@ public static class EnumColumns
         new(typeof(DocumentType), "people", "document_type"),
         new(typeof(DominantFoot), "players", "dominant_foot"),
         new(typeof(PlayerStatus), "players", "status"),
+        new(typeof(Position), "player_positions", "position"),
         new(typeof(InvoiceDocumentType), "guardians", "invoice_document_type"),
         new(typeof(NotifyChannel), "guardians", "notify_channel"),
         new(typeof(Relationship), "guardian_links", "relationship"),

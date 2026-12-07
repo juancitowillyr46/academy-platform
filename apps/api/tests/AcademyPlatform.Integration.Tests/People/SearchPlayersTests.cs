@@ -122,7 +122,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         string playerPhone = seesPrivateData ? "\"+573100000009\"" : "null";
         string email = seesPrivateData ? "\"juan@mail.test\"" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"status":"ACTIVE","joinedAt":"2026-01-01",
+            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"status":"ACTIVE","joinedAt":"2026-01-01","dominantFoot":null,"primaryPosition":null,"otherPositions":[],
              "guardians":[
               {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true,"receivesNotifications":true},
               {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false,"receivesNotifications":false}],
