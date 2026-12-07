@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.01
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-18-concurrent-registration-error
+Spec: openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero que dos registros simultáneos del mismo jugador terminen siempre en "registrado" y "ya existe", para no ver un error del servidor ni dudar si quedó guardado.
 
