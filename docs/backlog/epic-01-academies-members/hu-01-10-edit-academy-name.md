@@ -2,7 +2,7 @@
 MVP · S · Depende de: HU-01.01, HU-01.11
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-01-10-edit-academy-name
+Spec: openspec/specs/academy-details
 
 **Descripción:** como owner, quiero corregir el nombre de mi academia desde el celular, para que mi equipo y los acudientes la vean bien escrita sin pedírselo a la plataforma.
 

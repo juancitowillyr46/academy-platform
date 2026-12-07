@@ -40,9 +40,9 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | [HU-01.13](hu-01-13-web-join-with-invitation.md) | Página web para unirse con una invitación | MVP | M | HU-01.12 | Hecha |
 | [HU-01.05](hu-01-05-disable-or-reactivate-member.md) | Deshabilitar o reactivar un miembro | MVP | S | HU-01.04 | Hecha |
 | [HU-01.07](hu-01-07-manage-legal-profile.md) | Gestionar datos legales | MVP | S | HU-01.01 | Hecha |
-| [HU-01.10](hu-01-10-edit-academy-name.md) | Cambiar el nombre de la academia | MVP | S | HU-01.01, HU-01.11 | Pendiente |
-| [HU-01.11](hu-01-11-academy-screens.md) | Pantallas de la academia: datos legales, miembros e invitar | MVP | M | HU-10.05, HU-01.03, HU-01.05, HU-01.07 | Pendiente |
-| [HU-01.06](hu-01-06-revoke-invitation.md) | Cancelar una invitación | MVP | S | HU-01.03, HU-01.11 | Pendiente |
+| [HU-01.10](hu-01-10-edit-academy-name.md) | Cambiar el nombre de la academia | MVP | S | HU-01.01, HU-01.11 | Hecha |
+| [HU-01.11](hu-01-11-academy-screens.md) | Pantallas de la academia: datos legales, miembros e invitar | MVP | M | HU-10.05, HU-01.03, HU-01.05, HU-01.07 | Hecha |
+| [HU-01.06](hu-01-06-revoke-invitation.md) | Cancelar una invitación | MVP | S | HU-01.03, HU-01.11 | Hecha |
 | [HU-01.08](hu-01-08-register-my-academy.md) | Registrar mi academia (autorregistro) | Post-MVP | M | EP-09, HU-03.05 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.
