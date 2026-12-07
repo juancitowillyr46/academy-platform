@@ -82,7 +82,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 | Relaciones puras | Borrado físico, registrado en `audit_logs` | `guardian_links`, `package_items`, `player_positions` |
 
 - **Borrado lógico en EF Core 10:** filtro con nombre (`SoftDelete`), separado del filtro del tenant (`Tenant`). Para ver borrados se apaga solo `SoftDelete`; el filtro `Tenant` nunca se apaga fuera de la membresía. Un `Remove()` se convierte en `deleted_at`/`deleted_by` en el interceptor de auditoría. Los índices únicos de estas tablas son parciales (`where deleted_at is null`). `profiles` solo lleva columnas de auditoría, sin filas en `audit_logs`; los cambios de `tenants` sí quedan en `audit_logs` (HU-01.10).
-- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales (solo lo tiene en `guardian_links`, HU-02.09), `audit_logs` es inmutable (sin `UPDATE`) y en `tenants` solo puede cambiar `name`, `updated_at` y `updated_by` (HU-01.10). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
+- **Barrera en la base:** `app_api` no tiene permiso `DELETE` en las tablas con borrado lógico ni en las financieras y legales (solo lo tiene en las relaciones puras `guardian_links`, HU-02.09, y `player_positions`, HU-02.05), `audit_logs` es inmutable (sin `UPDATE`) y en `tenants` solo puede cambiar `name`, `updated_at` y `updated_by` (HU-01.10). `anon` y `authenticated` no tienen ningún privilegio sobre las tablas de `public` (Supabase se los da por defecto y RLS no frena `TRUNCATE`; la migración los revoca).
 - Normalizado hasta FNBC, salvo excepciones conscientes: `tenant_id` repetido, montos y responsables históricos en `charges`, `charges.status`, campos jsonb (`settings`, `attributes`, `limits`, `features`).
 
 ## 5.3 Tablas por zona
@@ -336,7 +336,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | joined_at | date | No | — | Ingreso como jugador | `2027-01-10` |
 | attributes | jsonb | No | Default `{}` | Extras de la academia | `{"talla_uniforme":"M"}` |
 
-**`player_positions`** — PK `(player_id, position)`
+**`player_positions`** — PK `(player_id, position)`; RLS: leen los miembros activos, y crean, cambian y borran OWNER y ADMIN (HU-02.05); relación pura con borrado real, que queda en `audit_logs`
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
