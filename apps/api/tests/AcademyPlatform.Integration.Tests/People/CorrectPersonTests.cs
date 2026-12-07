@@ -265,6 +265,32 @@ public sealed class CorrectPersonTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // [Int] HU-02.13 criterion 1: documents of migrant families (PPT, PEP, FOREIGN_ID) at registration and correction.
+    [Fact]
+    public async Task Migrant_documents_are_accepted()
+    {
+        using HttpResponseMessage registered = await PostAsync(_admin, $"/api/v1/tenants/{_tenant}/players", new JsonObject
+        {
+            ["player"] = new JsonObject { ["firstName"] = "Ana", ["lastName"] = "Soto", ["documentType"] = "PPT", ["documentNumber"] = "5123456", ["birthDate"] = "2015-02-03" },
+            ["guardian"] = new JsonObject { ["existingGuardianId"] = _guardian.ToString() },
+            ["relationship"] = "MOTHER",
+        });
+        Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
+        Assert.Equal(1, await CountAsync($"people where tenant_id = '{_tenant}' and document_type = 'PPT' and document_number = '5123456'"));
+
+        foreach (string type in (string[])["PEP", "FOREIGN_ID"])
+        {
+            using HttpResponseMessage corrected = await CorrectAsync(_admin, _tenant, _guardian, new JsonObject { ["documentType"] = type });
+            Assert.Equal(HttpStatusCode.OK, corrected.StatusCode);
+            Assert.Equal(1, await CountAsync($"people where id = '{_guardian}' and document_type = '{type}'"));
+        }
+
+        using HttpResponseMessage invalid = await CorrectAsync(_admin, _tenant, _guardian, new JsonObject { ["documentType"] = "XX" });
+        Assert.Equal(HttpStatusCode.BadRequest, invalid.StatusCode);
+        Assert.Equal("VALIDATION_ERROR", (await invalid.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
+        Assert.Equal(1, await CountAsync($"people where id = '{_guardian}' and document_type = 'FOREIGN_ID'"));
+    }
+
     // Contract: 401.
     [Fact]
     public async Task A_session_is_required()

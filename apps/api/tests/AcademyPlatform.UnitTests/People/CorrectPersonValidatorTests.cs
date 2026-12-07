@@ -25,6 +25,19 @@ public class CorrectPersonValidatorTests
         Assert.Equal(["body"], await ErrorsAsync(Empty));
     }
 
+    // [Unit] HU-02.13, criterion 1: the eight document types, PPT, PEP and FOREIGN_ID included; another value fails.
+    [Fact]
+    public async Task Every_document_type_is_accepted()
+    {
+        Assert.Equal(["Cc", "Ti", "Rc", "Ce", "Pa", "Ppt", "Pep", "ForeignId"], Enum.GetNames<DocumentType>());
+        foreach (DocumentType type in Enum.GetValues<DocumentType>())
+        {
+            Assert.Empty(await ErrorsAsync(Empty with { DocumentType = type }));
+        }
+
+        Assert.Equal(["DocumentType"], await ErrorsAsync(Empty with { DocumentType = (DocumentType)99 }));
+    }
+
     private static async Task<string[]> ErrorsAsync(CorrectPersonRequest request) =>
         [.. (await new CorrectPersonValidator(new FixedClock()).ValidateAsync(request)).Errors.Select(e => e.PropertyName)];
 
