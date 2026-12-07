@@ -9,12 +9,13 @@ import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { BackIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
+import { BackIcon, EditIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
+import { ConsentSheet } from "../components/consent-sheet";
 import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
@@ -48,6 +49,8 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   // "Datos guardados" after a form saves: shown once, for a few seconds.
   const notice = usePlayerNotice((state) => (state.notice?.playerId === playerId ? state.notice.text : null));
   const clearNotice = usePlayerNotice((state) => state.clear);
+  const showNotice = usePlayerNotice((state) => state.show);
+  const [consentOpen, setConsentOpen] = useState(false);
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(clearNotice, NOTICE_MS);
@@ -163,6 +166,24 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
               {/* The league card is personal data: not shown to VIEWER (HU-02.20). */}
               {role !== "VIEWER" ? <DataCell name="Carné de la liga" value={player.leagueCardNumber} /> : null}
               <DataCell name="En la academia desde" value={dateText(player.joinedAt)} />
+              {/* Data consent (HU-02.21): plain "Sí" or "No"; VIEWER cannot read consents (null) and does not see the row. */}
+              {player.hasActiveConsent !== null && player.hasActiveConsent !== undefined ? (
+                <View className="w-full flex-row items-center">
+                  <View className="flex-1">
+                    <DataCell wide name="Autorización de datos" value={player.hasActiveConsent ? "Sí" : "No"} />
+                  </View>
+                  {!player.hasActiveConsent && canAddGuardian && player.guardians.length > 0 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Registrar la autorización de datos de ${player.firstName.split(" ")[0]}`}
+                      onPress={() => setConsentOpen(true)}
+                      className="h-11 w-11 items-center justify-center rounded-full bg-primary-soft active:opacity-70"
+                    >
+                      <EditIcon tone="primary" size={20} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
             </View>
           </Section>
 
@@ -200,6 +221,20 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
         onSelect={select}
         onClose={() => setSheet(null)}
       />
+
+      {player && consentOpen ? (
+        <ConsentSheet
+          open
+          playerId={playerId}
+          firstName={player.firstName.split(" ")[0]}
+          guardians={player.guardians}
+          onClose={() => setConsentOpen(false)}
+          onDone={() => {
+            setConsentOpen(false);
+            showNotice(playerId, "Autorización registrada");
+          }}
+        />
+      ) : null}
 
       <ConfirmDialog
         open={confirming?.kind === "unlink"}

@@ -162,3 +162,7 @@ export const useLinkGuardian = () =>
   usePlayerChange(({ playerId, body }: { playerId: string; body: Schemas["LinkGuardianRequest"] }) =>
     api.POST("/api/v1/tenants/{tenantId}/players/{playerId}/guardians", { params: { path: { playerId } }, body }),
   );
+
+/** Data consent from the player file (HU-02.21); refreshes the file, the search and the home counts. */
+export const useRegisterConsent = () =>
+  usePlayerChange((body: Schemas["RegisterConsentRequest"]) => api.POST("/api/v1/tenants/{tenantId}/consents", { body }));
