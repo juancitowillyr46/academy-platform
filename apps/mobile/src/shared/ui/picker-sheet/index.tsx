@@ -22,6 +22,8 @@ interface PickerSheetProps {
   searchHint?: string;
   onSelect: (value: string) => void;
   onClose: () => void;
+  /** Several options (HU-02.05): each tap marks or unmarks one, and "Listo" returns them all. `selected` and `onSelect` are not used. */
+  multiple?: { selected: readonly string[]; onDone: (values: string[]) => void };
 }
 
 /** Options from which the sheet shows a search field (6.5, HU-02.19). */
@@ -36,13 +38,17 @@ export function filterOptions(options: readonly PickerOption[], text: string): P
 }
 
 // List of a selector (6.5): a sheet from the bottom, shared by every form; a long list starts with a search field.
-export function PickerSheet({ open, title, selected, options, search: searchList, searchHint, onSelect, onClose }: PickerSheetProps) {
+export function PickerSheet({ open, title, selected, options, search: searchList, searchHint, onSelect, onClose, multiple }: PickerSheetProps) {
   const insets = useSafeAreaInsets();
   const [text, setText] = useState("");
+  // The marks of a multiple list while the sheet is open; null until the first tap, so it starts from what is saved.
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const marked = draft ?? multiple?.selected ?? [];
   const search = searchList ?? ((options?.length ?? 0) >= SEARCH_FROM ? (value: string) => filterOptions(options ?? [], value) : undefined);
   const items = search ? search(text) : (options ?? []);
   const close = () => {
     setText("");
+    setDraft(null);
     onClose();
   };
 
@@ -81,13 +87,17 @@ export function PickerSheet({ open, title, selected, options, search: searchList
             keyExtractor={(item) => item.value}
             keyboardShouldPersistTaps="handled"
             renderItem={({ item }) => {
-              const chosen = item.value === selected;
+              const chosen = multiple ? marked.includes(item.value) : item.value === selected;
               return (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityState={{ selected: chosen }}
                   accessibilityLabel={item.detail ? `${item.label}, ${item.detail}` : item.label}
                   onPress={() => {
+                    if (multiple) {
+                      setDraft(chosen ? marked.filter((value) => value !== item.value) : [...marked, item.value]);
+                      return;
+                    }
                     onSelect(item.value);
                     close();
                   }}
@@ -108,9 +118,20 @@ export function PickerSheet({ open, title, selected, options, search: searchList
               );
             }}
           />
-          <Button variant="secondary" onPress={close}>
-            <ButtonText>Cerrar</ButtonText>
-          </Button>
+          {multiple ? (
+            <Button
+              onPress={() => {
+                multiple.onDone([...marked]);
+                close();
+              }}
+            >
+              <ButtonText>Listo</ButtonText>
+            </Button>
+          ) : (
+            <Button variant="secondary" onPress={close}>
+              <ButtonText>Cerrar</ButtonText>
+            </Button>
+          )}
         </View>
       </KeyboardAvoidingView>
     </Modal>
