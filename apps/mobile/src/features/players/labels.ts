@@ -13,7 +13,7 @@ export const DOCUMENT_LABELS: Record<string, string> = {
   PA: "Pasaporte",
   PPT: "PPT",
   PEP: "PEP",
-  FOREIGN_ID: "Doc. extranjero",
+  FOREIGN_ID: "Doc. de otro país",
 };
 
 /** Options of the forms' lists (board 11b): name and code. */
@@ -23,9 +23,9 @@ export const DOCUMENT_OPTIONS = [
   { value: "CC", label: "Cédula de ciudadanía", detail: "CC" },
   { value: "CE", label: "Cédula de extranjería", detail: "CE" },
   { value: "PA", label: "Pasaporte", detail: "PA" },
-  { value: "PPT", label: "Permiso por protección temporal", detail: "PPT" },
-  { value: "PEP", label: "Permiso especial de permanencia", detail: "PEP" },
-  { value: "FOREIGN_ID", label: "Documento de identidad extranjero", detail: "Otro país" },
+  { value: "PPT", label: "Permiso por Protección Temporal", detail: "PPT" },
+  { value: "PEP", label: "Permiso Especial de Permanencia", detail: "PEP" },
+  { value: "FOREIGN_ID", label: "Documento de otro país", detail: "Otro país" },
 ] as const;
 
 export const STATUS_OPTIONS = [
