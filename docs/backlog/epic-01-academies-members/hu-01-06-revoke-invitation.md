@@ -2,7 +2,7 @@
 MVP · S · Depende de: HU-01.03, HU-01.11
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
-Cambio: openspec/changes/hu-01-06-revoke-invitation
+Spec: openspec/specs/invitations
 
 **Descripción:** como owner o admin, quiero cancelar una invitación pendiente, para que el enlace deje de servir si me equivoqué de correo o de rol.
 
