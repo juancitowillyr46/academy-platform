@@ -19,6 +19,8 @@ public sealed class GetGuardianHandler(AppDbContext db, ITenantContext tenant)
             .Join(db.Set<Person>(), g => g.PersonId, n => n.Id, (g, n) => new
             {
                 FullName = n.FirstName + " " + n.LastName,
+                n.FirstName,
+                n.LastName,
                 DocumentType = showPrivate ? n.DocumentType : null,
                 DocumentNumber = showPrivate ? n.DocumentNumber : null,
                 Phone = showPrivate ? n.Phone : null,
@@ -36,6 +38,6 @@ public sealed class GetGuardianHandler(AppDbContext db, ITenantContext tenant)
             .Select(x => new GuardianPlayer(x.Person.Id, x.Person.FirstName + " " + x.Person.LastName, x.Link.Relationship, x.Link.IsPrimary, x.Link.ReceivesNotifications))
             .ToListAsync(ct);
 
-        return new GetGuardianResponse(guardianId, guardian.FullName, guardian.DocumentType, guardian.DocumentNumber, guardian.Phone, guardian.Email, players);
+        return new GetGuardianResponse(guardianId, guardian.FullName, guardian.FirstName, guardian.LastName, guardian.DocumentType, guardian.DocumentNumber, guardian.Phone, guardian.Email, players);
     }
 }

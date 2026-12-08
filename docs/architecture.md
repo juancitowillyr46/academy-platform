@@ -229,7 +229,7 @@ academy-platform/
 | | Corregir datos, quitar acudiente, cambiar estado y fecha de ingreso, borrar (owner, admin) | HU-02.09–HU-02.12, HU-02.19 | ✅ Desde la ficha: "Editar" en cada sección | ✅ | Móvil |
 | | Buscar jugador y acudiente | HU-02.08, HU-02.14, HU-02.19 | ✅ Búsqueda, con el filtro "Sin autorización"; los acudientes que coinciden van debajo | ✅ Tabla con filtros | Móvil |
 | | Ficha del jugador | HU-02.08, HU-02.15, HU-02.19 | ✅ Resumida: acudientes, datos personales y datos del jugador (qué debe llega con EP-05) | ✅ Completa | Móvil |
-| | Ficha del acudiente | HU-02.14 | ✅ Contacto (llamar, WhatsApp y correo) y jugadores a cargo; lo que debe llega con HU-05.03 | ✅ Completa | Móvil |
+| | Ficha del acudiente | HU-02.14, HU-02.22 | ✅ Contacto (llamar, WhatsApp y correo), jugadores a cargo y "Editar" (owner, admin); lo que debe llega con HU-05.03 | ✅ Completa | Móvil |
 | | Posiciones, salud | HU-02.05, HU-02.06 | — | ✅ | Post-MVP |
 | Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | ✅ | ✅ | Móvil (crear) / Post-MVP |
 | | Lugares de entrenamiento | HU-03.05 | ✅ | ✅ | Móvil |
@@ -259,7 +259,7 @@ academy-platform/
 
 **Navegación del móvil:** barra inferior con Inicio, Buscar, Cobros y Academia; se oculta en formularios y flujos (ADR 0031). Acciones de gestión según el rol: lo que el rol no permite no se muestra.
 
-**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas. **Construidas:** login (HU-10.03), selector de academia y «sin academia» (HU-10.05), inicio, buscar y ficha del jugador con «Más» (HU-02.15), ficha del acudiente (HU-02.14), y la pestaña Academia con datos legales, miembros con su hoja de acciones e invitar (HU-01.11); «Cambiar de academia» y «Salir» están en Academia › Tu cuenta. Barra inferior: Inicio, Buscar y Academia; Cobros se agrega con EP-05.
+**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas. **Construidas:** login (HU-10.03), selector de academia y «sin academia» (HU-10.05), inicio, buscar y ficha del jugador con «Más» (HU-02.15), ficha del acudiente (HU-02.14) y su edición (HU-02.22), y la pestaña Academia con datos legales, miembros con su hoja de acciones e invitar (HU-01.11); «Cambiar de academia» y «Salir» están en Academia › Tu cuenta. Barra inferior: Inicio, Buscar y Academia; Cobros se agrega con EP-05.
 
 ## 3.6 Diagramas de componentes
 

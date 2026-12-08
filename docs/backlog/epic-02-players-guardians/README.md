@@ -1,10 +1,10 @@
 # EP-02 — Personas: jugadores y acudientes
 
-**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 11 S + 8 M
+**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 12 S + 8 M
 
 **Descripción**
 Registrar jugadores y sus acudientes cumpliendo la protección de datos de menores.
-- **Incluye:** registrar jugador con acudiente principal, autorización de datos, buscar, acudiente adicional, cambiar el principal, quitar un acudiente, corregir datos, cambiar el estado, borrar, buscar y ver acudientes, posiciones y pie dominante, género y carné de la liga, y sus pantallas del móvil.
+- **Incluye:** registrar jugador con acudiente principal, autorización de datos, buscar, acudiente adicional, cambiar el principal, quitar un acudiente, corregir datos, cambiar el estado, borrar, buscar, ver y editar acudientes, posiciones y pie dominante, género y carné de la liga, y sus pantallas del móvil.
 - **No incluye:** salud, anonimización (Post-MVP).
 
 **Criterios de aceptación**
@@ -45,6 +45,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | MVP | M | HU-02.19 | Pendiente |
 | [HU-02.20](hu-02-20-gender-and-league-card.md) | Registrar el género y el carné de la liga | MVP | S | HU-02.19, HU-02.10 | Pendiente |
 | [HU-02.21](hu-02-21-register-consent-from-player-file.md) | Registrar la autorización de datos desde la ficha | MVP | S | HU-02.02, HU-02.19 | Pendiente |
+| [HU-02.22](hu-02-22-edit-guardian.md) | Editar acudiente | MVP | S | HU-02.10, HU-02.13, HU-02.14, HU-02.19 | Pendiente |
 | [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
 | [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |
 

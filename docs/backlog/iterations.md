@@ -351,6 +351,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | [HU-02.05](epic-02-players-guardians/hu-02-05-register-positions-and-foot.md) Registrar posiciones y pie dominante (pasa al MVP) | M | 1 | — | Sí | Propuesta aprobada |
 | [HU-02.20](epic-02-players-guardians/hu-02-20-gender-and-league-card.md) Registrar el género y el carné de la liga (nueva) | S | 1 | — | Sí | Propuesta aprobada |
 | [HU-02.21](epic-02-players-guardians/hu-02-21-register-consent-from-player-file.md) Registrar la autorización de datos desde la ficha (nueva) | S | 1 | — | No | Propuesta aprobada |
+| [HU-02.22](epic-02-players-guardians/hu-02-22-edit-guardian.md) Editar acudiente (nueva, de la prueba en el celular) | S | 1 | — | No | Propuesta aprobada |
 
 **Concepto y diseño:** el Product Owner revisó los bocetos del bloque «Buscar y fichas» (4, 5, 5b, 7, 7b, 8, 8b, 9, 10 y 11b) y pidió: la autorización como «Sí» o «No» sin aviso rojo y con un ícono para registrarla; la ficha en dos secciones (datos personales y datos del jugador) con «Editar» en cada una; el celular y el correo del jugador visibles; listas de selección en una hoja (con buscador si tienen más de 10 opciones) en lugar de pastillas, salvo la autorización; sin «(opcional)», los obligatorios con « *» y una nota; «Sin registrar» en gris para un dato vacío; las notas seguidas bajo un solo ícono; sin «Cancelar» en Buscar ni el aviso de autorización en cada fila (lo reemplaza el filtro «Sin autorización»); las iniciales cuando no hay foto. La inscripción (bocetos 11 a 13, HU-02.17 y su parte de HU-02.13) pasa al flujo siguiente. La foto del jugador (boceto 8c) queda dibujada para una historia posterior.
 
@@ -361,6 +362,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 **Orden:** HU-02.18 (solo API) → HU-02.19 (reorganiza las pantallas y la hoja de selección compartida) → HU-02.13 → HU-02.14 → HU-02.05 → HU-02.20 → HU-02.21, cada una con su rama y PR apilado sobre la anterior.
 
 **Prueba en el celular (2026-12-07):** el Product Owner pidió y aprobó en los bocetos: celular «300 5550101»; documento con puntos solo al consultar; fecha de nacimiento DD/MM/AAAA en el campo y DD-MMM-AAAA en la ficha; fila de jugador «11 años (2015)» con etiqueta de estado solo si no está activo; fila de acudiente «Mamá de Tomás y Sofía»; letras solo con dos o más iniciales; inicio sin aviso de autorización; bloque con ícono y mensaje en listas y secciones sin elementos (boceto 24b). Entran en HU-02.19 y HU-02.14; el Product Owner aprobó la evaluación y el boceto, y se programaron; faltan la prueba en el celular, archivar y marcar como Hechas. Las gráficas del inicio van en una historia aparte.
+
+**Segunda ronda en el celular (2026-12-07):** ficha del jugador y del acudiente en una columna, acudientes primero, títulos sin ícono, etiqueta del documento según su tipo, botones pequeños de llamar, WhatsApp y correo, y «Editar» al acudiente (HU-02.22). Falta que el Product Owner lo valide.
 
 ## Próximos flujos (ADR 0035)
 
