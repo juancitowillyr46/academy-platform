@@ -1,22 +1,23 @@
-import { Linking, Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { documentText, phoneText } from "@academy-platform/domain";
 
 import { problemOf } from "@/shared/api/problem-error";
-import { BackIcon, PersonIcon, PhoneIcon, PlayersIcon, WhatsAppIcon } from "@/shared/ui/icons";
+import { BackIcon, PlayersIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useGuardian } from "../api";
+import { EmailButton, PhoneButtons } from "../components/contact-button";
 import { DataCell } from "../components/data-cell";
 import { ListRow } from "../components/guardian-list-row";
-import { DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type GuardianProfile } from "../labels";
+import { documentName, label, RELATIONSHIP_LABELS, type GuardianProfile } from "../labels";
 
-// Guardian file (board 10, HU-02.14): contact with call and WhatsApp, and the players in charge.
-// What is owed arrives with HU-05.03 and is not shown before. VIEWER gets no document, phone or email: those cells are not shown.
+// Guardian file (board 10, HU-02.14): contact with call, WhatsApp and email, and the players in charge.
+// What is owed arrives with HU-05.03 and is not shown before. VIEWER gets no document, phone or email: those rows are not shown.
 export function GuardianScreen({ guardianId }: { guardianId: string }) {
   const { data: guardian, isPending, error, refetch } = useGuardian(guardianId);
 
@@ -39,7 +40,6 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
   // The API sends the document only to the roles that see private data.
   const seesPrivateData = guardian.documentNumber !== null;
   const phone = guardian.phone;
-
   return (
     <ScrollView contentContainerClassName="gap-6 px-5 pb-10">
       <View className="flex-row items-center gap-4">
@@ -56,33 +56,23 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
 
       {seesPrivateData ? (
         <View className="gap-3">
-          <SectionTitle icon={<PersonIcon tone="primary" size={18} />} title="Contacto" />
-          <View className="flex-row flex-wrap gap-y-4 pl-10">
-            <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, guardian.documentType)} ${documentText(guardian.documentType, guardian.documentNumber!)}`} />
-            <DataCell name="Celular" value={phoneText(phone)} />
-            <DataCell name="Correo" value={guardian.email} wide />
+          <SectionTitle title="Contacto" />
+          <View className="gap-1">
+            <DataCell name={documentName(guardian.documentType)} value={documentText(guardian.documentType, guardian.documentNumber!)} />
+            <DataCell name="Celular" value={phoneText(phone)} action={phone ? <PhoneButtons name={guardian.fullName} phone={phone} /> : null} />
+            <DataCell
+              name="Correo"
+              value={guardian.email}
+              action={guardian.email ? <EmailButton name={guardian.fullName} email={guardian.email} /> : null}
+            />
           </View>
-          {phone ? (
-            <View className="flex-row gap-2 pl-10">
-              <ContactButton label="Llamar" accessibilityLabel={`Llamar a ${guardian.fullName}`} onPress={() => void Linking.openURL(`tel:${phone}`)}>
-                <PhoneIcon size={18} />
-              </ContactButton>
-              <ContactButton
-                label="WhatsApp"
-                accessibilityLabel={`WhatsApp a ${guardian.fullName}`}
-                onPress={() => void Linking.openURL(`https://wa.me/${phone.replace(/\D/g, "")}`)}
-              >
-                <WhatsAppIcon size={18} />
-              </ContactButton>
-            </View>
-          ) : null}
         </View>
       ) : null}
 
       <View className="gap-3">
-        <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Jugadores a cargo" />
-        <View className="pl-10">
-          {guardian.players.length === 0 ? <EmptyState icon={<PersonIcon tone="primary" />} message="No tiene jugadores a cargo" /> : null}
+        <SectionTitle title="Jugadores a cargo" />
+        <View>
+          {guardian.players.length === 0 ? <EmptyState icon={<PlayersIcon tone="primary" />} message="No tiene jugadores a cargo" /> : null}
           {guardian.players.map((player) => (
             <ListRow
               key={player.playerId}
@@ -97,22 +87,6 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
         </View>
       </View>
     </ScrollView>
-  );
-}
-
-function ContactButton({ label: text, accessibilityLabel, onPress, children }: { label: string; accessibilityLabel: string; onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      className="h-11 flex-1 flex-row items-center justify-center gap-2 rounded-full bg-surface active:opacity-60"
-    >
-      {children}
-      <Text variant="name" className="font-bold">
-        {text}
-      </Text>
-    </Pressable>
   );
 }
 

@@ -28,6 +28,13 @@ export const DOCUMENT_OPTIONS = [
   { value: "FOREIGN_ID", label: "Documento de otro país", detail: "Otro país" },
 ] as const;
 
+/** Label of the document in a file: the type's name, "Tarjeta de identidad (TI)" (HU-02.19). */
+export function documentName(type: unknown): string {
+  const option = DOCUMENT_OPTIONS.find((candidate) => candidate.value === type);
+  if (!option) return "Documento";
+  return option.value === "FOREIGN_ID" ? option.label : `${option.label} (${option.detail})`;
+}
+
 /** Positions in the order of the list (HU-02.05). */
 export const POSITION_OPTIONS = [
   { value: "GOALKEEPER", label: "Arquero" },

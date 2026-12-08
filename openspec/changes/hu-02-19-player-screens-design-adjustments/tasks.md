@@ -42,3 +42,8 @@
 - [x] 6.5 Fila de jugador, letras con dos o más iniciales e inicio sin aviso
 - [x] 6.7 Estados vacíos con ícono y mensaje (criterio 14)
 - [x] 6.6 `pnpm` lint, typecheck y Jest; `openspec validate --strict`
+
+## Ficha en una columna (2026-12-07)
+
+- [x] Acudientes primero, una columna, etiqueta del documento y botones pequeños
+- [ ] Revisión en el celular del criterio 2 `[M]`

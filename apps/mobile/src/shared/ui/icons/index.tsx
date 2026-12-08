@@ -151,3 +151,11 @@ export const ShirtIcon = (props: IconProps) => (
     <Path d="M9 3l-5 3 2 4 2-1v12h8V9l2 1 2-4-5-3c-.5 1.5-1.7 2.5-3 2.5S9.5 4.5 9 3z" />
   </Icon>
 );
+
+/** Write something that is missing, such as the data consent from the player file (board 5, HU-02.21). */
+export const EditIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" />
+    <Path d="M17.5 2.5a2.1 2.1 0 0 1 3 3L13 13l-4 1 1-4z" />
+  </Icon>
+);

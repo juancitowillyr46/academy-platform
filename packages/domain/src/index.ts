@@ -5,3 +5,4 @@ export { municipalities, searchMunicipalities, findMunicipality, type Municipali
 export { roleLabel, roleLabels } from "./roles";
 export { birthDateText, dayText, shortDate } from "./dates";
 export { documentText, phoneInput, phoneText } from "./formats";
+export { DATA_POLICY_VERSION } from "./consent";

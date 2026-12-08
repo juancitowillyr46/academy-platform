@@ -75,3 +75,9 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
 - **API:** solo `firstName` y `lastName` en `GET /players`; lo de acudientes va en HU-02.14.
 
 - **Estados vacíos:** `EmptyState` (`shared/ui/screen-state`), que ya existe, recibe ícono y, si aplica, un botón; no se crea otro componente.
+
+## Ficha en una columna (2026-12-07)
+
+- Acudientes antes de los datos; `DataCell` ocupa la fila y recibe una acción a la derecha.
+- `contact-button.tsx` reúne llamar, WhatsApp y correo para las filas de acudiente y las fichas.
+- `SectionTitle.icon` pasa a opcional; las demás pantallas conservan su ícono.

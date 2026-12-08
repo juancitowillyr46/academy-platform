@@ -121,8 +121,9 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         string number = seesPrivateData ? "\"1088\"" : "null";
         string playerPhone = seesPrivateData ? "\"+573100000009\"" : "null";
         string email = seesPrivateData ? "\"juan@mail.test\"" : "null";
+        string consent = seesPrivateData ? "false" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"gender":null,"status":"ACTIVE","joinedAt":"2026-01-01","leagueCardNumber":null,"dominantFoot":null,"primaryPosition":null,"otherPositions":[],
+            {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"gender":null,"status":"ACTIVE","joinedAt":"2026-01-01","leagueCardNumber":null,"dominantFoot":null,"primaryPosition":null,"otherPositions":[],"hasActiveConsent":{{{consent}}},
              "guardians":[
               {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true,"receivesNotifications":true},
               {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false,"receivesNotifications":false}],
@@ -188,6 +189,33 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         Assert.All(seenByViewer.GetProperty("items").EnumerateArray(), i => Assert.Equal(JsonValueKind.Null, i.GetProperty("hasActiveConsent").ValueKind));
         using HttpResponseMessage filtered = await GetAsync(viewer, $"{Url(_tenant)}?withoutConsent=true");
         await AssertProblemAsync(filtered, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+    }
+
+    // [Int] HU-02.21 criterion 1: the file says whether there is an unrevoked GENERAL consent; null for VIEWER; another academy's consent does not count.
+    [Fact]
+    public async Task Profile_has_the_active_consent()
+    {
+        Guid staff = await CreateMemberAsync(_tenant, "STAFF");
+        Guid admin = await CreateMemberAsync(_tenant, "ADMIN");
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        Guid grantor = await CreatePersonAsync(_tenant, "Laura", "Ríos");
+        Guid consented = await CreatePlayerAsync(_tenant, "Ana", "Consent");
+        Guid revoked = await CreatePlayerAsync(_tenant, "Bea", "Consent");
+        Guid healthOnly = await CreatePlayerAsync(_tenant, "Carla", "Consent");
+        Guid sameDocument = await CreatePlayerAsync(_tenant, "Dora", "Consent", document: "DOC777");
+        await ConsentAsync(_tenant, consented, grantor, "GENERAL", revokedAt: null);
+        await ConsentAsync(_tenant, revoked, grantor, "GENERAL", revokedAt: "now()");
+        await ConsentAsync(_tenant, healthOnly, grantor, "HEALTH", revokedAt: null);
+
+        Guid other = await CreateTenantAsync();
+        Guid otherPlayer = await CreatePlayerAsync(other, "Dora", "Consent", document: "DOC777");
+        await ConsentAsync(other, otherPlayer, await CreatePersonAsync(other, "Otra", "Madre"), "GENERAL", revokedAt: null);
+
+        Assert.True((await ProfileAsync(staff, consented)).GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False((await ProfileAsync(staff, revoked)).GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False((await ProfileAsync(staff, healthOnly)).GetProperty("hasActiveConsent").GetBoolean());
+        Assert.False((await ProfileAsync(admin, sameDocument)).GetProperty("hasActiveConsent").GetBoolean());
+        Assert.Equal(JsonValueKind.Null, (await ProfileAsync(viewer, consented)).GetProperty("hasActiveConsent").ValueKind);
     }
 
     // Criterion 4.
@@ -335,6 +363,13 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         using HttpClient client = _factory.CreateClient();
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TenantApiFactory.Token(user));
         return await client.GetAsync(url);
+    }
+
+    private async Task<JsonElement> ProfileAsync(Guid user, Guid player)
+    {
+        using HttpResponseMessage response = await GetAsync(user, $"{Url(_tenant)}/{player}");
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
     }
 
     private async Task<JsonElement> PageAsync(Guid user, string query)

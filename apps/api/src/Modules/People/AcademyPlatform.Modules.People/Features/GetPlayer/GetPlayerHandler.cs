@@ -49,8 +49,13 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
         Position? primary = positions.Where(p => p.IsPrimary).Select(p => (Position?)p.Position).SingleOrDefault();
         List<Position> others = [.. positions.Where(p => !p.IsPrimary).Select(p => p.Position).Order()];
 
+        // An unrevoked GENERAL consent, as in the search (HU-02.21); VIEWER cannot read consents (RLS), so the table is not queried.
+        bool? hasActiveConsent = showPrivate
+            ? await db.Set<DataConsent>().AnyAsync(c => c.SubjectPersonId == playerId && c.Purpose == ConsentPurpose.General && c.RevokedAt == null, ct)
+            : null;
+
         DateOnly today = await clock.TodayAsync(ct);
         return new GetPlayerResponse(
-            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Phone, player.Email, player.Gender, player.Status, player.JoinedAt, player.LeagueCardNumber, player.DominantFoot, primary, others, guardians, new PlayerBalance(0, 0));
+            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Phone, player.Email, player.Gender, player.Status, player.JoinedAt, player.LeagueCardNumber, player.DominantFoot, primary, others, hasActiveConsent, guardians, new PlayerBalance(0, 0));
     }
 }

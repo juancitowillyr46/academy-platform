@@ -14,11 +14,11 @@ Buscar SHALL listar los jugadores que coinciden por nombre o documento, con las 
 - **THEN** el owner ve solo los activos sin autorización; el viewer no ve ese filtro
 
 ### Requirement: Ficha del jugador
-La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; «Datos personales» (documento y «Fecha de nacimiento») y «Datos del jugador» («En la academia desde») en dos columnas, con las fechas y formatos de 6.5, y sus acudientes, cada sección con su ícono, con llamar y escribir por WhatsApp si tienen celular. Un dato sin valor SHALL decir «Sin registrar» en gris. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
+La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; «Acudientes» primero (el principal arriba) y después «Datos personales» y «Datos del jugador», con títulos sin ícono y los datos en una columna, la etiqueta del documento con el nombre de su tipo; «Sin registrar» para un dato vacío; y llamar, WhatsApp y correo como botones de 34 con 44 de toque.
 
 #### Scenario: [M] Ficha con acudientes
 - **WHEN** toca un jugador con dos acudientes con celular
-- **THEN** ve las dos secciones y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp; la fecha de nacimiento dice «12-ABR-2016» y las demás, DD/MM/AAAA
+- **THEN** ve las dos secciones y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp; la fecha de nacimiento dice «12-ABR-2016» y las demás, DD/MM/AAAA; los datos van en una columna bajo los acudientes
 
 ### Requirement: Acciones de la ficha
 Para OWNER y ADMIN, tocar un acudiente SHALL abrir sus acciones (hacerlo principal si no lo es, quitarlo), cada sección de datos SHALL tener «Editar» y «Más» SHALL ofrecer solo borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia.

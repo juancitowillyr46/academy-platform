@@ -558,6 +558,7 @@ export interface components {
             dominantFoot: null | components["schemas"]["DominantFoot"];
             primaryPosition: null | components["schemas"]["Position"];
             otherPositions: unknown[];
+            hasActiveConsent: null | boolean;
             guardians: components["schemas"]["PlayerGuardian"][];
             balance: components["schemas"]["PlayerBalance"];
         };

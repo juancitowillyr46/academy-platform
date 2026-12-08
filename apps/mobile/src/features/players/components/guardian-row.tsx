@@ -1,9 +1,9 @@
-import { Linking, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 
-import { PhoneIcon, WhatsAppIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
 import { label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { PhoneButtons } from "./contact-button";
 
 /**
  * A guardian in the player file (board 5): name, relationship and "principal"; call and WhatsApp when the API sends a phone.
@@ -28,32 +28,7 @@ export function GuardianRow({ guardian, onPress }: { guardian: PlayerGuardian; o
           {relation}
         </Text>
       </Pressable>
-      {guardian.phone ? (
-        <>
-          <ContactButton label={`Llamar a ${guardian.fullName}`} onPress={() => void Linking.openURL(`tel:${guardian.phone}`)}>
-            <PhoneIcon size={18} />
-          </ContactButton>
-          <ContactButton
-            label={`Escribir por WhatsApp a ${guardian.fullName}`}
-            onPress={() => void Linking.openURL(`https://wa.me/${guardian.phone!.replace(/\D/g, "")}`)}
-          >
-            <WhatsAppIcon size={18} />
-          </ContactButton>
-        </>
-      ) : null}
+      {guardian.phone ? <PhoneButtons name={guardian.fullName} phone={guardian.phone} /> : null}
     </View>
-  );
-}
-
-function ContactButton({ label: accessibilityLabel, onPress, children }: { label: string; onPress: () => void; children: React.ReactNode }) {
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      onPress={onPress}
-      className="h-11 w-11 items-center justify-center rounded-full bg-surface active:opacity-60"
-    >
-      {children}
-    </Pressable>
   );
 }

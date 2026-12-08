@@ -73,3 +73,4 @@ Para VIEWER: `documentType`, `documentNumber`, `phone` y `email` llegan en `null
 - Los jugadores se leen en una sola consulta para los acudientes de la página (`GuardianLink` unido a `Person`, con los filtros `Tenant` y `SoftDelete`), no una por fila.
 - `playersCount` se conserva para no romper el contrato.
 - El texto de la fila lo arma el móvil con una función pura.
+- Ficha del acudiente en una columna con los botones de `contact-button.tsx` (HU-02.19). Editarlo es HU-02.22.
