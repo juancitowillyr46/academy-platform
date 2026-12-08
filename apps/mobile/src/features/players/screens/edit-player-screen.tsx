@@ -202,6 +202,8 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
+            // A phone saved from another country keeps its code: no Colombian prefix.
+            colombianPhone={!value.startsWith("+")}
             placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
