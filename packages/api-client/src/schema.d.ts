@@ -278,7 +278,7 @@ export interface paths {
         delete: operations["DeletePlayer"];
         options?: never;
         head?: never;
-        patch: operations["ChangePlayerStatus"];
+        patch: operations["UpdatePlayer"];
         trace?: never;
     };
     "/api/v1/tenants/{tenantId}/players/{playerId}/guardians": {
@@ -435,14 +435,6 @@ export interface components {
             id: string;
             status: components["schemas"]["MemberStatus"];
         };
-        ChangePlayerStatusRequest: {
-            status: null | components["schemas"]["PlayerStatus"];
-        };
-        ChangePlayerStatusResponse: {
-            /** Format: uuid */
-            id: string;
-            status: components["schemas"]["PlayerStatus"];
-        };
         ConsentChannel: unknown;
         ConsentPurpose: unknown;
         /** @description A consent, as registered and listed. */
@@ -527,6 +519,8 @@ export interface components {
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: null | string;
             status: components["schemas"]["PlayerStatus"];
+            /** Format: date */
+            joinedAt: string;
             guardians: components["schemas"]["PlayerGuardian"][];
             balance: components["schemas"]["PlayerBalance"];
         };
@@ -721,6 +715,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             fullName: string;
+            firstName: string;
+            lastName: string;
             /** Format: date */
             birthDate: null | string;
             /** Format: int32 */
@@ -802,6 +798,17 @@ export interface components {
         TaxIdType: unknown;
         TaxRegime: unknown;
         TenantStatus: unknown;
+        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined the academy (HU-02.19). */
+        UpdatePlayerRequest: {
+            status: null | components["schemas"]["PlayerStatus"];
+            /** Format: date */
+            joinedAt: null | string;
+        };
+        UpdatePlayerResponse: {
+            /** Format: uuid */
+            id: string;
+            status: components["schemas"]["PlayerStatus"];
+        };
     };
     responses: never;
     parameters: never;
@@ -2077,7 +2084,7 @@ export interface operations {
             };
         };
     };
-    ChangePlayerStatus: {
+    UpdatePlayer: {
         parameters: {
             query?: never;
             header?: never;
@@ -2088,7 +2095,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["ChangePlayerStatusRequest"];
+                "application/json": components["schemas"]["UpdatePlayerRequest"];
             };
         };
         responses: {
@@ -2098,7 +2105,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ChangePlayerStatusResponse"];
+                    "application/json": components["schemas"]["UpdatePlayerResponse"];
                 };
             };
             /** @description Bad Request */

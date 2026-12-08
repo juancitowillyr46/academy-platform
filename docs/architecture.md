@@ -226,9 +226,9 @@ academy-platform/
 | Personas | Registrar jugador con acudiente principal | HU-02.01 | ✅ Rápido (datos mínimos) | ✅ Completo | Móvil |
 | | Autorización de datos | HU-02.02 | ✅ Al registrar | ✅ | Móvil |
 | | Vincular acudiente adicional, cambiar principal | HU-02.03, HU-02.04 | ✅ | ✅ | Móvil |
-| | Corregir datos, quitar acudiente, cambiar estado, borrar (owner, admin) | HU-02.09–HU-02.12 | ✅ Desde la ficha | ✅ | Móvil |
-| | Buscar jugador | HU-02.08 | ✅ Búsqueda | ✅ Tabla con filtros | Móvil |
-| | Ficha del jugador | HU-02.08, HU-02.15 | ✅ Resumida (acudientes, qué debe) | ✅ Completa | Móvil |
+| | Corregir datos, quitar acudiente, cambiar estado y fecha de ingreso, borrar (owner, admin) | HU-02.09–HU-02.12, HU-02.19 | ✅ Desde la ficha: "Editar" en cada sección | ✅ | Móvil |
+| | Buscar jugador | HU-02.08, HU-02.19 | ✅ Búsqueda, con el filtro "Sin autorización" | ✅ Tabla con filtros | Móvil |
+| | Ficha del jugador | HU-02.08, HU-02.15, HU-02.19 | ✅ Resumida: datos personales, datos del jugador, acudientes (qué debe llega con EP-05) | ✅ Completa | Móvil |
 | | Posiciones, salud | HU-02.05, HU-02.06 | — | ✅ | Post-MVP |
 | Grupos | Crear y gestionar grupos, camisetas | HU-03.01–HU-03.03 | ✅ | ✅ | Móvil (crear) / Post-MVP |
 | | Lugares de entrenamiento | HU-03.05 | ✅ | ✅ | Móvil |

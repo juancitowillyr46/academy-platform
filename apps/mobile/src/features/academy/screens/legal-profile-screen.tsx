@@ -1,4 +1,4 @@
-import { findMunicipality, searchMunicipalities, toUserMessage } from "@academy-platform/domain";
+import { findMunicipality, searchMunicipalities, toUserMessage, phoneInput } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -17,7 +17,7 @@ import { SelectField } from "@/shared/ui/select-field";
 import { Text } from "@/shared/ui/text";
 
 import { useLegalProfile, useSaveLegalProfile, type LegalProfile, type TaxIdType, type TaxRegime } from "../api";
-import { PickerSheet } from "../components/picker-sheet";
+import { PickerSheet } from "@/shared/ui/picker-sheet";
 import { TAX_ID_TYPES, TAX_REGIMES } from "../labels";
 import { useAcademyNotice } from "../notice";
 
@@ -33,7 +33,7 @@ const schema = z
     taxRegime: z.string().min(1, "Elige el régimen."),
     address: z.string().trim().min(1, "Escribe la dirección.").max(200, "Usa máximo 200 letras."),
     cityCode: z.string().min(1, "Elige el municipio."),
-    phone: z.string().refine((text) => text.replace(/\D/g, "").length === 0 || /^\d{10}$/.test(text.replace(/\D/g, "")), "Escribe los 10 dígitos, como 310 123 4567."),
+    phone: z.string().refine((text) => text.replace(/\D/g, "").length === 0 || /^\d{10}$/.test(text.replace(/\D/g, "")), "Escribe los 10 dígitos, como 310 1234567."),
     email: z.string().trim().email("Escribe un correo como contacto@academia.co."),
   })
   .refine((form) => form.taxIdType === "CC" || /^\d$/.test(form.taxIdDv), { path: ["taxIdDv"], message: "Escribe el DV." });
@@ -76,7 +76,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
       taxRegime: profile?.taxRegime ?? "",
       address: profile?.address ?? "",
       cityCode: profile?.cityCode ?? "",
-      phone: profile?.phone?.replace(/^\+57/, "") ?? "",
+      phone: phoneInput(profile?.phone?.replace(/^\+57/, "") ?? ""),
       email: profile?.email ?? "",
     },
   });
@@ -121,6 +121,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
       submitLabel={isOwner ? "Guardar cambios" : undefined}
       submitting={isSubmitting}
       formError={formError}
+      requiredNote={isOwner}
       onSubmit={() => void onSubmit()}
     >
       <Text tone="muted">Salen en los recibos de pago y dicen quién responde por los datos de los jugadores.</Text>
@@ -133,19 +134,19 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
         control={control}
         name="legalName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Razón social" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.legalName?.message} editable={isOwner} autoCapitalize="words" />
+          <Input label="Razón social" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.legalName?.message} editable={isOwner} autoCapitalize="words" />
         )}
       />
       <View className="flex-row gap-2">
         <View className="w-23">
-          <SelectField label="Tipo" value={taxIdType} editable={isOwner} error={errors.taxIdType?.message} onPress={() => setPicking("taxIdType")} />
+          <SelectField label="Tipo" required value={taxIdType} editable={isOwner} error={errors.taxIdType?.message} onPress={() => setPicking("taxIdType")} />
         </View>
         <View className="min-w-0 flex-1">
           <Controller
             control={control}
             name="taxId"
             render={({ field: { onChange, onBlur, value } }) => (
-              <Input label="Número" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.taxId?.message} editable={isOwner} keyboardType="number-pad" maxLength={10} />
+              <Input label="Número" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.taxId?.message} editable={isOwner} keyboardType="number-pad" maxLength={10} />
             )}
           />
         </View>
@@ -155,7 +156,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
               control={control}
               name="taxIdDv"
               render={({ field: { onChange, onBlur, value } }) => (
-                <Input label="DV" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.taxIdDv?.message} editable={isOwner} keyboardType="number-pad" maxLength={1} />
+                <Input label="DV" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.taxIdDv?.message} editable={isOwner} keyboardType="number-pad" maxLength={1} />
               )}
             />
           </View>
@@ -168,6 +169,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
       ) : null}
       <SelectField
         label="Régimen"
+        required
         value={TAX_REGIMES.find((option) => option.value === taxRegime)?.label ?? null}
         editable={isOwner}
         error={errors.taxRegime?.message}
@@ -177,11 +179,12 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
         control={control}
         name="address"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Dirección" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.address?.message} editable={isOwner} />
+          <Input label="Dirección" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.address?.message} editable={isOwner} />
         )}
       />
       <SelectField
         label="Municipio"
+        required
         value={city ? `${city.name}, ${city.department}` : null}
         editable={isOwner}
         error={errors.cityCode?.message}
@@ -192,9 +195,9 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
         name="phone"
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
-            label="Teléfono (opcional)"
-            prefix="🇨🇴 +57"
-            placeholder="310 123 4567"
+            label="Teléfono"
+            colombianPhone
+            placeholder="310 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -211,6 +214,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Correo"
+            required
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

@@ -6,30 +6,16 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
-import { ChoiceField } from "@/shared/ui/choice-field";
 import { DateField } from "@/shared/ui/date-field";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { OptionField } from "@/shared/ui/select-field";
 
-import { useChangeStatus, useCorrectPerson, usePlayer } from "../api";
+import { useCorrectPerson, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, formFailure } from "../form";
-import type { PlayerProfile } from "../labels";
+import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
-
-const DOCUMENT_OPTIONS = [
-  { value: "TI", label: "Tarjeta de identidad" },
-  { value: "RC", label: "Registro civil" },
-  { value: "CC", label: "Cédula de ciudadanía" },
-  { value: "CE", label: "Cédula de extranjería" },
-  { value: "PA", label: "Pasaporte" },
-] as const;
-
-const STATUS_OPTIONS = [
-  { value: "ACTIVE", label: "Activo" },
-  { value: "INACTIVE", label: "Inactivo" },
-  { value: "GRADUATED", label: "Graduado" },
-] as const;
 
 // The API accepts birth dates from 1900 (HU-02.10).
 const OLDEST = new Date(1900, 0, 1);
@@ -41,20 +27,18 @@ const schema = z.object({
   lastName: z.string().trim().min(1, "Escribe los apellidos.").max(100, "Usa máximo 100 letras."),
   documentType: z.string().min(1, "Elige el tipo de documento."),
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
-  birthDate: z.string().nullable(),
-  status: z.string(),
+  birthDate: z.string().nullable().refine((value): boolean => value !== null, "Elige la fecha de nacimiento."),
 });
 
 type EditForm = z.infer<typeof schema>;
 
-/** What is saved, to send only what changed and, after a partial failure, retry only the status. */
+/** What is saved, to send only what changed. */
 interface Saved {
   firstName: string;
   lastName: string;
   documentType: string;
   documentNumber: string;
   birthDate: string | null;
-  status: string;
 }
 
 const savedOf = (player: PlayerProfile): Saved => ({
@@ -63,10 +47,9 @@ const savedOf = (player: PlayerProfile): Saved => ({
   documentType: typeof player.documentType === "string" ? player.documentType : "",
   documentNumber: player.documentNumber ?? "",
   birthDate: player.birthDate,
-  status: typeof player.status === "string" ? player.status : "ACTIVE",
 });
 
-// Board 8 "Editar datos" (HU-02.16): OWNER and ADMIN, from "Más" in the player file.
+// Board 8 "Datos personales" (HU-02.16, HU-02.19): OWNER and ADMIN, from "Editar" in that section of the player file.
 export function EditPlayerScreen({ playerId }: { playerId: string }) {
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   if (player) return <EditPlayerForm player={player} />;
@@ -80,11 +63,9 @@ export function EditPlayerScreen({ playerId }: { playerId: string }) {
 
 function EditPlayerForm({ player }: { player: PlayerProfile }) {
   const correct = useCorrectPerson();
-  const changeStatus = useChangeStatus();
   const showNotice = usePlayerNotice((state) => state.show);
-  const [saved, setSaved] = useState<Saved>(() => savedOf(player));
   const [formError, setFormError] = useState<string | null>(null);
-  const initial = savedOf(player);
+  const saved = savedOf(player);
   const {
     control,
     handleSubmit,
@@ -92,7 +73,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
     formState: { errors, isSubmitting },
   } = useForm<EditForm>({
     resolver: zodResolver(schema),
-    defaultValues: initial,
+    defaultValues: saved,
   });
 
   // Passports have letters; the other documents are numbers.
@@ -113,68 +94,50 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       phone: null,
       email: null,
     };
-    const personChanged = Object.values(body).some((value) => value !== null);
-
-    if (personChanged) {
+    // One call per screen (HU-02.19); nothing changed, nothing is sent.
+    if (Object.values(body).some((value) => value !== null)) {
       try {
         await correct.mutateAsync({ personId: player.id, body });
-        setSaved((current) => ({ ...next, status: current.status }));
       } catch (failure) {
         const { fields, form: message } = formFailure(failure, FIELDS);
         for (const [field, text] of Object.entries(fields)) setError(field as keyof EditForm, { message: text });
         setFormError(message);
         return;
       }
+      showNotice(player.id, "Datos guardados");
     }
-
-    if (next.status !== saved.status) {
-      try {
-        await changeStatus.mutateAsync({ playerId: player.id, status: next.status });
-        setSaved((current) => ({ ...current, status: next.status }));
-      } catch (failure) {
-        const reason = formFailure(failure, []).form;
-        // The data is saved and the status is not: say what is missing; the retry only sends the status (criterion 2).
-        setFormError(
-          personChanged
-            ? `Los datos se guardaron, pero el estado no. ${reason ?? ""} Toca «Guardar cambios» para intentarlo de nuevo.`
-            : reason,
-        );
-        return;
-      }
-    }
-
-    if (personChanged || next.status !== saved.status) showNotice(player.id, "Datos guardados");
     router.back();
   });
 
   return (
     <FormScreen
       testID="edit-player-screen"
-      title={`Editar datos de ${player.firstName.split(" ")[0]}`}
+      title={`Datos personales de ${player.firstName.split(" ")[0]}`}
       submitLabel="Guardar cambios"
       submitting={isSubmitting}
       formError={formError}
+      requiredNote
       onSubmit={() => void onSubmit()}
     >
       <Controller
         control={control}
         name="firstName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombres" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Nombres" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="lastName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Apellidos" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Apellidos" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="documentType"
         render={({ field: { onChange, value } }) => (
-          <ChoiceField label="Documento" options={DOCUMENT_OPTIONS} value={value} onChange={onChange} error={errors.documentType?.message} />
+          <OptionField label="Documento" sheetTitle="Tipo de documento" required options={DOCUMENT_OPTIONS} value={value} onChange={onChange} error={errors.documentType?.message} />
         )}
       />
       <Controller
@@ -183,6 +146,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Número de documento"
+            required
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -197,20 +161,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="birthDate"
         render={({ field: { onChange, value } }) => (
-          <DateField label="Fecha de nacimiento" value={value} onChange={onChange} error={errors.birthDate?.message} maximumDate={new Date()} minimumDate={OLDEST} />
-        )}
-      />
-      <Controller
-        control={control}
-        name="status"
-        render={({ field: { onChange, value } }) => (
-          <ChoiceField
-            label="Estado en la academia"
-            options={STATUS_OPTIONS}
-            value={value}
-            onChange={onChange}
-            hint="Si deja la academia, se marca inactivo y se conserva su historial."
-          />
+          <DateField label="Fecha de nacimiento" required value={value} onChange={onChange} error={errors.birthDate?.message} maximumDate={new Date()} minimumDate={OLDEST} />
         )}
       />
     </FormScreen>

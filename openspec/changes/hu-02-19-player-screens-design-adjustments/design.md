@@ -33,8 +33,9 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
 
 **API**
 - El slice `ChangePlayerStatus` se renombra `UpdatePlayer` (`UpdatePlayerRequest(PlayerStatus? Status, DateOnly? JoinedAt)`), con la misma ruta y los mismos roles. Así HU-02.05 y HU-02.20 solo agregan campos.
-- Validador: al menos un campo; `JoinedAt` ≤ hoy en la zona horaria de la academia.
+- Validador: al menos un campo (sin ninguno, el error va en `status`, como antes); `JoinedAt` ≤ hoy en la zona horaria de la academia (`IAcademyClock`, como la fecha de nacimiento).
 - La regla «no anterior al nacimiento» va en el handler, que ya carga a la persona, y devuelve `VALIDATION_ERROR` en `joinedAt`.
+  - Para que un error de negocio nombre su campo, `Error` (`Shared.Kernel`) agrega `Field` opcional y `ToProblem` lo pone en `errors`. No es una abstracción nueva: un campo opcional del mismo registro, sin cambio para los errores que ya existen (decidido al implementar, 2026-12-06).
 - Mismo estado y misma fecha: 200 sin cambios ni auditoría, como hoy.
 
 **Móvil**
@@ -63,3 +64,14 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
 
 - [El renombre del slice toca pruebas existentes] → solo se renombran archivos y clases; el comportamiento de `status` no cambia y las pruebas siguen pasando.
 - [El buscador filtra con más de 10 opciones] → hoy ninguna lista de jugadores llega a 10; el municipio ya usa `search`.
+
+
+## Ajustes de la prueba en el celular (2026-12-07)
+
+- **Formatos:** funciones puras en `packages/domain` para fecha, celular y documento. El campo de celular agrupa al escribir; al enviar se siguen quitando los espacios (`toPhone`). Editar datos compara el celular con y sin cambios por sus dígitos.
+- **Puntos:** solo si el número es todo dígitos y el tipo no es `PA` ni `FOREIGN_ID`.
+- **Letras:** se calculan sobre las filas cargadas, por sección. Con paginación, pueden aparecer al cargar la página siguiente.
+- **Inicio:** se quitan el aviso, su conteo en `home/api.ts` y el parámetro `filter` de la ruta de Buscar.
+- **API:** solo `firstName` y `lastName` en `GET /players`; lo de acudientes va en HU-02.14.
+
+- **Estados vacíos:** `EmptyState` (`shared/ui/screen-state`), que ya existe, recibe ícono y, si aplica, un botón; no se crea otro componente.

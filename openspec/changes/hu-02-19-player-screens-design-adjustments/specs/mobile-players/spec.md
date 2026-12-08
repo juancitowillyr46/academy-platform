@@ -3,22 +3,22 @@
 ## MODIFIED Requirements
 
 ### Requirement: Buscar jugadores
-Buscar SHALL listar los jugadores que coinciden por nombre o documento, con su edad, su acudiente principal y su estado, sin aviso de autorización en las filas; por defecto solo activos, con los filtros «Todos» y «Sin autorización» (este último no para VIEWER). El campo SHALL ocupar todo el ancho, sin «Cancelar»; el teclado SHALL cerrarse al deslizar la lista, al tocar fuera o con «Buscar», y una «×» SHALL borrar el texto. La lista SHALL cargar más al bajar.
+Buscar SHALL listar los jugadores que coinciden por nombre o documento, con las filas de «Fila de jugador»; por defecto solo activos, con los filtros «Todos» y «Sin autorización» (este último no para VIEWER). El campo SHALL ocupar todo el ancho, sin «Cancelar»; el teclado SHALL cerrarse al deslizar la lista, al tocar fuera o con «Buscar», y una «×» SHALL borrar el texto. La lista SHALL cargar más al bajar.
 
 #### Scenario: [M] Buscar y cargar más
 - **WHEN** escribe parte de un nombre, desliza la lista, cambia a «Todos» y baja hasta el final de una lista de más de 20
-- **THEN** el teclado se cierra, ve los que coinciden con su edad, acudiente y estado, y la lista carga la página siguiente
+- **THEN** el teclado se cierra, ve los que coinciden con su edad y año, la etiqueta solo en los no activos, y la lista carga la página siguiente
 
 #### Scenario: [M] Filtro sin autorización
-- **WHEN** un owner toca «Ver» en el aviso del inicio, y un viewer abre Buscar
-- **THEN** el owner ve Buscar con «Sin autorización» elegido; el viewer no ve ese filtro
+- **WHEN** un owner toca «Sin autorización», y un viewer abre Buscar
+- **THEN** el owner ve solo los activos sin autorización; el viewer no ve ese filtro
 
 ### Requirement: Ficha del jugador
-La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; «Datos personales» (documento y nacimiento) y «Datos del jugador» («En la academia desde») en dos columnas, y sus acudientes, cada sección con su ícono, con llamar y escribir por WhatsApp si tienen celular. Un dato sin valor SHALL decir «Sin registrar» en gris. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
+La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; «Datos personales» (documento y «Fecha de nacimiento») y «Datos del jugador» («En la academia desde») en dos columnas, con las fechas y formatos de 6.5, y sus acudientes, cada sección con su ícono, con llamar y escribir por WhatsApp si tienen celular. Un dato sin valor SHALL decir «Sin registrar» en gris. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
 
 #### Scenario: [M] Ficha con acudientes
 - **WHEN** toca un jugador con dos acudientes con celular
-- **THEN** ve las dos secciones y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp
+- **THEN** ve las dos secciones y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp; la fecha de nacimiento dice «12-ABR-2016» y las demás, DD/MM/AAAA
 
 ### Requirement: Acciones de la ficha
 Para OWNER y ADMIN, tocar un acudiente SHALL abrir sus acciones (hacerlo principal si no lo es, quitarlo), cada sección de datos SHALL tener «Editar» y «Más» SHALL ofrecer solo borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia.
@@ -35,7 +35,7 @@ STAFF y VIEWER SHALL NOT ver las acciones que no pueden hacer, tampoco «Editar�
 - **THEN** ninguno ve «Más» ni «Editar»; el viewer no ve documento, celulares, llamar, WhatsApp ni avisos de autorización
 
 ### Requirement: Editar los datos del jugador
-Para OWNER y ADMIN, «Editar» en «Datos personales» SHALL abrir «Datos personales de <nombre>» con nombres, apellidos, documento y fecha de nacimiento llenos con los datos actuales; «Guardar cambios» SHALL enviar solo lo que cambió en una llamada y volver a la ficha con «Datos guardados».
+Para OWNER y ADMIN, «Editar» en «Datos personales» SHALL abrir «Datos personales de <nombre>» con nombres, apellidos, documento y fecha de nacimiento (mostrada como DD/MM/AAAA), el documento sin puntos y el celular como «300 5550101», llenos con los datos actuales; «Guardar cambios» SHALL enviar solo lo que cambió en una llamada y volver a la ficha con «Datos guardados».
 
 #### Scenario: [M] Editar nombre y fecha
 - **WHEN** un admin toca «Editar» en «Datos personales», cambia el apellido, elige otra fecha de nacimiento y guarda
@@ -55,7 +55,28 @@ Los formularios SHALL seguir 6.5: un campo por línea, teclado numérico en docu
 - **WHEN** abre los formularios de jugadores en modo claro y oscuro
 - **THEN** usan los tokens de 6.5, los teclados indicados, el calendario, la hoja de opciones, la «×» y el botón abajo, sin barra inferior
 
+### Requirement: Inicio de la academia
+El inicio SHALL mostrar cuántos jugadores activos hay y el botón Buscar, sin aviso de autorización. La barra inferior SHALL seguir como hoy y nada pendiente de otras historias SHALL mostrarse.
+
+#### Scenario: [M] Inicio con jugadores sin autorización
+- **WHEN** un owner abre el inicio de una academia con jugadores sin autorización
+- **THEN** ve el número de activos y el botón Buscar, sin aviso
+
 ## ADDED Requirements
+
+### Requirement: Fila de jugador
+La fila de un jugador SHALL decir su edad y año de nacimiento, sin acudiente ni aviso de autorización, y SHALL mostrar la etiqueta de estado solo si no está activo.
+
+#### Scenario: [M] Filas con y sin etiqueta
+- **WHEN** busca con «Todos» y hay un jugador activo y otro inactivo nacidos en 2015
+- **THEN** los dos dicen «11 años (2015)» y solo el inactivo lleva etiqueta
+
+### Requirement: Formato de documento y celular
+El documento numérico SHALL llevar puntos de miles solo donde se consulta; pasaporte, documento de otro país y números con letras SHALL NOT llevarlos. El celular colombiano SHALL mostrarse como «300 5550101».
+
+#### Scenario: [M] Ficha y edición
+- **WHEN** abre la ficha de un jugador con TI 1098765432 y celular +573005550101 y luego lo edita
+- **THEN** la ficha dice «TI 1.098.765.432» y «300 5550101»; el campo dice «1098765432» y «300 5550101»
 
 ### Requirement: Listas de opciones en una hoja
 En todos los formularios de la app, cada lista de opciones SHALL ser un campo de una línea que abre la misma hoja (boceto 11b): título del campo, una fila por opción con su detalle y marca en la elegida, cerrándose al elegir; con más de 10 opciones SHALL traer un buscador arriba. Las pastillas SHALL quedar solo para la autorización de datos.
@@ -77,3 +98,24 @@ Varias notas informativas seguidas SHALL mostrarse como párrafos bajo un solo �
 #### Scenario: [M] Notas de datos del jugador
 - **WHEN** abre «Datos de jugador de <nombre>»
 - **THEN** las notas sobre el estado y la camiseta aparecen como párrafos bajo un ícono
+
+### Requirement: Celular colombiano y WhatsApp
+Todo campo de celular o teléfono SHALL mostrar la bandera de Colombia, plana, y «+57» fijos, con el número agrupado como «300 5550101» y guardado como `+57` y los dígitos; el botón de escribir a un acudiente SHALL llevar el ícono de WhatsApp.
+
+#### Scenario: Celular y WhatsApp [M]
+- **WHEN** alguien llena un celular y mira los contactos de un acudiente
+- **THEN** ve la bandera y «+57» en el campo y el ícono de WhatsApp en el botón de escribir
+
+### Requirement: Buscar por apellido
+«Buscar» SHALL mostrar jugadores y acudientes como «Apellidos, Nombres», en orden de apellido, con un encabezado por la inicial solo si la lista tiene dos o más iniciales distintas; las fichas SHALL seguir con «Nombres Apellidos».
+
+#### Scenario: Lista agrupada por apellido [M]
+- **WHEN** alguien abre «Buscar»
+- **THEN** ve las filas como «Apellidos, Nombres», agrupadas bajo la inicial; si todas empiezan igual, sin encabezado
+
+### Requirement: Estados vacíos
+Una lista o sección sin elementos SHALL mostrar un bloque con ícono y mensaje, con botón solo si hay algo útil que hacer y no está ya a la vista.
+
+#### Scenario: [M] Listas y secciones sin elementos
+- **WHEN** busca un texto sin coincidencias, filtra «Sin autorización» sin pendientes, abre una academia sin jugadores y la ficha de un jugador sin acudientes
+- **THEN** cada una muestra su bloque con su mensaje, y la búsqueda sin coincidencias ofrece «Borrar búsqueda»

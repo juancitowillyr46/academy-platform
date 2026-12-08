@@ -104,9 +104,10 @@ export const useCorrectPerson = () =>
     api.PATCH("/api/v1/tenants/{tenantId}/people/{personId}", { params: { path: { personId } }, body }),
   );
 
-export const useChangeStatus = () =>
-  usePlayerChange(({ playerId, status }: { playerId: string; status: string }) =>
-    api.PATCH("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } }, body: { status } }),
+/** Data the academy keeps about the player (board 8b): only what changed; a null field does not change (HU-02.19). */
+export const useUpdatePlayer = () =>
+  usePlayerChange(({ playerId, body }: { playerId: string; body: Schemas["UpdatePlayerRequest"] }) =>
+    api.PATCH("/api/v1/tenants/{tenantId}/players/{playerId}", { params: { path: { playerId } }, body }),
   );
 
 export const useLinkGuardian = () =>

@@ -1688,7 +1688,7 @@
         "tags": [
           "Players"
         ],
-        "operationId": "ChangePlayerStatus",
+        "operationId": "UpdatePlayer",
         "parameters": [
           {
             "name": "playerId",
@@ -1704,7 +1704,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ChangePlayerStatusRequest"
+                "$ref": "#/components/schemas/UpdatePlayerRequest"
               }
             }
           },
@@ -1716,7 +1716,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ChangePlayerStatusResponse"
+                  "$ref": "#/components/schemas/UpdatePlayerResponse"
                 }
               }
             }
@@ -2826,40 +2826,6 @@
           }
         }
       },
-      "ChangePlayerStatusRequest": {
-        "required": [
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "status": {
-            "oneOf": [
-              {
-                "type": "null"
-              },
-              {
-                "$ref": "#/components/schemas/PlayerStatus"
-              }
-            ]
-          }
-        }
-      },
-      "ChangePlayerStatusResponse": {
-        "required": [
-          "id",
-          "status"
-        ],
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid"
-          },
-          "status": {
-            "$ref": "#/components/schemas/PlayerStatus"
-          }
-        }
-      },
       "ConsentChannel": { },
       "ConsentPurpose": { },
       "ConsentResponse": {
@@ -3166,6 +3132,7 @@
           "documentType",
           "documentNumber",
           "status",
+          "joinedAt",
           "guardians",
           "balance"
         ],
@@ -3216,6 +3183,10 @@
           },
           "status": {
             "$ref": "#/components/schemas/PlayerStatus"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date"
           },
           "guardians": {
             "type": "array",
@@ -3929,6 +3900,8 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "birthDate",
           "age",
           "status",
@@ -3942,6 +3915,12 @@
             "format": "uuid"
           },
           "fullName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "birthDate": {
@@ -4263,7 +4242,50 @@
       },
       "TaxIdType": { },
       "TaxRegime": { },
-      "TenantStatus": { }
+      "TenantStatus": { },
+      "UpdatePlayerRequest": {
+        "required": [
+          "status",
+          "joinedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PlayerStatus"
+              }
+            ]
+          },
+          "joinedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined the academy (HU-02.19)."
+      },
+      "UpdatePlayerResponse": {
+        "required": [
+          "id",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PlayerStatus"
+          }
+        }
+      }
     },
     "securitySchemes": {
       "Bearer": {

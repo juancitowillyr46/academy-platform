@@ -13,12 +13,14 @@ interface FormScreenProps {
   submitLabel?: string;
   submitting?: boolean;
   formError?: string | null;
+  /** Shows "Los campos con * son obligatorios." under the title (6.5); for forms with a required field. */
+  requiredNote?: boolean;
   onSubmit?: () => void;
   children: React.ReactNode;
 }
 
 // Frame of the forms (boards 8, 9, 19, 20 and 22): × to cancel and go back, title, one field per line and the main button at the bottom, without the tab bar.
-export function FormScreen({ testID, title, submitLabel, submitting = false, formError = null, onSubmit, children }: FormScreenProps) {
+export function FormScreen({ testID, title, submitLabel, submitting = false, formError = null, requiredNote = false, onSubmit, children }: FormScreenProps) {
   return (
     <SafeAreaView testID={testID} className="flex-1 bg-background">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -31,6 +33,11 @@ export function FormScreen({ testID, title, submitLabel, submitting = false, for
           <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
+          {requiredNote ? (
+            <Text variant="label" tone="muted" className="-mt-3">
+              Los campos con * son obligatorios.
+            </Text>
+          ) : null}
           {children}
           {formError ? (
             <View role="alert" className="rounded-field bg-danger-soft px-4 py-3">

@@ -64,6 +64,7 @@ export function InviteScreen() {
       submitLabel="Enviar invitación"
       submitting={isSubmitting}
       formError={formError}
+      requiredNote
       onSubmit={() => void onSubmit()}
     >
       <Controller
@@ -72,6 +73,7 @@ export function InviteScreen() {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Correo"
+            required
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -90,7 +92,7 @@ export function InviteScreen() {
         render={({ field: { onChange, value } }) => (
           <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel="Qué puede hacer">
             <Text variant="label" className="font-semibold">
-              Qué puede hacer
+              Qué puede hacer *
             </Text>
             {INVITED_ROLES.map((option) => (
               <RoleCard key={option.value} title={option.title} detail={option.detail} chosen={value === option.value} invalid={!!errors.role} onPress={() => onChange(option.value as InvitedRole)} />

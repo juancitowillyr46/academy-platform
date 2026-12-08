@@ -9,7 +9,7 @@ public static class ResultExtensions
     public static IResult ToProblem(this Error error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        return new ProblemResult(error.Status, error.Code, error.Title, error.Detail);
+        return new ProblemResult(error.Status, error.Code, error.Title, error.Detail, error.Field is null ? null : new Dictionary<string, string[]> { [error.Field] = [error.Detail] });
     }
 
     public static IResult ToOk<T>(this Result<T> result) =>

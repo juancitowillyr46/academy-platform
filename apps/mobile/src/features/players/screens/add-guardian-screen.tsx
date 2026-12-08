@@ -8,23 +8,19 @@ import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useThemeColor } from "@/shared/theme/colors";
-import { ChoiceField } from "@/shared/ui/choice-field";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { OptionField } from "@/shared/ui/select-field";
 import { Text } from "@/shared/ui/text";
 
 import { useLinkGuardian, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, formFailure, isMobile, toPhone } from "../form";
-import type { PlayerProfile } from "../labels";
+import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 // Adult documents only; PPT, PEP and foreign documents arrive with HU-02.13.
-const DOCUMENT_OPTIONS = [
-  { value: "CC", label: "Cédula de ciudadanía" },
-  { value: "CE", label: "Cédula de extranjería" },
-  { value: "PA", label: "Pasaporte" },
-] as const;
+const ADULT_DOCUMENTS = DOCUMENT_OPTIONS.filter((option) => ["CC", "CE", "PA"].includes(option.value));
 
 // "El mismo jugador" is not offered: an additional guardian is another person.
 const RELATIONSHIP_OPTIONS = [
@@ -42,7 +38,7 @@ const schema = z.object({
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
   firstName: z.string().trim().min(1, "Escribe los nombres.").max(100, "Usa máximo 100 letras."),
   lastName: z.string().trim().min(1, "Escribe los apellidos.").max(100, "Usa máximo 100 letras."),
-  phone: z.string().refine(isMobile, "Escribe los 10 dígitos del celular, como 300 123 4567."),
+  phone: z.string().refine(isMobile, "Escribe los 10 dígitos del celular, como 300 1234567."),
   relationship: z.string().min(1, "Elige qué es del jugador."),
   receivesNotifications: z.boolean(),
 });
@@ -113,13 +109,14 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
       submitLabel={firstName ? `Agregar a ${firstName}` : "Agregar acudiente"}
       submitting={isSubmitting}
       formError={formError}
+      requiredNote
       onSubmit={() => void onSubmit()}
     >
       <Controller
         control={control}
         name="documentType"
         render={({ field: { onChange, value } }) => (
-          <ChoiceField label="Documento del acudiente" options={DOCUMENT_OPTIONS} value={value} onChange={onChange} error={errors.documentType?.message} />
+          <OptionField label="Documento del acudiente" sheetTitle="Tipo de documento" required options={ADULT_DOCUMENTS} value={value} onChange={onChange} error={errors.documentType?.message} />
         )}
       />
       <Controller
@@ -128,6 +125,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Número de documento"
+            required
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -142,14 +140,14 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="firstName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombres" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Nombres" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="lastName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Apellidos" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Apellidos" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
@@ -158,7 +156,9 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
-            placeholder="300 123 4567"
+            colombianPhone
+            required
+            placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
@@ -173,7 +173,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="relationship"
         render={({ field: { onChange, value } }) => (
-          <ChoiceField label="Es su" options={RELATIONSHIP_OPTIONS} value={value} onChange={onChange} error={errors.relationship?.message} />
+          <OptionField label="Es su" sheetTitle="Parentesco" required options={RELATIONSHIP_OPTIONS} value={value} onChange={onChange} error={errors.relationship?.message} />
         )}
       />
       <Controller
