@@ -47,3 +47,4 @@
 
 - [x] Acudientes primero, una columna, etiqueta del documento y botones pequeños
 - [ ] Revisión en el celular del criterio 2 `[M]`
+- [x] Quitar el ícono de los títulos de sección en toda la app (criterio 15)

@@ -64,6 +64,13 @@ El inicio SHALL mostrar cuántos jugadores activos hay y el botón Buscar, sin a
 
 ## ADDED Requirements
 
+### Requirement: Títulos de sección sin ícono
+En toda la app, los títulos de sección SHALL mostrar solo su texto, con su acción o su conteo.
+
+#### Scenario: [M] Revisar las secciones
+- **WHEN** abre Buscar, Academia y Miembros
+- **THEN** ningún título de sección tiene ícono
+
 ### Requirement: Fila de jugador
 La fila de un jugador SHALL decir su edad y año de nacimiento, sin acudiente ni aviso de autorización, y SHALL mostrar la etiqueta de estado solo si no está activo.
 

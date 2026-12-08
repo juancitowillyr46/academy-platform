@@ -22,6 +22,7 @@ Cambio: openspec/changes/hu-02-19-player-screens-design-adjustments
 12. `[M]` El número de documento lleva puntos de miles ("1.098.765.432") solo donde se consulta (ficha del jugador y del acudiente); en los campos va sin puntos. Pasaporte, documento de otro país y números con letras no llevan puntos.
 13. `[M]` En "Buscar", la fila de un jugador dice bajo el nombre la edad y el año de nacimiento ("11 años (2015)"), sin el acudiente; la etiqueta de estado sale solo si no está activo. Sin fecha de nacimiento, la fila no tiene esa línea.
 14. `[M]` Una lista o sección sin elementos muestra un bloque gris con un ícono y un mensaje (boceto 24b), con botón solo si hay algo útil que hacer y no está ya a la vista: en Buscar, "No encontramos a nadie con “<texto>”" con "Borrar búsqueda", "Aún no hay jugadores" y "Todos los jugadores activos tienen autorización de datos"; en el inicio sin jugadores activos, "Aún no hay jugadores" en lugar del "0"; en la ficha, "Este jugador no tiene acudientes"; en Miembros, "No hay invitaciones pendientes". Un dato suelto vacío sigue diciendo "Sin registrar".
+15. `[M]` En toda la app (Buscar, Academia y Miembros incluidas), los títulos de sección van sin ícono.
 
 **Contrato:** cada elemento de `GET /players` agrega `firstName` y `lastName`. `GET /players/{playerId}` agrega `joinedAt` (fecha ISO). `PATCH /players/{playerId}` (HU-02.12) acepta `joinedAt` además de `status`; los dos opcionales, al menos uno. Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND`.
 
