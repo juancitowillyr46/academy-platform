@@ -50,7 +50,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         {
             JsonElement page = await PageAsync(user, $"search={Uri.EscapeDataString(search)}");
             JsonElement item = Assert.Single(page.GetProperty("items").EnumerateArray());
-            Assert.Equal(["id", "fullName", "birthDate", "age", "status", "primaryGuardianName", "hasActiveConsent"], item.EnumerateObject().Select(p => p.Name));
+            Assert.Equal(["id", "fullName", "firstName", "lastName", "birthDate", "age", "status", "primaryGuardianName", "hasActiveConsent"], item.EnumerateObject().Select(p => p.Name));
             Assert.Equal(player, item.GetProperty("id").GetGuid());
             Assert.Equal("José Núñez", item.GetProperty("fullName").GetString());
             Assert.Equal("2016-05-14", item.GetProperty("birthDate").GetString());

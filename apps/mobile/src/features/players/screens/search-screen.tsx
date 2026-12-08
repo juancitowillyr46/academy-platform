@@ -6,42 +6,29 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { CloseIcon, PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
+import { CheckIcon, CloseIcon, PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { useGuardianSearch, usePlayerSearch } from "../api";
 import { ListRow } from "../components/guardian-list-row";
+import { LetterHeader } from "../components/letter-header";
 import { PlayerRow } from "../components/player-row";
-import { playersInCharge, type GuardianListItem } from "../labels";
+import { guardianDetail, hasSeveralInitials, initialOf, listName, type GuardianListItem } from "../labels";
 
 const SEARCH_DELAY_MS = 300;
 
 // Buscar (board 4): players by name or document; active by default, "Todos" for the rest.
 // With text, the guardians that match go below the players, without the player filters (HU-02.14).
-interface SearchScreenProps {
-  /** Opened from the home warning: only active players without consent. */
-  initialWithoutConsent?: boolean;
-  /** Changes on every tap of the warning, so it applies again after the chip was removed. */
-  requestedAt?: string;
-}
-
-export function SearchScreen({ initialWithoutConsent = false, requestedAt }: SearchScreenProps) {
+export function SearchScreen() {
   const role = useActiveTenant((state) => state.tenant?.role);
   const muted = useThemeColor("textMuted");
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [onlyActive, setOnlyActive] = useState(true);
-  // VIEWER cannot read consents: the filter never applies to them.
-  const [withoutConsent, setWithoutConsent] = useState(initialWithoutConsent && role !== "VIEWER");
-
-  // A new tap on the home warning applies the filter again (state adjusted while rendering, not in an effect).
-  const [appliedRequest, setAppliedRequest] = useState(requestedAt);
-  if (appliedRequest !== requestedAt) {
-    setAppliedRequest(requestedAt);
-    setWithoutConsent(initialWithoutConsent && role !== "VIEWER");
-  }
+  // Not offered to VIEWER, who cannot read consents.
+  const [withoutConsent, setWithoutConsent] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text), SEARCH_DELAY_MS);
@@ -56,7 +43,16 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
 
   const guardians = useGuardianSearch(search);
 
-  const empty = search.trim() ? "No hay jugadores con ese nombre" : withoutConsent ? "Todos los jugadores activos tienen autorización de datos" : "Aún no hay jugadores";
+  // "Nobody" only when neither players nor guardians match.
+  const empty = search.trim() ? (
+    guardians.isPending || guardians.data?.items.length ? undefined : (
+      <EmptyState full icon={<SearchIcon tone="primary" />} message={`No encontramos a nadie con “${search.trim()}”`} action={{ label: "Borrar búsqueda", onPress: () => setText("") }} />
+    )
+  ) : withoutConsent ? (
+    <EmptyState full icon={<CheckIcon tone="primary" />} message="Todos los jugadores activos tienen autorización de datos" />
+  ) : (
+    <EmptyState full icon={<PersonIcon tone="primary" />} message="Aún no hay jugadores" />
+  );
 
   return (
     <SafeAreaView testID="search-screen" edges={["top"]} className="flex-1 bg-background">
@@ -98,7 +94,12 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
         <FlatList
           data={data.items}
           keyExtractor={(player) => player.id}
-          renderItem={({ item }) => <PlayerRow player={item} onPress={() => router.push(`/players/${item.id}`)} />}
+          renderItem={({ item, index }) => (
+            <>
+              {hasSeveralInitials(data.items) && (index === 0 || initialOf(data.items[index - 1]!) !== initialOf(item)) ? <LetterHeader letter={initialOf(item)} /> : null}
+              <PlayerRow player={item} onPress={() => router.push(`/players/${item.id}`)} />
+            </>
+          )}
           ItemSeparatorComponent={() => <View className="h-px bg-neutral" />}
           ListHeaderComponent={
             data.items.length > 0 ? (
@@ -111,7 +112,7 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
               </View>
             ) : undefined
           }
-          ListEmptyComponent={<EmptyState message={empty} />}
+          ListEmptyComponent={empty}
           ListFooterComponent={
             <>
               {isFetchingNextPage ? <LoadingState /> : null}
@@ -139,8 +140,11 @@ function GuardianSection({ items, totalCount }: { items: GuardianListItem[]; tot
       <View className="pb-1">
         <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Acudientes" detail={totalCount === 1 ? "1 acudiente" : `${totalCount} acudientes`} />
       </View>
-      {items.map((guardian) => (
-        <ListRow key={guardian.id} title={guardian.fullName} detail={playersInCharge(guardian.playersCount)} onPress={() => router.push(`/guardians/${guardian.id}`)} />
+      {items.map((guardian, index) => (
+        <View key={guardian.id}>
+          {hasSeveralInitials(items) && (index === 0 || initialOf(items[index - 1]!) !== initialOf(guardian)) ? <LetterHeader letter={initialOf(guardian)} /> : null}
+          <ListRow title={listName(guardian)} detail={guardianDetail(guardian.players) ?? ""} onPress={() => router.push(`/guardians/${guardian.id}`)} />
+        </View>
       ))}
     </View>
   );

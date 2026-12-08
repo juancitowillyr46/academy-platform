@@ -1,3 +1,4 @@
+import { phoneText } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -17,7 +18,7 @@ import { Text } from "@/shared/ui/text";
 
 import { useGuardianByDocument, useLinkGuardian, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, toPhone } from "../form";
-import { DOCUMENT_OPTIONS, phoneText, type PlayerProfile } from "../labels";
+import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 // Adult documents only: no TI or RC (HU-02.13 adds PPT, PEP and foreign documents).
@@ -57,7 +58,7 @@ const schema = z
     if (!form.lastName) context.addIssue({ code: "custom", path: ["lastName"], message: "Escribe los apellidos." });
     // The phone is required only to receive the payment notices (HU-02.13); when written, it is checked.
     if (form.phone.trim() ? !isMobile(form.phone) : form.receivesNotifications)
-      context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 123 4567." });
+      context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 1234567." });
     if (form.email && !z.email().safeParse(form.email).success)
       context.addIssue({ code: "custom", path: ["email"], message: "Escribe un correo como nombre@correo.com." });
   });
@@ -221,8 +222,9 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
+            colombianPhone
             required={phoneRequired}
-            placeholder="300 123 4567"
+            placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

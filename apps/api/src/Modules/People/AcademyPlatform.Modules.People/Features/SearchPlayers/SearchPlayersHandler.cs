@@ -64,6 +64,8 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             {
                 x.Person.Id,
                 FullName = x.Person.FirstName + " " + x.Person.LastName,
+                x.Person.FirstName,
+                x.Person.LastName,
                 x.Person.BirthDate,
                 x.Player.Status,
                 PrimaryGuardianName = db.Set<GuardianLink>().Where(l => l.PlayerId == x.Person.Id && l.IsPrimary)
@@ -75,7 +77,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             })
             .ToListAsync(ct);
         List<PlayerListItem> items = [.. rows.Select(r => new PlayerListItem(
-            r.Id, r.FullName, r.BirthDate, PlayerAge.On(r.BirthDate, today), r.Status, r.PrimaryGuardianName, r.HasActiveConsent))];
+            r.Id, r.FullName, r.FirstName, r.LastName, r.BirthDate, PlayerAge.On(r.BirthDate, today), r.Status, r.PrimaryGuardianName, r.HasActiveConsent))];
         return PagedResult<PlayerListItem>.Create(items, number, size, total);
     }
 }

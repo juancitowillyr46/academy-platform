@@ -2,16 +2,18 @@ import { Linking, Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { documentText, phoneText } from "@academy-platform/domain";
+
 import { problemOf } from "@/shared/api/problem-error";
-import { BackIcon, ChatIcon, PersonIcon, PhoneIcon, PlayersIcon } from "@/shared/ui/icons";
-import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { BackIcon, PersonIcon, PhoneIcon, PlayersIcon, WhatsAppIcon } from "@/shared/ui/icons";
+import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useGuardian } from "../api";
 import { DataCell } from "../components/data-cell";
 import { ListRow } from "../components/guardian-list-row";
-import { DOCUMENT_LABELS, label, phoneText, RELATIONSHIP_LABELS, type GuardianProfile } from "../labels";
+import { DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type GuardianProfile } from "../labels";
 
 // Guardian file (board 10, HU-02.14): contact with call and WhatsApp, and the players in charge.
 // What is owed arrives with HU-05.03 and is not shown before. VIEWER gets no document, phone or email: those cells are not shown.
@@ -56,7 +58,7 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
         <View className="gap-3">
           <SectionTitle icon={<PersonIcon tone="primary" size={18} />} title="Contacto" />
           <View className="flex-row flex-wrap gap-y-4 pl-10">
-            <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, guardian.documentType)} ${guardian.documentNumber}`} />
+            <DataCell name="Documento" value={`${label(DOCUMENT_LABELS, guardian.documentType)} ${documentText(guardian.documentType, guardian.documentNumber!)}`} />
             <DataCell name="Celular" value={phoneText(phone)} />
             <DataCell name="Correo" value={guardian.email} wide />
           </View>
@@ -70,7 +72,7 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
                 accessibilityLabel={`WhatsApp a ${guardian.fullName}`}
                 onPress={() => void Linking.openURL(`https://wa.me/${phone.replace(/\D/g, "")}`)}
               >
-                <ChatIcon size={18} />
+                <WhatsAppIcon size={18} />
               </ContactButton>
             </View>
           ) : null}
@@ -80,7 +82,7 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
       <View className="gap-3">
         <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Jugadores a cargo" />
         <View className="pl-10">
-          {guardian.players.length === 0 ? <Text tone="muted">Sin jugadores a cargo.</Text> : null}
+          {guardian.players.length === 0 ? <EmptyState icon={<PersonIcon tone="primary" />} message="No tiene jugadores a cargo" /> : null}
           {guardian.players.map((player) => (
             <ListRow
               key={player.playerId}
