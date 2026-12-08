@@ -69,7 +69,7 @@ Cada jugador de Buscar SHALL mostrar a la izquierda un círculo con las iniciale
 
 #### Scenario: [M] Ver la lista de jugadores
 - **WHEN** busca «Ríos» y aparece «Ríos, Sofía»
-- **THEN** su fila muestra el círculo con «SR»
+- **THEN** su fila muestra el círculo con «SR», y su ficha las mismas iniciales
 
 ### Requirement: Títulos de sección sin ícono
 En toda la app, los títulos de sección SHALL mostrar solo su texto, con su acción o su conteo.

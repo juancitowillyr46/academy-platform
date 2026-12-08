@@ -21,7 +21,7 @@ import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, documentName, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, documentName, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, playerInitials, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -109,7 +109,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
           <View className="flex-row items-center gap-4">
             <View aria-hidden className="h-14 w-14 items-center justify-center rounded-full bg-primary-soft">
               <Text variant="section" className="text-primary">
-                {initials(player.fullName)}
+                {playerInitials(player)}
               </Text>
             </View>
             <View className="flex-1 gap-1">
@@ -284,13 +284,4 @@ function EditLink({ label: accessibilityLabel, onPress }: { label: string; onPre
       </Text>
     </Pressable>
   );
-}
-
-function initials(name: string): string {
-  return name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((word) => word[0]!.toUpperCase())
-    .join("");
 }
