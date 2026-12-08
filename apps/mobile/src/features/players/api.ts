@@ -63,6 +63,54 @@ export function usePlayer(playerId: string) {
   });
 }
 
+/** First page of the guardians whose name (or complete document, for staff) matches; only with text (HU-02.14). */
+export function useGuardianSearch(search: string) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  const text = search.trim();
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "guardians", text],
+    enabled: text.length > 0,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/guardians", {
+        params: { query: { search: text, page: 1, pageSize: PAGE_SIZE } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+  });
+}
+
+/** The guardian with exactly this document, or null; only for the roles that register people (HU-02.14). */
+export function useGuardianByDocument(documentType: string, documentNumber: string, enabled: boolean) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  const number = documentNumber.trim();
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "guardians", "document", documentType, number],
+    enabled,
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/guardians", {
+        params: { query: { documentType, documentNumber: number, page: 1, pageSize: 1 } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data.items[0] ?? null;
+    },
+  });
+}
+
+export function useGuardian(guardianId: string) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "guardian", guardianId],
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/guardians/{guardianId}", {
+        params: { path: { guardianId } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+  });
+}
+
 /** Runs a change and, when it works, refreshes every player query of the academy. Errors stay on the screen. */
 function usePlayerChange<T>(change: (input: T) => Promise<{ error?: unknown; response: Response }>) {
   const queryClient = useQueryClient();

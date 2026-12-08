@@ -15,6 +15,7 @@ import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
+import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
@@ -65,13 +66,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   const select = (action: PlayerAction) => {
     setSheet(null);
     // Making another guardian primary changes nothing irreversible: no confirmation.
-    if (action.kind === "makePrimary") run(action);
+    if (action.kind === "viewGuardian") router.push(`/guardians/${action.guardian.id}`);
+    else if (action.kind === "makePrimary") run(action);
     else setConfirming(action);
   };
 
   const openGuardian = (guardian: PlayerGuardian, guardians: PlayerGuardian[]) => {
-    const actions = guardianActions(guardian, guardians);
-    if (!canManage || actions.length === 0) return undefined;
+    // Every role sees "Ver ficha"; OWNER and ADMIN also manage a guardian who is not the primary (board 7b, HU-02.14).
+    const actions = guardianActions(guardian, guardians, canManage);
     return () => setSheet({ title: guardian.fullName, subtitle: label(RELATIONSHIP_LABELS, guardian.relationship), actions });
   };
 
@@ -227,18 +229,6 @@ function Section({ title, icon, action, children }: { title: string; icon: React
     <View className="gap-3">
       <SectionTitle icon={icon} title={title} action={action} />
       {children}
-    </View>
-  );
-}
-
-/** Board 5: label above, value below, two per row; an empty value says "Sin registrar" in gray, never blank (HU-02.19). */
-function DataCell({ name, value }: { name: string; value: string | null }) {
-  return (
-    <View className="w-1/2 gap-0.5 pr-3">
-      <Text variant="label" tone="muted">
-        {name}
-      </Text>
-      {value ? <Text variant="name">{value}</Text> : <Text tone="muted">Sin registrar</Text>}
     </View>
   );
 }

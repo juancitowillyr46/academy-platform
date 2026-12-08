@@ -6,20 +6,21 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { CheckIcon, CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
+import { CheckIcon, CloseIcon, PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
-import { usePlayerSearch } from "../api";
+import { useGuardianSearch, usePlayerSearch } from "../api";
+import { ListRow } from "../components/guardian-list-row";
 import { LetterHeader } from "../components/letter-header";
 import { PlayerRow } from "../components/player-row";
-import { hasSeveralInitials, initialOf } from "../labels";
+import { guardianDetail, hasSeveralInitials, initialOf, listName, type GuardianListItem } from "../labels";
 
 const SEARCH_DELAY_MS = 300;
 
 // Buscar (board 4): players by name or document; active by default, "Todos" for the rest.
-// Guardians in the search arrive with HU-02.14.
+// With text, the guardians that match go below the players, without the player filters (HU-02.14).
 export function SearchScreen() {
   const role = useActiveTenant((state) => state.tenant?.role);
   const muted = useThemeColor("textMuted");
@@ -40,8 +41,13 @@ export function SearchScreen() {
     withoutConsent,
   });
 
+  const guardians = useGuardianSearch(search);
+
+  // "Nobody" only when neither players nor guardians match.
   const empty = search.trim() ? (
-    <EmptyState full icon={<SearchIcon tone="primary" />} message={`No encontramos a nadie con “${search.trim()}”`} action={{ label: "Borrar búsqueda", onPress: () => setText("") }} />
+    guardians.isPending || guardians.data?.items.length ? undefined : (
+      <EmptyState full icon={<SearchIcon tone="primary" />} message={`No encontramos a nadie con “${search.trim()}”`} action={{ label: "Borrar búsqueda", onPress: () => setText("") }} />
+    )
   ) : withoutConsent ? (
     <EmptyState full icon={<CheckIcon tone="primary" />} message="Todos los jugadores activos tienen autorización de datos" />
   ) : (
@@ -107,7 +113,14 @@ export function SearchScreen() {
             ) : undefined
           }
           ListEmptyComponent={empty}
-          ListFooterComponent={isFetchingNextPage ? <LoadingState /> : undefined}
+          ListFooterComponent={
+            <>
+              {isFetchingNextPage ? <LoadingState /> : null}
+              {search.trim() && guardians.data && guardians.data.items.length > 0 ? (
+                <GuardianSection items={guardians.data.items} totalCount={guardians.data.totalCount} />
+              ) : null}
+            </>
+          }
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) void fetchNextPage();
           }}
@@ -118,6 +131,22 @@ export function SearchScreen() {
         />
       ) : null}
     </SafeAreaView>
+  );
+}
+
+function GuardianSection({ items, totalCount }: { items: GuardianListItem[]; totalCount: number }) {
+  return (
+    <View className="pt-4">
+      <View className="pb-1">
+        <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Acudientes" detail={totalCount === 1 ? "1 acudiente" : `${totalCount} acudientes`} />
+      </View>
+      {items.map((guardian, index) => (
+        <View key={guardian.id}>
+          {hasSeveralInitials(items) && (index === 0 || initialOf(items[index - 1]!) !== initialOf(guardian)) ? <LetterHeader letter={initialOf(guardian)} /> : null}
+          <ListRow title={listName(guardian)} detail={guardianDetail(guardian.players) ?? ""} onPress={() => router.push(`/guardians/${guardian.id}`)} />
+        </View>
+      ))}
+    </View>
   );
 }
 

@@ -20,7 +20,7 @@ public sealed record GetPlayerResponse(
     IReadOnlyList<PlayerGuardian> Guardians,
     PlayerBalance Balance);
 
-public sealed record PlayerGuardian(Guid Id, string FullName, string? Phone, Relationship Relationship, bool IsPrimary);
+public sealed record PlayerGuardian(Guid Id, string FullName, string? Phone, Relationship Relationship, bool IsPrimary, bool ReceivesNotifications);
 
 /// <summary>Always 0 until EP-05 (<c>v_charge_balances</c>).</summary>
 public sealed record PlayerBalance(decimal Pending, decimal Overdue);

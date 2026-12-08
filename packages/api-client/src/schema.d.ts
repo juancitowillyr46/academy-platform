@@ -281,6 +281,38 @@ export interface paths {
         patch: operations["UpdatePlayer"];
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/guardians": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["SearchGuardians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetGuardian"];
+        put?: never;
+        post?: never;
+        delete: operations["DeleteGuardian"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/players/{playerId}/guardians": {
         parameters: {
             query?: never;
@@ -327,22 +359,6 @@ export interface paths {
         options?: never;
         head?: never;
         patch: operations["CorrectPerson"];
-        trace?: never;
-    };
-    "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        post?: never;
-        delete: operations["DeleteGuardian"];
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/api/v1/tenants/{tenantId}/consents": {
@@ -505,6 +521,17 @@ export interface components {
             exp: null | number;
         };
         DocumentType: unknown;
+        /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
+        GetGuardianResponse: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            documentType: null | components["schemas"]["DocumentType"];
+            documentNumber: null | string;
+            phone: null | string;
+            email: null | string;
+            players: components["schemas"]["GuardianPlayer"][];
+        };
         /** @description Documents, phones and emails are `null` for VIEWER. `Age`: completed years today in the academy's time zone (HU-02.15). */
         GetPlayerResponse: {
             /** Format: uuid */
@@ -545,6 +572,33 @@ export interface components {
             documentNumber: null | string;
             phone: null | string;
             email: null | string;
+        };
+        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14). */
+        GuardianListItem: {
+            /** Format: uuid */
+            id: string;
+            fullName: string;
+            firstName: string;
+            lastName: string;
+            documentType: null | components["schemas"]["DocumentType"];
+            documentNumber: null | string;
+            phone: null | string;
+            /** Format: int32 */
+            playersCount: number;
+            players: components["schemas"]["GuardianListPlayer"][];
+        };
+        /** @description Only what the row says about each player. */
+        GuardianListPlayer: {
+            firstName: string;
+            relationship: components["schemas"]["Relationship"];
+        };
+        GuardianPlayer: {
+            /** Format: uuid */
+            playerId: string;
+            fullName: string;
+            relationship: components["schemas"]["Relationship"];
+            isPrimary: boolean;
+            receivesNotifications: boolean;
         };
         InvitationListItem: {
             /** Format: uuid */
@@ -654,6 +708,18 @@ export interface components {
             totalPages: number;
         };
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfGuardianListItem: {
+            items: components["schemas"]["GuardianListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfInvitationListItem: {
             items: components["schemas"]["InvitationListItem"][];
             /** Format: int32 */
@@ -711,6 +777,7 @@ export interface components {
             phone: null | string;
             relationship: components["schemas"]["Relationship"];
             isPrimary: boolean;
+            receivesNotifications: boolean;
         };
         /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15). */
         PlayerListItem: {
@@ -2157,6 +2224,194 @@ export interface operations {
             };
         };
     };
+    SearchGuardians: {
+        parameters: {
+            query?: {
+                search?: string;
+                documentType?: string;
+                documentNumber?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfGuardianListItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GetGuardianResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    DeleteGuardian: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     LinkGuardian: {
         parameters: {
             query?: never;
@@ -2408,71 +2663,6 @@ export interface operations {
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
-            };
-            /** @description No autenticado (UNAUTHENTICATED). */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Forbidden */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Not Found */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Conflict */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-            /** @description Error interno (INTERNAL_ERROR). */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/problem+json": components["schemas"]["ApiProblem"];
-                };
-            };
-        };
-    };
-    DeleteGuardian: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                guardianId: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No Content */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
             };
             /** @description No autenticado (UNAUTHENTICATED). */
             401: {

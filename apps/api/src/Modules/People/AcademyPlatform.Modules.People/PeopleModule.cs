@@ -2,12 +2,14 @@ using AcademyPlatform.Modules.People.Features.ChangeGuardianLink;
 using AcademyPlatform.Modules.People.Features.CorrectPerson;
 using AcademyPlatform.Modules.People.Features.DeleteGuardian;
 using AcademyPlatform.Modules.People.Features.DeletePlayer;
+using AcademyPlatform.Modules.People.Features.GetGuardian;
 using AcademyPlatform.Modules.People.Features.GetPlayer;
 using AcademyPlatform.Modules.People.Features.LinkGuardian;
 using AcademyPlatform.Modules.People.Features.ListConsents;
 using AcademyPlatform.Modules.People.Features.RegisterConsent;
 using AcademyPlatform.Modules.People.Features.RegisterPlayer;
 using AcademyPlatform.Modules.People.Features.RevokeConsent;
+using AcademyPlatform.Modules.People.Features.SearchGuardians;
 using AcademyPlatform.Modules.People.Features.SearchPlayers;
 using AcademyPlatform.Modules.People.Features.UnlinkGuardian;
 using AcademyPlatform.Modules.People.Features.UpdatePlayer;
@@ -28,6 +30,8 @@ public static class PeopleModule
             .AddScoped<RegisterPlayerHandler>()
             .AddScoped<SearchPlayersHandler>()
             .AddScoped<GetPlayerHandler>()
+            .AddScoped<SearchGuardiansHandler>()
+            .AddScoped<GetGuardianHandler>()
             .AddScoped<LinkGuardianHandler>()
             .AddScoped<ChangeGuardianLinkHandler>()
             .AddScoped<UnlinkGuardianHandler>()
@@ -45,6 +49,8 @@ public static class PeopleModule
         RegisterPlayerEndpoint.Map(tenant);
         SearchPlayersEndpoint.Map(tenant);
         GetPlayerEndpoint.Map(tenant);
+        SearchGuardiansEndpoint.Map(tenant);
+        GetGuardianEndpoint.Map(tenant);
         LinkGuardianEndpoint.Map(tenant);
         ChangeGuardianLinkEndpoint.Map(tenant);
         UnlinkGuardianEndpoint.Map(tenant);

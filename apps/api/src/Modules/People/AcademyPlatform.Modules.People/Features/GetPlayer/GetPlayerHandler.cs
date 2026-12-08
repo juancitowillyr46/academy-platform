@@ -39,7 +39,7 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
             .OrderByDescending(x => x.Link.IsPrimary)
             .ThenBy(x => SearchText.Normalize(x.Person.LastName)).ThenBy(x => SearchText.Normalize(x.Person.FirstName)).ThenBy(x => x.Person.Id)
             .Select(x => new PlayerGuardian(
-                x.Person.Id, x.Person.FirstName + " " + x.Person.LastName, showPrivate ? x.Person.Phone : null, x.Link.Relationship, x.Link.IsPrimary))
+                x.Person.Id, x.Person.FirstName + " " + x.Person.LastName, showPrivate ? x.Person.Phone : null, x.Link.Relationship, x.Link.IsPrimary, x.Link.ReceivesNotifications))
             .ToListAsync(ct);
 
         DateOnly today = await clock.TodayAsync(ct);

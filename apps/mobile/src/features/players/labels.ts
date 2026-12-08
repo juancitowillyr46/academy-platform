@@ -51,6 +51,8 @@ export const ageText = (age: number | null | undefined) => (age == null ? null :
 export type PlayerListItem = Schemas["PlayerListItem"];
 export type PlayerProfile = Schemas["GetPlayerResponse"];
 export type PlayerGuardian = Schemas["PlayerGuardian"];
+export type GuardianListItem = Schemas["GuardianListItem"];
+export type GuardianProfile = Schemas["GetGuardianResponse"];
 
 /** Name as listed in Buscar: last names first, as on league rosters. */
 export const listName = (person: { firstName: string; lastName: string }) => `${person.lastName}, ${person.firstName}`;
@@ -64,3 +66,25 @@ export const hasSeveralInitials = (people: { lastName: string }[]) => new Set(pe
 /** Detail of a player row: `11 años (2015)`; nothing without a birth date. */
 export const ageAndYear = (player: { age?: number | null; birthDate?: string | null }) =>
   player.age == null || !player.birthDate ? null : `${ageText(player.age)} (${player.birthDate.slice(0, 4)})`;
+
+const RELATIONSHIP_OF: Record<string, string> = { MOTHER: "Mamá", FATHER: "Papá", GRANDPARENT: "Abuelo o abuela", UNCLE_AUNT: "Tío o tía", OTHER: "Acudiente" };
+
+// "y" turns into "e" before the sound i: "Tomás e Isabel".
+const joinNames = (names: string[]) => {
+  if (names.length < 2) return names.join("");
+  const last = names[names.length - 1]!;
+  return `${names.slice(0, -1).join(", ")} ${/^h?[ií](?![aeoáéó])/i.test(last) ? "e" : "y"} ${last}`;
+};
+
+/** Detail of a guardian row (HU-02.14): "Mamá de Tomás y Sofía"; one group per relationship, players as the API orders them. */
+export function guardianDetail(players: { firstName: string; relationship: unknown }[]): string | null {
+  const groups = new Map<string, string[]>();
+  for (const player of players) {
+    const code = String(player.relationship);
+    groups.set(code, [...(groups.get(code) ?? []), player.firstName]);
+  }
+  const text = [...groups]
+    .map(([code, names]) => (code === "SELF" ? "el mismo jugador" : `${(RELATIONSHIP_OF[code] ?? "Acudiente").toLowerCase()} de ${joinNames(names)}`))
+    .join("; ");
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+}
