@@ -8,7 +8,7 @@ Cambio: openspec/changes/hu-02-20-gender-and-league-card
 **Descripción:** como owner o admin, quiero registrar el género y el número del carné de la liga de un jugador, para armar las categorías y tener a mano el carné cuando la liga lo pida.
 
 **Criterios de aceptación**
-1. `[Int]` Dado `PATCH /people/{personId}` (HU-02.10), cuando se envía `gender` (`FEMALE`, `MALE` o `UNDISCLOSED`), entonces se guarda; otro valor → 400 `VALIDATION_ERROR` en `gender`. Es opcional y, si no se envía, no cambia.
+1. `[Int]` Dado `PATCH /people/{personId}` (HU-02.10), cuando se envía `gender` (`FEMALE`, `MALE` o `UNDISCLOSED`), entonces se guarda; otro valor → 400 `VALIDATION_ERROR` (sin nombrar el campo: la API rechaza el valor al leer el JSON, como en todas las listas cerradas; decisión del Product Owner, 2026-12-06). Es opcional y, si no se envía, no cambia.
 2. `[Int]` Dado `PATCH /players/{playerId}`, cuando se envía `leagueCardNumber` de 1 a 20 letras o números sin espacios, entonces se guarda en mayúsculas; mal escrito → 400 `VALIDATION_ERROR` en `leagueCardNumber`. Es opcional y puede repetirse entre jugadores.
 3. `[Int]` Dada la ficha (`GET /players/{playerId}`), entonces trae `gender` y `leagueCardNumber`; para un VIEWER, los dos en `null` (datos personales, como el documento).
 4. `[Int]` Dado un jugador de otra academia, cuando se envían estos datos, entonces responde 404 y nada cambia.

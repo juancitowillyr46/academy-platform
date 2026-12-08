@@ -315,6 +315,10 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("first_name");
 
+                    b.Property<string>("Gender")
+                        .HasColumnType("text")
+                        .HasColumnName("gender");
+
                     b.Property<string>("LastName")
                         .IsRequired()
                         .HasColumnType("text")
@@ -357,6 +361,8 @@ namespace AcademyPlatform.Api.Migrations
                     b.ToTable("people", null, t =>
                         {
                             t.HasCheckConstraint("ck_people_document_type", "document_type in ('CC', 'TI', 'RC', 'CE', 'PA', 'PPT', 'PEP', 'FOREIGN_ID')");
+
+                            t.HasCheckConstraint("ck_people_gender", "gender in ('FEMALE', 'MALE', 'UNDISCLOSED')");
                         });
                 });
 
@@ -398,6 +404,10 @@ namespace AcademyPlatform.Api.Migrations
                     b.Property<DateOnly>("JoinedAt")
                         .HasColumnType("date")
                         .HasColumnName("joined_at");
+
+                    b.Property<string>("LeagueCardNumber")
+                        .HasColumnType("text")
+                        .HasColumnName("league_card_number");
 
                     b.Property<string>("Status")
                         .IsRequired()

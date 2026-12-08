@@ -24,6 +24,8 @@ public sealed class Person : ITenantEntity, IAuditable, ISoftDeletable
     public string? Phone { get; set; }
     [AuditIgnore]
     public string? Email { get; set; }
+    [AuditIgnore]
+    public Gender? Gender { get; set; }
     public Guid? UserId { get; set; }
     public DateTimeOffset? AnonymizedAt { get; set; }
     public DateTimeOffset CreatedAt { get; set; }
@@ -39,7 +41,11 @@ public sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
     public void Configure(EntityTypeBuilder<Person> builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
-        builder.ToTable("people", t => t.HasCheckConstraint("ck_people_document_type", AuditColumns.InList<DocumentType>("document_type")));
+        builder.ToTable("people", t =>
+        {
+            t.HasCheckConstraint("ck_people_document_type", AuditColumns.InList<DocumentType>("document_type"));
+            t.HasCheckConstraint("ck_people_gender", AuditColumns.InList<Gender>("gender"));
+        });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.TenantId).ValueGeneratedNever();

@@ -8,6 +8,9 @@ public enum NotifyChannel { Whatsapp, Email }
 
 public enum DominantFoot { Right, Left, Both }
 
+/// <summary>Gender of a person; Undisclosed is "prefers not to say" (HU-02.20).</summary>
+public enum Gender { Female, Male, Undisclosed }
+
 /// <summary>Playing positions, in the order the file lists them (HU-02.05).</summary>
 public enum Position { Goalkeeper, Defender, Midfielder, Forward }
 

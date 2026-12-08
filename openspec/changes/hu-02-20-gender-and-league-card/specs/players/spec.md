@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Owners and admins record the gender
-`PATCH /people/{personId}` SHALL aceptar `gender` (`FEMALE`, `MALE` o `UNDISCLOSED`) y guardarlo; otro valor SHALL responder 400 `VALIDATION_ERROR` en `gender`; si no se envía, SHALL NOT cambiar.
+`PATCH /people/{personId}` SHALL aceptar `gender` (`FEMALE`, `MALE` o `UNDISCLOSED`) y guardarlo; otro valor SHALL responder 400 `VALIDATION_ERROR` sin nombrar el campo; si no se envía, SHALL NOT cambiar.
 
 #### Scenario: [Int] Guardar el género
 - **WHEN** un admin envía `FEMALE`, luego solo el apellido y luego `OTHER`
-- **THEN** el género queda `FEMALE` después de las dos primeras y la tercera responde 400 en `gender`
+- **THEN** el género queda `FEMALE` después de las dos primeras y la tercera responde 400 `VALIDATION_ERROR`
 
 ### Requirement: Owners and admins record the league card
 `PATCH /players/{playerId}` SHALL aceptar `leagueCardNumber` de 1 a 20 letras o números sin espacios y guardarlo en mayúsculas; mal escrito SHALL responder 400 `VALIDATION_ERROR` en `leagueCardNumber`. Es opcional y SHALL poder repetirse entre jugadores.

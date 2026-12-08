@@ -9,6 +9,7 @@ import { problemOf } from "@/shared/api/problem-error";
 import { DateField } from "@/shared/ui/date-field";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { InfoNote } from "@/shared/ui/info-note";
+import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { MultiOptionField, OptionField } from "@/shared/ui/select-field";
 
@@ -17,7 +18,10 @@ import { formFailure } from "../form";
 import { FOOT_OPTIONS, POSITION_OPTIONS, STATUS_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
-const FIELDS = ["joinedAt", "status", "primaryPosition", "otherPositions", "dominantFoot"] as const;
+const FIELDS = ["joinedAt", "status", "primaryPosition", "otherPositions", "dominantFoot", "leagueCardNumber"] as const;
+
+/** The same rule as the API: 1 to 20 letters or digits, no spaces (HU-02.20). */
+const CARD_PATTERN = /^[A-Za-z0-9]{1,20}$/;
 
 /** "Ninguna" in the list of the primary position: choosing it removes every position (HU-02.05). */
 const NONE = "NONE";
@@ -29,6 +33,7 @@ const schema = z.object({
   primaryPosition: z.string(),
   otherPositions: z.array(z.string()),
   dominantFoot: z.string().nullable(),
+  leagueCardNumber: z.string().trim().refine((value): boolean => !value || CARD_PATTERN.test(value), "Escribe de 1 a 20 letras o números, sin espacios."),
 });
 
 type PlayerDataForm = z.infer<typeof schema>;
@@ -38,7 +43,7 @@ const dateOf = (value: string) => {
   return new Date(year, month - 1, day);
 };
 
-// Board 8b "Datos de jugador" (HU-02.19, HU-02.05: positions and foot): OWNER and ADMIN, from "Editar" in "Datos del jugador" of the player file.
+// Board 8b "Datos de jugador" (HU-02.19, HU-02.05: positions and foot, HU-02.20: league card): OWNER and ADMIN, from "Editar" in "Datos del jugador" of the player file.
 export function PlayerDataScreen({ playerId }: { playerId: string }) {
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   if (player) return <PlayerDataFormScreen player={player} />;
@@ -60,6 +65,7 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
     primaryPosition: typeof player.primaryPosition === "string" ? player.primaryPosition : NONE,
     otherPositions: player.otherPositions.filter((position): position is string => typeof position === "string"),
     dominantFoot: typeof player.dominantFoot === "string" ? player.dominantFoot : null,
+    leagueCardNumber: player.leagueCardNumber ?? "",
   };
   const {
     control,
@@ -74,6 +80,12 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
 
   const onSubmit = handleSubmit(async (form) => {
     setFormError(null);
+    // The league card is changed, never erased, like the phone (HU-02.20).
+    const card = form.leagueCardNumber.trim().toUpperCase();
+    if (saved.leagueCardNumber && !card) {
+      setError("leagueCardNumber", { message: "El carné no se puede borrar; puedes cambiarlo." });
+      return;
+    }
     // One call with only what changed; a null field does not change (HU-02.19).
     // The two lists of positions go together and replace the saved ones (HU-02.05).
     const positionsChanged = form.primaryPosition !== saved.primaryPosition || form.otherPositions.join() !== saved.otherPositions.join();
@@ -83,6 +95,7 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
       primaryPosition: positionsChanged && form.primaryPosition !== NONE ? form.primaryPosition : null,
       otherPositions: positionsChanged ? (form.primaryPosition === NONE ? [] : form.otherPositions) : null,
       dominantFoot: form.dominantFoot !== saved.dominantFoot ? form.dominantFoot : null,
+      leagueCardNumber: card && card !== saved.leagueCardNumber ? card : null,
     };
     if (Object.values(body).some((value) => value !== null)) {
       try {
@@ -145,6 +158,23 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
         name="dominantFoot"
         render={({ field: { onChange, value } }) => (
           <OptionField label="Pie dominante" options={FOOT_OPTIONS} value={value} onChange={onChange} error={errors.dominantFoot?.message} />
+        )}
+      />
+      <Controller
+        control={control}
+        name="leagueCardNumber"
+        render={({ field: { onChange, onBlur, value } }) => (
+          <Input
+            label="Carné de la liga"
+            value={value}
+            onChangeText={onChange}
+            onBlur={onBlur}
+            error={errors.leagueCardNumber?.message}
+            autoCapitalize="characters"
+            autoComplete="off"
+            autoCorrect={false}
+            maxLength={20}
+          />
         )}
       />
       <Controller

@@ -40,6 +40,7 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
         person.BirthDate = request.BirthDate ?? person.BirthDate;
         person.Phone = request.Phone ?? person.Phone;
         person.Email = request.Email ?? person.Email;
+        person.Gender = request.Gender ?? person.Gender;
         try
         {
             await db.SaveChangesAsync(ct);

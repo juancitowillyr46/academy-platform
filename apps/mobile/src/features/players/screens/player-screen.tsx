@@ -19,7 +19,7 @@ import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, DOCUMENT_LABELS, FOOT_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, DOCUMENT_LABELS, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -137,13 +137,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
           >
             <View className="flex-row flex-wrap gap-y-4">
-              {/* VIEWER does not receive the document or the contact: those cells are not shown (HU-02.08, HU-02.13). */}
+              {/* VIEWER does not receive the document, the gender or the contact: those cells are not shown (HU-02.08, HU-02.13, HU-02.20). */}
               {role !== "VIEWER" ? (
                 <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${documentText(player.documentType, player.documentNumber)}` : null} />
               ) : null}
               <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
               {role !== "VIEWER" ? (
                 <>
+                  <DataCell name="Género" value={player.gender ? label(GENDER_LABELS, player.gender) : null} />
                   <DataCell name="Celular" value={phoneText(player.phone)} />
                   <DataCell name="Correo" value={player.email} />
                 </>
@@ -159,6 +160,8 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             <View className="flex-row flex-wrap gap-y-4">
               <DataCell name="Posición" value={player.primaryPosition ? label(POSITION_LABELS, player.primaryPosition) : null} />
               <DataCell name="Pie dominante" value={player.dominantFoot ? label(FOOT_LABELS, player.dominantFoot) : null} />
+              {/* The league card is personal data: not shown to VIEWER (HU-02.20). */}
+              {role !== "VIEWER" ? <DataCell name="Carné de la liga" value={player.leagueCardNumber} /> : null}
               <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
             </View>
           </Section>

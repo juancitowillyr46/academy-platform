@@ -54,6 +54,11 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
 
 **Pruebas:** integración por criterio de la API (1 a 4) en las pruebas de People. Si el interceptor necesita la columna en su lista, se agrega una prueba de auditoría «sin género». El resto `[M]`.
 
+## Desviaciones en la implementación
+
+- Auditoría: el interceptor sí copiaba `gender`; se marcó `[AuditIgnore]` como el resto de datos personales y `Saves_the_gender` comprueba que no llega a `audit_logs`. `league_card_number` también se marcó, porque la ficha lo trata como dato personal (oculto para VIEWER).
+- El carné se cambia pero no se vacía en el móvil (como el celular); en la API, un texto vacío es inválido.
+
 ## Risks / Trade-offs
 
 - [El género en `audit_logs`] → se comprueba en la implementación; si hace falta ocultarlo, se agrega una prueba y se avisa en el PR.

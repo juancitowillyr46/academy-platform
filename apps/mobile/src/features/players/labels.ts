@@ -42,6 +42,15 @@ export const FOOT_OPTIONS = [
   { value: "BOTH", label: "Ambos" },
 ] as const;
 
+/** Gender of the person (HU-02.20); "Prefiere no decir" is a valid answer. */
+export const GENDER_OPTIONS = [
+  { value: "FEMALE", label: "Femenino" },
+  { value: "MALE", label: "Masculino" },
+  { value: "UNDISCLOSED", label: "Prefiere no decir" },
+] as const;
+
+export const GENDER_LABELS: Record<string, string> = Object.fromEntries(GENDER_OPTIONS.map((option) => [option.value, option.label]));
+
 export const POSITION_LABELS: Record<string, string> = Object.fromEntries(POSITION_OPTIONS.map((option) => [option.value, option.label]));
 
 export const FOOT_LABELS: Record<string, string> = Object.fromEntries(FOOT_OPTIONS.map((option) => [option.value, option.label]));

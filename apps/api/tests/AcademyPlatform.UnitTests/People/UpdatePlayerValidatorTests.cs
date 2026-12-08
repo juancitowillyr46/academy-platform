@@ -35,7 +35,7 @@ public class UpdatePlayerValidatorTests
     }
 
     private static UpdatePlayerRequest Request(PlayerStatus? status = null, DateOnly? joinedAt = null, Position? primary = null, Position[]? others = null, DominantFoot? foot = null) =>
-        new(status, joinedAt, primary, others, foot);
+        new(status, joinedAt, primary, others, foot, null);
 
     private static async Task<string[]> ErrorsAsync(UpdatePlayerRequest request) =>
         [.. (await new UpdatePlayerValidator(new FixedClock()).ValidateAsync(request)).Errors.Select(e => e.PropertyName)];

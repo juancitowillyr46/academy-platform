@@ -14,7 +14,7 @@ import { OptionField } from "@/shared/ui/select-field";
 
 import { useCorrectPerson, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, toPhone } from "../form";
-import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
+import { DOCUMENT_OPTIONS, GENDER_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 // The API accepts birth dates from 1900 (HU-02.10).
@@ -23,7 +23,7 @@ const OLDEST = new Date(1900, 0, 1);
 // A phone saved from another country keeps its code and is shown as it is.
 const FOREIGN_PHONE = /^\+[0-9]{8,15}$/;
 
-const FIELDS = ["firstName", "lastName", "documentType", "documentNumber", "birthDate", "phone", "email"] as const;
+const FIELDS = ["firstName", "lastName", "documentType", "documentNumber", "birthDate", "gender", "phone", "email"] as const;
 
 const schema = z.object({
   firstName: z.string().trim().min(1, "Escribe los nombres.").max(100, "Usa máximo 100 letras."),
@@ -31,6 +31,7 @@ const schema = z.object({
   documentType: z.string().min(1, "Elige el tipo de documento."),
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
   birthDate: z.string().nullable().refine((value): boolean => value !== null, "Elige la fecha de nacimiento."),
+  gender: z.string().nullable(),
   // Optional; checked only when written (HU-02.13).
   phone: z.string().refine((value): boolean => !value.trim() || isMobile(value) || FOREIGN_PHONE.test(value), "Escribe los 10 dígitos del celular, como 300 1234567."),
   email: z.string().trim().refine((value): boolean => !value || z.email().safeParse(value).success, "Escribe un correo como nombre@correo.com."),
@@ -45,6 +46,7 @@ interface Saved {
   documentType: string;
   documentNumber: string;
   birthDate: string | null;
+  gender: string | null;
   phone: string;
   email: string;
 }
@@ -55,11 +57,12 @@ const savedOf = (player: PlayerProfile): Saved => ({
   documentType: typeof player.documentType === "string" ? player.documentType : "",
   documentNumber: player.documentNumber ?? "",
   birthDate: player.birthDate,
+  gender: typeof player.gender === "string" ? player.gender : null,
   phone: localPhone(player.phone),
   email: player.email ?? "",
 });
 
-// Board 8 "Datos personales" (HU-02.16, HU-02.19): OWNER and ADMIN, from "Editar" in that section of the player file.
+// Board 8 "Datos personales" (HU-02.16, HU-02.19, HU-02.20: gender): OWNER and ADMIN, from "Editar" in that section of the player file.
 export function EditPlayerScreen({ playerId }: { playerId: string }) {
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   if (player) return <EditPlayerForm player={player} />;
@@ -112,6 +115,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       documentType: changed("documentType"),
       documentNumber: changed("documentNumber"),
       birthDate: changed("birthDate"),
+      gender: changed("gender"),
       phone: next.phone === saved.phone ? null : FOREIGN_PHONE.test(next.phone) ? next.phone : toPhone(next.phone),
       email: changed("email"),
     };
@@ -183,6 +187,13 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         name="birthDate"
         render={({ field: { onChange, value } }) => (
           <DateField label="Fecha de nacimiento" required value={value} onChange={onChange} error={errors.birthDate?.message} maximumDate={new Date()} minimumDate={OLDEST} />
+        )}
+      />
+      <Controller
+        control={control}
+        name="gender"
+        render={({ field: { onChange, value } }) => (
+          <OptionField label="Género" options={GENDER_OPTIONS} value={value} onChange={onChange} error={errors.gender?.message} />
         )}
       />
       <Controller
