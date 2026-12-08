@@ -18,6 +18,7 @@ La prueba en el celular de HU-02.15 y HU-02.16 dejó ajustes de diseño, aprobad
   - hoja de opciones compartida, con buscador cuando hay más de 10 opciones, en vez de pastillas;
   - « *» y su nota en vez de «(opcional)», también en «Datos legales»;
   - notas seguidas bajo un solo ícono.
+- **Tras la prueba en el celular (2026-12-07):** inicio sin aviso de autorización; fila de jugador «11 años (2015)» con etiqueta solo si no está activo; celular «300 5550101»; documento con puntos solo al consultar; fecha de nacimiento DD/MM/AAAA en el campo; letras solo con dos o más iniciales; las demás fechas DD/MM/AAAA; bandera, ícono de WhatsApp y «Apellidos, Nombres» (`GET /players` agrega `firstName` y `lastName`).
 - Sin tablas ni migración: `players.joined_at` ya existe.
 
 ## Capabilities
@@ -27,7 +28,8 @@ La prueba en el celular de HU-02.15 y HU-02.16 dejó ajustes de diseño, aprobad
 
 ### Modified Capabilities
 - `players`: la ficha trae `joinedAt` y se puede corregir; el estado deja de ser obligatorio en el PATCH.
-- `mobile-players`: Buscar, ficha, acciones, editar por sección y diseño de los formularios.
+- `mobile-academy`: las fechas de Miembros pasan a DD/MM/AAAA.
+- `mobile-players`: inicio, Buscar, ficha, acciones, editar por sección y diseño de los formularios.
 
 ## Impact
 

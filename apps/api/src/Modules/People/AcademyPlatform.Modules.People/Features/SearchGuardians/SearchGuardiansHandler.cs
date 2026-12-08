@@ -45,17 +45,32 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
         int size = Math.Clamp(pageSize ?? DefaultPageSize, 1, PagedResult<GuardianListItem>.MaxPageSize);
         int number = Math.Clamp(page ?? 1, 1, int.MaxValue / size); // the offset must fit in an int
         int total = await guardians.CountAsync(ct);
-        List<GuardianListItem> items = await guardians
+        var rows = await guardians
             .OrderBy(n => SearchText.Normalize(n.LastName)).ThenBy(n => SearchText.Normalize(n.FirstName)).ThenBy(n => n.Id)
             .Skip((number - 1) * size).Take(size)
-            .Select(n => new GuardianListItem(
+            .Select(n => new
+            {
                 n.Id,
-                n.FirstName + " " + n.LastName,
-                showPrivate ? n.DocumentType : null,
-                showPrivate ? n.DocumentNumber : null,
-                showPrivate ? n.Phone : null,
-                db.Set<GuardianLink>().Count(l => l.GuardianId == n.Id)))
+                n.FirstName,
+                n.LastName,
+                DocumentType = showPrivate ? n.DocumentType : null,
+                DocumentNumber = showPrivate ? n.DocumentNumber : null,
+                Phone = showPrivate ? n.Phone : null,
+            })
             .ToListAsync(ct);
+
+        // One query for the players of the whole page, with the tenant and soft delete filters of both tables.
+        Guid[] ids = [.. rows.Select(r => r.Id)];
+        var links = await db.Set<GuardianLink>().Where(l => ids.Contains(l.GuardianId))
+            .Join(db.Set<Person>(), l => l.PlayerId, p => p.Id, (l, p) => new { Link = l, Player = p })
+            .OrderBy(x => x.Player.BirthDate).ThenBy(x => x.Player.FirstName).ThenBy(x => x.Player.Id)
+            .Select(x => new { x.Link.GuardianId, x.Player.FirstName, x.Link.Relationship })
+            .ToListAsync(ct);
+        ILookup<Guid, GuardianListPlayer> players = links.ToLookup(l => l.GuardianId, l => new GuardianListPlayer(l.FirstName, l.Relationship));
+
+        List<GuardianListItem> items = [.. rows.Select(r => new GuardianListItem(
+            r.Id, r.FirstName + " " + r.LastName, r.FirstName, r.LastName, r.DocumentType, r.DocumentNumber, r.Phone,
+            players[r.Id].Count(), [.. players[r.Id]]))];
         return PagedResult<GuardianListItem>.Create(items, number, size, total);
     }
 }

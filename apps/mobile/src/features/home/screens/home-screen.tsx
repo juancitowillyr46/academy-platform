@@ -1,17 +1,17 @@
-import { Pressable, ScrollView, View } from "react-native";
+import { ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { Button, ButtonText } from "@/shared/ui/button";
-import { AlertIcon, ChevronIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
-import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
+import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { useHomeCounts } from "../api";
 
-// Home (board 3), HU-02.15: active players, the missing consent warning and Buscar.
+// Home (board 3), HU-02.15: active players and Buscar; no consent warning (HU-02.19).
 // Not shown until their stories: Inscribir (HU-02.17), collection and overdue payments (EP-05).
 // "Cambiar de academia" and "Salir" are in Academia › Tu cuenta (HU-01.11).
 export function HomeScreen() {
@@ -35,30 +35,15 @@ export function HomeScreen() {
         {isPending ? <LoadingState /> : null}
         {error ? <ErrorState problem={problemOf(error)} onRetry={() => void refetch()} /> : null}
 
-        {counts ? (
-          <>
-            <View className="gap-1 rounded-block bg-surface p-5">
-              <View className="flex-row items-center gap-2">
-                <PlayersIcon tone="primary" size={20} />
-                <Text tone="muted">Jugadores activos</Text>
-              </View>
-              <Text variant="amount">{counts.activePlayers}</Text>
+        {counts && counts.activePlayers === 0 ? <EmptyState icon={<PersonIcon tone="primary" />} message="Aún no hay jugadores" /> : null}
+        {counts && counts.activePlayers > 0 ? (
+          <View className="gap-1 rounded-block bg-surface p-5">
+            <View className="flex-row items-center gap-2">
+              <PlayersIcon tone="primary" size={20} />
+              <Text tone="muted">Jugadores activos</Text>
             </View>
-
-            {counts.withoutConsent ? (
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel={`${consentText(counts.withoutConsent)}. Ver`}
-                onPress={() => router.navigate({ pathname: "/search", params: { filter: "withoutConsent", at: String(Date.now()) } })}
-                className="min-h-13 flex-row items-center gap-3 rounded-field bg-warning-soft px-4 py-3 active:opacity-80"
-              >
-                <AlertIcon tone="warning" size={20} />
-                <Text className="flex-1 text-warning">{consentText(counts.withoutConsent)}</Text>
-                <Text className="font-bold text-warning">Ver</Text>
-                <ChevronIcon tone="warning" size={16} />
-              </Pressable>
-            ) : null}
-          </>
+            <Text variant="amount">{counts.activePlayers}</Text>
+          </View>
         ) : null}
 
         <Button variant="primary" onPress={() => router.navigate("/search")}>
@@ -69,9 +54,6 @@ export function HomeScreen() {
     </SafeAreaView>
   );
 }
-
-const consentText = (count: number) =>
-  count === 1 ? "1 jugador sin autorización de datos" : `${count} jugadores sin autorización de datos`;
 
 function initials(name: string): string {
   return name

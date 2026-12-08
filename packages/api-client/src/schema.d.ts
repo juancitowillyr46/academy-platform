@@ -573,16 +573,24 @@ export interface components {
             phone: null | string;
             email: null | string;
         };
-        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount: players in the guardian's charge (HU-02.14). */
+        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14). */
         GuardianListItem: {
             /** Format: uuid */
             id: string;
             fullName: string;
+            firstName: string;
+            lastName: string;
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: null | string;
             phone: null | string;
             /** Format: int32 */
             playersCount: number;
+            players: components["schemas"]["GuardianListPlayer"][];
+        };
+        /** @description Only what the row says about each player. */
+        GuardianListPlayer: {
+            firstName: string;
+            relationship: components["schemas"]["Relationship"];
         };
         GuardianPlayer: {
             /** Format: uuid */
@@ -776,6 +784,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             fullName: string;
+            firstName: string;
+            lastName: string;
             /** Format: date */
             birthDate: null | string;
             /** Format: int32 */

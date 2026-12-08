@@ -63,6 +63,20 @@ export const ChatIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const WhatsAppIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M3 21l1.65-4.8A9 9 0 1112 21a9 9 0 01-4.4-1.15L3 21z" />
+    <Path d="M9 8.5c-.8.8-.8 2.2.6 4.1 1.4 1.9 3.1 3.1 4.6 3.1.8 0 1.5-.7 1.5-1.3l-2-1-1 1c-1.2-.5-2.3-1.6-2.8-2.8l1-1-1-2.100z" />
+  </Icon>
+);
+
+export const MailIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M3 7a2 2 0 012-2h14a2 2 0 012 2v10a2 2 0 01-2 2H5a2 2 0 01-2-2V7z" />
+    <Path d="M4 7l8 6 8-6" />
+  </Icon>
+);
+
 export const AlertIcon = (props: IconProps) => (
   <Icon {...props}>
     <Path d="M12 3l10 18H2L12 3z" />

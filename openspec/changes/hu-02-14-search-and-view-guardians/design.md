@@ -65,3 +65,11 @@ Para VIEWER: `documentType`, `documentNumber`, `phone` y `email` llegan en `null
 - [La búsqueda exacta revela si alguien existe] → solo la usan los roles que registran personas (decisión del Product Owner).
 - [Dos consultas en Buscar] → la de acudientes pide solo la primera página; se acepta para el MVP.
 - [Acudiente con todos sus jugadores borrados] → al borrar el jugador se borra el acudiente sin otros jugadores (HU-02.11), así que no queda huérfano.
+
+
+## Ajustes de la prueba en el celular (2026-12-07)
+
+- `GuardianListItem` agrega `FirstName`, `LastName` y `Players` (`FirstName`, `Relationship`), ordenados por fecha de nacimiento, nombre e id.
+- Los jugadores se leen en una sola consulta para los acudientes de la página (`GuardianLink` unido a `Person`, con los filtros `Tenant` y `SoftDelete`), no una por fila.
+- `playersCount` se conserva para no romper el contrato.
+- El texto de la fila lo arma el móvil con una función pura.

@@ -1,5 +1,7 @@
+import { phoneInput } from "@academy-platform/domain";
 import { forwardRef, useState, type ComponentRef } from "react";
 import { TextInput, View, type TextInputProps } from "react-native";
+import Svg, { Rect } from "react-native-svg";
 
 import { Text } from "@/shared/ui/text";
 
@@ -10,12 +12,21 @@ type InputProps = Omit<TextInputProps, "className"> & {
   /** Adds " *" to the label (6.5); the form says once what it means. */
   required?: boolean;
   error?: string;
-  /** Fixed text before the value, such as the phone's "🇨🇴 +57" (6.5). */
-  prefix?: string;
+  /** Colombian phone: flat flag and a fixed "+57" before the value (6.5). */
+  colombianPhone?: boolean;
 };
 
+// Drawn instead of the emoji, which each system renders with its own relief.
+const ColombiaFlag = () => (
+  <Svg width={22} height={15} viewBox="0 0 22 15">
+    <Rect width={22} height={7.5} fill="#FCD116" />
+    <Rect y={7.5} width={22} height={3.75} fill="#003893" />
+    <Rect y={11.25} width={22} height={3.75} fill="#CE1126" />
+  </Svg>
+);
+
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, required = false, error, prefix, onFocus, onBlur, editable = true, ...props },
+  { label, required = false, error, colombianPhone = false, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -27,13 +38,17 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
         {required ? `${label} *` : label}
       </Text>
       <View className={`h-13 flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
-        {prefix ? (
-          <Text aria-hidden className="font-semibold">
-            {prefix}
-          </Text>
+        {colombianPhone ? (
+          <View aria-hidden className="flex-row items-center gap-2">
+            <ColombiaFlag />
+            <Text className="font-semibold">+57</Text>
+          </View>
         ) : null}
         <TextInput
           ref={ref}
+          // A Colombian phone is grouped as it is typed (6.5); the form strips the space when it sends.
+          onChangeText={colombianPhone && onChangeText ? (text) => onChangeText(phoneInput(text)) : onChangeText}
+          maxLength={colombianPhone ? undefined : maxLength}
           accessibilityLabel={label}
           editable={editable}
           aria-invalid={error ? true : undefined}
