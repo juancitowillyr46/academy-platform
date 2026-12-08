@@ -17,6 +17,7 @@ Hoy no hay forma de buscar a un acudiente ni de ver su ficha. Tampoco se sabe si
   - Buscar muestra también los acudientes;
   - la ficha del acudiente (boceto 10) se abre desde Buscar y desde «Ver ficha» (boceto 7b);
   - agregar acudiente (boceto 9) muestra «Ya está registrado, se usan sus datos».
+- **Tras la prueba en el celular (2026-12-07):** la lista de acudientes agrega `firstName`, `lastName` y `players` (nombre y parentesco), y la fila dice «Mamá de Tomás y Sofía». Expone nombres de menores en una lista, también a VIEWER, que ya los ve en la ficha del acudiente.
 - Sin tablas ni migración.
 
 ## Capabilities

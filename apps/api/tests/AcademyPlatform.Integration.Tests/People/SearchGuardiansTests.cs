@@ -33,7 +33,7 @@ public sealed class SearchGuardiansTests : IAsyncLifetime, IDisposable
 
     public void Dispose() => _factory.Dispose();
 
-    // [Int] Criterion 1: by name, without accents or case, words in any order; how many players each one has; paginated.
+    // [Int] Criterion 1: by name, without accents or case, words in any order; how many players each one has and who they are, oldest first; paginated.
     [Theory]
     [InlineData("OWNER")]
     [InlineData("ADMIN")]
@@ -46,7 +46,7 @@ public sealed class SearchGuardiansTests : IAsyncLifetime, IDisposable
         Guid other = await CreateGuardianAsync(_tenant, "Marta", "Gómez", "43123456", "+573100000002");
         await CreateGuardianAsync(_tenant, "Luis", "Rojas", "44123456", "+573100000003");
         await LinkAsync(_tenant, maria, await CreatePlayerAsync(_tenant, "Juan", "Pérez"), "MOTHER", true);
-        await LinkAsync(_tenant, maria, await CreatePlayerAsync(_tenant, "Ana", "Pérez"), "MOTHER", true);
+        await LinkAsync(_tenant, maria, await CreatePlayerAsync(_tenant, "Ana", "Pérez", "2018-02-01"), "MOTHER", true);
         await LinkAsync(_tenant, other, await CreatePlayerAsync(_tenant, "Pedro", "Ruiz"), "MOTHER", true);
 
         JsonElement page = await PageAsync(user, "search=gomez%20MARIA");
@@ -57,7 +57,7 @@ public sealed class SearchGuardiansTests : IAsyncLifetime, IDisposable
         string number = seesPrivateData ? "\"42123456\"" : "null";
         string phone = seesPrivateData ? "\"+573100000001\"" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"items":[{"id":"{{{maria}}}","fullName":"María Gómez","documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{phone}}},"playersCount":2}],
+            {"items":[{"id":"{{{maria}}}","fullName":"María Gómez","firstName":"María","lastName":"Gómez","documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{phone}}},"playersCount":2,"players":[{"firstName":"Juan","relationship":"MOTHER"},{"firstName":"Ana","relationship":"MOTHER"}]}],
              "page":1,"pageSize":20,"totalCount":1,"totalPages":1}
             """);
         Assert.True(JsonElement.DeepEquals(expected.RootElement, page), page.ToString());
@@ -227,11 +227,11 @@ public sealed class SearchGuardiansTests : IAsyncLifetime, IDisposable
         return id;
     }
 
-    private async Task<Guid> CreatePlayerAsync(Guid tenant, string first, string last)
+    private async Task<Guid> CreatePlayerAsync(Guid tenant, string first, string last, string birthDate = "2016-05-14")
     {
         var id = Guid.CreateVersion7();
         await _db.ExecuteAsync($"""
-            insert into public.people (id, tenant_id, first_name, last_name, birth_date) values ('{id}', '{tenant}', '{first}', '{last}', '2016-05-14');
+            insert into public.people (id, tenant_id, first_name, last_name, birth_date) values ('{id}', '{tenant}', '{first}', '{last}', '{birthDate}');
             insert into public.players (tenant_id, person_id, status, joined_at) values ('{tenant}', '{id}', 'ACTIVE', '2026-01-01');
             """);
         return id;

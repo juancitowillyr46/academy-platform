@@ -3,14 +3,14 @@ import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { toUserMessage } from "@academy-platform/domain";
+import { birthDateText, dayText, documentText, phoneText, toUserMessage } from "@academy-platform/domain";
 
 import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { BackIcon, EditIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
-import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
@@ -20,7 +20,7 @@ import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, dateText, DOCUMENT_LABELS, FOOT_LABELS, GENDER_LABELS, label, phoneText, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, DOCUMENT_LABELS, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -142,9 +142,9 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             <View className="flex-row flex-wrap gap-y-4">
               {/* VIEWER does not receive the document, the gender or the contact: those cells are not shown (HU-02.08, HU-02.13, HU-02.20). */}
               {role !== "VIEWER" ? (
-                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}` : null} />
+                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${documentText(player.documentType, player.documentNumber)}` : null} />
               ) : null}
-              <DataCell name="Nacimiento" value={dateText(player.birthDate)} />
+              <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
               {role !== "VIEWER" ? (
                 <>
                   <DataCell name="Género" value={player.gender ? label(GENDER_LABELS, player.gender) : null} />
@@ -165,7 +165,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
               <DataCell name="Pie dominante" value={player.dominantFoot ? label(FOOT_LABELS, player.dominantFoot) : null} />
               {/* The league card is personal data: not shown to VIEWER (HU-02.20). */}
               {role !== "VIEWER" ? <DataCell name="Carné de la liga" value={player.leagueCardNumber} /> : null}
-              <DataCell name="En la academia desde" value={dateText(player.joinedAt)} />
+              <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
               {/* Data consent (HU-02.21): plain "Sí" or "No"; VIEWER cannot read consents (null) and does not see the row. */}
               {player.hasActiveConsent !== null && player.hasActiveConsent !== undefined ? (
                 <View className="w-full flex-row items-center">
@@ -205,7 +205,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
               ) : undefined
             }
           >
-            {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
+            {player.guardians.length === 0 ? <EmptyState icon={<PlayersIcon tone="primary" />} message="Este jugador no tiene acudientes" /> : null}
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
             ))}

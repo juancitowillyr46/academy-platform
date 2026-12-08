@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 702 pruebas al 2026-12-06 (rama de HU-02.05).
+Estado: 712 pruebas al 2026-12-07 (rama de HU-02.21).
 
 ## Resumen
 
@@ -16,8 +16,8 @@ Estado: 702 pruebas al 2026-12-06 (rama de HU-02.05).
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
 | Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 567 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
-| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 14 |
-| **Total** | | | **709** |
+| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 17 |
+| **Total** | | | **712** |
 
 ## Unitarias
 
@@ -818,6 +818,8 @@ Estado: 702 pruebas al 2026-12-06 (rama de HU-02.05).
 | Móvil | auth-routing.test.tsx | — | 2 |
 | Móvil | consent.test.ts | HU-02.21 | 1 |
 | Móvil | errors.test.ts | — | 3 |
+| Móvil | formats.test.ts | HU-02.19 | 2 |
+| Móvil | guardian-detail.test.ts | HU-02.14 | 1 |
 | Móvil | municipalities.test.ts | HU-01.11 | 5 |
 | Móvil | root-layout.test.tsx | — | 1 |
 | Móvil | tenant-routing.test.tsx | — | 1 |
@@ -831,10 +833,13 @@ Estado: 702 pruebas al 2026-12-06 (rama de HU-02.05).
 | 5 | Móvil | errors.test.ts | — | — | `error handling › assigns validation errors to the form fields` |
 | 6 | Móvil | errors.test.ts | — | — | `error handling › calls the registered sign-out on a 401` |
 | 7 | Móvil | errors.test.ts | — | — | `error handling › translates a known code and shows the trace id for an unknown one` |
-| 8 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds a municipality by name ignoring case` |
-| 9 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds every municipality of a department` |
-| 10 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › gives every municipality a unique 5-digit code` |
-| 11 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › ignores accents in the text and in the data` |
-| 12 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › returns nothing for a text that matches no municipality` |
-| 13 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
-| 14 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |
+| 8 | Móvil | formats.test.ts | HU-02.19 | 11 | `phones are grouped as typed and as read` |
+| 9 | Móvil | formats.test.ts | HU-02.19 | 12 | `only numeric documents are read with dots` |
+| 10 | Móvil | guardian-detail.test.ts | HU-02.14 | 7 | `a guardian row names the players by relationship` |
+| 11 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds a municipality by name ignoring case` |
+| 12 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds every municipality of a department` |
+| 13 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › gives every municipality a unique 5-digit code` |
+| 14 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › ignores accents in the text and in the data` |
+| 15 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › returns nothing for a text that matches no municipality` |
+| 16 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
+| 17 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |

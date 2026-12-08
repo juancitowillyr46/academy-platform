@@ -3,11 +3,11 @@
 ## ADDED Requirements
 
 ### Requirement: Members search guardians
-`GET /guardians?search=` SHALL devolver la lista paginada de acudientes que coinciden por nombre (sin tildes ni mayúsculas, palabras en cualquier orden) o, para OWNER, ADMIN y STAFF, por número de documento, con `id`, `fullName`, `documentType`, `documentNumber`, `phone` y `playersCount`, ordenada por apellido, nombre e id.
+`GET /guardians?search=` SHALL devolver la lista paginada de acudientes que coinciden por nombre (sin tildes ni mayúsculas, palabras en cualquier orden) o, para OWNER, ADMIN y STAFF, por número de documento, con `id`, `fullName`, `documentType`, `documentNumber`, `phone`, `playersCount`, `firstName`, `lastName` y `players` (`firstName` y `relationship` de cada jugador a cargo, del mayor al menor), ordenada por apellido, nombre e id.
 
 #### Scenario: [Int] Buscar acudientes
 - **WHEN** un staff busca «rios maria» en una academia con «María Ríos», acudiente de dos jugadores, y «Mario Pérez»
-- **THEN** responde 200 con María Ríos, `playersCount` 2 y los campos de paginación
+- **THEN** responde 200 con María Ríos, `playersCount` 2, el nombre y parentesco de sus dos jugadores del mayor al menor y los campos de paginación; un viewer recibe lo mismo de `players`, y ningún jugador de otra academia aparece
 
 ### Requirement: Exact document lookup is for those who register people
 Con `documentType` y `documentNumber` juntos, OWNER, ADMIN y STAFF SHALL recibir ese acudiente o una lista vacía; VIEWER SHALL recibir 403 `INSUFFICIENT_ROLE`; enviar solo uno de los dos SHALL responder 400 `VALIDATION_ERROR`.

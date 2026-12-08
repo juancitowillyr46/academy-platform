@@ -360,6 +360,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Orden:** HU-02.18 (solo API) → HU-02.19 (reorganiza las pantallas y la hoja de selección compartida) → HU-02.13 → HU-02.14 → HU-02.05 → HU-02.20 → HU-02.21, cada una con su rama y PR apilado sobre la anterior.
 
+**Prueba en el celular (2026-12-07):** el Product Owner pidió y aprobó en los bocetos: celular «300 5550101»; documento con puntos solo al consultar; fecha de nacimiento DD/MM/AAAA en el campo y DD-MMM-AAAA en la ficha; fila de jugador «11 años (2015)» con etiqueta de estado solo si no está activo; fila de acudiente «Mamá de Tomás y Sofía»; letras solo con dos o más iniciales; inicio sin aviso de autorización; bloque con ícono y mensaje en listas y secciones sin elementos (boceto 24b). Entran en HU-02.19 y HU-02.14; el Product Owner aprobó la evaluación y el boceto, y se programaron; faltan la prueba en el celular, archivar y marcar como Hechas. Las gráficas del inicio van en una historia aparte.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |

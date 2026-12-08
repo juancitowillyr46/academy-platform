@@ -1,6 +1,6 @@
 import { Linking, Pressable, View } from "react-native";
 
-import { ChatIcon, PhoneIcon } from "@/shared/ui/icons";
+import { PhoneIcon, WhatsAppIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
 import { label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
@@ -37,7 +37,7 @@ export function GuardianRow({ guardian, onPress }: { guardian: PlayerGuardian; o
             label={`Escribir por WhatsApp a ${guardian.fullName}`}
             onPress={() => void Linking.openURL(`https://wa.me/${guardian.phone!.replace(/\D/g, "")}`)}
           >
-            <ChatIcon size={18} />
+            <WhatsAppIcon size={18} />
           </ContactButton>
         </>
       ) : null}

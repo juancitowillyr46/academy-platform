@@ -33,7 +33,7 @@ const schema = z.object({
   birthDate: z.string().nullable().refine((value): boolean => value !== null, "Elige la fecha de nacimiento."),
   gender: z.string().nullable(),
   // Optional; checked only when written (HU-02.13).
-  phone: z.string().refine((value): boolean => !value.trim() || isMobile(value) || FOREIGN_PHONE.test(value), "Escribe los 10 dígitos del celular, como 300 123 4567."),
+  phone: z.string().refine((value): boolean => !value.trim() || isMobile(value) || FOREIGN_PHONE.test(value), "Escribe los 10 dígitos del celular, como 300 1234567."),
   email: z.string().trim().refine((value): boolean => !value || z.email().safeParse(value).success, "Escribe un correo como nombre@correo.com."),
 });
 
@@ -202,7 +202,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
-            placeholder="300 123 4567"
+            placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

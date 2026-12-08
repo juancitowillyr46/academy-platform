@@ -75,26 +75,43 @@ export const label = (labels: Record<string, string>, code: unknown) => (typeof 
 
 export const ageText = (age: number | null | undefined) => (age == null ? null : age === 1 ? "1 año" : `${age} años`);
 
-const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-/** `2015-03-01` → `1 de marzo de 2015`; the date has no time zone (6.2). */
-export function dateText(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  return `${day} de ${MONTHS[month - 1]} de ${year}`;
-}
-
 export type PlayerListItem = Schemas["PlayerListItem"];
 export type PlayerProfile = Schemas["GetPlayerResponse"];
 export type PlayerGuardian = Schemas["PlayerGuardian"];
 export type GuardianListItem = Schemas["GuardianListItem"];
 export type GuardianProfile = Schemas["GetGuardianResponse"];
 
-/** Colombian mobiles as written on the boards: `+573001234567` → `300 123 4567`; other numbers as saved. */
-export function phoneText(phone: string | null | undefined): string | null {
-  if (!phone) return null;
-  const local = /^\+57(3\d{2})(\d{3})(\d{4})$/.exec(phone);
-  return local ? `${local[1]} ${local[2]} ${local[3]}` : phone;
-}
+/** Name as listed in Buscar: last names first, as on league rosters. */
+export const listName = (person: { firstName: string; lastName: string }) => `${person.lastName}, ${person.firstName}`;
 
-export const playersInCharge = (count: number) => (count === 1 ? "1 jugador a cargo" : `${count} jugadores a cargo`);
+/** Letter that groups Buscar; without marks, as the API sorts (`normalize_search`). */
+export const initialOf = (person: { lastName: string }) => person.lastName.trim().charAt(0).normalize("NFD").charAt(0).toUpperCase();
+
+/** Headers help only when the list has two or more different initials (6.5). */
+export const hasSeveralInitials = (people: { lastName: string }[]) => new Set(people.map(initialOf)).size > 1;
+
+/** Detail of a player row: `11 años (2015)`; nothing without a birth date. */
+export const ageAndYear = (player: { age?: number | null; birthDate?: string | null }) =>
+  player.age == null || !player.birthDate ? null : `${ageText(player.age)} (${player.birthDate.slice(0, 4)})`;
+
+const RELATIONSHIP_OF: Record<string, string> = { MOTHER: "Mamá", FATHER: "Papá", GRANDPARENT: "Abuelo o abuela", UNCLE_AUNT: "Tío o tía", OTHER: "Acudiente" };
+
+// "y" turns into "e" before the sound i: "Tomás e Isabel".
+const joinNames = (names: string[]) => {
+  if (names.length < 2) return names.join("");
+  const last = names[names.length - 1]!;
+  return `${names.slice(0, -1).join(", ")} ${/^h?[ií](?![aeoáéó])/i.test(last) ? "e" : "y"} ${last}`;
+};
+
+/** Detail of a guardian row (HU-02.14): "Mamá de Tomás y Sofía"; one group per relationship, players as the API orders them. */
+export function guardianDetail(players: { firstName: string; relationship: unknown }[]): string | null {
+  const groups = new Map<string, string[]>();
+  for (const player of players) {
+    const code = String(player.relationship);
+    groups.set(code, [...(groups.get(code) ?? []), player.firstName]);
+  }
+  const text = [...groups]
+    .map(([code, names]) => (code === "SELF" ? "el mismo jugador" : `${(RELATIONSHIP_OF[code] ?? "Acudiente").toLowerCase()} de ${joinNames(names)}`))
+    .join("; ");
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
+}

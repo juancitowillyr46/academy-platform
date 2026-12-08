@@ -3625,10 +3625,13 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "documentType",
           "documentNumber",
           "phone",
-          "playersCount"
+          "playersCount",
+          "players"
         ],
         "type": "object",
         "properties": {
@@ -3637,6 +3640,12 @@
             "format": "uuid"
           },
           "fullName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "documentType": {
@@ -3664,9 +3673,31 @@
           "playersCount": {
             "type": "integer",
             "format": "int32"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GuardianListPlayer"
+            }
           }
         },
-        "description": "Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount: players in the guardian's charge (HU-02.14)."
+        "description": "Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14)."
+      },
+      "GuardianListPlayer": {
+        "required": [
+          "firstName",
+          "relationship"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "description": "Only what the row says about each player."
       },
       "GuardianPlayer": {
         "required": [
@@ -4344,6 +4375,8 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "birthDate",
           "age",
           "status",
@@ -4357,6 +4390,12 @@
             "format": "uuid"
           },
           "fullName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "birthDate": {
