@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.19
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-05-register-positions-and-foot
+Spec: openspec/specs/database-rls, openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner o admin, quiero registrar la posición principal, las otras posiciones y el pie dominante de un jugador, para conocer su perfil de juego al armar grupos y partidos.
 

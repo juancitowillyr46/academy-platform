@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.10, HU-02.13, HU-02.14, HU-02.19
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-22-edit-guardian
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner o admin, quiero corregir los datos de un acudiente desde su ficha, para mantener al día cómo contactarlo.
 

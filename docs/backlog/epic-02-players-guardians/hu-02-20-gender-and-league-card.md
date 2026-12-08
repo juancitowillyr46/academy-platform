@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.19, HU-02.10
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-20-gender-and-league-card
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner o admin, quiero registrar el género y el número del carné de la liga de un jugador, para armar las categorías y tener a mano el carné cuando la liga lo pida.
 

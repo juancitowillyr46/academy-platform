@@ -14,8 +14,8 @@ El código se escribió durante la prueba en el celular, antes de esta propuesta
 - [x] 3.2 Pantalla y ruta de edición
 
 ## 4. Revisión manual `[M]`
-- [ ] 4.1 Criterios 1 y 2 con admin, staff y viewer
+- [x] 4.1 Criterios 1 y 2 con admin, staff y viewer
 
 ## 5. Cierre
 - [x] 5.1 Autorrevisión de aislamiento (8 puntos)
-- [ ] 5.2 3.5, tabla de EP-02 y archivo del cambio
+- [x] 5.2 3.5, tabla de EP-02 y archivo del cambio

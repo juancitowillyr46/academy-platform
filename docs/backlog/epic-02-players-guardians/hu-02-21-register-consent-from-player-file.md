@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-02.02, HU-02.19
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-21-register-consent-from-player-file
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero ver en la ficha si un jugador tiene autorización de datos y registrarla ahí mismo cuando falte, para ponerme al día con la familia sin buscar otra pantalla.
 

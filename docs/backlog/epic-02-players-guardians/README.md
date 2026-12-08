@@ -35,17 +35,17 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.10](hu-02-10-edit-person.md) | Corregir los datos de una persona | MVP | S | HU-02.01 | Hecha |
 | [HU-02.12](hu-02-12-change-player-status.md) | Cambiar el estado de un jugador | MVP | S | HU-02.01 | Hecha |
 | [HU-02.11](hu-02-11-delete-person.md) | Borrar un jugador o un acudiente | MVP | M | HU-02.09 | Hecha |
-| [HU-02.13](hu-02-13-documents-and-contact.md) | Ampliar los documentos y el contacto de las personas | MVP | M | HU-02.03, HU-02.04, HU-02.10, HU-02.19 | Pendiente |
-| [HU-02.14](hu-02-14-search-and-view-guardians.md) | Buscar y ver acudientes | MVP | M | HU-02.03, HU-02.08, HU-02.19 | Pendiente |
+| [HU-02.13](hu-02-13-documents-and-contact.md) | Ampliar los documentos y el contacto de las personas | MVP | M | HU-02.03, HU-02.04, HU-02.10, HU-02.19 | Hecha |
+| [HU-02.14](hu-02-14-search-and-view-guardians.md) | Buscar y ver acudientes | MVP | M | HU-02.03, HU-02.08, HU-02.19 | Hecha |
 | [HU-02.15](hu-02-15-search-and-player-file-screens.md) | Pantallas de inicio, buscar y ficha del jugador | MVP | M | HU-10.05, HU-02.08, HU-02.04, HU-02.09, HU-02.11 | Hecha |
 | [HU-02.16](hu-02-16-edit-player-and-add-guardian-screens.md) | Pantallas de editar datos y agregar acudiente | MVP | S | HU-02.15, HU-02.10, HU-02.12, HU-02.03 | Hecha |
 | [HU-02.17](hu-02-17-enroll-player-screens.md) | Pantallas de inscribir: jugador, acudiente y autorización | MVP | M | HU-02.15, HU-02.01, HU-02.02, HU-02.13, HU-02.14, HU-02.19 a HU-02.21 | Pendiente |
 | [HU-02.18](hu-02-18-concurrent-registration-error.md) | Corregir el error 500 al registrar el mismo jugador a la vez | MVP | S | HU-02.01 | Hecha |
-| [HU-02.19](hu-02-19-player-screens-design-adjustments.md) | Ajustes de diseño de las pantallas de jugadores | MVP | M | HU-02.15, HU-02.16, HU-02.12, HU-01.11 | Pendiente |
-| [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | MVP | M | HU-02.19 | Pendiente |
-| [HU-02.20](hu-02-20-gender-and-league-card.md) | Registrar el género y el carné de la liga | MVP | S | HU-02.19, HU-02.10 | Pendiente |
-| [HU-02.21](hu-02-21-register-consent-from-player-file.md) | Registrar la autorización de datos desde la ficha | MVP | S | HU-02.02, HU-02.19 | Pendiente |
-| [HU-02.22](hu-02-22-edit-guardian.md) | Editar acudiente | MVP | S | HU-02.10, HU-02.13, HU-02.14, HU-02.19 | Pendiente |
+| [HU-02.19](hu-02-19-player-screens-design-adjustments.md) | Ajustes de diseño de las pantallas de jugadores | MVP | M | HU-02.15, HU-02.16, HU-02.12, HU-01.11 | Hecha |
+| [HU-02.05](hu-02-05-register-positions-and-foot.md) | Registrar posiciones y pie dominante | MVP | M | HU-02.19 | Hecha |
+| [HU-02.20](hu-02-20-gender-and-league-card.md) | Registrar el género y el carné de la liga | MVP | S | HU-02.19, HU-02.10 | Hecha |
+| [HU-02.21](hu-02-21-register-consent-from-player-file.md) | Registrar la autorización de datos desde la ficha | MVP | S | HU-02.02, HU-02.19 | Hecha |
+| [HU-02.22](hu-02-22-edit-guardian.md) | Editar acudiente | MVP | S | HU-02.10, HU-02.13, HU-02.14, HU-02.19 | Hecha |
 | [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
 | [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |
 

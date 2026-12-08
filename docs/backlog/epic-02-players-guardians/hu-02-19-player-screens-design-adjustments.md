@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.15, HU-02.16, HU-02.12, HU-01.11
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-19-player-screens-design-adjustments
+Spec: openspec/specs/mobile-academy, openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como miembro, quiero que buscar, la ficha y los formularios de jugadores sigan el diseño aprobado del flujo «Buscar y fichas», para encontrar y mantener los datos de un jugador con menos pasos y sin dudas sobre qué es obligatorio.
 
