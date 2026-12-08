@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.03, HU-02.08, HU-02.19
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-14-search-and-view-guardians
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como miembro, quiero buscar a un acudiente y ver su ficha, y saber si ya está registrado antes de agregarlo, para contactarlo rápido y no registrarlo dos veces.
 

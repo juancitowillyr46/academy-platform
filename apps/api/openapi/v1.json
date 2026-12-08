@@ -3334,6 +3334,8 @@
         "required": [
           "id",
           "fullName",
+          "firstName",
+          "lastName",
           "documentType",
           "documentNumber",
           "phone",
@@ -3347,6 +3349,12 @@
             "format": "uuid"
           },
           "fullName": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
             "type": "string"
           },
           "documentType": {

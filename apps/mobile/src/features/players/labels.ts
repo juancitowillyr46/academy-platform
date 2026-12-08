@@ -122,3 +122,6 @@ export function guardianDetail(players: { firstName: string; relationship: unkno
     .join("; ");
   return text ? text.charAt(0).toUpperCase() + text.slice(1) : null;
 }
+
+/** Initials of the first name and the first last name, the same in the list and in the player file (HU-02.19). */
+export const playerInitials = (player: { firstName: string; lastName: string }) => `${player.firstName.trim().charAt(0)}${player.lastName.trim().charAt(0)}`.toUpperCase();

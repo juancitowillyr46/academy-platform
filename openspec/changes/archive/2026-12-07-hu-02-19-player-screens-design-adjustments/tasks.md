@@ -24,13 +24,13 @@
 
 ## 4. Revisión manual en el celular `[M]`
 
-- [ ] 4.1 Criterios 1–3 y 6–8 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo, con el Product Owner)
+- [x] 4.1 Criterios 1–3 y 6–8 con owner, admin, staff y viewer, en claro y oscuro (al final del flujo, con el Product Owner)
 
 ## 5. Cierre
 
 - [x] 5.1 Documentación: 6.5 y 3.5
-- [ ] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
-- [ ] 5.3 `openspec validate --strict`
+- [x] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
+- [x] 5.3 `openspec validate --strict`
 
 
 ## 6. Ajustes de la prueba en el celular (2026-12-07)
@@ -46,4 +46,6 @@
 ## Ficha en una columna (2026-12-07)
 
 - [x] Acudientes primero, una columna, etiqueta del documento y botones pequeños
-- [ ] Revisión en el celular del criterio 2 `[M]`
+- [x] Revisión en el celular del criterio 2 `[M]`
+- [x] Quitar el ícono de los títulos de sección en toda la app (criterio 15)
+- [x] Iniciales en la fila del jugador en Buscar (criterio 13)

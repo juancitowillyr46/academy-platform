@@ -7,39 +7,43 @@ Las pantallas del móvil para atender a una familia en la cancha: el inicio de l
 ## Requirements
 
 ### Requirement: Inicio de la academia
-El inicio SHALL mostrar cuántos jugadores activos hay, el aviso «N jugadores sin autorización de datos» (solo activos, solo si N > 0, nunca para VIEWER), que abre Buscar con ese filtro, y el botón Buscar. La barra inferior SHALL tener Inicio y Buscar. SHALL NOT mostrar Inscribir, Cobros, recaudo ni Academia hasta sus historias; «Cambiar de academia» y «Salir» siguen en el inicio hasta HU-01.11.
+El inicio SHALL mostrar cuántos jugadores activos hay y el botón Buscar, sin aviso de autorización. La barra inferior SHALL seguir como hoy y nada pendiente de otras historias SHALL mostrarse.
 
 #### Scenario: [M] Inicio con jugadores sin autorización
-- **WHEN** un owner abre el inicio de una academia con jugadores activos, algunos sin autorización, y toca el aviso
-- **THEN** ve el número de activos y el aviso con su número, y Buscar se abre con el filtro «sin autorización»
+- **WHEN** un owner abre el inicio de una academia con jugadores sin autorización
+- **THEN** ve el número de activos y el botón Buscar, sin aviso
 
 ### Requirement: Buscar jugadores
-Buscar SHALL listar los jugadores que coinciden por nombre o documento, con su edad, su acudiente principal, su estado y «Falta autorización de datos» si no la tiene; por defecto solo activos, con el filtro «Todos». El teclado SHALL cerrarse al deslizar la lista, al tocar fuera o con «Buscar», y una «×» SHALL borrar el texto. La lista SHALL cargar más al bajar.
+Buscar SHALL listar los jugadores que coinciden por nombre o documento, con las filas de «Fila de jugador»; por defecto solo activos, con los filtros «Todos» y «Sin autorización» (este último no para VIEWER). El campo SHALL ocupar todo el ancho, sin «Cancelar»; el teclado SHALL cerrarse al deslizar la lista, al tocar fuera o con «Buscar», y una «×» SHALL borrar el texto. La lista SHALL cargar más al bajar.
 
 #### Scenario: [M] Buscar y cargar más
 - **WHEN** escribe parte de un nombre, desliza la lista, cambia a «Todos» y baja hasta el final de una lista de más de 20
-- **THEN** el teclado se cierra, ve los que coinciden con su edad, acudiente, estado y aviso, y la lista carga la página siguiente
+- **THEN** el teclado se cierra, ve los que coinciden con su edad y año, la etiqueta solo en los no activos, y la lista carga la página siguiente
+
+#### Scenario: [M] Filtro sin autorización
+- **WHEN** un owner toca «Sin autorización», y un viewer abre Buscar
+- **THEN** el owner ve solo los activos sin autorización; el viewer no ve ese filtro
 
 ### Requirement: Ficha del jugador
-La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; los datos del jugador en dos columnas y sus acudientes, cada sección con su ícono, con llamar y escribir por WhatsApp si tienen celular. Lo pendiente por pagar SHALL NOT mostrarse hasta EP-05.
+La ficha SHALL seguir la pantalla 5: iniciales, nombre, estado y edad; «Acudientes» primero (el principal arriba) y después «Datos personales» y «Datos del jugador», con títulos sin ícono y los datos en una columna, la etiqueta del documento con el nombre de su tipo; «Sin registrar» para un dato vacío; y llamar, WhatsApp y correo como botones de 34 con 44 de toque.
 
 #### Scenario: [M] Ficha con acudientes
 - **WHEN** toca un jugador con dos acudientes con celular
-- **THEN** ve sus datos y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp
+- **THEN** ve las dos secciones y los acudientes, el principal primero, y llamar y WhatsApp abren el teléfono y WhatsApp; la fecha de nacimiento dice «12-ABR-2016» y las demás, DD/MM/AAAA; los datos van en una columna bajo los acudientes
 
 ### Requirement: Acciones de la ficha
-Para OWNER y ADMIN, tocar un acudiente SHALL abrir sus acciones (hacerlo principal si no lo es, quitarlo) y «Más» (texto) SHALL ofrecer borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia. «Editar datos» SHALL NOT aparecer hasta HU-02.16.
+Para OWNER y ADMIN, tocar un acudiente SHALL abrir sus acciones (hacerlo principal si no lo es, quitarlo), cada sección de datos SHALL tener «Editar» y «Más» SHALL ofrecer solo borrar al jugador; quitar y borrar SHALL pedir confirmación y decir su consecuencia.
 
 #### Scenario: [M] Hacer principal, quitar y borrar
 - **WHEN** un admin toca un acudiente y lo hace principal, toca al que ya no es principal y lo quita, y desde «Más» borra a un jugador registrado por error
 - **THEN** cada acción pide lo que corresponde, la ficha se actualiza y, al borrar, vuelve a Buscar sin el jugador
 
 ### Requirement: Acciones según el rol
-STAFF y VIEWER SHALL NOT ver las acciones que no pueden hacer; VIEWER SHALL NOT ver documentos, celulares ni el aviso de autorización.
+STAFF y VIEWER SHALL NOT ver las acciones que no pueden hacer, tampoco «Editar»; VIEWER SHALL NOT ver documentos, celulares, el filtro ni el aviso de autorización.
 
 #### Scenario: [M] Staff y viewer
 - **WHEN** entra un staff y luego un viewer a la misma ficha
-- **THEN** ninguno ve «Más»; el viewer no ve documento, celulares, llamar, WhatsApp ni avisos de autorización
+- **THEN** ninguno ve «Más» ni «Editar»; el viewer no ve documento, celulares, llamar, WhatsApp ni avisos de autorización
 
 ### Requirement: Errores de la API en las pantallas
 Ante un error de la API, la pantalla SHALL mostrar el mensaje en español de `packages/domain` y la ficha SHALL NOT cambiar.
@@ -56,18 +60,18 @@ Las pantallas SHALL seguir 6.5 en claro y oscuro, con estados de carga, vacío (
 - **THEN** usan los tokens de 6.5, muestran el vacío con ese texto y el error con «Reintentar»
 
 ### Requirement: Editar los datos del jugador
-Para OWNER y ADMIN, «Editar datos» en «Más» SHALL abrir un formulario con nombres, apellidos, documento y fecha de nacimiento (elegida en el calendario, mostrada como DD/MM/AAAA) llenos con los datos actuales; «Guardar cambios» SHALL enviar solo lo que cambió y volver a la ficha con «Datos guardados».
+Para OWNER y ADMIN, «Editar» en «Datos personales» SHALL abrir «Datos personales de <nombre>» con nombres, apellidos, documento y fecha de nacimiento (mostrada como DD/MM/AAAA), el documento sin puntos y el celular como «300 5550101», llenos con los datos actuales; «Guardar cambios» SHALL enviar solo lo que cambió en una llamada y volver a la ficha con «Datos guardados».
 
 #### Scenario: [M] Editar nombre y fecha
-- **WHEN** un admin cambia el apellido, elige otra fecha de nacimiento en el calendario y toca «Guardar cambios»
+- **WHEN** un admin toca «Editar» en «Datos personales», cambia el apellido, elige otra fecha de nacimiento y guarda
 - **THEN** vuelve a la ficha con los datos nuevos, la edad recalculada y el mensaje «Datos guardados»
 
 ### Requirement: Cambiar el estado del jugador
-En el mismo formulario, el estado (activo, inactivo, graduado) SHALL guardarse con su propio endpoint; si los datos se guardan y el estado falla, la pantalla SHALL decir qué faltó y dejar reintentar sin perder lo escrito.
+Para OWNER y ADMIN, «Editar» en «Datos del jugador» SHALL abrir «Datos de jugador de <nombre>» con «En la academia desde» y el estado; «Guardar cambios» SHALL enviar lo que cambió en una llamada y volver a la ficha con «Datos guardados».
 
 #### Scenario: [M] Cambiar a inactivo
-- **WHEN** un owner cambia el estado a «Inactivo» y guarda
-- **THEN** la ficha muestra «Inactivo» y el jugador ya no aparece en Buscar con «Activos»
+- **WHEN** un owner cambia «En la academia desde» y pone «Inactivo», y guarda
+- **THEN** la ficha muestra la fecha nueva e «Inactivo», y el jugador ya no aparece en Buscar con «Activos»
 
 ### Requirement: Agregar un acudiente
 Para OWNER, ADMIN y STAFF, «Agregar» en los acudientes de la ficha SHALL abrir un formulario con documento, nombres, apellidos, celular, parentesco y si recibe avisos; al guardar, el acudiente SHALL quedar en la ficha.
@@ -84,8 +88,183 @@ Un campo mal escrito o un error de la API SHALL mostrarse en su campo, diciendo 
 - **THEN** cada mensaje aparece en su campo y los demás datos siguen escritos
 
 ### Requirement: Diseño de los formularios
-Los formularios SHALL seguir 6.5: un campo por línea, teclado numérico en documento y celular, fechas en el calendario, «×» para cancelar, botón principal abajo con el verbo de la acción y sin barra inferior.
+Los formularios SHALL seguir 6.5: un campo por línea, teclado numérico en documento y celular, fechas en el calendario, listas de opciones en la hoja compartida, «×» para cancelar, botón principal abajo con el verbo de la acción y sin barra inferior.
 
 #### Scenario: [M] Formularios en claro y oscuro
-- **WHEN** abre los dos formularios en modo claro y oscuro
-- **THEN** usan los tokens de 6.5, los teclados indicados, el calendario, la «×» y el botón abajo, sin barra inferior
+- **WHEN** abre los formularios de jugadores en modo claro y oscuro
+- **THEN** usan los tokens de 6.5, los teclados indicados, el calendario, la hoja de opciones, la «×» y el botón abajo, sin barra inferior
+
+### Requirement: Iniciales en la lista de jugadores
+Cada jugador de Buscar SHALL mostrar a la izquierda un círculo con las iniciales de su primer nombre y su primer apellido.
+
+#### Scenario: [M] Ver la lista de jugadores
+- **WHEN** busca «Ríos» y aparece «Ríos, Sofía»
+- **THEN** su fila muestra el círculo con «SR», y su ficha las mismas iniciales
+
+### Requirement: Títulos de sección sin ícono
+En toda la app, los títulos de sección SHALL mostrar solo su texto, con su acción o su conteo.
+
+#### Scenario: [M] Revisar las secciones
+- **WHEN** abre Buscar, Academia y Miembros
+- **THEN** ningún título de sección tiene ícono
+
+### Requirement: Fila de jugador
+La fila de un jugador SHALL decir su edad y año de nacimiento, sin acudiente ni aviso de autorización, y SHALL mostrar la etiqueta de estado solo si no está activo.
+
+#### Scenario: [M] Filas con y sin etiqueta
+- **WHEN** busca con «Todos» y hay un jugador activo y otro inactivo nacidos en 2015
+- **THEN** los dos dicen «11 años (2015)» y solo el inactivo lleva etiqueta
+
+### Requirement: Formato de documento y celular
+El documento numérico SHALL llevar puntos de miles solo donde se consulta; pasaporte, documento de otro país y números con letras SHALL NOT llevarlos. El celular colombiano SHALL mostrarse como «300 5550101».
+
+#### Scenario: [M] Ficha y edición
+- **WHEN** abre la ficha de un jugador con TI 1098765432 y celular +573005550101 y luego lo edita
+- **THEN** la ficha dice «TI 1.098.765.432» y «300 5550101»; el campo dice «1098765432» y «300 5550101»
+
+### Requirement: Listas de opciones en una hoja
+En todos los formularios de la app, cada lista de opciones SHALL ser un campo de una línea que abre la misma hoja (boceto 11b): título del campo, una fila por opción con su detalle y marca en la elegida, cerrándose al elegir; con más de 10 opciones SHALL traer un buscador arriba. Las pastillas SHALL quedar solo para la autorización de datos.
+
+#### Scenario: [M] Tipo de documento y municipio
+- **WHEN** elige el tipo de documento en editar datos personales y el municipio en «Datos legales»
+- **THEN** las dos listas abren la misma hoja; la de municipios trae buscador y la de documentos no
+
+### Requirement: Campos obligatorios marcados
+En todos los formularios de la app, incluido «Datos legales», los obligatorios SHALL llevar « *» con la nota «Los campos con * son obligatorios.» bajo el título, y ninguna etiqueta SHALL decir «(opcional)»; un opcional con valor SHALL validarse igual que uno obligatorio.
+
+#### Scenario: [M] Obligatorios y opcionales
+- **WHEN** abre agregar acudiente y «Datos legales», y escribe un correo mal formado en un campo opcional
+- **THEN** ve « *» en los obligatorios, la nota bajo el título, ningún «(opcional)», y el correo muestra su error
+
+### Requirement: Notas seguidas bajo un ícono
+Varias notas informativas seguidas SHALL mostrarse como párrafos bajo un solo ícono.
+
+#### Scenario: [M] Notas de datos del jugador
+- **WHEN** abre «Datos de jugador de <nombre>»
+- **THEN** las notas sobre el estado y la camiseta aparecen como párrafos bajo un ícono
+
+### Requirement: Celular colombiano y WhatsApp
+Todo campo de celular o teléfono SHALL mostrar la bandera de Colombia, plana, y «+57» fijos, con el número agrupado como «300 5550101» y guardado como `+57` y los dígitos; el botón de escribir a un acudiente SHALL llevar el ícono de WhatsApp.
+
+#### Scenario: Celular y WhatsApp [M]
+- **WHEN** alguien llena un celular y mira los contactos de un acudiente
+- **THEN** ve la bandera y «+57» en el campo y el ícono de WhatsApp en el botón de escribir
+
+### Requirement: Buscar por apellido
+«Buscar» SHALL mostrar jugadores y acudientes como «Apellidos, Nombres», en orden de apellido, con un encabezado por la inicial solo si la lista tiene dos o más iniciales distintas; las fichas SHALL seguir con «Nombres Apellidos».
+
+#### Scenario: Lista agrupada por apellido [M]
+- **WHEN** alguien abre «Buscar»
+- **THEN** ve las filas como «Apellidos, Nombres», agrupadas bajo la inicial; si todas empiezan igual, sin encabezado
+
+### Requirement: Estados vacíos
+Una lista o sección sin elementos SHALL mostrar un bloque con ícono y mensaje, con botón solo si hay algo útil que hacer y no está ya a la vista.
+
+#### Scenario: [M] Listas y secciones sin elementos
+- **WHEN** busca un texto sin coincidencias, filtra «Sin autorización» sin pendientes, abre una academia sin jugadores y la ficha de un jugador sin acudientes
+- **THEN** cada una muestra su bloque con su mensaje, y la búsqueda sin coincidencias ofrece «Borrar búsqueda»
+
+### Requirement: Tipos de documento de familias migrantes
+La lista de tipo de documento (boceto 11b) SHALL ofrecer los 8 tipos con su nombre, entre ellos «Permiso por Protección Temporal», «Permiso Especial de Permanencia» y «Documento de otro país», en editar datos personales y agregar acudiente.
+
+#### Scenario: [M] Elegir PPT
+- **WHEN** un admin abre el tipo de documento en editar datos personales y elige «Permiso por Protección Temporal»
+- **THEN** ve los 8 tipos, guarda y la ficha muestra el documento con ese tipo
+
+### Requirement: Celular y correo del jugador
+«Datos personales» de la ficha SHALL mostrar «Celular» y «Correo» («Sin registrar» si no hay), que se cambian en el boceto 8; un VIEWER SHALL NOT verlos.
+
+#### Scenario: [M] Agregar el celular del jugador
+- **WHEN** un owner escribe el celular de un jugador en el boceto 8 y guarda
+- **THEN** la ficha muestra el celular nuevo y un viewer no ve la fila
+
+### Requirement: Celular del acudiente según los avisos
+En agregar acudiente, el celular SHALL ser obligatorio solo si «Recibe los avisos de pago» está activo.
+
+#### Scenario: [M] Acudiente sin avisos
+- **WHEN** un staff apaga «Recibe los avisos de pago», deja el celular vacío y guarda; luego lo enciende sin celular
+- **THEN** el primero se guarda y el segundo muestra el error en el celular
+
+### Requirement: Acudientes en Buscar
+Buscar (boceto 4) SHALL mostrar también los acudientes que coinciden, en su propia sección, como «Apellidos, Nombres», con letras solo si hay dos o más iniciales y con su parentesco y sus jugadores («Mamá de Tomás y Sofía»); tocar uno SHALL abrir su ficha.
+
+#### Scenario: [M] Buscar un acudiente
+- **WHEN** escribe el apellido de una familia en Buscar
+- **THEN** ve a los jugadores y, aparte, a los acudientes con ese apellido, cada uno con «Mamá de …» o «Papá de …», y tocar uno abre su ficha
+
+### Requirement: Ficha del acudiente
+La ficha del acudiente (boceto 10) SHALL mostrar su contacto en una columna, con la etiqueta del documento según su tipo y botones de llamar, WhatsApp y correo, y sus jugadores a cargo, cada uno con parentesco, si es principal y si recibe avisos; tocar un jugador SHALL abrir su ficha. «Lo que debe» SHALL NOT mostrarse hasta HU-05.03. «Ver ficha» en las acciones del acudiente (boceto 7b) SHALL abrirla.
+
+#### Scenario: [M] Ver la ficha del acudiente
+- **WHEN** un admin toca «Ver ficha» en las acciones de un acudiente con dos jugadores
+- **THEN** ve su celular con llamar y WhatsApp, su correo con el botón de escribir y los dos jugadores; un viewer ve la misma ficha sin documento ni contacto
+
+### Requirement: Acudiente ya registrado
+En agregar acudiente (boceto 9), al escribir un documento ya registrado SHALL aparecer «Ya está registrado, se usan sus datos» y SHALL NOT pedirse de nuevo nombres ni celular.
+
+#### Scenario: [M] Agregar un acudiente registrado
+- **WHEN** un staff escribe el documento de un acudiente de otro jugador y guarda con el parentesco
+- **THEN** ve la nota con su nombre, no se le piden nombres ni celular, y el acudiente aparece en la ficha
+
+### Requirement: Estados vacíos de acudientes
+La ficha de un acudiente sin jugadores SHALL mostrar el bloque vacío; Buscar SHALL mostrar «No encontramos a nadie» solo si no coinciden jugadores ni acudientes.
+
+#### Scenario: [M] Coincide solo un acudiente
+- **WHEN** busca un texto que coincide con un acudiente y con ningún jugador
+- **THEN** ve solo al acudiente, sin bloque vacío de jugadores
+
+### Requirement: Posiciones y pie dominante
+«Datos del jugador» de la ficha SHALL mostrar «Posición» (la principal) y «Pie dominante» («Sin registrar» si no hay). En el boceto 8b, OWNER y ADMIN SHALL editarlos con «Posición principal», «También juega de» (varias, se cierra con «Listo», sin la principal) y «Pie dominante» («Derecho», «Izquierdo», «Ambos»), con las etiquetas Arquero, Defensa, Volante y Delantero.
+
+#### Scenario: [M] Registrar posiciones y pie
+- **WHEN** un admin abre el boceto 8b, elige «Volante», marca «Delantero» y «Defensa» en «También juega de», toca «Listo», elige «Izquierdo» y guarda
+- **THEN** la ficha muestra «Volante» y «Izquierdo» con «Datos guardados», y al volver al boceto 8b siguen marcados
+
+### Requirement: Género y carné de la liga
+«Datos personales» de la ficha SHALL mostrar «Género» y «Datos del jugador» SHALL mostrar «Carné de la liga» («Sin registrar» si no hay); se editan en el boceto 8 (lista «Femenino», «Masculino», «Prefiere no decir») y en el boceto 8b. Un VIEWER SHALL NOT verlos.
+
+#### Scenario: [M] Registrar género y carné
+- **WHEN** un admin elige «Femenino» en el boceto 8 y escribe el carné en el boceto 8b, y luego entra un viewer
+- **THEN** la ficha muestra «Femenino» y el carné en mayúsculas; el viewer no ve las dos filas
+
+### Requirement: Autorización de datos en la ficha
+«Datos del jugador» SHALL mostrar «Autorización de datos: Sí» o «No», en texto normal, sin aviso rojo; un VIEWER SHALL NOT ver la fila.
+
+#### Scenario: [M] Ver la autorización
+- **WHEN** un staff abre la ficha de un jugador sin autorización y luego entra un viewer
+- **THEN** el staff ve «No» con el ícono para registrarla; el viewer no ve la fila
+
+### Requirement: Registrar la autorización desde la ficha
+Con «No», para OWNER, ADMIN y STAFF, el ícono SHALL abrir la hoja «Autorización de datos de <nombre>» (boceto 5b) con «Quién la da» (sus acudientes, el principal elegido) y «Cómo la dio» («Firmó en papel» o «Por WhatsApp»); «Registrar autorización» SHALL guardarla con propósito GENERAL y la ficha SHALL mostrar «Sí» con el aviso «Autorización registrada».
+
+#### Scenario: [M] Registrar por WhatsApp
+- **WHEN** un staff toca el ícono, deja al principal, elige «Por WhatsApp» y toca «Registrar autorización»
+- **THEN** la hoja se cierra, la ficha muestra «Sí» y aparece «Autorización registrada»
+
+### Requirement: Error al registrar la autorización
+Ante un error al registrar, la hoja SHALL mostrar el mensaje en español y dejar reintentar; la ficha SHALL NOT cambiar.
+
+#### Scenario: [M] Sin conexión
+- **WHEN** registra sin conexión y luego con conexión
+- **THEN** primero ve el mensaje en la hoja con la ficha en «No», y luego se registra
+
+### Requirement: Datos que envía la hoja
+La hoja SHALL enviar la versión de la política fija de `packages/domain` («1.0»), el canal `PAPER` o `WHATSAPP` según la opción, el jugador y el acudiente elegido.
+
+#### Scenario: [Unit] Cuerpo de la autorización
+- **WHEN** se arma la petición con el segundo acudiente y «Firmó en papel»
+- **THEN** lleva `subjectPersonId` del jugador, `grantedByPersonId` del segundo acudiente, `purpose` `GENERAL`, `policyVersion` «1.0» y `channel` `PAPER`
+
+### Requirement: Editar acudiente
+La ficha del acudiente SHALL ofrecer «Editar» solo a OWNER y ADMIN, que abre la pantalla 10b con nombres, apellidos, documento, celular y correo guardados.
+
+#### Scenario: [M] Abrir la edición
+- **WHEN** un admin toca «Editar» en la ficha de un acudiente
+- **THEN** ve «Editar a <primer nombre>» con sus datos; un staff y un viewer no ven «Editar»
+
+### Requirement: Guardar los cambios del acudiente
+Al guardar SHALL enviarse solo lo que cambió en una llamada y volver a la ficha con «Datos guardados»; el celular y el correo SHALL NOT borrarse; un celular de otro país SHALL mostrarse sin «+57».
+
+#### Scenario: [M] Cambiar el celular
+- **WHEN** un admin cambia el celular y guarda, y después intenta dejar vacío el correo
+- **THEN** primero ve el celular nuevo y «Datos guardados», y luego el aviso en el campo del correo sin que se guarde nada

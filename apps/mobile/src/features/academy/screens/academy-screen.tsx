@@ -8,7 +8,7 @@ import { signOut } from "@/shared/auth/session";
 import { clearActiveTenant, useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useMyTenants } from "@/shared/tenant/use-my-tenants";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { PersonIcon, ShieldIcon } from "@/shared/ui/icons";
+
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
@@ -69,7 +69,7 @@ export function AcademyScreen() {
 
         {manages ? <TeamSection /> : null}
 
-        <SectionTitle icon={<PersonIcon tone="primary" size={18} />} title="Tu cuenta" />
+        <SectionTitle title="Tu cuenta" />
         <MenuCard rows={accountRows} />
       </ScrollView>
 
@@ -102,7 +102,7 @@ function TeamSection() {
 
   return (
     <>
-      <SectionTitle icon={<ShieldIcon tone="primary" size={18} />} title="Tu academia" />
+      <SectionTitle title="Tu academia" />
       <MenuCard
         rows={[
           { title: "Datos de la academia", detail: "Nombre que ven tu equipo y los acudientes", onPress: () => router.push("/academy/details") },

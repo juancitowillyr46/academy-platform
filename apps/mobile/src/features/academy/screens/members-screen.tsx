@@ -10,7 +10,7 @@ import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet, type SheetAction } from "@/shared/ui/actions-sheet";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { BackIcon, ChatIcon, ChevronIcon, MailIcon, PlayersIcon } from "@/shared/ui/icons";
+import { BackIcon, ChevronIcon, MailIcon } from "@/shared/ui/icons";
 import { InfoNote } from "@/shared/ui/info-note";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
@@ -125,7 +125,7 @@ export function MembersScreen() {
 
         {members.data && invitations.data ? (
           <>
-            <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Equipo" detail={plural(active, "activo", "activos")} />
+            <SectionTitle title="Equipo" detail={plural(active, "activo", "activos")} />
             {members.data.map((member) => (
               <MemberRow
                 key={member.id}
@@ -135,7 +135,7 @@ export function MembersScreen() {
               />
             ))}
 
-            <SectionTitle icon={<ChatIcon tone="primary" size={18} />} title="Invitaciones pendientes" detail={String(invitations.data.length)} />
+            <SectionTitle title="Invitaciones pendientes" detail={String(invitations.data.length)} />
             {invitations.data.length === 0 ? <EmptyState icon={<MailIcon tone="primary" />} message="No hay invitaciones pendientes" /> : null}
             {invitations.data.map((invitation) => (
               <InvitationRow

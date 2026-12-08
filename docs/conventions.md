@@ -294,7 +294,7 @@ Base para todas las pantallas; se afina en cada historia. Estilo flat: fondo lis
 | `neutral` | Barras de gráficos y separadores | `#CDD3CF` | `#3A443F` |
 | `primary` | Azul de PlayerTech (color de la academia desde HU-08.01): botón principal, enlaces, pestaña activa | tabla siguiente | tabla siguiente |
 | `on-primary` | Texto sobre `primary` | `#FFFFFF` | `#0E1411` |
-| `primary-soft` | Botón secundario, pestaña activa, ícono de sección, "Activo" | `primary` al 13 % sobre `background` | `primary` al 22 % sobre `background` |
+| `primary-soft` | Botón secundario, pestaña activa, "Activo" | `primary` al 13 % sobre `background` | `primary` al 22 % sobre `background` |
 | `danger` / `danger-soft` | Solo lo vencido o lo que se debe; acciones de borrar o anular | `#B42318` / `#FCEBE9` | `#FF8A7A` / `#3A1C18` |
 | `warning` / `warning-soft` | Solo avisos | `#6B4500` / `#FFF3DA` | `#F5C26B` / `#33270F` |
 
@@ -323,9 +323,9 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 
 *Espacios, radios y toque*
 - Escala de espacios: 4, 8, 12, 16, 20, 24, 32. Margen lateral de pantalla 20; relleno de bloque 16; entre bloques 12; entre secciones 16–20.
-- Radios: 8 (cuadro del ícono de sección), 14 (botones, campos, avisos), 18 (bloques), pastilla completa (etiquetas de estado y pestaña activa).
+- Radios: 14 (botones, campos, avisos), 18 (bloques), pastilla completa (etiquetas de estado y pestaña activa).
 - Área de toque mínima 44 × 44; botón principal de 52 de alto. Acciones principales abajo, al alcance del pulgar.
-- Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas, 18 dentro del cuadro de sección. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
+- Íconos de línea de 2 px: 24 en la barra inferior, 20 en filas. Un ícono sin texto lleva su etiqueta para el lector de pantalla.
 - Textos sin suponer el género de la persona: roles "Administrador(a) principal" (el owner: describe lo que hace, no la propiedad del negocio), "Administrador(a)", "Staff" y "Solo consulta"; ningún texto dice "dueño" (2026-12-06). La fecha de nacimiento se lee como en la tarjeta de identidad ("12-ABR-2016"); en los campos y en todas las demás fechas, DD/MM/AAAA. El documento numérico lleva puntos de miles solo donde se consulta, nunca en un campo; el celular se muestra y se escribe como "300 5550101" (2026-12-07).
 - La app le habla al usuario de tú (segunda persona del singular: "Tu academia", "Te invitaron") y de las demás personas en tercera ("No podrá entrar"). Es lo habitual en apps de consumo en Colombia y da textos más cortos; nunca se mezcla con usted. Un documento formal (recibo) va impersonal (2026-12-06).
 
@@ -343,9 +343,9 @@ La app respeta el tamaño de letra del celular; las pantallas deben seguir legib
 | Lista de opciones | Campo de una línea con "▾", como el campo de texto | Al tocarlo abre una hoja desde abajo (boceto 11b): título del campo, una fila por opción con su detalle y marca en la elegida; se cierra al elegir. Con más de 10 opciones, la hoja trae un buscador arriba (municipio). La misma hoja en todos los formularios: tipo de documento, parentesco, estado, régimen, municipio (HU-02.19) |
 | Selector de opciones | Pastillas de alto 48; tarjetas cuando cada opción necesita una explicación | Elegida: `primary-soft`, borde 2 `primary` y marca de verificación. Pastillas solo para la autorización de datos ("Firmó en papel", "Por WhatsApp"); tarjetas para el rol al invitar (HU-02.19) |
 | Interruptor | Nativo del sistema, encendido en `primary` | "Recibe avisos" |
-| Título de sección | Ícono opcional de 18 en cuadro de 30, `primary-soft`; las fichas de jugador y de acudiente no lo llevan | Texto 16 / 700; acción opcional a la derecha (botón de texto). En la ficha, cada sección de datos tiene "Editar" y sus datos van en una columna, etiqueta arriba y valor abajo; la etiqueta del documento es el nombre de su tipo; un dato sin valor dice "Sin registrar" en `text-muted`, nunca queda vacío (HU-02.19) |
+| Título de sección | Solo texto, sin ícono, en toda la app | Texto 16 / 700; acción opcional a la derecha (botón de texto). En la ficha, cada sección de datos tiene "Editar" y sus datos van en una columna, etiqueta arriba y valor abajo; la etiqueta del documento es el nombre de su tipo; un dato sin valor dice "Sin registrar" en `text-muted`, nunca queda vacío (HU-02.19) |
 | Bloque | `surface`, radio 18, relleno 16 | Solo para lo importante: máximo dos por pantalla |
-| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. Si abre un detalle, toda la fila se toca. Acciones de llamar, WhatsApp o correo en círculos de 34 (44 de toque) sobre `surface`, en filas y fichas. Sin botones de acción en la fila: si tiene acciones, muestra "›" y al tocarla se abre su hoja de acciones. Una lista de personas lleva encabezados por inicial solo si hay dos o más iniciales distintas; la etiqueta de estado de un jugador sale solo si no está activo. Las listas de opciones (pestaña Academia) van en blanco con una línea `surface` bajo cada fila, como las demás listas |
+| Fila de lista | Alto mínimo 56 | Nombre 16 / 600 y detalle 13. La fila de un jugador lleva a la izquierda un círculo de 40 en `primary-soft` con sus iniciales (la foto, cuando exista). Si abre un detalle, toda la fila se toca. Acciones de llamar, WhatsApp o correo en círculos de 34 (44 de toque) sobre `surface`, en filas y fichas. Sin botones de acción en la fila: si tiene acciones, muestra "›" y al tocarla se abre su hoja de acciones. Una lista de personas lleva encabezados por inicial solo si hay dos o más iniciales distintas; la etiqueta de estado de un jugador sale solo si no está activo. Las listas de opciones (pestaña Academia) van en blanco con una línea `surface` bajo cada fila, como las demás listas |
 | Hoja de acciones | Hoja que sube desde abajo, como la confirmación | Arriba, de quién son las acciones; cada acción con su consecuencia en una línea (en `danger` si quita o deshabilita) y "Cerrar". Lo que no se puede deshacer pide confirmación. El mismo componente para la ficha ("⋯"), los acudientes, los miembros y las invitaciones |
 | Etiqueta de estado | Alto 22, pastilla, 12–13 / 700 | Activo: `primary-soft` / `primary`. Vencida: `danger-soft` / `danger`. Pagada, Inactivo: `surface` / `text-muted`. Por vencer: solo texto `text-muted` |
 | Aviso | Alto mínimo 52, radio 14, `warning-soft` + ícono | Dice qué pasa y lleva a resolverlo ("3 cobros vencidos · Ver") |

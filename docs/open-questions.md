@@ -20,6 +20,7 @@
 | Proveedor de facturación | Factus, Alegra o Dataico: sandbox, modelo aliado y precio | Antes de HU-06.02 |
 | Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
 | Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |
+| Contacto directo con un menor | La ficha del jugador permite llamar, escribir por WhatsApp o enviar correo al celular y al correo del jugador, que puede ser menor (HU-02.19). ¿Se deja así, se avisa o solo se ofrece contactar a sus acudientes? | Antes del piloto con datos reales |
 | Representante legal | Un acudiente vinculado puede no ser el representante legal del menor (HU-02.02). ¿Limitar por parentesco o pedir un soporte? | Antes del piloto con datos reales |
 | Texto oficial de la autorización | Dónde guarda cada academia el texto y su versión vigente. Hoy se guarda la versión que envía la app, sin comprobarla (HU-02.02); desde la ficha la app envía el valor fijo «1.0» de `DATA_POLICY_VERSION` en `packages/domain` (HU-02.21, decisión del 2026-12-06). `tenant_legal_profiles.data_policy_version` existe pero ninguna ruta lo expone: al resolver este punto, la app debe enviar la versión de la academia | Antes del piloto con datos reales |
 | Efecto de revocar una autorización | Hoy solo queda la fecha (HU-02.02). ¿Qué datos se ocultan o anonimizan, y en qué plazo? | Antes del piloto con datos reales |

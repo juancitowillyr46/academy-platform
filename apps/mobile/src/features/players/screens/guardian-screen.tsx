@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -5,6 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { documentText, phoneText } from "@academy-platform/domain";
 
 import { problemOf } from "@/shared/api/problem-error";
+import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { BackIcon, PlayersIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
@@ -15,8 +17,9 @@ import { EmailButton, PhoneButtons } from "../components/contact-button";
 import { DataCell } from "../components/data-cell";
 import { ListRow } from "../components/guardian-list-row";
 import { documentName, label, RELATIONSHIP_LABELS, type GuardianProfile } from "../labels";
+import { usePlayerNotice } from "../notice";
 
-// Guardian file (board 10, HU-02.14): contact with call, WhatsApp and email, and the players in charge.
+// Guardian file (board 10, HU-02.14): contact with call, WhatsApp and email, "Editar" for OWNER and ADMIN (HU-02.22), and the players in charge.
 // What is owed arrives with HU-05.03 and is not shown before. VIEWER gets no document, phone or email: those rows are not shown.
 export function GuardianScreen({ guardianId }: { guardianId: string }) {
   const { data: guardian, isPending, error, refetch } = useGuardian(guardianId);
@@ -40,6 +43,18 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
   // The API sends the document only to the roles that see private data.
   const seesPrivateData = guardian.documentNumber !== null;
   const phone = guardian.phone;
+  const role = useActiveTenant((state) => state.tenant?.role);
+  const canManage = role === "OWNER" || role === "ADMIN";
+
+  // "Datos guardados" after the form saves: shown once, for a few seconds.
+  const notice = usePlayerNotice((state) => (state.notice?.playerId === guardian.id ? state.notice.text : null));
+  const clearNotice = usePlayerNotice((state) => state.clear);
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(clearNotice, 4000);
+    return () => clearTimeout(timer);
+  }, [notice, clearNotice]);
+
   return (
     <ScrollView contentContainerClassName="gap-6 px-5 pb-10">
       <View className="flex-row items-center gap-4">
@@ -54,9 +69,33 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
         </View>
       </View>
 
+      {notice ? (
+        <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
+          <Text variant="name" className="text-primary">
+            {notice}
+          </Text>
+        </View>
+      ) : null}
+
       {seesPrivateData ? (
         <View className="gap-3">
-          <SectionTitle title="Contacto" />
+          <SectionTitle
+            title="Contacto"
+            action={
+              canManage ? (
+                <Pressable
+                  accessibilityRole="button"
+                  accessibilityLabel="Editar acudiente"
+                  onPress={() => router.push(`/guardians/${guardian.id}/edit`)}
+                  className="min-h-11 justify-center px-2 active:opacity-60"
+                >
+                  <Text variant="name" className="text-primary">
+                    Editar
+                  </Text>
+                </Pressable>
+              ) : undefined
+            }
+          />
           <View className="gap-1">
             <DataCell name={documentName(guardian.documentType)} value={documentText(guardian.documentType, guardian.documentNumber!)} />
             <DataCell name="Celular" value={phoneText(phone)} action={phone ? <PhoneButtons name={guardian.fullName} phone={phone} /> : null} />

@@ -599,14 +599,14 @@ Un jugador inexistente, o una persona que no es jugador, SHALL responder 404 `RE
 - **THEN** responde 404
 
 ### Requirement: The status is validated
-Un estado vacío SHALL responder 400 `VALIDATION_ERROR` con el campo; un valor fuera de la lista SHALL responder 400 `VALIDATION_ERROR`.
+`status` y `joinedAt` SHALL ser opcionales, pero al menos uno SHALL enviarse; sin ninguno SHALL responder 400 `VALIDATION_ERROR`; un estado fuera de la lista SHALL responder 400 `VALIDATION_ERROR`.
 
 #### Scenario: [Unit] Estado requerido
-- **WHEN** se valida sin estado
-- **THEN** es inválido, con el campo `Status`
+- **WHEN** se valida sin estado ni fecha de ingreso
+- **THEN** es inválido
 
 #### Scenario: [Int] Estado inválido
-- **WHEN** se envía sin estado, y con un valor fuera de la lista
+- **WHEN** se envía vacío, y con un estado fuera de la lista
 - **THEN** responde 400 `VALIDATION_ERROR` y nada cambia
 
 ### Requirement: Changing the status is all or nothing
@@ -755,3 +755,195 @@ Un registro de jugador cancelado por la base por un bloqueo mutuo SHALL reintent
 #### Scenario: [Int] Bloqueo mutuo al registrar
 - **WHEN** la base cancela por bloqueo mutuo el primer intento de un registro, y en otro caso todos los intentos
 - **THEN** el primero responde 201 con un solo jugador, persona por documento y vínculo; el segundo responde 500 sin datos internos y no guarda nada
+
+### Requirement: Player profile has the date the player joined
+La ficha (`GET /players/{playerId}`) SHALL traer `joinedAt` (fecha ISO en que entró a la academia) para todos los roles.
+
+#### Scenario: [Int] Fecha de ingreso en la ficha
+- **WHEN** cada rol pide la ficha de un jugador que entró a la academia el 2026-01-01
+- **THEN** todos, también el viewer, reciben `joinedAt` «2026-01-01»
+
+### Requirement: Owners and admins correct the date the player joined
+OWNER y ADMIN SHALL poder cambiar `joinedAt` con `PATCH /players/{playerId}`; una fecha futura o anterior al nacimiento SHALL responder 400 `VALIDATION_ERROR` en `joinedAt`, y lo que no se envía SHALL NOT cambiar.
+
+#### Scenario: [Int] Corregir la fecha de ingreso
+- **WHEN** un admin envía solo `joinedAt` con una fecha de hace tres años, luego una fecha de mañana y luego una anterior al nacimiento
+- **THEN** la primera responde 200 y se guarda sin cambiar el estado; las otras dos responden 400 `VALIDATION_ERROR` en `joinedAt` y nada cambia
+
+#### Scenario: [Int] Aislamiento de la fecha de ingreso
+- **WHEN** un admin de A envía `joinedAt` a un jugador de B por la ruta de A y por la de B
+- **THEN** recibe 404 y el jugador de B no cambia
+
+### Requirement: Lists carry first and last names
+Each item of `GET /players` SHALL include `firstName` and `lastName`.
+
+#### Scenario: [Int] Nombres y apellidos separados
+- **WHEN** a member lists players
+- **THEN** each item has `firstName` and `lastName` besides `fullName`
+
+### Requirement: Migrant documents are accepted
+El tipo de documento SHALL aceptar `CC`, `TI`, `RC`, `CE`, `PA`, `PPT`, `PEP` y `FOREIGN_ID` al registrar, vincular y corregir; otro valor SHALL responder 400 `VALIDATION_ERROR` con el campo. La regla de un documento por persona SHALL seguir por tipo y número.
+
+#### Scenario: [Unit] Tipos de documento
+- **WHEN** se valida cada uno de los 8 tipos y un valor fuera de la lista
+- **THEN** los 8 son válidos y el otro falla en el tipo de documento
+
+#### Scenario: [Int] Registrar y corregir con PPT
+- **WHEN** un admin registra un jugador con `PPT`, corrige a un acudiente a `FOREIGN_ID` y envía `XX`
+- **THEN** los dos primeros se guardan con ese tipo y el tercero responde 400 `VALIDATION_ERROR` en el tipo de documento
+
+### Requirement: Player profile has the player's contact
+La ficha (`GET /players/{playerId}`) SHALL traer el `phone` y el `email` del jugador; para VIEWER, SHALL llegar en `null`.
+
+#### Scenario: [Int] Contacto en la ficha
+- **WHEN** un staff y un viewer piden la ficha de un jugador con celular y correo
+- **THEN** el staff recibe los dos y el viewer los recibe en `null`
+
+### Requirement: A new guardian without notifications needs no phone
+Al vincular un acudiente nuevo, el celular SHALL ser obligatorio solo si `receivesNotifications` no es `false`; sin celular y con avisos SHALL responder 400 `VALIDATION_ERROR` en `phone`.
+
+#### Scenario: [Int] Acudiente sin celular
+- **WHEN** un staff vincula un acudiente nuevo sin celular con `receivesNotifications: false`, y otro sin celular y sin enviar el campo
+- **THEN** el primero responde 201 y el segundo 400 `VALIDATION_ERROR` en `phone`, sin crear nada
+
+### Requirement: Notifications need the guardian's phone
+Vincular recibiendo avisos a un acudiente ya registrado sin celular, o activarle los avisos, SHALL responder 409 `GUARDIAN_PHONE_REQUIRED` y nada SHALL cambiar.
+
+#### Scenario: [Int] Avisos sin celular
+- **WHEN** un acudiente registrado sin celular se vincula a otro jugador por su id con avisos, y un admin le activa los avisos en su vínculo actual
+- **THEN** las dos responden 409 `GUARDIAN_PHONE_REQUIRED`, no se crea el vínculo y los avisos siguen apagados
+
+#### Scenario: [Int] Aislamiento del contacto
+- **WHEN** un admin de A pide la ficha de un jugador de B y activa los avisos de un vínculo de B
+- **THEN** recibe 404 y B no cambia
+
+### Requirement: Members search guardians
+`GET /guardians?search=` SHALL devolver la lista paginada de acudientes que coinciden por nombre (sin tildes ni mayúsculas, palabras en cualquier orden) o, para OWNER, ADMIN y STAFF, por número de documento, con `id`, `fullName`, `documentType`, `documentNumber`, `phone`, `playersCount`, `firstName`, `lastName` y `players` (`firstName` y `relationship` de cada jugador a cargo, del mayor al menor), ordenada por apellido, nombre e id.
+
+#### Scenario: [Int] Buscar acudientes
+- **WHEN** un staff busca «rios maria» en una academia con «María Ríos», acudiente de dos jugadores, y «Mario Pérez»
+- **THEN** responde 200 con María Ríos, `playersCount` 2, el nombre y parentesco de sus dos jugadores del mayor al menor y los campos de paginación; un viewer recibe lo mismo de `players`, y ningún jugador de otra academia aparece
+
+### Requirement: Exact document lookup is for those who register people
+Con `documentType` y `documentNumber` juntos, OWNER, ADMIN y STAFF SHALL recibir ese acudiente o una lista vacía; VIEWER SHALL recibir 403 `INSUFFICIENT_ROLE`; enviar solo uno de los dos SHALL responder 400 `VALIDATION_ERROR`.
+
+#### Scenario: [Int] Buscar por documento exacto
+- **WHEN** un staff busca `CC` 1010 (registrado) y `CC` 9999 (no registrado), un viewer busca `CC` 1010 y un admin envía solo `documentNumber`
+- **THEN** el staff recibe el acudiente y luego una lista vacía, el viewer 403 `INSUFFICIENT_ROLE` y el admin 400 `VALIDATION_ERROR`
+
+### Requirement: Guardian profile
+`GET /guardians/{guardianId}` SHALL devolver `id`, `fullName`, `documentType`, `documentNumber`, `phone`, `email` y sus jugadores a cargo con `playerId`, `fullName`, `relationship`, `isPrimary` y `receivesNotifications`, para todos los roles.
+
+#### Scenario: [Int] Ficha del acudiente
+- **WHEN** un admin pide la ficha de un acudiente principal de un jugador y secundario sin avisos de otro
+- **THEN** responde 200 con su contacto y los dos jugadores, cada uno con su parentesco, si es principal y si recibe avisos
+
+### Requirement: Player profile shows who receives notifications
+La ficha del jugador SHALL traer `receivesNotifications` en cada acudiente.
+
+#### Scenario: [Int] Avisos en la ficha del jugador
+- **WHEN** se pide la ficha de un jugador con un acudiente con avisos y otro sin avisos
+- **THEN** cada acudiente trae su `receivesNotifications`
+
+### Requirement: Viewers see no guardian contact
+Para VIEWER, la búsqueda y la ficha del acudiente SHALL traer `documentType`, `documentNumber`, `phone` y `email` en `null`, y `search` SHALL NOT encontrar por documento.
+
+#### Scenario: [Int] Acudientes para VIEWER
+- **WHEN** un viewer busca por el número de documento de un acudiente, luego por su nombre, y pide su ficha
+- **THEN** la primera lista sale vacía y en las otras los cuatro datos llegan en `null`
+
+### Requirement: Guardians are isolated and deleted ones are not found
+Un acudiente borrado, de otra academia, o una persona que no es acudiente SHALL responder 404 `RESOURCE_NOT_FOUND`, y la búsqueda SHALL NOT incluirlo.
+
+#### Scenario: [Int] Aislamiento de acudientes
+- **WHEN** un admin de A busca el nombre y el documento de un acudiente de B y pide su ficha por la ruta de A y por la de B, y pide un acudiente borrado de A y un jugador de A como acudiente
+- **THEN** la búsqueda sale vacía y cada ficha responde 404
+
+#### Scenario: [Int] Búsqueda de acudientes sin sesión
+- **WHEN** se busca o se pide una ficha de acudiente sin token
+- **THEN** responde 401 `UNAUTHENTICATED`
+
+### Requirement: Owners and admins set the player's positions
+Con `PATCH /players/{playerId}`, OWNER y ADMIN SHALL guardar `primaryPosition` y `otherPositions` (`GOALKEEPER`, `DEFENDER`, `MIDFIELDER`, `FORWARD`) reemplazando las anteriores; `primaryPosition` en `null` con `otherPositions` vacío SHALL quitarlas todas. Las dos SHALL enviarse juntas.
+
+#### Scenario: [Int] Guardar y reemplazar posiciones
+- **WHEN** un admin envía principal `MIDFIELDER` y otras `[FORWARD]`, luego principal `DEFENDER` sin otras, y luego principal `null` con otras vacías
+- **THEN** cada respuesta es 200 y quedan, en orden, volante con delantero, solo defensa, y ninguna posición
+
+### Requirement: Positions are validated
+Una posición repetida, la principal también entre las otras, otras posiciones sin principal, un valor fuera de la lista o enviar solo una de las dos SHALL responder 400 `VALIDATION_ERROR` en el campo, y nada SHALL cambiar.
+
+#### Scenario: [Unit] Reglas de las posiciones
+- **WHEN** se valida una repetida, la principal entre las otras, otras sin principal, un valor fuera de la lista y solo `otherPositions`
+- **THEN** cada caso es inválido en su campo
+
+#### Scenario: [Int] Posiciones inválidas
+- **WHEN** un owner envía esos casos por la API a un jugador con posiciones
+- **THEN** responde 400 `VALIDATION_ERROR` y las posiciones siguen iguales
+
+### Requirement: Owners and admins set the dominant foot
+`dominantFoot` (`RIGHT`, `LEFT` o `BOTH`) SHALL guardarse cuando se envía; otro valor SHALL responder 400 `VALIDATION_ERROR`; lo que no se envía SHALL NOT cambiar.
+
+#### Scenario: [Int] Pie dominante
+- **WHEN** un admin envía `LEFT`, luego solo posiciones y luego `HAND`
+- **THEN** el pie queda `LEFT` después de las dos primeras y la tercera responde 400
+
+### Requirement: Player profile has positions and foot
+La ficha SHALL traer `dominantFoot`, `primaryPosition` y `otherPositions` (en el orden de la lista) para todos los roles.
+
+#### Scenario: [Int] Posiciones en la ficha
+- **WHEN** un viewer pide la ficha de un jugador volante, también delantero y defensa, zurdo
+- **THEN** recibe `primaryPosition` `MIDFIELDER`, `otherPositions` `[DEFENDER, FORWARD]` y `dominantFoot` `LEFT`
+
+### Requirement: Only owners and admins change positions and foot
+STAFF y VIEWER SHALL recibir 403 `INSUFFICIENT_ROLE`; un jugador de otra academia SHALL responder 404; en los dos casos nada SHALL cambiar.
+
+#### Scenario: [Int] Sin permiso y otra academia
+- **WHEN** un staff y un viewer envían posiciones y pie, y un admin de A los envía a un jugador de B por la ruta de A y por la de B
+- **THEN** los primeros reciben 403, el admin recibe 404 y ningún jugador cambia
+
+### Requirement: Owners and admins record the gender
+`PATCH /people/{personId}` SHALL aceptar `gender` (`FEMALE`, `MALE` o `UNDISCLOSED`) y guardarlo; otro valor SHALL responder 400 `VALIDATION_ERROR` sin nombrar el campo; si no se envía, SHALL NOT cambiar.
+
+#### Scenario: [Int] Guardar el género
+- **WHEN** un admin envía `FEMALE`, luego solo el apellido y luego `OTHER`
+- **THEN** el género queda `FEMALE` después de las dos primeras y la tercera responde 400 `VALIDATION_ERROR`
+
+### Requirement: Owners and admins record the league card
+`PATCH /players/{playerId}` SHALL aceptar `leagueCardNumber` de 1 a 20 letras o números sin espacios y guardarlo en mayúsculas; mal escrito SHALL responder 400 `VALIDATION_ERROR` en `leagueCardNumber`. Es opcional y SHALL poder repetirse entre jugadores.
+
+#### Scenario: [Int] Guardar el carné
+- **WHEN** un owner envía `ab123` a dos jugadores, luego `AB 12` y uno de 21 caracteres
+- **THEN** los dos quedan con `AB123` y los otros responden 400 en `leagueCardNumber`
+
+### Requirement: Player profile has gender and league card
+La ficha SHALL traer `gender` y `leagueCardNumber`; para VIEWER, los dos SHALL llegar en `null`.
+
+#### Scenario: [Int] Género y carné en la ficha
+- **WHEN** un staff y un viewer piden la ficha de una jugadora con género y carné
+- **THEN** el staff recibe los dos y el viewer los recibe en `null`
+
+### Requirement: Gender and league card are isolated between academies
+Enviar el género o el carné a una persona o un jugador de otra academia SHALL responder 404, y nada SHALL cambiar.
+
+#### Scenario: [Int] Aislamiento del género y el carné
+- **WHEN** un admin de A envía el género a una persona de B y el carné a un jugador de B, por la ruta de A y por la de B
+- **THEN** recibe 404 y B no cambia
+
+### Requirement: Player profile shows the data consent
+La ficha (`GET /players/{playerId}`) SHALL traer `hasActiveConsent`: `true` si el jugador tiene una autorización GENERAL sin revocar en esa academia y `false` si no; para VIEWER SHALL llegar en `null`.
+
+#### Scenario: [Int] Autorización en la ficha
+- **WHEN** un staff pide la ficha de un jugador con autorización GENERAL vigente, de uno con la autorización revocada y de uno con solo HEALTH, y un viewer pide la primera
+- **THEN** el staff recibe `true`, `false` y `false`, y el viewer recibe `null`
+
+#### Scenario: [Int] La autorización de otra academia no cuenta
+- **WHEN** la academia B tiene una autorización GENERAL de una persona con el mismo documento que un jugador de A, y un admin de A pide su ficha
+- **THEN** recibe `hasActiveConsent: false`
+
+### Requirement: Guardian profile has the names apart
+`GET /guardians/{guardianId}` SHALL devolver además `firstName` y `lastName`, para todos los roles.
+
+#### Scenario: [Int] Nombres y apellidos en la ficha
+- **WHEN** un miembro pide la ficha de «María Gómez»
+- **THEN** responde 200 con `firstName` «María» y `lastName` «Gómez», y un viewer sigue sin documento, celular ni correo

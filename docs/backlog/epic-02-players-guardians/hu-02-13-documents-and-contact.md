@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.03, HU-02.04, HU-02.10, HU-02.19
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-13-documents-and-contact
+Spec: openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero registrar personas con PPT, PEP o un documento de otro país, ver y cambiar el celular y el correo de un jugador, y agregar un acudiente sin celular cuando no recibe avisos, para atender a familias migrantes y no pedir datos que no hacen falta.
 

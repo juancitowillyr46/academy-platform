@@ -6,7 +6,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { CheckIcon, CloseIcon, PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
+import { CheckIcon, CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
@@ -105,7 +105,6 @@ export function SearchScreen() {
             data.items.length > 0 ? (
               <View className="pt-4 pb-1">
                 <SectionTitle
-                  icon={<PersonIcon tone="primary" size={18} />}
                   title="Jugadores"
                   detail={data.totalCount === 1 ? "1 jugador" : `${data.totalCount} jugadores`}
                 />
@@ -138,7 +137,7 @@ function GuardianSection({ items, totalCount }: { items: GuardianListItem[]; tot
   return (
     <View className="pt-4">
       <View className="pb-1">
-        <SectionTitle icon={<PlayersIcon tone="primary" size={18} />} title="Acudientes" detail={totalCount === 1 ? "1 acudiente" : `${totalCount} acudientes`} />
+        <SectionTitle title="Acudientes" detail={totalCount === 1 ? "1 acudiente" : `${totalCount} acudientes`} />
       </View>
       {items.map((guardian, index) => (
         <View key={guardian.id}>

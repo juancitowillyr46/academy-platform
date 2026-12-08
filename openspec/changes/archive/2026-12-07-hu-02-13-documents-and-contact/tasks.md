@@ -29,11 +29,11 @@
 
 ## 4. Revisión manual en el celular `[M]`
 
-- [ ] 4.1 Criterio 5 con owner, staff y viewer (al final del flujo, con el Product Owner)
+- [x] 4.1 Criterio 5 con owner, staff y viewer (al final del flujo, con el Product Owner)
 
 ## 5. Cierre
 
 - [x] 5.1 Documentación: 5.4 y 5.6 de `data-model.md`, 6.2 de `conventions.md`, nota en HU-06.01
 - [x] 5.2 Autorrevisión de aislamiento (8 puntos); historia delicada: pedir revisión del Product Owner en el PR
-- [ ] 5.3 Marcar la historia como Hecha en la tabla de EP-02
+- [x] 5.3 Marcar la historia como Hecha en la tabla de EP-02
 - [x] 5.4 `openspec validate --strict`

@@ -529,6 +529,8 @@ export interface components {
             /** Format: uuid */
             id: string;
             fullName: string;
+            firstName: string;
+            lastName: string;
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: null | string;
             phone: null | string;

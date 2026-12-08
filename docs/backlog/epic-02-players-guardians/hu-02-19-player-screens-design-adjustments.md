@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.15, HU-02.16, HU-02.12, HU-01.11
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-19-player-screens-design-adjustments
+Spec: openspec/specs/mobile-academy, openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como miembro, quiero que buscar, la ficha y los formularios de jugadores sigan el diseño aprobado del flujo «Buscar y fichas», para encontrar y mantener los datos de un jugador con menos pasos y sin dudas sobre qué es obligatorio.
 
@@ -20,8 +20,9 @@ Cambio: openspec/changes/hu-02-19-player-screens-design-adjustments
 10. `[Int]` `[M]` En "Buscar" (boceto 4), jugadores y acudientes salen como "Apellidos, Nombres", en orden de apellido (HU-02.08), con un encabezado por la inicial del apellido solo cuando la lista tiene dos o más iniciales distintas; las fichas siguen con "Nombres Apellidos". Para eso `GET /players` trae también `firstName` y `lastName`; la lista de acudientes sigue la misma regla en HU-02.14.
 11. `[M]` Un celular o teléfono colombiano se muestra y se escribe como "300 5550101" (3 dígitos, un espacio y 7), en las fichas y en los campos; se guarda igual que hoy (`+573005550101`). Uno de otro país se muestra como está guardado.
 12. `[M]` El número de documento lleva puntos de miles ("1.098.765.432") solo donde se consulta (ficha del jugador y del acudiente); en los campos va sin puntos. Pasaporte, documento de otro país y números con letras no llevan puntos.
-13. `[M]` En "Buscar", la fila de un jugador dice bajo el nombre la edad y el año de nacimiento ("11 años (2015)"), sin el acudiente; la etiqueta de estado sale solo si no está activo. Sin fecha de nacimiento, la fila no tiene esa línea.
+13. `[M]` En "Buscar", la fila de un jugador dice bajo el nombre la edad y el año de nacimiento ("11 años (2015)"), sin el acudiente; la etiqueta de estado sale solo si no está activo. Sin fecha de nacimiento, la fila no tiene esa línea. A la izquierda, un círculo de 40 con las iniciales del primer nombre y del primer apellido ("SR"); la foto del jugador reemplazará las iniciales cuando exista su historia. La ficha del jugador usa las mismas iniciales.
 14. `[M]` Una lista o sección sin elementos muestra un bloque gris con un ícono y un mensaje (boceto 24b), con botón solo si hay algo útil que hacer y no está ya a la vista: en Buscar, "No encontramos a nadie con “<texto>”" con "Borrar búsqueda", "Aún no hay jugadores" y "Todos los jugadores activos tienen autorización de datos"; en el inicio sin jugadores activos, "Aún no hay jugadores" en lugar del "0"; en la ficha, "Este jugador no tiene acudientes"; en Miembros, "No hay invitaciones pendientes". Un dato suelto vacío sigue diciendo "Sin registrar".
+15. `[M]` En toda la app (Buscar, Academia y Miembros incluidas), los títulos de sección van sin ícono.
 
 **Contrato:** cada elemento de `GET /players` agrega `firstName` y `lastName`. `GET /players/{playerId}` agrega `joinedAt` (fecha ISO). `PATCH /players/{playerId}` (HU-02.12) acepta `joinedAt` además de `status`; los dos opcionales, al menos uno. Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND`.
 

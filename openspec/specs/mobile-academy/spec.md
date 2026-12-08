@@ -25,7 +25,7 @@ La pantalla «Miembros» SHALL listar los miembros (iniciales, rol y «Deshabili
 
 #### Scenario: [M] Lista de miembros e invitaciones
 - **WHEN** un owner o admin abre Miembros
-- **THEN** ve los miembros y las invitaciones pendientes con «vence el 11-DIC-2026», y «›» solo en las filas con acciones
+- **THEN** ve los miembros y las invitaciones pendientes con «vence el 11/12/2026», y «›» solo en las filas con acciones
 
 ### Requirement: The owner disables or reactivates a member from the action sheet
 Al tocar a otro miembro, el owner SHALL ver la hoja de acciones con «Deshabilitar a <nombre>», con confirmación y su consecuencia, o «Reactivar a <nombre>», sin confirmación. Su propia fila y, para un admin, las filas de miembros SHALL no tener acciones.
@@ -82,3 +82,10 @@ Al tocar una invitación pendiente en «Miembros», el owner o admin SHALL ver s
 #### Scenario: [M] Cancelar desde el celular
 - **WHEN** un owner o admin toca una invitación pendiente, elige «Cancelar invitación» y confirma
 - **THEN** la invitación sale de la lista y se ve «Invitación cancelada»; la fila de la invitación del dueño(a) no muestra «›» ni abre la hoja
+
+### Requirement: Empty invitation list
+La sección de invitaciones pendientes sin elementos SHALL mostrar el bloque vacío con ícono y «No hay invitaciones pendientes».
+
+#### Scenario: [M] Sin invitaciones
+- **WHEN** un owner abre Miembros sin invitaciones pendientes
+- **THEN** ve el bloque con su ícono y el mensaje

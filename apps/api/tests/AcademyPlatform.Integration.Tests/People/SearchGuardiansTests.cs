@@ -135,7 +135,7 @@ public sealed class SearchGuardiansTests : IAsyncLifetime, IDisposable
         string phone = seesPrivateData ? "\"+573100000001\"" : "null";
         string email = seesPrivateData ? "\"maria@mail.test\"" : "null";
         using var expected = JsonDocument.Parse($$$"""
-            {"id":"{{{maria}}}","fullName":"María Gómez","documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{phone}}},"email":{{{email}}},
+            {"id":"{{{maria}}}","fullName":"María Gómez","firstName":"María","lastName":"Gómez","documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{phone}}},"email":{{{email}}},
              "players":[
               {"playerId":"{{{ana}}}","fullName":"Ana Pérez","relationship":"GRANDPARENT","isPrimary":false,"receivesNotifications":false},
               {"playerId":"{{{juan}}}","fullName":"Juan Pérez","relationship":"MOTHER","isPrimary":true,"receivesNotifications":true}]}

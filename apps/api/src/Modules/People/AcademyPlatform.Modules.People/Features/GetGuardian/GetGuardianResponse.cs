@@ -6,6 +6,8 @@ namespace AcademyPlatform.Modules.People.Features.GetGuardian;
 public sealed record GetGuardianResponse(
     Guid Id,
     string FullName,
+    string FirstName,
+    string LastName,
     DocumentType? DocumentType,
     string? DocumentNumber,
     string? Phone,
