@@ -365,6 +365,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Segunda ronda en el celular (2026-12-07):** ficha del jugador y del acudiente en una columna, acudientes primero, títulos sin ícono, etiqueta del documento según su tipo, botones pequeños de llamar, WhatsApp y correo, y «Editar» al acudiente (HU-02.22). Falta que el Product Owner lo valide.
 
+**HU-02.18 reabierta (2026-12-07):** la CI del PR 63 reprodujo el 500 con `40P01`. Las dos personas nuevas se insertan en el orden de sus ids, que no es fijo dentro del mismo milisegundo; el registro ahora reintenta también ante un bloqueo mutuo, mirando la excepción de origen, con dos pruebas que lo provocan a propósito.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
