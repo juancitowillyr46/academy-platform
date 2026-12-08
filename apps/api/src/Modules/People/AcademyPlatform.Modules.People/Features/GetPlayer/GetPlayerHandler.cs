@@ -27,6 +27,7 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
                 Email = showPrivate ? n.Email : null,
                 p.Status,
                 p.JoinedAt,
+                p.DominantFoot,
             })
             .SingleOrDefaultAsync(ct);
         if (player is null)
@@ -42,8 +43,12 @@ public sealed class GetPlayerHandler(AppDbContext db, ITenantContext tenant, IAc
                 x.Person.Id, x.Person.FirstName + " " + x.Person.LastName, showPrivate ? x.Person.Phone : null, x.Link.Relationship, x.Link.IsPrimary, x.Link.ReceivesNotifications))
             .ToListAsync(ct);
 
+        List<PlayerPosition> positions = await db.Set<PlayerPosition>().Where(p => p.PlayerId == playerId).ToListAsync(ct);
+        Position? primary = positions.Where(p => p.IsPrimary).Select(p => (Position?)p.Position).SingleOrDefault();
+        List<Position> others = [.. positions.Where(p => !p.IsPrimary).Select(p => p.Position).Order()];
+
         DateOnly today = await clock.TodayAsync(ct);
         return new GetPlayerResponse(
-            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Phone, player.Email, player.Status, player.JoinedAt, guardians, new PlayerBalance(0, 0));
+            playerId, $"{player.FirstName} {player.LastName}", player.FirstName, player.LastName, player.BirthDate, PlayerAge.On(player.BirthDate, today), player.DocumentType, player.DocumentNumber, player.Phone, player.Email, player.Status, player.JoinedAt, player.DominantFoot, primary, others, guardians, new PlayerBalance(0, 0));
     }
 }

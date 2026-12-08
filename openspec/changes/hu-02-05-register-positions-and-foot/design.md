@@ -48,7 +48,7 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
 
 **API**
 - Entidad `PlayerPosition : ITenantEntity, IAuditable`. Sin `ISoftDeletable`: es una relación pura y su borrado queda en `audit_logs`.
-- `UpdatePlayerRequest` agrega `PlayerPosition? PrimaryPosition`, `IReadOnlyList<PlayerPosition>? OtherPositions` y `DominantFoot? DominantFoot`.
+- `UpdatePlayerRequest` agrega `Position? PrimaryPosition`, `IReadOnlyList<Position>? OtherPositions` y `DominantFoot? DominantFoot`. El enum se llama `Position` porque `PlayerPosition` es la entidad (cambio al implementar).
 - La presencia de las posiciones se decide con `OtherPositions != null`:
   - `otherPositions` siempre viene como lista, aunque esté vacía, cuando se cambian las posiciones;
   - `primaryPosition` se toma como `null` si no viene con ella.
@@ -59,8 +59,7 @@ Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_
   - otras posiciones sin principal → 400;
   - los valores, por el conversor.
 - Handler:
-  - si cambian las posiciones, borra las actuales y agrega las nuevas en el mismo `SaveChanges`;
-  - el único parcial se cumple porque primero se borra la principal;
+  - si cambian las posiciones, borra las actuales y agrega las nuevas en una transacción, con dos `SaveChanges`: primero el borrado y luego el resto (cambio al implementar: en uno solo, EF no deja agregar una clave que acaba de borrar y no asegura que la principal anterior se borre antes de insertar la nueva);
   - si son iguales a las actuales, no toca nada (sin auditoría).
 - `GetPlayer` proyecta las posiciones y `DominantFoot`.
 

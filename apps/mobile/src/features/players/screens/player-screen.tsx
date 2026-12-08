@@ -19,7 +19,7 @@ import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, DOCUMENT_LABELS, FOOT_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -157,6 +157,8 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             action={canManage ? <EditLink label="Editar datos del jugador" onPress={() => router.push(`/players/${playerId}/player-data`)} /> : undefined}
           >
             <View className="flex-row flex-wrap gap-y-4">
+              <DataCell name="Posición" value={player.primaryPosition ? label(POSITION_LABELS, player.primaryPosition) : null} />
+              <DataCell name="Pie dominante" value={player.dominantFoot ? label(FOOT_LABELS, player.dominantFoot) : null} />
               <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
             </View>
           </Section>

@@ -70,3 +70,37 @@ export function OptionField({ label, sheetTitle, required = false, options, valu
     </>
   );
 }
+
+interface MultiOptionFieldProps {
+  label: string;
+  sheetTitle?: string;
+  options: readonly PickerOption[];
+  /** Codes of the chosen options. */
+  values: readonly string[];
+  onChange: (values: string[]) => void;
+  /** Shown when nothing is chosen. */
+  emptyText: string;
+  error?: string;
+  editable?: boolean;
+}
+
+/** Several options of a list (HU-02.05): the field shows them joined ("Volante, Delantero"); the sheet closes with "Listo". */
+export function MultiOptionField({ label, sheetTitle, options, values, onChange, emptyText, error, editable = true }: MultiOptionFieldProps) {
+  const [open, setOpen] = useState(false);
+  // In the order of the list, whatever the order they were tapped in.
+  const chosen = options.filter((option) => values.includes(option.value)).map((option) => option.label);
+  return (
+    <>
+      <SelectField label={label} value={chosen.length > 0 ? chosen.join(", ") : emptyText} error={error} editable={editable} onPress={() => setOpen(true)} />
+      <PickerSheet
+        open={open}
+        title={sheetTitle ?? label}
+        selected={null}
+        options={options}
+        onSelect={() => undefined}
+        onClose={() => setOpen(false)}
+        multiple={{ selected: values, onDone: (marked) => onChange(options.filter((option) => marked.includes(option.value)).map((option) => option.value)) }}
+      />
+    </>
+  );
+}

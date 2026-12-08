@@ -28,6 +28,24 @@ export const DOCUMENT_OPTIONS = [
   { value: "FOREIGN_ID", label: "Documento de otro país", detail: "Otro país" },
 ] as const;
 
+/** Positions in the order of the list (HU-02.05). */
+export const POSITION_OPTIONS = [
+  { value: "GOALKEEPER", label: "Arquero" },
+  { value: "DEFENDER", label: "Defensa" },
+  { value: "MIDFIELDER", label: "Volante" },
+  { value: "FORWARD", label: "Delantero" },
+] as const;
+
+export const FOOT_OPTIONS = [
+  { value: "RIGHT", label: "Derecho" },
+  { value: "LEFT", label: "Izquierdo" },
+  { value: "BOTH", label: "Ambos" },
+] as const;
+
+export const POSITION_LABELS: Record<string, string> = Object.fromEntries(POSITION_OPTIONS.map((option) => [option.value, option.label]));
+
+export const FOOT_LABELS: Record<string, string> = Object.fromEntries(FOOT_OPTIONS.map((option) => [option.value, option.label]));
+
 export const STATUS_OPTIONS = [
   { value: "ACTIVE", label: "Activo", detail: "Entrena en la academia" },
   { value: "INACTIVE", label: "Inactivo", detail: "Dejó la academia; se conserva su historial" },
