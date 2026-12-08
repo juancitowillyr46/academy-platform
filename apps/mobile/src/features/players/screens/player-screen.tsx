@@ -3,14 +3,14 @@ import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { toUserMessage } from "@academy-platform/domain";
+import { birthDateText, dayText, documentText, toUserMessage } from "@academy-platform/domain";
 
 import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
 import { BackIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
-import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
+import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
@@ -18,7 +18,7 @@ import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from ".
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, dateText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, DOCUMENT_LABELS, label, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -137,9 +137,9 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             <View className="flex-row flex-wrap gap-y-4">
               {/* VIEWER does not receive the document: the cell is not shown (HU-02.08). */}
               {role !== "VIEWER" ? (
-                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${player.documentNumber}` : null} />
+                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${documentText(player.documentType, player.documentNumber)}` : null} />
               ) : null}
-              <DataCell name="Nacimiento" value={dateText(player.birthDate)} />
+              <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
             </View>
           </Section>
 
@@ -149,7 +149,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             action={canManage ? <EditLink label="Editar datos del jugador" onPress={() => router.push(`/players/${playerId}/player-data`)} /> : undefined}
           >
             <View className="flex-row flex-wrap gap-y-4">
-              <DataCell name="En la academia desde" value={dateText(player.joinedAt)} />
+              <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
             </View>
           </Section>
 
@@ -171,7 +171,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
               ) : undefined
             }
           >
-            {player.guardians.length === 0 ? <Text tone="muted">Sin acudientes.</Text> : null}
+            {player.guardians.length === 0 ? <EmptyState icon={<PlayersIcon tone="primary" />} message="Este jugador no tiene acudientes" /> : null}
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
             ))}

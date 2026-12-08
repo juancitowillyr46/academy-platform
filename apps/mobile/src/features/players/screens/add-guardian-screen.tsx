@@ -38,7 +38,7 @@ const schema = z.object({
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
   firstName: z.string().trim().min(1, "Escribe los nombres.").max(100, "Usa máximo 100 letras."),
   lastName: z.string().trim().min(1, "Escribe los apellidos.").max(100, "Usa máximo 100 letras."),
-  phone: z.string().refine(isMobile, "Escribe los 10 dígitos del celular, como 300 123 4567."),
+  phone: z.string().refine(isMobile, "Escribe los 10 dígitos del celular, como 300 1234567."),
   relationship: z.string().min(1, "Elige qué es del jugador."),
   receivesNotifications: z.boolean(),
 });
@@ -156,8 +156,9 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
+            colombianPhone
             required
-            placeholder="300 123 4567"
+            placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

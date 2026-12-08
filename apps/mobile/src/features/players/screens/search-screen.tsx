@@ -6,40 +6,28 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { useThemeColor } from "@/shared/theme/colors";
-import { CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
+import { CheckIcon, CloseIcon, PersonIcon, SearchIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { usePlayerSearch } from "../api";
+import { LetterHeader } from "../components/letter-header";
 import { PlayerRow } from "../components/player-row";
+import { hasSeveralInitials, initialOf } from "../labels";
 
 const SEARCH_DELAY_MS = 300;
 
 // Buscar (board 4): players by name or document; active by default, "Todos" for the rest.
 // Guardians in the search arrive with HU-02.14.
-interface SearchScreenProps {
-  /** Opened from the home warning: only active players without consent. */
-  initialWithoutConsent?: boolean;
-  /** Changes on every tap of the warning, so it applies again after the chip was removed. */
-  requestedAt?: string;
-}
-
-export function SearchScreen({ initialWithoutConsent = false, requestedAt }: SearchScreenProps) {
+export function SearchScreen() {
   const role = useActiveTenant((state) => state.tenant?.role);
   const muted = useThemeColor("textMuted");
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
   const [onlyActive, setOnlyActive] = useState(true);
-  // VIEWER cannot read consents: the filter never applies to them.
-  const [withoutConsent, setWithoutConsent] = useState(initialWithoutConsent && role !== "VIEWER");
-
-  // A new tap on the home warning applies the filter again (state adjusted while rendering, not in an effect).
-  const [appliedRequest, setAppliedRequest] = useState(requestedAt);
-  if (appliedRequest !== requestedAt) {
-    setAppliedRequest(requestedAt);
-    setWithoutConsent(initialWithoutConsent && role !== "VIEWER");
-  }
+  // Not offered to VIEWER, who cannot read consents.
+  const [withoutConsent, setWithoutConsent] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text), SEARCH_DELAY_MS);
@@ -52,7 +40,13 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
     withoutConsent,
   });
 
-  const empty = search.trim() ? "No hay jugadores con ese nombre" : withoutConsent ? "Todos los jugadores activos tienen autorización de datos" : "Aún no hay jugadores";
+  const empty = search.trim() ? (
+    <EmptyState full icon={<SearchIcon tone="primary" />} message={`No encontramos a nadie con “${search.trim()}”`} action={{ label: "Borrar búsqueda", onPress: () => setText("") }} />
+  ) : withoutConsent ? (
+    <EmptyState full icon={<CheckIcon tone="primary" />} message="Todos los jugadores activos tienen autorización de datos" />
+  ) : (
+    <EmptyState full icon={<PersonIcon tone="primary" />} message="Aún no hay jugadores" />
+  );
 
   return (
     <SafeAreaView testID="search-screen" edges={["top"]} className="flex-1 bg-background">
@@ -94,7 +88,12 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
         <FlatList
           data={data.items}
           keyExtractor={(player) => player.id}
-          renderItem={({ item }) => <PlayerRow player={item} onPress={() => router.push(`/players/${item.id}`)} />}
+          renderItem={({ item, index }) => (
+            <>
+              {hasSeveralInitials(data.items) && (index === 0 || initialOf(data.items[index - 1]!) !== initialOf(item)) ? <LetterHeader letter={initialOf(item)} /> : null}
+              <PlayerRow player={item} onPress={() => router.push(`/players/${item.id}`)} />
+            </>
+          )}
           ItemSeparatorComponent={() => <View className="h-px bg-neutral" />}
           ListHeaderComponent={
             data.items.length > 0 ? (
@@ -107,7 +106,7 @@ export function SearchScreen({ initialWithoutConsent = false, requestedAt }: Sea
               </View>
             ) : undefined
           }
-          ListEmptyComponent={<EmptyState message={empty} />}
+          ListEmptyComponent={empty}
           ListFooterComponent={isFetchingNextPage ? <LoadingState /> : undefined}
           onEndReached={() => {
             if (hasNextPage && !isFetchingNextPage) void fetchNextPage();

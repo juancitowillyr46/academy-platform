@@ -36,15 +36,19 @@ export const label = (labels: Record<string, string>, code: unknown) => (typeof 
 
 export const ageText = (age: number | null | undefined) => (age == null ? null : age === 1 ? "1 año" : `${age} años`);
 
-const MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
-
-/** `2015-03-01` → `1 de marzo de 2015`; the date has no time zone (6.2). */
-export function dateText(value: string | null | undefined): string | null {
-  if (!value) return null;
-  const [year, month, day] = value.split("-").map(Number);
-  return `${day} de ${MONTHS[month - 1]} de ${year}`;
-}
-
 export type PlayerListItem = Schemas["PlayerListItem"];
 export type PlayerProfile = Schemas["GetPlayerResponse"];
 export type PlayerGuardian = Schemas["PlayerGuardian"];
+
+/** Name as listed in Buscar: last names first, as on league rosters. */
+export const listName = (person: { firstName: string; lastName: string }) => `${person.lastName}, ${person.firstName}`;
+
+/** Letter that groups Buscar; without marks, as the API sorts (`normalize_search`). */
+export const initialOf = (person: { lastName: string }) => person.lastName.trim().charAt(0).normalize("NFD").charAt(0).toUpperCase();
+
+/** Headers help only when the list has two or more different initials (6.5). */
+export const hasSeveralInitials = (people: { lastName: string }[]) => new Set(people.map(initialOf)).size > 1;
+
+/** Detail of a player row: `11 años (2015)`; nothing without a birth date. */
+export const ageAndYear = (player: { age?: number | null; birthDate?: string | null }) =>
+  player.age == null || !player.birthDate ? null : `${ageText(player.age)} (${player.birthDate.slice(0, 4)})`;
