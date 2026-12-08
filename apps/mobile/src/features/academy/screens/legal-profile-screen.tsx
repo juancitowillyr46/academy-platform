@@ -1,4 +1,4 @@
-import { findMunicipality, searchMunicipalities, toUserMessage } from "@academy-platform/domain";
+import { findMunicipality, searchMunicipalities, toUserMessage, phoneInput } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -33,7 +33,7 @@ const schema = z
     taxRegime: z.string().min(1, "Elige el régimen."),
     address: z.string().trim().min(1, "Escribe la dirección.").max(200, "Usa máximo 200 letras."),
     cityCode: z.string().min(1, "Elige el municipio."),
-    phone: z.string().refine((text) => text.replace(/\D/g, "").length === 0 || /^\d{10}$/.test(text.replace(/\D/g, "")), "Escribe los 10 dígitos, como 310 123 4567."),
+    phone: z.string().refine((text) => text.replace(/\D/g, "").length === 0 || /^\d{10}$/.test(text.replace(/\D/g, "")), "Escribe los 10 dígitos, como 310 1234567."),
     email: z.string().trim().email("Escribe un correo como contacto@academia.co."),
   })
   .refine((form) => form.taxIdType === "CC" || /^\d$/.test(form.taxIdDv), { path: ["taxIdDv"], message: "Escribe el DV." });
@@ -76,7 +76,7 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
       taxRegime: profile?.taxRegime ?? "",
       address: profile?.address ?? "",
       cityCode: profile?.cityCode ?? "",
-      phone: profile?.phone?.replace(/^\+57/, "") ?? "",
+      phone: phoneInput(profile?.phone?.replace(/^\+57/, "") ?? ""),
       email: profile?.email ?? "",
     },
   });
@@ -196,8 +196,8 @@ function LegalProfileForm({ profile }: { profile: LegalProfile | null }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Teléfono"
-            prefix="🇨🇴 +57"
-            placeholder="310 123 4567"
+            colombianPhone
+            placeholder="310 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

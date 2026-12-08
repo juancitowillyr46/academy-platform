@@ -20,6 +20,13 @@ OWNER y ADMIN SHALL poder cambiar `joinedAt` con `PATCH /players/{playerId}`; un
 - **WHEN** un admin de A envía `joinedAt` a un jugador de B por la ruta de A y por la de B
 - **THEN** recibe 404 y el jugador de B no cambia
 
+### Requirement: Lists carry first and last names
+Each item of `GET /players` SHALL include `firstName` and `lastName`.
+
+#### Scenario: [Int] Nombres y apellidos separados
+- **WHEN** a member lists players
+- **THEN** each item has `firstName` and `lastName` besides `fullName`
+
 ## MODIFIED Requirements
 
 ### Requirement: The status is validated

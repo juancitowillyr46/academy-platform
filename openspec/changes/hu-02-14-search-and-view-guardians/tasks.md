@@ -35,3 +35,12 @@
 - [x] 5.2 Autorrevisión de aislamiento (8 puntos); historia delicada: pedir revisión del Product Owner en el PR
 - [ ] 5.3 Marcar la historia como Hecha en la tabla de EP-02
 - [x] 5.4 `openspec validate --strict`
+
+
+## 6. Ajustes de la prueba en el celular (2026-12-07)
+
+- [x] 6.1 `[Int]` La lista trae `firstName`, `lastName` y `players` en orden, igual para VIEWER, sin jugadores de otra academia; actualizar `docs/test-inventory.md` si cambia el nombre de una prueba
+- [x] 6.2 API, `openapi/v1.json` y `packages/api-client`
+- [x] 6.3 Fila «Mamá de …», «Apellidos, Nombres» y letras, con prueba del texto
+- [x] 6.5 Estados vacíos: ficha del acudiente y un solo bloque en Buscar
+- [x] 6.4 Autorrevisión de aislamiento (8 puntos) y pedir revisión del Product Owner en el PR
