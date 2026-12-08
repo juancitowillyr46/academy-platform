@@ -273,6 +273,22 @@ public sealed class ChangeGuardianLinkTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // [Int] HU-02.13 criterion 4: notifications cannot be turned on for a guardian without a phone.
+    [Fact]
+    public async Task Notifications_need_the_guardian_phone()
+    {
+        await _db.ExecuteAsync($"""
+            update public.people set phone = null where id = '{_second}';
+            update public.guardian_links set receives_notifications = false where guardian_id = '{_second}';
+            """);
+        string before = await LinksAsync(_tenant);
+
+        using HttpResponseMessage response = await ChangeAsync(_admin, _tenant, _player, _second, new JsonObject { ["receivesNotifications"] = true });
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        Assert.Equal(before, await LinksAsync(_tenant));
+    }
+
     // Contract: 401.
     [Fact]
     public async Task A_session_is_required()

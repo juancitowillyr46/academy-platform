@@ -21,6 +21,7 @@ export const errorMessages: Readonly<Record<string, string>> = {
   DOCUMENT_ALREADY_EXISTS: "Ya existe una persona con ese documento.",
   GUARDIAN_NOT_LINKED: "Ese acudiente no está vinculado al jugador.",
   GUARDIAN_ALREADY_LINKED: "Ese acudiente ya está vinculado al jugador.",
+  GUARDIAN_PHONE_REQUIRED: "Para recibir los avisos de pago, el acudiente necesita un celular.",
   GUARDIAN_IS_PRIMARY: "No puedes quitar al acudiente principal. Elige otro primero.",
   GUARDIAN_HAS_CONSENTS: "Ese acudiente tiene autorizaciones vigentes.",
   PERSON_MUST_BE_ADULT: "Esta persona debe ser mayor de edad.",

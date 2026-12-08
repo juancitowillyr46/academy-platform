@@ -15,12 +15,12 @@ import { OptionField } from "@/shared/ui/select-field";
 import { Text } from "@/shared/ui/text";
 
 import { useLinkGuardian, usePlayer } from "../api";
-import { DOCUMENT_PATTERN, formFailure, isMobile, toPhone } from "../form";
+import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, toPhone } from "../form";
 import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
-// Adult documents only; PPT, PEP and foreign documents arrive with HU-02.13.
-const ADULT_DOCUMENTS = DOCUMENT_OPTIONS.filter((option) => ["CC", "CE", "PA"].includes(option.value));
+// Adult documents only: no TI or RC (HU-02.13 adds PPT, PEP and foreign documents).
+const ADULT_DOCUMENTS = DOCUMENT_OPTIONS.filter((option) => option.value !== "TI" && option.value !== "RC");
 
 // "El mismo jugador" is not offered: an additional guardian is another person.
 const RELATIONSHIP_OPTIONS = [
@@ -33,15 +33,21 @@ const RELATIONSHIP_OPTIONS = [
 
 const FIELDS = ["documentType", "documentNumber", "firstName", "lastName", "phone", "relationship"] as const;
 
-const schema = z.object({
+const schema = z
+  .object({
   documentType: z.string().min(1, "Elige el tipo de documento."),
   documentNumber: z.string().trim().regex(DOCUMENT_PATTERN, "Escribe de 3 a 20 letras o números, sin puntos ni espacios."),
   firstName: z.string().trim().min(1, "Escribe los nombres.").max(100, "Usa máximo 100 letras."),
   lastName: z.string().trim().min(1, "Escribe los apellidos.").max(100, "Usa máximo 100 letras."),
-  phone: z.string().refine(isMobile, "Escribe los 10 dígitos del celular, como 300 1234567."),
+  phone: z.string(),
   relationship: z.string().min(1, "Elige qué es del jugador."),
   receivesNotifications: z.boolean(),
-});
+})
+  // The phone is required only to receive the payment notices (HU-02.13); when written, it is checked.
+  .superRefine((form, context) => {
+    if (form.phone.trim() ? !isMobile(form.phone) : form.receivesNotifications)
+      context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 1234567." });
+  });
 
 type GuardianForm = z.infer<typeof schema>;
 
@@ -73,7 +79,8 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
   });
 
   const firstName = useWatch({ control, name: "firstName" }).trim().split(" ")[0];
-  const documentKeyboard = useWatch({ control, name: "documentType" }) === "PA" ? "default" : "number-pad";
+  const keyboard = documentKeyboard(useWatch({ control, name: "documentType" }));
+  const phoneRequired = useWatch({ control, name: "receivesNotifications" });
 
   const onSubmit = handleSubmit(async (form) => {
     setFormError(null);
@@ -86,7 +93,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
           documentNumber: form.documentNumber.trim(),
           firstName: form.firstName.trim(),
           lastName: form.lastName.trim(),
-          phone: toPhone(form.phone),
+          phone: form.phone.trim() ? toPhone(form.phone) : null,
           email: null,
           relationship: form.relationship,
           receivesNotifications: form.receivesNotifications,
@@ -130,7 +137,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.documentNumber?.message}
-            keyboardType={documentKeyboard}
+            keyboardType={keyboard}
             autoCapitalize="characters"
             autoCorrect={false}
           />
@@ -157,7 +164,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
           <Input
             label="Celular"
             colombianPhone
-            required
+            required={phoneRequired}
             placeholder="300 1234567"
             value={value}
             onChangeText={onChange}

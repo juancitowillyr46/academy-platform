@@ -96,6 +96,7 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         {
             b["documentType"] = "TI";
             b["documentNumber"] = "444";
+            b["receivesNotifications"] = false; // the adult player has no phone (HU-02.13)
         })));
 
         Assert.Equal((other, _primary, adult), (byId, byDocument, onlyPlayer));
@@ -212,6 +213,44 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.False((await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("receivesNotifications").GetBoolean());
         Assert.Equal(1, await CountAsync($"guardian_links where tenant_id = '{_tenant}' and not is_primary and not receives_notifications"));
+    }
+
+    // [Int] HU-02.13 criterion 3: a new guardian needs a phone only to receive notifications.
+    [Fact]
+    public async Task A_new_guardian_without_notifications_needs_no_phone()
+    {
+        using HttpResponseMessage withNotifications = await LinkAsync(_staff, _tenant, _player, Body(b => b.Remove("phone")));
+        await AssertInvalidAsync(withNotifications, "phone");
+
+        using HttpResponseMessage without = await LinkAsync(_staff, _tenant, _player, Body(b =>
+        {
+            b.Remove("phone");
+            b["receivesNotifications"] = false;
+        }));
+
+        Assert.Equal(HttpStatusCode.Created, without.StatusCode);
+        Assert.Equal(1, await CountAsync($"people where tenant_id = '{_tenant}' and document_number = '79123456' and phone is null"));
+    }
+
+    // [Int] HU-02.13 criterion 4: a registered guardian without a phone cannot be linked receiving notifications.
+    [Fact]
+    public async Task Notifications_need_the_guardian_phone()
+    {
+        (Guid other, _) = await CreatePlayerAsync(_staff, _tenant, "222", "333");
+        await _db.ExecuteAsync($"update public.people set phone = null where id = '{_primary}'");
+
+        using HttpResponseMessage byId = await LinkAsync(_staff, _tenant, other, Existing(_primary));
+        // By document, the phone sent is not saved: existing people are reused without changes (criterion 3 of HU-02.03).
+        using HttpResponseMessage byDocument = await LinkAsync(_staff, _tenant, other, Body(b => b["documentNumber"] = "42123456"));
+
+        await AssertProblemAsync(byId, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        await AssertProblemAsync(byDocument, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        await AssertCountsAsync(people: 4, guardians: 2, links: 2);
+
+        JsonObject silentBody = Existing(_primary);
+        silentBody["receivesNotifications"] = false;
+        using HttpResponseMessage silent = await LinkAsync(_staff, _tenant, other, silentBody);
+        Assert.Equal(HttpStatusCode.Created, silent.StatusCode);
     }
 
     // Criterion 10.

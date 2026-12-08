@@ -27,7 +27,7 @@ interface PickerSheetProps {
 /** Options from which the sheet shows a search field (6.5, HU-02.19). */
 export const SEARCH_FROM = 11;
 
-const fold = (text: string) => text.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+const fold = (text: string) => text.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 
 /** Options whose label or detail contains the text, without accents or case. */
 export function filterOptions(options: readonly PickerOption[], text: string): PickerOption[] {

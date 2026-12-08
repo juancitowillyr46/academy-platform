@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from "react-native";
 import { router } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 
-import { birthDateText, dayText, documentText, toUserMessage } from "@academy-platform/domain";
+import { birthDateText, dayText, documentText, phoneText, toUserMessage } from "@academy-platform/domain";
 
 import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
@@ -135,11 +135,17 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
           >
             <View className="flex-row flex-wrap gap-y-4">
-              {/* VIEWER does not receive the document: the cell is not shown (HU-02.08). */}
+              {/* VIEWER does not receive the document or the contact: those cells are not shown (HU-02.08, HU-02.13). */}
               {role !== "VIEWER" ? (
                 <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${documentText(player.documentType, player.documentNumber)}` : null} />
               ) : null}
               <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
+              {role !== "VIEWER" ? (
+                <>
+                  <DataCell name="Celular" value={phoneText(player.phone)} />
+                  <DataCell name="Correo" value={player.email} />
+                </>
+              ) : null}
             </View>
           </Section>
 

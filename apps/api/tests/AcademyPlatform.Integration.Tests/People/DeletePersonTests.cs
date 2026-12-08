@@ -429,6 +429,7 @@ public sealed class DeletePersonTests : IAsyncLifetime, IDisposable
             ["documentNumber"] = document,
             ["phone"] = "+573109999999",
             ["relationship"] = "FATHER",
+            ["receivesNotifications"] = false, // an existing person may have no phone (HU-02.13)
         });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("guardianId").GetGuid();

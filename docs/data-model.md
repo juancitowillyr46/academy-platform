@@ -306,10 +306,10 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | first_name | text | No | — | Nombres | `Juan` |
 | last_name | text | No | — | Apellidos | `Pérez Gómez` |
 | birth_date | date | Sí | Obligatorio para jugadores (API) | Nacimiento | `2016-05-14` |
-| document_type | text | Sí | CC, TI, RC, CE, PA; obligatorio al registrar (API) | Tipo de documento | `TI` |
+| document_type | text | Sí | CC, TI, RC, CE, PA, PPT, PEP, FOREIGN_ID; obligatorio al registrar (API) | Tipo de documento | `TI` |
 | document_number | text | Sí | Único `(tenant_id, document_type, document_number)` entre los no borrados; obligatorio al registrar, 3 a 20 letras o números, en mayúsculas (API) | Número | `1088123456` |
-| phone | text | Sí | — | Celular (en menores, normalmente vacío) | `null` |
-| email | text | Sí | — | Correo | `null` |
+| phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para el acudiente que recibe avisos (API, HU-02.13); se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
+| email | text | Sí | Se cambia pero no se vacía (API) | Correo (en menores, opcional) | `null` |
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
 | anonymized_at | timestamptz | Sí | — | Anonimización a solicitud | `null` |
 
@@ -354,7 +354,7 @@ Juan: `MIDFIELDER` (principal) y `FORWARD` (secundaria).
 | player_id | uuid | No | PK, FK compuesta → players | Jugador | `9000…0002` (Juan) |
 | relationship | text | No | MOTHER, FATHER, GRANDPARENT, UNCLE_AUNT, SELF, OTHER | Parentesco | `MOTHER` |
 | is_primary | boolean | No | Un principal por jugador (único parcial) | Responsable de la cuenta | `true` |
-| receives_notifications | boolean | No | Default true | Recibe avisos | `true` |
+| receives_notifications | boolean | No | Default true; en `true` el acudiente necesita celular (API, `GUARDIAN_PHONE_REQUIRED`) | Recibe avisos | `true` |
 | is_emergency_contact | boolean | No | Default false | Contacto de emergencia | `true` |
 
 Juan tiene dos filas: María (`MOTHER`, principal) y Andrés (`FATHER`, secundario).
@@ -611,7 +611,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | agreement_acceptances.document | TERMS_OF_SERVICE, DPA, PRIVACY_POLICY |
 | agreement_acceptances.channel | APP, WEB, OPERATOR |
 | method (pagos) | CASH, TRANSFER, NEQUI, DAVIPLATA, CARD |
-| people.document_type | CC, TI, RC, CE, PA |
+| people.document_type | CC, TI, RC, CE, PA, PPT, PEP, FOREIGN_ID |
 | guardians.invoice_document_type | CC, NIT, CE |
 | guardians.notify_channel | WHATSAPP, EMAIL |
 | players.dominant_foot | RIGHT, LEFT, BOTH |

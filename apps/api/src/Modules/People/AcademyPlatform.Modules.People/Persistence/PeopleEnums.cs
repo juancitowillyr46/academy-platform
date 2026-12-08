@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Modules.People.Persistence;
 
-public enum DocumentType { Cc, Ti, Rc, Ce, Pa }
+public enum DocumentType { Cc, Ti, Rc, Ce, Pa, Ppt, Pep, ForeignId }
 
 public enum InvoiceDocumentType { Cc, Nit, Ce }
 

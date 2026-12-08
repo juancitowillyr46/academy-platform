@@ -20,6 +20,7 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El acudiente no está vinculado a ese jugador.", StatusCodes.Status404NotFound);
     private static readonly Error SelfLink = new("VALIDATION_ERROR", "Datos inválidos", "El parentesco de quien es su propio acudiente no se cambia.", StatusCodes.Status400BadRequest);
     private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente principal debe ser mayor de edad.", StatusCodes.Status400BadRequest);
+    private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "Para recibir los avisos de pago, el acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
     public async Task<Result<ChangeGuardianLinkResponse>> Handle(Guid playerId, Guid guardianId, ChangeGuardianLinkRequest request, CancellationToken ct)
     {
@@ -52,6 +53,13 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
         if (request.Relationship is not null && link.Relationship == Relationship.Self)
         {
             return SelfLink;
+        }
+
+        // The payment notices go to the phone (HU-02.13).
+        if (request.ReceivesNotifications is true && !link.ReceivesNotifications
+            && string.IsNullOrEmpty(await db.Set<Person>().Where(p => p.Id == guardianId).Select(p => p.Phone).SingleAsync(ct)))
+        {
+            return PhoneRequired;
         }
 
         if (request.IsPrimary is true && !link.IsPrimary)
