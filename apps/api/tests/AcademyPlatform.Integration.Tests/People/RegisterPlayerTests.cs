@@ -379,6 +379,59 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // HU-02.18 criterion 4: a registration the database cancels for a deadlock is tried again.
+    [Fact]
+    public async Task A_deadlock_is_retried()
+    {
+        await WithDeadlocksAsync(deadlocks: 1, async attempts =>
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+            Assert.Equal(2, await attempts());
+        });
+    }
+
+    // HU-02.18 criterion 4: five deadlocks in a row end in 500, with nothing saved and nothing internal shown.
+    [Fact]
+    public async Task A_repeated_deadlock_saves_nothing()
+    {
+        await WithDeadlocksAsync(deadlocks: 100, async attempts =>
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            await AssertProblemAsync(response, HttpStatusCode.InternalServerError, "INTERNAL_ERROR");
+            string text = await response.Content.ReadAsStringAsync();
+            foreach (string value in (string[])["secret_detail", "40P01", "Npgsql", "Exception"])
+            {
+                Assert.DoesNotContain(value, text, StringComparison.Ordinal);
+            }
+
+            await AssertCountsAsync(0, 0, 0, 0);
+            Assert.Equal(5, await attempts());
+        });
+    }
+
+    // Raises a deadlock on the first inserts of a player of this academy. A sequence counts them: it is not rolled back.
+    private async Task WithDeadlocksAsync(int deadlocks, Func<Func<Task<long>>, Task> test)
+    {
+        string name = $"test_deadlock_{_tenant:N}";
+        await _db.ExecuteAsync($"""
+            create sequence public.{name}_seq;
+            create function public.{name}() returns trigger language plpgsql security definer as $$ begin if new.tenant_id = '{_tenant}' then if nextval('public.{name}_seq') <= {deadlocks} then raise exception 'secret_detail' using errcode = '40P01'; end if; end if; return new; end $$;
+            create trigger {name} before insert on public.players for each row execute function public.{name}();
+            """);
+        try
+        {
+            await test(() => _db.ScalarAsync<long>($"select last_value from public.{name}_seq"));
+        }
+        finally
+        {
+            await _db.ExecuteAsync($"drop trigger {name} on public.players; drop function public.{name}(); drop sequence public.{name}_seq");
+        }
+    }
+
     // Criterion 12.
     [Fact]
     public async Task A_failure_leaves_nothing()
