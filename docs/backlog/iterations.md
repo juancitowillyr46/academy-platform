@@ -360,6 +360,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Orden:** HU-02.18 (solo API) → HU-02.19 (reorganiza las pantallas y la hoja de selección compartida) → HU-02.13 → HU-02.14 → HU-02.05 → HU-02.20 → HU-02.21, cada una con su rama y PR apilado sobre la anterior.
 
+**HU-02.18 reabierta (2026-12-07):** la CI del PR 63 reprodujo el 500 con `40P01`. Las dos personas nuevas se insertan en el orden de sus ids, que no es fijo dentro del mismo milisegundo; el registro ahora reintenta también ante un bloqueo mutuo, mirando la excepción de origen, con dos pruebas que lo provocan a propósito.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
