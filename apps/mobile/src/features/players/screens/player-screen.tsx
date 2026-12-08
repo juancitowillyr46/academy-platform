@@ -9,18 +9,19 @@ import { problemOf, ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { ActionsSheet } from "@/shared/ui/actions-sheet";
 import { ConfirmDialog } from "@/shared/ui/confirm-dialog";
-import { BackIcon, EditIcon, PersonIcon, PlayersIcon, ShirtIcon } from "@/shared/ui/icons";
+import { BackIcon, EditIcon, PlayersIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
 import { useDeletePlayer, useMakePrimary, usePlayer, useUnlinkGuardian } from "../api";
 import { ConsentSheet } from "../components/consent-sheet";
+import { EmailButton, PhoneButtons } from "../components/contact-button";
 import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, DOCUMENT_LABELS, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, documentName, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -31,8 +32,8 @@ interface OpenSheet {
   actions: SheetAction[];
 }
 
-// Player file (board 5): initials, name, status and age; personal data and player data in two columns, each with "Editar"
-// for OWNER and ADMIN (HU-02.19), then guardians. What is owed arrives with EP-05.
+// Player file (board 5): initials, name, status and age; guardians first, then personal data and player data in one column,
+// each with "Editar" for OWNER and ADMIN (HU-02.19). What is owed arrives with EP-05.
 export function PlayerScreen({ playerId }: { playerId: string }) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
@@ -135,61 +136,7 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
           ) : null}
 
           <Section
-            title="Datos personales"
-            icon={<PersonIcon tone="primary" size={18} />}
-            action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
-          >
-            <View className="flex-row flex-wrap gap-y-4">
-              {/* VIEWER does not receive the document, the gender or the contact: those cells are not shown (HU-02.08, HU-02.13, HU-02.20). */}
-              {role !== "VIEWER" ? (
-                <DataCell name="Documento" value={player.documentNumber ? `${label(DOCUMENT_LABELS, player.documentType)} ${documentText(player.documentType, player.documentNumber)}` : null} />
-              ) : null}
-              <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
-              {role !== "VIEWER" ? (
-                <>
-                  <DataCell name="Género" value={player.gender ? label(GENDER_LABELS, player.gender) : null} />
-                  <DataCell name="Celular" value={phoneText(player.phone)} />
-                  <DataCell name="Correo" value={player.email} />
-                </>
-              ) : null}
-            </View>
-          </Section>
-
-          <Section
-            title="Datos del jugador"
-            icon={<ShirtIcon tone="primary" size={18} />}
-            action={canManage ? <EditLink label="Editar datos del jugador" onPress={() => router.push(`/players/${playerId}/player-data`)} /> : undefined}
-          >
-            <View className="flex-row flex-wrap gap-y-4">
-              <DataCell name="Posición" value={player.primaryPosition ? label(POSITION_LABELS, player.primaryPosition) : null} />
-              <DataCell name="Pie dominante" value={player.dominantFoot ? label(FOOT_LABELS, player.dominantFoot) : null} />
-              {/* The league card is personal data: not shown to VIEWER (HU-02.20). */}
-              {role !== "VIEWER" ? <DataCell name="Carné de la liga" value={player.leagueCardNumber} /> : null}
-              <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
-              {/* Data consent (HU-02.21): plain "Sí" or "No"; VIEWER cannot read consents (null) and does not see the row. */}
-              {player.hasActiveConsent !== null && player.hasActiveConsent !== undefined ? (
-                <View className="w-full flex-row items-center">
-                  <View className="flex-1">
-                    <DataCell wide name="Autorización de datos" value={player.hasActiveConsent ? "Sí" : "No"} />
-                  </View>
-                  {!player.hasActiveConsent && canAddGuardian && player.guardians.length > 0 ? (
-                    <Pressable
-                      accessibilityRole="button"
-                      accessibilityLabel={`Registrar la autorización de datos de ${player.firstName.split(" ")[0]}`}
-                      onPress={() => setConsentOpen(true)}
-                      className="h-11 w-11 items-center justify-center rounded-full bg-primary-soft active:opacity-70"
-                    >
-                      <EditIcon tone="primary" size={20} />
-                    </Pressable>
-                  ) : null}
-                </View>
-              ) : null}
-            </View>
-          </Section>
-
-          <Section
             title="Acudientes"
-            icon={<PlayersIcon tone="primary" size={18} />}
             action={
               canAddGuardian ? (
                 <Pressable
@@ -209,6 +156,61 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             {player.guardians.map((guardian) => (
               <GuardianRow key={guardian.id} guardian={guardian} onPress={openGuardian(guardian, player.guardians)} />
             ))}
+          </Section>
+
+          <Section
+            title="Datos personales"
+            action={canManage ? <EditLink label="Editar datos personales" onPress={() => router.push(`/players/${playerId}/edit`)} /> : undefined}
+          >
+            <View className="gap-1">
+              {/* VIEWER does not receive the document, the gender or the contact: those rows are not shown (HU-02.08, HU-02.13, HU-02.20). */}
+              {role !== "VIEWER" ? (
+                <DataCell name={documentName(player.documentType)} value={player.documentNumber ? documentText(player.documentType, player.documentNumber) : null} />
+              ) : null}
+              <DataCell name="Fecha de nacimiento" value={player.birthDate ? birthDateText(player.birthDate) : null} />
+              {role !== "VIEWER" ? (
+                <>
+                  <DataCell name="Género" value={player.gender ? label(GENDER_LABELS, player.gender) : null} />
+                  <DataCell
+                    name="Celular"
+                    value={phoneText(player.phone)}
+                    action={player.phone ? <PhoneButtons name={player.fullName} phone={player.phone} /> : null}
+                  />
+                  <DataCell name="Correo" value={player.email} action={player.email ? <EmailButton name={player.fullName} email={player.email} /> : null} />
+                </>
+              ) : null}
+            </View>
+          </Section>
+
+          <Section
+            title="Datos del jugador"
+            action={canManage ? <EditLink label="Editar datos del jugador" onPress={() => router.push(`/players/${playerId}/player-data`)} /> : undefined}
+          >
+            <View className="gap-1">
+              <DataCell name="Posición" value={player.primaryPosition ? label(POSITION_LABELS, player.primaryPosition) : null} />
+              <DataCell name="Pie dominante" value={player.dominantFoot ? label(FOOT_LABELS, player.dominantFoot) : null} />
+              {/* The league card is personal data: not shown to VIEWER (HU-02.20). */}
+              {role !== "VIEWER" ? <DataCell name="Carné de la liga" value={player.leagueCardNumber} /> : null}
+              <DataCell name="En la academia desde" value={player.joinedAt ? dayText(player.joinedAt) : null} />
+              {/* Data consent (HU-02.21): plain "Sí" or "No"; VIEWER cannot read consents (null) and does not see the row. */}
+              {player.hasActiveConsent !== null && player.hasActiveConsent !== undefined ? (
+                <View className="flex-row items-center">
+                  <View className="flex-1">
+                    <DataCell name="Autorización de datos" value={player.hasActiveConsent ? "Sí" : "No"} />
+                  </View>
+                  {!player.hasActiveConsent && canAddGuardian && player.guardians.length > 0 ? (
+                    <Pressable
+                      accessibilityRole="button"
+                      accessibilityLabel={`Registrar la autorización de datos de ${player.firstName.split(" ")[0]}`}
+                      onPress={() => setConsentOpen(true)}
+                      className="h-11 w-11 items-center justify-center rounded-full bg-primary-soft active:opacity-70"
+                    >
+                      <EditIcon tone="primary" size={20} />
+                    </Pressable>
+                  ) : null}
+                </View>
+              ) : null}
+            </View>
           </Section>
         </ScrollView>
       ) : null}
@@ -264,10 +266,10 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   );
 }
 
-function Section({ title, icon, action, children }: { title: string; icon: React.ReactNode; action?: React.ReactNode; children: React.ReactNode }) {
+function Section({ title, action, children }: { title: string; action?: React.ReactNode; children: React.ReactNode }) {
   return (
     <View className="gap-3">
-      <SectionTitle icon={icon} title={title} action={action} />
+      <SectionTitle title={title} action={action} />
       {children}
     </View>
   );

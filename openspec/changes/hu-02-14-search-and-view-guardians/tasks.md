@@ -44,3 +44,4 @@
 - [x] 6.3 Fila «Mamá de …», «Apellidos, Nombres» y letras, con prueba del texto
 - [x] 6.5 Estados vacíos: ficha del acudiente y un solo bloque en Buscar
 - [x] 6.4 Autorrevisión de aislamiento (8 puntos) y pedir revisión del Product Owner en el PR
+- [x] 6.6 Ficha del acudiente en una columna, con el botón de correo
