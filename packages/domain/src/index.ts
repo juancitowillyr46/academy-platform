@@ -3,4 +3,5 @@ export { errorMessages } from "./errors/messages";
 export { fieldErrors, toUserMessage, type ApiProblem } from "./errors/problem";
 export { municipalities, searchMunicipalities, findMunicipality, type Municipality } from "./municipalities";
 export { roleLabel, roleLabels } from "./roles";
-export { shortDate } from "./dates";
+export { birthDateText, dayText, shortDate } from "./dates";
+export { documentText, phoneInput, phoneText } from "./formats";

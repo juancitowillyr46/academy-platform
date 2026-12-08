@@ -1,3 +1,4 @@
+import { dayText } from "@academy-platform/domain";
 import { useState } from "react";
 import { Modal, Platform, Pressable, useColorScheme, View } from "react-native";
 import DateTimePicker, { DateTimePickerAndroid, type DateTimePickerEvent } from "@react-native-community/datetimepicker";
@@ -30,14 +31,10 @@ const toDate = (value: string) => {
 const toValue = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-const toDisplay = (value: string) => {
-  const [year, month, day] = value.split("-");
-  return `${day}/${month}/${year}`;
-};
-
 // Date field of the design system (6.5): looks like a text field and shows DD/MM/AAAA; tapping it opens the system calendar.
 // Android opens its own dialog; iOS shows the inline calendar in a bottom sheet with "Listo".
 export function DateField({ label, required = false, value, onChange, error, maximumDate, minimumDate }: DateFieldProps) {
+  const display = value ? dayText(value) : null;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(() => (value ? toDate(value) : (maximumDate ?? new Date())));
   const primary = useThemeColor("primary");
@@ -71,12 +68,12 @@ export function DateField({ label, required = false, value, onChange, error, max
       </Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`${label}: ${value ? toDisplay(value) : "sin fecha"}. Elegir en el calendario`}
+        accessibilityLabel={`${label}: ${display ?? "sin fecha"}. Elegir en el calendario`}
         aria-invalid={error ? true : undefined}
         onPress={show}
         className={`h-13 flex-row items-center justify-between rounded-field bg-surface px-4 active:opacity-80 ${border}`}
       >
-        <Text className={value ? undefined : "text-text-muted"}>{value ? toDisplay(value) : "DD/MM/AAAA"}</Text>
+        <Text className={value ? undefined : "text-text-muted"}>{display ?? "DD/MM/AAAA"}</Text>
         <CalendarIcon tone="textMuted" size={20} />
       </Pressable>
       {error ? (

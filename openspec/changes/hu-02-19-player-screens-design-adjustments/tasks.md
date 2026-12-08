@@ -31,3 +31,14 @@
 - [x] 5.1 Documentación: 6.5 y 3.5
 - [ ] 5.2 Autorrevisión de aislamiento (8 puntos) y marcar la historia como Hecha en la tabla de EP-02
 - [ ] 5.3 `openspec validate --strict`
+
+
+## 6. Ajustes de la prueba en el celular (2026-12-07)
+
+- [x] 6.1 `[Int]` `GET /players` trae `firstName` y `lastName`; contrato y cliente regenerados
+- [x] 6.2 Fechas, bandera, ícono de WhatsApp y «Apellidos, Nombres» (trabajo ya escrito, sin commit)
+- [x] 6.3 Fecha de nacimiento DD/MM/AAAA en el campo
+- [x] 6.4 Celular «300 5550101» y documento con puntos, con prueba de los formatos
+- [x] 6.5 Fila de jugador, letras con dos o más iniciales e inicio sin aviso
+- [x] 6.7 Estados vacíos con ícono y mensaje (criterio 14)
+- [x] 6.6 `pnpm` lint, typecheck y Jest; `openspec validate --strict`

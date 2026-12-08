@@ -1,8 +1,8 @@
-import { fieldErrors, toUserMessage, type ApiProblem } from "@academy-platform/domain";
+import { fieldErrors, phoneInput, toUserMessage, type ApiProblem } from "@academy-platform/domain";
 
 import { ProblemError } from "@/shared/api/problem-error";
 
-/** Colombian mobile numbers are written without the country code: `300 123 4567` → `+573001234567`. */
+/** Colombian mobile numbers are written without the country code: `300 5550101` → `+573005550101`. */
 export const toPhone = (text: string) => `+57${text.replace(/\D/g, "")}`;
 
 export const isMobile = (text: string) => /^3\d{9}$/.test(text.replace(/\D/g, ""));
@@ -12,8 +12,8 @@ export const DOCUMENT_PATTERN = /^[A-Za-z0-9]{3,20}$/;
 /** Passports and foreign documents have letters; the other documents are numbers. */
 export const documentKeyboard = (type: string | undefined) => (type === "PA" || type === "FOREIGN_ID" ? "default" : "number-pad");
 
-/** Saved phones are `+57` and ten digits; the forms show the ten digits. */
-export const localPhone = (phone: string | null) => (phone?.startsWith("+57") ? phone.slice(3) : (phone ?? ""));
+/** Saved phones are `+57` and ten digits; the forms show the ten digits grouped (6.5). */
+export const localPhone = (phone: string | null) => (phone?.startsWith("+57") ? phoneInput(phone.slice(3)) : (phone ?? ""));
 
 export interface FormFailure {
   /** Messages by form field; the field names are the API's (`firstName`, `documentNumber`…). */

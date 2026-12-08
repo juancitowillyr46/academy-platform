@@ -46,7 +46,7 @@ const schema = z
   // The phone is required only to receive the payment notices (HU-02.13); when written, it is checked.
   .superRefine((form, context) => {
     if (form.phone.trim() ? !isMobile(form.phone) : form.receivesNotifications)
-      context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 123 4567." });
+      context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 1234567." });
   });
 
 type GuardianForm = z.infer<typeof schema>;
@@ -163,8 +163,9 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Celular"
+            colombianPhone
             required={phoneRequired}
-            placeholder="300 123 4567"
+            placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}

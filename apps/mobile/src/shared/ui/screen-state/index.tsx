@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ActivityIndicator, View } from "react-native";
 
 import { toUserMessage, type ApiProblem } from "@academy-platform/domain";
@@ -18,12 +19,29 @@ export function LoadingState() {
   );
 }
 
-export function EmptyState({ message }: { message: string }) {
+interface EmptyStateProps {
+  message: string;
+  /** Icon of what is missing, in `primary`. */
+  icon: ReactNode;
+  /** Only when it solves something and is not already on screen. */
+  action?: { label: string; onPress: () => void };
+  /** A list that fills the screen gets more room than a section. */
+  full?: boolean;
+}
+
+/** A list or section without items (6.5, board 24b). */
+export function EmptyState({ message, icon, action, full = false }: EmptyStateProps) {
   return (
-    <View className="items-center px-6 py-10">
+    <View className={`items-center gap-3 rounded-block bg-surface px-5 ${full ? "mt-4 py-9" : "py-5"}`}>
+      <View className="h-12 w-12 items-center justify-center rounded-full bg-primary-soft">{icon}</View>
       <Text tone="muted" className="text-center">
         {message}
       </Text>
+      {action ? (
+        <Button variant="secondary" onPress={action.onPress}>
+          <ButtonText>{action.label}</ButtonText>
+        </Button>
+      ) : null}
     </View>
   );
 }
