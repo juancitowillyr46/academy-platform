@@ -12,6 +12,7 @@ namespace AcademyPlatform.Modules.People.Features.RegisterPlayer;
 public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
 {
     private const string UniqueViolation = "23505";
+    private const string DeadlockDetected = "40P01";
     private const int MaxAttempts = 5;
 
     private static readonly Error PlayerExists = new("DOCUMENT_ALREADY_EXISTS", "Jugador ya registrado", "Ya hay un jugador con ese documento.", StatusCodes.Status409Conflict);
@@ -29,9 +30,10 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
             {
                 return await RegisterAsync(request, today, ct);
             }
-            catch (DbUpdateException ex) when (attempt < MaxAttempts && ex.InnerException is DbException { SqlState: UniqueViolation })
+            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or DeadlockDetected })
             {
-                // Another request just registered one of these people: read again and reuse it.
+                // Another request is registering one of these people: read again and reuse it.
+                // EF wraps a deadlock in InvalidOperationException, hence the base exception.
                 db.ChangeTracker.Clear();
             }
         }
