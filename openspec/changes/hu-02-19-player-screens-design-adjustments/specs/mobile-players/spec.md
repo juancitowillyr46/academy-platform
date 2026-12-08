@@ -64,6 +64,13 @@ El inicio SHALL mostrar cuántos jugadores activos hay y el botón Buscar, sin a
 
 ## ADDED Requirements
 
+### Requirement: Iniciales en la lista de jugadores
+Cada jugador de Buscar SHALL mostrar a la izquierda un círculo con las iniciales de su primer nombre y su primer apellido.
+
+#### Scenario: [M] Ver la lista de jugadores
+- **WHEN** busca «Ríos» y aparece «Ríos, Sofía»
+- **THEN** su fila muestra el círculo con «SR»
+
 ### Requirement: Títulos de sección sin ícono
 En toda la app, los títulos de sección SHALL mostrar solo su texto, con su acción o su conteo.
 

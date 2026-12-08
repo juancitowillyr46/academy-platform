@@ -5,7 +5,7 @@ import { Text } from "@/shared/ui/text";
 
 import { ageAndYear, label, listName, STATUS_LABELS, type PlayerListItem } from "../labels";
 
-/** A player in Buscar (6.5 list row): name, age and birth year; the status only when not active. The missing consent is a filter, not a warning (HU-02.19). */
+/** A player in Buscar (6.5 list row): initials (the photo arrives with its own story), name, age and birth year; the status only when not active. The missing consent is a filter, not a warning (HU-02.19). */
 export function PlayerRow({ player, onPress }: { player: PlayerListItem; onPress: () => void }) {
   const detail = ageAndYear(player);
 
@@ -16,6 +16,11 @@ export function PlayerRow({ player, onPress }: { player: PlayerListItem; onPress
       onPress={onPress}
       className="min-h-14 flex-row items-center gap-3 py-3 active:opacity-60"
     >
+      <View aria-hidden className="h-10 w-10 items-center justify-center rounded-full bg-primary-soft">
+        <Text variant="label" className="font-extrabold text-primary">
+          {`${player.firstName.trim().charAt(0)}${player.lastName.trim().charAt(0)}`.toUpperCase()}
+        </Text>
+      </View>
       <View className="flex-1 gap-1">
         <Text variant="name">{listName(player)}</Text>
         {detail ? (
