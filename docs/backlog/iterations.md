@@ -344,7 +344,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
-| [HU-02.18](epic-02-players-guardians/hu-02-18-concurrent-registration-error.md) Corregir el error 500 al registrar el mismo jugador a la vez | S | 1 | — | No | Propuesta aprobada |
+| [HU-02.18](epic-02-players-guardians/hu-02-18-concurrent-registration-error.md) Corregir el error 500 al registrar el mismo jugador a la vez | S | 1 | 1 | No | Hecha |
 | [HU-02.19](epic-02-players-guardians/hu-02-19-player-screens-design-adjustments.md) Ajustes de diseño de las pantallas de jugadores (nueva) | M | 1 | — | No | Propuesta aprobada |
 | [HU-02.13](epic-02-players-guardians/hu-02-13-documents-and-contact.md) Ampliar los documentos y el contacto de las personas | M | 1 | — | Sí | Propuesta aprobada |
 | [HU-02.14](epic-02-players-guardians/hu-02-14-search-and-view-guardians.md) Buscar y ver acudientes | M | 1 | — | No | Propuesta aprobada |
@@ -359,6 +359,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 **Propuesta:** los siete cambios de OpenSpec se propusieron juntos y el Product Owner los aprobó el 2026-12-06, después de revisar los códigos que se guardan en cada lista cerrada (por ejemplo, el género como `FEMALE`, `MALE` y `UNDISCLOSED`). Decisiones de diseño aprobadas con ellos: `ChangePlayerStatus` pasa a `UpdatePlayer` (misma ruta, roles y respuesta) para sumar los datos del jugador; `app_api` recibe `DELETE` en `player_positions`, segunda relación pura después de `guardian_links`.
 
 **Orden:** HU-02.18 (solo API) → HU-02.19 (reorganiza las pantallas y la hoja de selección compartida) → HU-02.13 → HU-02.14 → HU-02.05 → HU-02.20 → HU-02.21, cada una con su rama y PR apilado sobre la anterior.
+
+**HU-02.18 reabierta (2026-12-07):** la CI del PR 63 reprodujo el 500 con `40P01`. Las dos personas nuevas se insertan en el orden de sus ids, que no es fijo dentro del mismo milisegundo; el registro ahora reintenta también ante un bloqueo mutuo, mirando la excepción de origen, con dos pruebas que lo provocan a propósito.
 
 ## Próximos flujos (ADR 0035)
 

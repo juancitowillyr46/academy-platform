@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+using System.Data.Common;
 using AcademyPlatform.Shared.Infrastructure.Http;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
@@ -10,6 +12,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using Microsoft.IdentityModel.JsonWebTokens;
 using Microsoft.IdentityModel.Tokens;
 
@@ -30,11 +33,17 @@ public sealed record DbSession(string? UserId, string? TenantId, int Pid);
 /// <summary>The real API connected as <c>app_api</c>, plus test-ONLY academy endpoints over <see cref="TestWidget"/>.</summary>
 public sealed class TenantApiFactory(string connectionString) : WebApplicationFactory<Program>
 {
+    private readonly ServerErrorLog _serverErrors = new();
+
+    /// <summary>Exceptions the API logged as errors (type, PostgreSQL SqlState and message), so a test that gets an unexpected 500 can say why (HU-02.18).</summary>
+    public IReadOnlyCollection<string> ServerErrors => _serverErrors.Entries;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         ArgumentNullException.ThrowIfNull(builder);
         builder.UseEnvironment("Development");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
+        builder.ConfigureLogging(logging => logging.AddProvider(_serverErrors));
         builder.ConfigureServices(services =>
         {
             services.PostConfigure<JwtBearerOptions>(JwtBearerDefaults.AuthenticationScheme, options =>
@@ -57,6 +66,37 @@ public sealed class TenantApiFactory(string connectionString) : WebApplicationFa
             Claims = new Dictionary<string, object> { ["sub"] = userId.ToString(), ["role"] = "authenticated" },
             SigningCredentials = new SigningCredentials(AuthApiFactory.SigningKey, SecurityAlgorithms.RsaSha256),
         });
+    }
+
+    // Keeps the errors the API logs with an exception; nothing else is recorded.
+    private sealed class ServerErrorLog : ILoggerProvider, ILogger
+    {
+        private readonly ConcurrentQueue<string> _entries = new();
+
+        public IReadOnlyCollection<string> Entries => _entries;
+
+        public ILogger CreateLogger(string categoryName) => this;
+
+        public IDisposable? BeginScope<TState>(TState state)
+            where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => logLevel >= LogLevel.Error;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception, Func<TState, Exception?, string> formatter)
+        {
+            if (!IsEnabled(logLevel) || exception is null)
+            {
+                return;
+            }
+
+            Exception inner = exception.GetBaseException();
+            string sqlState = inner is DbException { SqlState: { } code } ? $" SqlState {code}" : string.Empty;
+            _entries.Enqueue($"{exception.GetType().Name} -> {inner.GetType().Name}{sqlState}: {inner.Message}");
+        }
+
+        public void Dispose()
+        {
+        }
     }
 
     private sealed class WidgetEndpointsStartupFilter : IStartupFilter

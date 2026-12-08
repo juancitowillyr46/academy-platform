@@ -13,6 +13,8 @@ namespace AcademyPlatform.Integration.Tests.People;
 [Trait("Category", "Integration")]
 public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
 {
+    private const int Repetitions = 20;
+
     private readonly DatabaseFixture _db;
     private readonly TenantApiFactory _factory;
     private Guid _tenant;
@@ -310,25 +312,124 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and birth_date is null"));
     }
 
-    // Criterion 11.
+    // Criterion 11; HU-02.18 criterion 1: repeated, because a single race once ended in 500 in CI.
     [Fact]
     public async Task The_same_player_at_once()
     {
-        HttpResponseMessage[] responses = await AtOnceAsync(Body(), Body());
+        for (int i = 1; i <= Repetitions; i++)
+        {
+            JsonObject body = Body(b =>
+            {
+                b["player"]!["documentNumber"] = $"71{i:D3}";
+                b["guardian"]!["documentNumber"] = $"81{i:D3}";
+            });
 
-        Assert.Equal([HttpStatusCode.Created, HttpStatusCode.Conflict], responses.Select(r => r.StatusCode).Order());
-        await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, "DOCUMENT_ALREADY_EXISTS");
-        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+            HttpResponseMessage[] responses = await AtOnceAsync(body, body.DeepClone().AsObject());
+
+            AssertStatuses(i, responses, HttpStatusCode.Created, HttpStatusCode.Conflict);
+            await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, "DOCUMENT_ALREADY_EXISTS");
+            await AssertCountsAsync(people: 2 * i, players: i, guardians: i, links: i);
+        }
+
+        Assert.Equal(0, await _db.ScalarAsync<long>($"select count(*) from (select 1 from public.people where tenant_id = '{_tenant}' group by document_type, document_number having count(*) > 1) d"));
     }
 
-    // Criterion 11.
+    // Criterion 11; HU-02.18 criterion 2.
     [Fact]
     public async Task The_same_new_guardian_at_once()
     {
-        HttpResponseMessage[] responses = await AtOnceAsync(Body(), Body(b => b["player"]!["documentNumber"] = "222"));
+        for (int i = 1; i <= Repetitions; i++)
+        {
+            string guardian = $"82{i:D3}";
+            HttpResponseMessage[] responses = await AtOnceAsync(
+                Body(b => { b["player"]!["documentNumber"] = $"72{i:D3}"; b["guardian"]!["documentNumber"] = guardian; }),
+                Body(b => { b["player"]!["documentNumber"] = $"73{i:D3}"; b["guardian"]!["documentNumber"] = guardian; }));
 
-        Assert.All(responses, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
-        await AssertCountsAsync(people: 3, players: 2, guardians: 1, links: 2);
+            AssertStatuses(i, responses, HttpStatusCode.Created, HttpStatusCode.Created);
+            await AssertCountsAsync(people: 3 * i, players: 2 * i, guardians: i, links: 2 * i);
+        }
+    }
+
+    // HU-02.18 criterion 3: a database error that is not part of the race stays a 500 and shows nothing internal.
+    [Fact]
+    public async Task Another_database_error_is_not_hidden()
+    {
+        string name = $"test_fk_{_tenant:N}";
+        await _db.ExecuteAsync($"""
+            create function public.{name}() returns trigger language plpgsql as $$ begin if new.tenant_id = '{_tenant}' then raise exception 'secret_detail' using errcode = '23503'; end if; return new; end $$;
+            create trigger {name} before insert on public.guardian_links for each row execute function public.{name}();
+            """);
+        try
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            await AssertProblemAsync(response, HttpStatusCode.InternalServerError, "INTERNAL_ERROR");
+            string text = await response.Content.ReadAsStringAsync();
+            foreach (string value in (string[])["secret_detail", "23503", "guardian_links", "Npgsql", "Exception"])
+            {
+                Assert.DoesNotContain(value, text, StringComparison.Ordinal);
+            }
+
+            await AssertCountsAsync(0, 0, 0, 0);
+            Assert.Contains(_factory.ServerErrors, e => e.Contains("SqlState 23503", StringComparison.Ordinal)); // the cause stays in the server log
+        }
+        finally
+        {
+            await _db.ExecuteAsync($"drop trigger {name} on public.guardian_links; drop function public.{name}()");
+        }
+    }
+
+    // HU-02.18 criterion 4: a registration the database cancels for a deadlock is tried again.
+    [Fact]
+    public async Task A_deadlock_is_retried()
+    {
+        await WithDeadlocksAsync(deadlocks: 1, async attempts =>
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+            await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+            Assert.Equal(2, await attempts());
+        });
+    }
+
+    // HU-02.18 criterion 4: five deadlocks in a row end in 500, with nothing saved and nothing internal shown.
+    [Fact]
+    public async Task A_repeated_deadlock_saves_nothing()
+    {
+        await WithDeadlocksAsync(deadlocks: 100, async attempts =>
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body());
+
+            await AssertProblemAsync(response, HttpStatusCode.InternalServerError, "INTERNAL_ERROR");
+            string text = await response.Content.ReadAsStringAsync();
+            foreach (string value in (string[])["secret_detail", "40P01", "Npgsql", "Exception"])
+            {
+                Assert.DoesNotContain(value, text, StringComparison.Ordinal);
+            }
+
+            await AssertCountsAsync(0, 0, 0, 0);
+            Assert.Equal(5, await attempts());
+        });
+    }
+
+    // Raises a deadlock on the first inserts of a player of this academy. A sequence counts them: it is not rolled back.
+    private async Task WithDeadlocksAsync(int deadlocks, Func<Func<Task<long>>, Task> test)
+    {
+        string name = $"test_deadlock_{_tenant:N}";
+        await _db.ExecuteAsync($"""
+            create sequence public.{name}_seq;
+            create function public.{name}() returns trigger language plpgsql security definer as $$ begin if new.tenant_id = '{_tenant}' then if nextval('public.{name}_seq') <= {deadlocks} then raise exception 'secret_detail' using errcode = '40P01'; end if; end if; return new; end $$;
+            create trigger {name} before insert on public.players for each row execute function public.{name}();
+            """);
+        try
+        {
+            await test(() => _db.ScalarAsync<long>($"select last_value from public.{name}_seq"));
+        }
+        finally
+        {
+            await _db.ExecuteAsync($"drop trigger {name} on public.players; drop function public.{name}(); drop sequence public.{name}_seq");
+        }
     }
 
     // Criterion 12.
@@ -441,6 +542,15 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         Assert.Equal("VALIDATION_ERROR", body.GetProperty("code").GetString());
         Assert.Contains(field, body.GetProperty("errors").EnumerateObject().Select(p => p.Name));
         await AssertCountsAsync(0, 0, 0, 0);
+    }
+
+    // On an unexpected status, says which repetition failed and what the API logged (HU-02.18: CI kept no server exception).
+    private void AssertStatuses(int repetition, HttpResponseMessage[] responses, params HttpStatusCode[] expected)
+    {
+        HttpStatusCode[] actual = [.. responses.Select(r => r.StatusCode).Order()];
+        Assert.True(
+            actual.SequenceEqual(expected.Order()),
+            $"Repetition {repetition}: [{string.Join(", ", actual)}]. Server errors: {string.Join(" | ", _factory.ServerErrors)}");
     }
 
     private async Task AssertCountsAsync(long people, long players, long guardians, long links)
