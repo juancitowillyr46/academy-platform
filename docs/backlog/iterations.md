@@ -373,7 +373,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 | Iteración | Flujo | Historias |
 |---|---|---|
-| 32 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
+| 32 | **Conceptos y paquetes**: lo que la academia cobra, antes de inscribir (decidido el 2026-12-08) | HU-04.01 y HU-04.02 |
+| 33 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
 | Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
-| 33 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| 34 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |
