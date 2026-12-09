@@ -76,7 +76,6 @@ public sealed class BillingConceptTests : IAsyncLifetime, IDisposable
     [Theory]
     [InlineData("""{"name":" ","category":"OTHER","billingPeriod":"ONCE","defaultPrice":1}""", "name")]
     [InlineData("""{"name":"Uniforme","category":"OTHER","billingPeriod":"ONCE","defaultPrice":-1}""", "defaultPrice")]
-    [InlineData("""{"name":"Uniforme","category":"OTHER","billingPeriod":"ONCE","defaultPrice":1.005}""", "defaultPrice")]
     [InlineData("""{"name":"Uniforme","billingPeriod":"ONCE","defaultPrice":1}""", "category")]
     [InlineData("""{"name":"Uniforme","category":"OTHER","billingPeriod":"WEEKLY","defaultPrice":1}""", null)]
     public async Task Invalid_data_is_rejected(string json, string? field)
@@ -92,6 +91,30 @@ public sealed class BillingConceptTests : IAsyncLifetime, IDisposable
         }
 
         Assert.Equal(0, await CountAsync($"billing_concepts where tenant_id = '{_tenant}'"));
+    }
+
+    // [Int] Criterion 8: whole pesos only, so charges and payments add up; trailing zeros are not cents.
+    [Fact]
+    public async Task A_price_with_cents_is_rejected()
+    {
+        (Guid id, _) = await CreateAsync("Torneo");
+        string before = await RowAsync(id);
+        JsonObject create = Concept("Uniforme");
+        create["defaultPrice"] = 80000.50m;
+
+        foreach ((HttpMethod method, string url, JsonObject body) in ((HttpMethod, string, JsonObject)[])
+            [(HttpMethod.Post, Url(_tenant), create), (HttpMethod.Patch, Url(_tenant, id), new JsonObject { ["defaultPrice"] = 0.01m })])
+        {
+            using HttpResponseMessage response = await SendAsync(_admin, method, url, body);
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Contains("defaultPrice", problem.GetProperty("errors").EnumerateObject().Select(p => p.Name));
+        }
+
+        Assert.Equal(before, await RowAsync(id));
+        Assert.Equal(1, await CountAsync($"billing_concepts where tenant_id = '{_tenant}'"));
+        using HttpResponseMessage zeros = await SendAsync(_admin, HttpMethod.Patch, Url(_tenant, id), new JsonObject { ["defaultPrice"] = 0.00m });
+        Assert.Equal(HttpStatusCode.OK, zeros.StatusCode);
     }
 
     // [Int] Criterion 5: an unused concept is soft deleted, leaves the list and frees its code.

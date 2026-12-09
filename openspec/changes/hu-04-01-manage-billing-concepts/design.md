@@ -17,7 +17,7 @@ Base `/api/v1/tenants/{tenantId}/billing-concepts`. Concepto: `{ id, code, name,
 | `PATCH /{conceptId}` | OWNER, ADMIN | los mismos campos, todos opcionales | 200 | 400, 403, 404, 409 `CONCEPT_IN_USE` |
 | `DELETE /{conceptId}` | OWNER, ADMIN | — | 204 | 403, 404, 409 `CONCEPT_IN_USE` |
 
-`category`: `MONTHLY_FEE`, `ENROLLMENT_FEE`, `UNIFORM`, `TOURNAMENT`, `OTHER`. `billingPeriod`: `MONTHLY`, `ONCE`. `defaultPrice` ≥ 0, máximo dos decimales. Nombre obligatorio, hasta 100 caracteres.
+`category`: `MONTHLY_FEE`, `ENROLLMENT_FEE`, `UNIFORM`, `TOURNAMENT`, `OTHER`. `billingPeriod`: `MONTHLY`, `ONCE`. `defaultPrice` en pesos enteros (≥ 0, hasta 10 dígitos, sin centavos), para que cobros y pagos cuadren. Nombre obligatorio, hasta 100 caracteres.
 
 ## Decisions
 

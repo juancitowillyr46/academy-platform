@@ -46,7 +46,7 @@ export function EditConceptScreen() {
   );
 }
 
-// Board 23c "Nuevo concepto", also used to edit one (HU-04.01). Prices are typed in pesos, without cents.
+// Board 23c "Nuevo concepto", also used to edit one (HU-04.01). Prices are whole pesos, without cents.
 function ConceptFormView({ concept }: { concept?: Concept }) {
   const create = useCreateConcept();
   const change = useChangeConcept();
@@ -56,14 +56,14 @@ function ConceptFormView({ concept }: { concept?: Concept }) {
     control,
     handleSubmit,
     setError,
-    formState: { errors, dirtyFields, isSubmitting },
+    formState: { errors, isSubmitting },
   } = useForm<ConceptForm>({
     resolver: zodResolver(schema),
     defaultValues: {
       name: concept?.name ?? "",
       category: concept?.category ?? "",
       billingPeriod: concept?.billingPeriod ?? "",
-      defaultPrice: concept ? moneyInput(String(Math.trunc(concept.defaultPrice))) : "",
+      defaultPrice: concept ? moneyInput(String(concept.defaultPrice)) : "",
     },
   });
 
@@ -76,12 +76,8 @@ function ConceptFormView({ concept }: { concept?: Concept }) {
       defaultPrice: Number(form.defaultPrice.replace(/\./g, "")),
     };
     try {
-      if (!concept) await create.mutateAsync(values);
-      else {
-        // Only what was touched, so a price saved with cents is not rounded by editing the name.
-        const changes = Object.fromEntries(Object.entries(values).filter(([field]) => dirtyFields[field as keyof ConceptForm]));
-        if (Object.keys(changes).length > 0) await change.mutateAsync({ conceptId: concept.id, ...changes });
-      }
+      if (concept) await change.mutateAsync({ conceptId: concept.id, ...values });
+      else await create.mutateAsync(values);
     } catch (failure) {
       if (!(failure instanceof ProblemError)) setFormError(NO_CONNECTION);
       else if (failure.problem?.errors) applyFieldErrors(failure.problem, setError);

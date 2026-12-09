@@ -2,6 +2,7 @@
 
 ## 1. Pruebas
 - [x] 1.1 `[Int]` Alta, nombre repetido, borrado, roles y aislamiento (criterios 1, 2, 5, 6) e inventario 6.3.1
+- [x] 1.2 `[Int]` Precio con centavos rechazado (criterio 8)
 
 ## 2. API y base
 - [x] 2.1 Entidad, configuración, migración y `database/policies/billing_concepts.sql`

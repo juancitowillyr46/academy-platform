@@ -50,3 +50,10 @@ Una academia MUST NOT leer ni escribir conceptos de otra.
 #### Scenario: [Int] A no toca B
 - **WHEN** un admin de A lista, cambia o borra un concepto de B
 - **THEN** la lista no lo trae y cambiar o borrar responden 404
+
+### Requirement: Precio sin centavos
+El sistema MUST rechazar un precio con centavos al crear o cambiar un concepto.
+
+#### Scenario: [Int] Con centavos
+- **WHEN** un admin crea o cambia un concepto con un precio de 80000.50
+- **THEN** responde 400 `VALIDATION_ERROR` y no se guarda nada

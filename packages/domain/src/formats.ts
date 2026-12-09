@@ -25,8 +25,7 @@ export function moneyInput(text: string): string {
   return text.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 10).replace(/\B(?=(\d{3})+$)/g, ".");
 }
 
-/** A price as read: `80000` -> `$ 80.000`; cents only when there are any. */
+/** A price as read: `80000` -> `$ 80.000`. Prices are whole pesos (HU-04.01). */
 export function moneyText(amount: number): string {
-  const [pesos, cents] = amount.toFixed(2).split(".") as [string, string];
-  return `$\u00a0${pesos.replace(/\B(?=(\d{3})+$)/g, ".")}${cents === "00" ? "" : `,${cents}`}`;
+  return `$\u00a0${amount.toFixed(0).replace(/\B(?=(\d{3})+$)/g, ".")}`;
 }
