@@ -393,6 +393,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/billing-concepts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListBillingConcepts"];
+        put?: never;
+        post: operations["CreateBillingConcept"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/billing-concepts/{conceptId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteBillingConcept"];
+        options?: never;
+        head?: never;
+        patch: operations["ChangeBillingConcept"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -427,7 +459,17 @@ export interface components {
                 [key: string]: string[];
             };
         };
+        BillingPeriod: unknown;
         BusinessType: unknown;
+        /** @description Only what is sent changes; `null` means "not sent". The code never changes. */
+        ChangeConceptRequest: {
+            name: null | string;
+            category: null | components["schemas"]["ConceptCategory"];
+            billingPeriod: null | components["schemas"]["BillingPeriod"];
+            /** Format: double */
+            defaultPrice: null | number;
+            isActive: null | boolean;
+        };
         /** @description Only what is sent changes. `isPrimary` can only be `true`: another guardian is chosen instead of leaving none. */
         ChangeGuardianLinkRequest: {
             isPrimary: null | boolean;
@@ -450,6 +492,20 @@ export interface components {
             /** Format: uuid */
             id: string;
             status: components["schemas"]["MemberStatus"];
+        };
+        /** @description What a concept charges for, used by the reports. */
+        ConceptCategory: unknown;
+        /** @description A billing concept; the code is made by the API and never changes. */
+        ConceptResponse: {
+            /** Format: uuid */
+            id: string;
+            code: string;
+            name: string;
+            category: components["schemas"]["ConceptCategory"];
+            billingPeriod: components["schemas"]["BillingPeriod"];
+            /** Format: double */
+            defaultPrice: number;
+            isActive: boolean;
         };
         ConsentChannel: unknown;
         ConsentPurpose: unknown;
@@ -492,6 +548,15 @@ export interface components {
             birthDate: null | string;
             phone: null | string;
             email: null | string;
+        };
+        /** @description A new concept; `IsActive` defaults to true. */
+        CreateConceptRequest: {
+            name: null | string;
+            category: null | components["schemas"]["ConceptCategory"];
+            billingPeriod: null | components["schemas"]["BillingPeriod"];
+            /** Format: double */
+            defaultPrice: null | number;
+            isActive: null | boolean;
         };
         CreateTenantRequest: {
             name: string;
@@ -705,6 +770,18 @@ export interface components {
             slug: string;
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfConceptResponse: {
+            items: components["schemas"]["ConceptResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfConsentResponse: {
@@ -2918,6 +2995,263 @@ export interface operations {
                 };
             };
             /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ListBillingConcepts: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfConceptResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CreateBillingConcept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreateConceptRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    DeleteBillingConcept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conceptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ChangeBillingConcept: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                conceptId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangeConceptRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConceptResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
             404: {
                 headers: {
                     [name: string]: unknown;

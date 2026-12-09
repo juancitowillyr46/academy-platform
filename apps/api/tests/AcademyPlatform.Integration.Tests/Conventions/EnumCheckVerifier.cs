@@ -1,4 +1,5 @@
 using System.Text.RegularExpressions;
+using AcademyPlatform.Modules.Billing.Persistence;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Modules.Tenancy.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
@@ -15,6 +16,8 @@ public static class EnumColumns
     public static IReadOnlyList<EnumColumn> All { get; } =
     [
         new(typeof(BusinessType), "tenants", "business_type"),
+        new(typeof(ConceptCategory), "billing_concepts", "category"),
+        new(typeof(BillingPeriod), "billing_concepts", "billing_period"),
         new(typeof(TenantStatus), "tenants", "status"),
         new(typeof(MemberRole), "tenant_members", "role"),
         new(typeof(MemberStatus), "tenant_members", "status"),
