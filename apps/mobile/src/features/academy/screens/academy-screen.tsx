@@ -18,7 +18,7 @@ import { initials, plural } from "../labels";
 import { useAcademyNotice } from "../notice";
 
 // Board 18 "Academia" (HU-01.11). OWNER and ADMIN see "Tu academia"; everyone sees "Tu cuenta".
-// "Datos de la academia" comes with HU-01.10. Not shown until its epic: "Conceptos y paquetes" (EP-04).
+// "Datos de la academia" comes with HU-01.10. OWNER and ADMIN also see "Cobros" with "Conceptos y paquetes" (HU-04.01).
 export function AcademyScreen() {
   const tenant = useActiveTenant((state) => state.tenant);
   const manages = tenant?.role === "OWNER" || tenant?.role === "ADMIN";
@@ -68,6 +68,7 @@ export function AcademyScreen() {
         ) : null}
 
         {manages ? <TeamSection /> : null}
+        {manages ? <BillingSection /> : null}
 
         <SectionTitle title="Tu cuenta" />
         <MenuCard rows={accountRows} />
@@ -85,6 +86,15 @@ export function AcademyScreen() {
         onCancel={() => setLeaving(false)}
       />
     </SafeAreaView>
+  );
+}
+
+function BillingSection() {
+  return (
+    <>
+      <SectionTitle title="Cobros" />
+      <MenuCard rows={[{ title: "Conceptos y paquetes", detail: "Mensualidades, matrícula y uniformes", onPress: () => router.push("/academy/concepts") }]} />
+    </>
   );
 }
 

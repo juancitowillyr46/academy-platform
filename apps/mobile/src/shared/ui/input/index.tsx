@@ -14,6 +14,8 @@ type InputProps = Omit<TextInputProps, "className"> & {
   error?: string;
   /** Colombian phone: flat flag and a fixed "+57" before the value (6.5). */
   colombianPhone?: boolean;
+  /** Fixed text before the value, such as "$" in a price. */
+  prefix?: string;
 };
 
 // Drawn instead of the emoji, which each system renders with its own relief.
@@ -26,7 +28,7 @@ const ColombiaFlag = () => (
 );
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, required = false, error, colombianPhone = false, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
+  { label, required = false, error, colombianPhone = false, prefix, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -43,6 +45,11 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
             <ColombiaFlag />
             <Text className="font-semibold">+57</Text>
           </View>
+        ) : null}
+        {prefix ? (
+          <Text aria-hidden tone="muted">
+            {prefix}
+          </Text>
         ) : null}
         <TextInput
           ref={ref}

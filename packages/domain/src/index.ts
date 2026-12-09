@@ -4,5 +4,5 @@ export { fieldErrors, toUserMessage, type ApiProblem } from "./errors/problem";
 export { municipalities, searchMunicipalities, findMunicipality, type Municipality } from "./municipalities";
 export { roleLabel, roleLabels } from "./roles";
 export { birthDateText, dayText, shortDate } from "./dates";
-export { documentText, phoneInput, phoneText } from "./formats";
+export { documentText, moneyInput, moneyText, phoneInput, phoneText } from "./formats";
 export { DATA_POLICY_VERSION } from "./consent";
