@@ -13,7 +13,7 @@
 - [x] 3.1 Opción en «Academia», lista, acciones y formulario (23, 23b, 23c)
 
 ## 4. Revisión manual `[M]`
-- [ ] 4.1 Criterio 7 con admin y staff
+- [x] 4.1 Criterio 7 con admin y staff
 
 ## 5. Cierre
 - [x] 5.1 Autorrevisión de aislamiento (8 puntos)
