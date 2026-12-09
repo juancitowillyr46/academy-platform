@@ -461,14 +461,14 @@ La plantilla "Juvenil" (lunes y miércoles 6:00–8:00 p. m., Ukumari) la usan S
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
-| code | text | No | Único por tenant entre no borrados; MAYÚSCULAS | Código | `MONTHLY_SUB10` |
+| code | text | No | Único por tenant entre no borrados; MAYÚSCULAS | Código | `MENSUALIDAD_SUB_10` |
 | name | text | No | — | Nombre | `Mensualidad Sub-10` |
 | category | text | No | MONTHLY_FEE, ENROLLMENT_FEE, UNIFORM, TOURNAMENT, OTHER | Categoría (reportes) | `MONTHLY_FEE` |
 | billing_period | text | No | MONTHLY, ONCE | Periodicidad | `MONTHLY` |
 | default_price | numeric(12,2) | No | ≥ 0 | Precio de lista | `80000.00` |
 | is_active | boolean | No | Default true | Activo | `true` |
 
-Otros conceptos de Los Pumas: `ENROLLMENT_2027` (ENROLLMENT_FEE, ONCE, 50.000) y `UNIFORM_KIT` (UNIFORM, ONCE, 120.000).
+Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y `UNIFORME_COMPLETO` (UNIFORM, ONCE, 120.000).
 
 **`enrollment_packages`**
 

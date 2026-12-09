@@ -19,3 +19,13 @@ export function documentText(type: unknown, number: string): string {
   if (type === "PA" || type === "FOREIGN_ID" || !/^\d+$/.test(number)) return number;
   return number.replace(/\B(?=(\d{3})+$)/g, ".");
 }
+
+/** What the user types in a price field, in pesos without cents: `100000` -> `100.000` (up to 10 digits, the most the API stores). */
+export function moneyInput(text: string): string {
+  return text.replace(/\D/g, "").replace(/^0+(?=\d)/, "").slice(0, 10).replace(/\B(?=(\d{3})+$)/g, ".");
+}
+
+/** A price as read: `80000` -> `$ 80.000`. Prices are whole pesos (HU-04.01). */
+export function moneyText(amount: number): string {
+  return `$\u00a0${amount.toFixed(0).replace(/\B(?=(\d{3})+$)/g, ".")}`;
+}

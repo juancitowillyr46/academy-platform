@@ -1,4 +1,5 @@
 using AcademyPlatform.Api.Configuration;
+using AcademyPlatform.Modules.Billing;
 using AcademyPlatform.Modules.People;
 using AcademyPlatform.Modules.Platform;
 using AcademyPlatform.Modules.Tenancy;
@@ -65,6 +66,7 @@ public sealed class DatabaseFixture : IAsyncLifetime
         modelOptions.Assemblies.Add(typeof(TenancyModule).Assembly);
         modelOptions.Assemblies.Add(typeof(PlatformModule).Assembly);
         modelOptions.Assemblies.Add(typeof(PeopleModule).Assembly);
+        modelOptions.Assemblies.Add(typeof(BillingModule).Assembly);
         var builder = new DbContextOptionsBuilder<AppDbContext>();
         builder.UseAppDatabase(AdminConnectionString);
         await using (var db = new AppDbContext(builder.Options, Options.Create(modelOptions), new TenantContext()))
