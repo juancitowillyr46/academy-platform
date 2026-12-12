@@ -29,6 +29,7 @@ export const errorMessages: Readonly<Record<string, string>> = {
   GUARDIAN_IN_USE: "Ese acudiente sigue vinculado a un jugador.",
   PERSON_HAS_OTHER_ROLE: "Esta persona también es jugador o acudiente.",
   CONSENT_ALREADY_EXISTS: "Esa autorización ya está registrada.",
+  CONCEPT_IN_USE: "Este concepto está en un paquete. Puedes desactivarlo.",
   NO_PENDING_INVITATION: "No hay una invitación pendiente.",
   JERSEY_NUMBER_TAKEN: "Ese número de camiseta ya está asignado.",
   VENUE_NAME_TAKEN: "Ya existe una sede con ese nombre.",

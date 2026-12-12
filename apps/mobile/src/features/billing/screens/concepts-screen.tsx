@@ -16,13 +16,20 @@ import { Text } from "@/shared/ui/text";
 import { useChangeConcept, useConcepts, useDeleteConcept, type Concept } from "../api";
 import { categoryLabel, periodText, priceText } from "../labels";
 import { useBillingNotice } from "../notice";
+import { PackagesTab } from "./packages-tab";
 
 const NO_CONNECTION = "No pudimos conectarnos. Revisa tu conexión e intenta de nuevo.";
 
 type Action = "edit" | "deactivate" | "activate" | "delete";
 
-// Board 23 "Conceptos y paquetes" and its action sheet 23b (HU-04.01). The "Paquetes" tab comes with HU-04.02.
+const TABS = [
+  { value: "concepts", label: "Conceptos" },
+  { value: "packages", label: "Paquetes" },
+] as const;
+
+// Board 23 "Conceptos y paquetes" and its action sheet 23b (HU-04.01); the "Paquetes" tab is board 23d (HU-04.02).
 export function ConceptsScreen() {
+  const [tab, setTab] = useState<(typeof TABS)[number]["value"]>("concepts");
   const concepts = useConcepts();
   const change = useChangeConcept();
   const remove = useDeleteConcept();
@@ -81,6 +88,23 @@ export function ConceptsScreen() {
           Conceptos y paquetes
         </Text>
 
+        <View role="tablist" className="mb-1 flex-row gap-2">
+          {TABS.map((item) => (
+            <Pressable
+              key={item.value}
+              accessibilityRole="tab"
+              accessibilityState={{ selected: tab === item.value }}
+              onPress={() => {
+                setFailure(null);
+                setTab(item.value);
+              }}
+              className={`h-10 flex-1 items-center justify-center rounded-full active:opacity-60 ${tab === item.value ? "bg-primary-soft" : "bg-surface"}`}
+            >
+              <Text className={`font-bold ${tab === item.value ? "text-primary" : "text-text-muted"}`}>{item.label}</Text>
+            </Pressable>
+          ))}
+        </View>
+
         {notice ? (
           <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
             <Text className="text-primary">{notice}</Text>
@@ -92,19 +116,24 @@ export function ConceptsScreen() {
           </View>
         ) : null}
 
-        {concepts.isPending ? <LoadingState /> : null}
-        {concepts.error ? <ErrorState problem={problemOf(concepts.error)} onRetry={() => void concepts.refetch()} /> : null}
+        {tab === "packages" ? <PackagesTab onFailure={setFailure} /> : null}
+        {tab === "concepts" ? (
+          <>
+            {concepts.isPending ? <LoadingState /> : null}
+            {concepts.error ? <ErrorState problem={problemOf(concepts.error)} onRetry={() => void concepts.refetch()} /> : null}
 
-        {concepts.data?.length === 0 ? <EmptyState full icon={<ShirtIcon tone="primary" />} message="Aún no hay conceptos" /> : null}
-        {concepts.data?.map((concept) => (
-          <ConceptRow key={concept.id} concept={concept} onPress={() => setSelected(concept)} />
-        ))}
-        {concepts.data?.length ? <InfoNote className="mt-2">Cambiar un precio no toca los cobros ya hechos.</InfoNote> : null}
+            {concepts.data?.length === 0 ? <EmptyState full icon={<ShirtIcon tone="primary" />} message="Aún no hay conceptos" /> : null}
+            {concepts.data?.map((concept) => (
+              <ConceptRow key={concept.id} concept={concept} onPress={() => setSelected(concept)} />
+            ))}
+            {concepts.data?.length ? <InfoNote className="mt-2">Cambiar un precio no toca los cobros ya hechos.</InfoNote> : null}
 
-        <View className="min-h-4 grow" />
-        <Button onPress={() => router.push("/academy/concepts/new")}>
-          <ButtonText>Nuevo concepto</ButtonText>
-        </Button>
+            <View className="min-h-4 grow" />
+            <Button onPress={() => router.push("/academy/concepts/new")}>
+              <ButtonText>Nuevo concepto</ButtonText>
+            </Button>
+          </>
+        ) : null}
       </ScrollView>
 
       {selected ? (

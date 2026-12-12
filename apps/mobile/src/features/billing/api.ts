@@ -29,18 +29,19 @@ export interface NewConcept {
 }
 
 // The largest page the API gives (6.2): an academy's catalog fits in one.
-const CATALOG_PAGE_SIZE = 100;
+export const CATALOG_PAGE_SIZE = 100;
 
-const conceptsKey = (tenantId: string | undefined) => ["billing", tenantId, "concepts"] as const;
+/** Concepts and packages share it: a package shows the name and list price of its concepts. */
+export const billingKey = (tenantId: string | undefined) => ["billing", tenantId] as const;
 
-const fail = (error: unknown): never => {
+export const fail = (error: unknown): never => {
   throw new ProblemError((error as Partial<ApiProblem> | undefined) ?? null);
 };
 
 export function useConcepts() {
   const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
   return useQuery({
-    queryKey: conceptsKey(tenantId),
+    queryKey: [...billingKey(tenantId), "concepts"],
     queryFn: async (): Promise<Concept[]> => {
       const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/billing-concepts", { params: { query: { pageSize: CATALOG_PAGE_SIZE } } });
       if (error || !data) return fail(error);
@@ -56,7 +57,7 @@ export function useConcepts() {
   });
 }
 
-function useConceptChange<T>(change: (input: T) => Promise<{ error?: unknown; response: Response }>) {
+export function useBillingChange<T>(change: (input: T) => Promise<{ error?: unknown; response: Response }>) {
   const queryClient = useQueryClient();
   const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
   return useMutation({
@@ -64,16 +65,16 @@ function useConceptChange<T>(change: (input: T) => Promise<{ error?: unknown; re
       const { error, response } = await change(input);
       if (!response.ok) fail(error);
     },
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: conceptsKey(tenantId) }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: billingKey(tenantId) }),
   });
 }
 
 export const useCreateConcept = () =>
-  useConceptChange((body: NewConcept) => api.POST("/api/v1/tenants/{tenantId}/billing-concepts", { body: { ...body, isActive: true } }));
+  useBillingChange((body: NewConcept) => api.POST("/api/v1/tenants/{tenantId}/billing-concepts", { body: { ...body, isActive: true } }));
 
 /** Only what is sent changes. */
 export const useChangeConcept = () =>
-  useConceptChange(({ conceptId, ...changes }: Partial<NewConcept> & { conceptId: string; isActive?: boolean }) =>
+  useBillingChange(({ conceptId, ...changes }: Partial<NewConcept> & { conceptId: string; isActive?: boolean }) =>
     api.PATCH("/api/v1/tenants/{tenantId}/billing-concepts/{conceptId}", {
       params: { path: { conceptId } },
       body: {
@@ -87,4 +88,4 @@ export const useChangeConcept = () =>
   );
 
 export const useDeleteConcept = () =>
-  useConceptChange((conceptId: string) => api.DELETE("/api/v1/tenants/{tenantId}/billing-concepts/{conceptId}", { params: { path: { conceptId } } }));
+  useBillingChange((conceptId: string) => api.DELETE("/api/v1/tenants/{tenantId}/billing-concepts/{conceptId}", { params: { path: { conceptId } } }));

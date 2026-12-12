@@ -30,6 +30,8 @@ revoke insert, update, delete, truncate on table public.platform_admins from app
 grant delete on table public.guardian_links to app_api;
 -- HU-02.05: player_positions is a pure relation too; its policy allows only OWNER and ADMIN.
 grant delete on table public.player_positions to app_api;
+-- HU-04.02: package_items too; its policy allows only OWNER and ADMIN.
+grant delete on table public.package_items to app_api;
 -- HU-01.10: in tenants the API only renames the academy; the general grant above must not give back the other columns.
 revoke update on table public.tenants from app_api;
 grant update (name, updated_at, updated_by) on table public.tenants to app_api;

@@ -7,13 +7,23 @@ namespace AcademyPlatform.Modules.Billing.Features.ChangeConcept;
 
 public sealed class ChangeConceptHandler(AppDbContext db)
 {
-    public async Task<Result<ConceptResponse>> Handle(Guid conceptId, ChangeConceptRequest request, CancellationToken ct)
+    public Task<Result<ConceptResponse>> Handle(Guid conceptId, ChangeConceptRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
+        return SerializableTransaction.RunAsync(db, () => ChangeAsync(conceptId, request, ct), ct);
+    }
+
+    private async Task<Result<ConceptResponse>> ChangeAsync(Guid conceptId, ChangeConceptRequest request, CancellationToken ct)
+    {
         BillingConcept? concept = await db.Set<BillingConcept>().SingleOrDefaultAsync(c => c.Id == conceptId, ct);
         if (concept is null)
         {
             return ConceptErrors.NotFound;
+        }
+
+        if (request.BillingPeriod is { } period && period != concept.BillingPeriod && await db.IsInAPackageAsync(conceptId, ct))
+        {
+            return ConceptErrors.InUse;
         }
 
         concept.Name = request.Name?.Trim() ?? concept.Name;

@@ -369,6 +369,19 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Cierre (2026-12-07):** el Product Owner probó el flujo en el celular y pidió fusionar. En la última ronda entraron las iniciales en la lista de jugadores y en su ficha, y los títulos de sección sin ícono en toda la app. Los siete cambios que faltaban se archivaron juntos en el último PR del flujo (#66), no en el de cada historia.
 
+## Iteración 32 · desde 2026-12-08
+
+**Objetivo:** que la academia defina lo que cobra (flujo «Conceptos y paquetes»): conceptos de cobro y paquetes de inscripción, desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-04.01](epic-04-concepts-enrollments/hu-04-01-manage-billing-concepts.md) Configurar conceptos de cobro | S | 1 | — | Sí | Hecha |
+| [HU-04.02](epic-04-concepts-enrollments/hu-04-02-manage-enrollment-packages.md) Crear paquetes de inscripción | S | 1 | — | Sí | Hecha |
+
+**Decisiones:** los precios van en pesos enteros, sin centavos, en conceptos y en los ítems de un paquete (la columna sigue siendo `numeric(12,2)`); los cargos y pagos seguirán la misma regla. Los criterios 3 y 4 de HU-04.01 (`CONCEPT_IN_USE`) se hicieron con HU-04.02.
+
+**Cierre (2026-12-12):** el Product Owner probó el flujo en el celular. `Microsoft.Bcl.Cryptography` quedó fijada en 10.0.16 por una vulnerabilidad de la versión que traía `JwtBearer` (NU1903).
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |

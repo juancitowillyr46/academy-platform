@@ -17,5 +17,5 @@
 
 ## 5. Cierre
 - [x] 5.1 Autorrevisión de aislamiento (8 puntos)
-- [ ] 5.2 Con HU-04.02: criterios 3 y 4
-- [ ] 5.3 6.2, tabla de EP-04, `openspec validate --strict` y archivo
+- [x] 5.2 Con HU-04.02: criterios 3 y 4
+- [x] 5.3 6.2, tabla de EP-04, `openspec validate --strict` y archivo

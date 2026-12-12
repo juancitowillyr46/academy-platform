@@ -1,7 +1,11 @@
 using AcademyPlatform.Modules.Billing.Features.ChangeConcept;
+using AcademyPlatform.Modules.Billing.Features.ChangePackage;
 using AcademyPlatform.Modules.Billing.Features.CreateConcept;
+using AcademyPlatform.Modules.Billing.Features.CreatePackage;
 using AcademyPlatform.Modules.Billing.Features.DeleteConcept;
+using AcademyPlatform.Modules.Billing.Features.DeletePackage;
 using AcademyPlatform.Modules.Billing.Features.ListConcepts;
+using AcademyPlatform.Modules.Billing.Features.ListPackages;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -19,7 +23,11 @@ public static class BillingModule
             .AddScoped<ListConceptsHandler>()
             .AddScoped<CreateConceptHandler>()
             .AddScoped<ChangeConceptHandler>()
-            .AddScoped<DeleteConceptHandler>();
+            .AddScoped<DeleteConceptHandler>()
+            .AddScoped<ListPackagesHandler>()
+            .AddScoped<CreatePackageHandler>()
+            .AddScoped<ChangePackageHandler>()
+            .AddScoped<DeletePackageHandler>();
 
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -28,6 +36,10 @@ public static class BillingModule
         CreateConceptEndpoint.Map(tenant);
         ChangeConceptEndpoint.Map(tenant);
         DeleteConceptEndpoint.Map(tenant);
+        ListPackagesEndpoint.Map(tenant);
+        CreatePackageEndpoint.Map(tenant);
+        ChangePackageEndpoint.Map(tenant);
+        DeletePackageEndpoint.Map(tenant);
         return app;
     }
 }
