@@ -188,6 +188,9 @@ importers:
 
   .:
     devDependencies:
+      ccusage:
+        specifier: 20.1.3
+        version: 20.1.3
       supabase:
         specifier: 3.5.0
         version: 3.5.0
@@ -845,6 +848,36 @@ packages:
   '@boundaries/policies@1.1.0':
     resolution: {integrity: sha512-7Pef8ePwieXjrgTwByM5zTyevB16XVbC/ioA59D19Fp6FFBN/vusDeFq20aTsf36KGjItiIsfqW7EuWMfyutsg==}
     engines: {node: '>=18.18'}
+
+  '@ccusage/ccusage-darwin-arm64@20.1.3':
+    resolution: {integrity: sha512-+T05MIc4ksQl5miey/eUNYMQp1yMhGavmLqh1bwknVHvyrsqpnEhbGV0ssHyuolsriYHo4gjzRzv2hQIqvb1Og==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@ccusage/ccusage-darwin-x64@20.1.3':
+    resolution: {integrity: sha512-oebo4lfEm1EDoHp0AR6WP/CELGV2xCYPb9lv/V+HFsohCBVTmIsh4uuK0zJFZWmglGlVIdS+4qB7OUer/ekMVQ==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@ccusage/ccusage-linux-arm64@20.1.3':
+    resolution: {integrity: sha512-a0ciVinNMczbQo6kYeggfrBl5jJbXkkHvEZRb3uG9NjV5io59gq3C+Qe/HFxxM/L2uAg6jQJ5keDGMzKLo1POQ==}
+    cpu: [arm64]
+    os: [linux]
+
+  '@ccusage/ccusage-linux-x64@20.1.3':
+    resolution: {integrity: sha512-m5x46f+sCms6EIKx+QIns5yRcsXQBenQVU73H8fcXItBBsSW/W581lOqCBBx2g97JH4grmCPTou1TICAY+8uyw==}
+    cpu: [x64]
+    os: [linux]
+
+  '@ccusage/ccusage-win32-arm64@20.1.3':
+    resolution: {integrity: sha512-jyOm0y001wJYkgqTTxQ2iJE5Mqamtu6GwoIAwZCV+mAeUE1Q9G4PmglI9wenx4BNJGse5vBCn72PHmUl/BoycA==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@ccusage/ccusage-win32-x64@20.1.3':
+    resolution: {integrity: sha512-dGRskmUcFBKiykn0jC1EQfo9/7FX8begkCZl3LfncRswR/EEj/v9CiA1Ku857PUNyDB+h/NEQQK+qFtUGB6VHA==}
+    cpu: [x64]
+    os: [win32]
 
   '@csstools/color-helpers@5.1.0':
     resolution: {integrity: sha512-S11EXWJyy0Mz5SYvRmY8nJYTFFd1LCNV+7cXyAgQtOOuzb4EsgfqDufL+9esx72/eLhsRdGZwaldu/h+E4t4BA==}
@@ -2916,6 +2949,10 @@ packages:
 
   caniuse-lite@1.0.30001829:
     resolution: {integrity: sha512-FeVvlaVr3r+cdHIYXyZhtVkqroSYjYaoNxItxQNjusurUE+IqODawDsbzk02HJgi2RdKiaGGFm+EKbXku+yITg==}
+
+  ccusage@20.1.3:
+    resolution: {integrity: sha512-s76173gBeF5uBeQJjqDgfxH24O6iLNAxmU1lS0dhIuXGo44lljUflBv6fDGn0uKA8vJjuSUJt76topodKrU3Vg==}
+    hasBin: true
 
   chalk@2.4.2:
     resolution: {integrity: sha512-Mti+f9lpJNcwF4tWV8/OrTTtF1gZi+f8FqlyAdouralcFWFQWF2+NgCHShjkCb+IFBLq9buZwE1xckQU4peSuQ==}
@@ -6614,6 +6651,24 @@ snapshots:
       '@boundaries/elements': 3.3.4
       handlebars: 4.7.10
 
+  '@ccusage/ccusage-darwin-arm64@20.1.3':
+    optional: true
+
+  '@ccusage/ccusage-darwin-x64@20.1.3':
+    optional: true
+
+  '@ccusage/ccusage-linux-arm64@20.1.3':
+    optional: true
+
+  '@ccusage/ccusage-linux-x64@20.1.3':
+    optional: true
+
+  '@ccusage/ccusage-win32-arm64@20.1.3':
+    optional: true
+
+  '@ccusage/ccusage-win32-x64@20.1.3':
+    optional: true
+
   '@csstools/color-helpers@5.1.0': {}
 
   '@csstools/css-calc@2.1.4(@csstools/css-parser-algorithms@3.0.5(@csstools/css-tokenizer@3.0.4))(@csstools/css-tokenizer@3.0.4)':
@@ -9139,6 +9194,15 @@ snapshots:
   camelcase@6.3.0: {}
 
   caniuse-lite@1.0.30001829: {}
+
+  ccusage@20.1.3:
+    optionalDependencies:
+      '@ccusage/ccusage-darwin-arm64': 20.1.3
+      '@ccusage/ccusage-darwin-x64': 20.1.3
+      '@ccusage/ccusage-linux-arm64': 20.1.3
+      '@ccusage/ccusage-linux-x64': 20.1.3
+      '@ccusage/ccusage-win32-arm64': 20.1.3
+      '@ccusage/ccusage-win32-x64': 20.1.3
 
   chalk@2.4.2:
     dependencies:
