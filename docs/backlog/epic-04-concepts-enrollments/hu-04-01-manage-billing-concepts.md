@@ -3,7 +3,7 @@ MVP · S · Depende de: EP-01
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-01-manage-billing-concepts
+Spec: openspec/specs/billing-concepts
 
 **Descripción:** como owner o admin, quiero definir los conceptos que cobro, para usarlos en inscripciones y cobros.
 

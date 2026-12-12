@@ -1,6 +1,6 @@
 # EP-04 — Conceptos e inscripciones
 
-**Estado:** Pendiente · **Prioridad:** MVP · **Esfuerzo:** 3 S + 3 M
+**Estado:** En curso · **Prioridad:** MVP · **Esfuerzo:** 3 S + 3 M
 
 **Descripción**
 Que la academia defina lo que cobra e inscriba jugadores generando sus cobros.
@@ -27,8 +27,8 @@ Que la academia defina lo que cobra e inscriba jugadores generando sus cobros.
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
-| [HU-04.01](hu-04-01-manage-billing-concepts.md) | Configurar conceptos de cobro | MVP | S | EP-01 | Pendiente |
-| [HU-04.02](hu-04-02-manage-enrollment-packages.md) | Crear paquetes de inscripción | MVP | S | HU-04.01 | Pendiente |
+| [HU-04.01](hu-04-01-manage-billing-concepts.md) | Configurar conceptos de cobro | MVP | S | EP-01 | Hecha |
+| [HU-04.02](hu-04-02-manage-enrollment-packages.md) | Crear paquetes de inscripción | MVP | S | HU-04.01 | Hecha |
 | [HU-04.03](hu-04-03-enroll-player.md) | Inscribir jugador con paquete o conceptos sueltos | MVP | M | HU-04.02, EP-02 | Pendiente |
 | [HU-04.04](hu-04-04-add-one-off-charge.md) | Agregar un cobro suelto | MVP | S | HU-04.01, EP-02 | Pendiente |
 | [HU-04.06](hu-04-06-void-charge.md) | Anular un cobro | MVP | S | HU-04.04 | Pendiente |

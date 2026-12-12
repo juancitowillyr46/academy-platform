@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-04.01
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-02-manage-enrollment-packages
+Spec: openspec/specs/enrollment-packages
 
 **Descripción:** como owner o admin, quiero agrupar conceptos en paquetes con precios promocionales opcionales, para inscribir más rápido.
 
