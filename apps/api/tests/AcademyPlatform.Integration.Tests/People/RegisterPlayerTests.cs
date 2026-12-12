@@ -118,7 +118,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
     [Fact]
     public async Task An_adult_is_their_own_guardian()
     {
-        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Self("2000-01-01"));
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Self("2000-01-01", "+573009998877"));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
@@ -245,6 +245,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
     [InlineData("guardian", "phone", null)]
     [InlineData("guardian", "phone", "3101234567")]
     [InlineData("guardian", "email", "correo")]
+    [InlineData("player", "phone", "3101234567")] // HU-02.23, criterion 2
     public async Task Invalid_data(string part, string field, string? value)
     {
         using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b => b[part]![field] = value));
@@ -472,6 +473,114 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // HU-02.23, criteria 1 and 6 (STAFF saves the positions); another academy cannot write it here.
+    [Fact]
+    public async Task Registers_every_enrollment_field()
+    {
+        JsonObject body = Body(b =>
+        {
+            JsonNode player = b["player"]!;
+            player["gender"] = "FEMALE";
+            player["joinedAt"] = "2024-02-01";
+            player["phone"] = "+573001112233";
+            player["email"] = "juan@mail.test";
+            player["primaryPosition"] = "FORWARD";
+            player["otherPositions"] = new JsonArray("MIDFIELDER");
+            player["dominantFoot"] = "LEFT";
+            player["leagueCardNumber"] = "ab12";
+        });
+        Guid tenantB = await CreateTenantAsync();
+        using HttpResponseMessage foreign = await RegisterAsync(await CreateMemberAsync(tenantB, "STAFF"), _tenant, body.DeepClone().AsObject());
+        await AssertProblemAsync(foreign, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        await AssertCountsAsync(0, 0, 0, 0);
+
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, body);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Guid id = (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("playerId").GetGuid();
+        Assert.Equal(1, await CountAsync($"people where id = '{id}' and gender = 'FEMALE' and phone = '+573001112233' and email = 'juan@mail.test'"));
+        Assert.Equal(1, await CountAsync($"players where person_id = '{id}' and joined_at = '2024-02-01' and dominant_foot = 'LEFT' and league_card_number = 'AB12'"));
+        Assert.Equal(1, await CountAsync($"player_positions where player_id = '{id}' and position = 'FORWARD' and is_primary"));
+        Assert.Equal(1, await CountAsync($"player_positions where player_id = '{id}' and position = 'MIDFIELDER' and not is_primary"));
+    }
+
+    // HU-02.23, criterion 2: the birth date is the one sent here, or the one already saved.
+    [Fact]
+    public async Task The_join_date_is_not_before_the_birth_date()
+    {
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b => b["player"]!["joinedAt"] = "2016-05-13"));
+
+        await AssertInvalidAsync(response, "player.joinedAt");
+    }
+
+    // HU-02.23, criterion 3.
+    [Fact]
+    public async Task A_self_guardian_needs_a_phone()
+    {
+        using HttpResponseMessage newPerson = await RegisterAsync(_staff, _tenant, Self("2000-01-01"));
+        await AssertInvalidAsync(newPerson, "player.phone");
+
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        await _db.ExecuteAsync($"update public.people set phone = null where id = '{guardian}'");
+        using HttpResponseMessage existing = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"] = Person("María", "Gómez", "CC", "42123456", "1985-01-02");
+            b["guardian"] = null;
+            b["relationship"] = "SELF";
+        }));
+
+        await AssertProblemAsync(existing, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+    }
+
+    // HU-02.23, criterion 4.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task A_registered_guardian_needs_a_phone(bool byId)
+    {
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        await _db.ExecuteAsync($"update public.people set phone = null where id = '{guardian}'");
+        JsonObject Second(string? phone) => Body(b =>
+        {
+            b["player"]!["documentNumber"] = "222";
+            if (byId)
+            {
+                b["guardian"] = new JsonObject { ["existingGuardianId"] = guardian.ToString() };
+            }
+
+            b["guardian"]!["phone"] = phone;
+        });
+
+        using HttpResponseMessage without = await RegisterAsync(_staff, _tenant, Second(null));
+        await AssertProblemAsync(without, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
+
+        Assert.Equal(guardian, await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Second("+573005556677"))));
+        Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and phone = '+573005556677'"));
+    }
+
+    // HU-02.23, criterion 5.
+    [Fact]
+    public async Task Saved_data_is_only_completed()
+    {
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        await _db.ExecuteAsync($"update public.people set gender = 'FEMALE', email = null where id = '{guardian}'");
+
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"] = Person("Otro", "Apellido", "CC", "42123456", "1985-01-02");
+            b["player"]!["gender"] = "MALE";
+            b["player"]!["phone"] = "+570000000000";
+            b["player"]!["email"] = "nuevo@mail.test";
+            b["guardian"] = null;
+            b["relationship"] = "SELF";
+        }));
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and first_name = 'María' and gender = 'FEMALE' and phone = '+573101234567' and email = 'nuevo@mail.test'"));
+    }
+
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/players";
 
     private static JsonObject Person(string firstName, string lastName, string type, string number, string birthDate) => new()
@@ -503,9 +612,10 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         return body;
     }
 
-    private static JsonObject Self(string birthDate) => Body(b =>
+    private static JsonObject Self(string birthDate, string? phone = null) => Body(b =>
     {
         b["player"]!["birthDate"] = birthDate;
+        b["player"]!["phone"] = phone;
         b["guardian"] = null;
         b["relationship"] = "SELF";
     });

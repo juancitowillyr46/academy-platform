@@ -19,6 +19,8 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
     private static readonly Error GuardianNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El acudiente no existe.", StatusCodes.Status404NotFound);
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
     private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest);
+    private static readonly Error JoinedBeforeBirth = new("VALIDATION_ERROR", "Datos inválidos", "La fecha de ingreso no puede ser anterior a la fecha de nacimiento.", StatusCodes.Status400BadRequest, "player.joinedAt");
+    private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "Para recibir los avisos de pago, el acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
     public async Task<Result<RegisterPlayerResponse>> Handle(RegisterPlayerRequest request, CancellationToken ct)
     {
@@ -50,10 +52,21 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
             return PlayerExists;
         }
 
+        bool isNewPlayerPerson = person is null;
         person ??= Add(data.FirstName, data.LastName, data.DocumentType, data.DocumentNumber);
+        // Saved data is never replaced: only what is empty gets completed (HU-02.23).
         person.BirthDate ??= data.BirthDate;
+        person.Gender ??= data.Gender;
+        person.Phone ??= data.Phone;
+        person.Email ??= data.Email;
+        if (data.JoinedAt < person.BirthDate)
+        {
+            return JoinedBeforeBirth;
+        }
 
-        Person? guardian = relationship == Relationship.Self ? person : await GuardianAsync(request.Guardian!, ct);
+        (Person? guardian, bool isNewGuardian) = relationship == Relationship.Self
+            ? (person, isNewPlayerPerson)
+            : await GuardianAsync(request.Guardian!, ct);
         if (guardian is null)
         {
             return GuardianNotFound;
@@ -69,34 +82,64 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
             return MinorGuardian;
         }
 
+        if (guardian.Phone is null)
+        {
+            return isNewGuardian ? MissingPhone(relationship) : PhoneRequired;
+        }
+
         if (!await db.Set<Guardian>().AnyAsync(g => g.PersonId == guardian.Id, ct))
         {
             db.Add(new Guardian { PersonId = guardian.Id });
         }
 
-        db.Add(new Player { PersonId = person.Id, JoinedAt = today });
+        db.Add(new Player
+        {
+            PersonId = person.Id,
+            JoinedAt = data.JoinedAt ?? today,
+            DominantFoot = data.DominantFoot,
+            LeagueCardNumber = data.LeagueCardNumber?.ToUpperInvariant(),
+        });
+        AddPositions(person.Id, data);
         db.Add(new GuardianLink { GuardianId = guardian.Id, PlayerId = person.Id, Relationship = relationship, IsPrimary = true });
         await db.SaveChangesAsync(ct);
         return new RegisterPlayerResponse(person.Id, guardian.Id, relationship, IsPrimary: true);
     }
 
-    private async Task<Person?> GuardianAsync(GuardianData data, CancellationToken ct)
+    // The phone sent completes a guardian without one, by id or by document.
+    private async Task<(Person? Person, bool IsNew)> GuardianAsync(GuardianData data, CancellationToken ct)
     {
         if (data.ExistingGuardianId is { } id)
         {
             bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == id, ct);
-            return isGuardian ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == id, ct) : null;
+            Person? existing = isGuardian ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == id, ct) : null;
+            if (existing is not null)
+            {
+                existing.Phone ??= data.Phone;
+            }
+
+            return (existing, false);
         }
 
         Person? person = await FindAsync(data.DocumentType, data.DocumentNumber!, ct);
-        if (person is null)
+        bool isNew = person is null;
+        person ??= Add(data.FirstName!, data.LastName!, data.DocumentType, data.DocumentNumber!);
+        person.Phone ??= data.Phone;
+        person.Email ??= data.Email;
+        return (person, isNew);
+    }
+
+    private static Error MissingPhone(Relationship relationship) =>
+        new("VALIDATION_ERROR", "Datos inválidos", "El celular del acudiente es obligatorio.", StatusCodes.Status400BadRequest,
+            relationship == Relationship.Self ? "player.phone" : "guardian.phone");
+
+    private void AddPositions(Guid playerId, PlayerData data)
+    {
+        if (data.PrimaryPosition is { } primary)
         {
-            person = Add(data.FirstName!, data.LastName!, data.DocumentType, data.DocumentNumber!);
-            person.Phone = data.Phone;
-            person.Email = data.Email;
+            db.Add(new PlayerPosition { PlayerId = playerId, Position = primary, IsPrimary = true });
         }
 
-        return person;
+        db.AddRange((data.OtherPositions ?? []).Select(p => new PlayerPosition { PlayerId = playerId, Position = p, IsPrimary = false }));
     }
 
     private Task<Person?> FindAsync(DocumentType? type, string number, CancellationToken ct) =>

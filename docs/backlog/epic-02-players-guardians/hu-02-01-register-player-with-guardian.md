@@ -28,6 +28,6 @@ Spec: openspec/specs/players
 - Respuesta: `{ playerId, guardianId, relationship, isPrimary: true }`
 - Errores: 400 `VALIDATION_ERROR` · 401 `UNAUTHENTICATED` · 403 `INSUFFICIENT_ROLE` · 403 `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND` · 409 `DOCUMENT_ALREADY_EXISTS` (jugador ya registrado)
 
-**Notas técnicas:** tablas `people`, `players`, `guardians`, `guardian_links`. Todo en una transacción. El documento se guarda en mayúsculas, solo letras y números. No se pide la fecha de nacimiento del acudiente: su edad solo se revisa si ya está guardada. Un adulto jugador sin celular es válido. No usar datos reales hasta terminar HU-02.02. `Location` apunta a la ficha de HU-02.08.
+**Notas técnicas:** tablas `people`, `players`, `guardians`, `guardian_links`. Todo en una transacción. El documento se guarda en mayúsculas, solo letras y números. No se pide la fecha de nacimiento del acudiente: su edad solo se revisa si ya está guardada. Desde HU-02.23 el acudiente principal necesita celular, también un jugador adulto que es su propio acudiente. No usar datos reales hasta terminar HU-02.02. `Location` apunta a la ficha de HU-02.08.
 **Impacto en arquitectura:** el módulo People usa `Tenancy.Contracts` para saber la fecha de hoy de la academia.
 **Impacto en documentación:** catálogo de errores ([6.2](../../conventions.md#62-api-rest)): `DOCUMENT_ALREADY_EXISTS`; [5.4](../../data-model.md#54-diccionario-de-datos) (reglas de documento y RLS de las cuatro tablas); [4.4](../../security.md#44-protección-de-datos-colombia) (historial sin datos personales).

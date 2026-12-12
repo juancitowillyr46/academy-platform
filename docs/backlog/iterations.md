@@ -382,6 +382,12 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Cierre (2026-12-12):** el Product Owner probó el flujo en el celular. `Microsoft.Bcl.Cryptography` quedó fijada en 10.0.16 por una vulnerabilidad de la versión que traía `JwtBearer` (NU1903).
 
+## Iteración 33 · desde 2026-12-12
+
+**Objetivo:** inscribir a un jugador con su acudiente y su autorización desde el celular (flujo «Inscribir»). Historias: HU-02.23 (API) y HU-02.17 (pantallas).
+
+**Concepto y diseño (aprobados el 2026-12-12):** dos pasos; el paquete y los cobros (HU-04.03) pasan al flujo 34. El celular del acudiente principal es obligatorio, también para un adulto que responde por sí mismo. Un jugador de 18 años o más da su propia autorización (bocetos 12d y 12e).
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
@@ -390,4 +396,5 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | 33 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
 | Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
 | 34 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| Después | Comprobante de inscripción en PDF, enviado al acudiente al celular o al correo (idea del 2026-12-12; depende del canal de envío de EP-07 y del texto de la autorización) | Historia nueva |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |

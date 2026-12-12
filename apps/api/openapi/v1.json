@@ -4590,7 +4590,7 @@
             ]
           }
         },
-        "description": "An existing guardian by id, or the data of a new one."
+        "description": "An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one (HU-02.23)."
       },
       "GuardianListItem": {
         "required": [
@@ -5512,8 +5512,43 @@
           },
           "documentNumber": {
             "type": "string"
+          },
+          "gender": { },
+          "joinedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "primaryPosition": { },
+          "otherPositions": {
+            "type": [
+              "null",
+              "array"
+            ]
+          },
+          "dominantFoot": { },
+          "leagueCardNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
-        }
+        },
+        "description": "Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23)."
       },
       "PlayerGuardian": {
         "required": [
