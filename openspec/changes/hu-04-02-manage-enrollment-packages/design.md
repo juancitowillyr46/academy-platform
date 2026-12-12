@@ -16,7 +16,7 @@ Base `/api/v1/tenants/{tenantId}/enrollment-packages`. Paquete: `{ id, name, des
 | `PATCH /{packageId}` | OWNER, ADMIN | solo `{ isActive }`, o el paquete completo | 200 | 400, 403, 404 |
 | `DELETE /{packageId}` | OWNER, ADMIN | — | 204 | 403, 404 |
 
-Reglas (400 `VALIDATION_ERROR`): nombre obligatorio; `validTo` ≥ `validFrom`; al menos un ítem; sin conceptos repetidos; concepto existente de la academia; `price` ≥ 0; `quantity` ≥ 1 (1 si no llega); `promoMonths` ≥ 1, solo en conceptos mensuales y con `price`.
+Reglas (400 `VALIDATION_ERROR`): nombre obligatorio; `validTo` ≥ `validFrom`; al menos un ítem; sin conceptos repetidos; concepto existente de la academia; `price` ≥ 0 y sin centavos; `quantity` ≥ 1 (1 si no llega); `promoMonths` ≥ 1, solo en conceptos mensuales y con `price`.
 
 ## Decisions
 

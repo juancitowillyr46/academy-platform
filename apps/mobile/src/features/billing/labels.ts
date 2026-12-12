@@ -1,4 +1,4 @@
-import { moneyText } from "@academy-platform/domain";
+import { dayText, moneyText } from "@academy-platform/domain";
 
 import type { BillingPeriod, Concept, ConceptCategory } from "./api";
 
@@ -21,3 +21,32 @@ export const periodText = (period: BillingPeriod) => (period === "MONTHLY" ? "ca
 
 /** "$ 80.000 cada mes". */
 export const priceText = (concept: Concept) => `${moneyText(concept.defaultPrice)} ${periodText(concept.billingPeriod)}`;
+
+/** "Matrícula, Uniforme y Mensualidad". */
+export const namesText = (names: readonly string[]) =>
+  names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
+
+const today = () => {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+};
+
+/** When a package can be chosen to enroll (board 23d); the API decides, this only describes the dates. */
+export function validityText(validFrom: string | null, validTo: string | null, day: string = today()): string {
+  if (validTo && validTo < day) return `Se pudo elegir hasta el ${dayText(validTo)}`;
+  if (validFrom && validTo) {
+    // "del 01/01 al 31/01/2027": the year is written once when both ends share it.
+    const from = validFrom.slice(0, 4) === validTo.slice(0, 4) ? dayText(validFrom).slice(0, 5) : dayText(validFrom);
+    return `Se puede elegir del ${from} al ${dayText(validTo)}`;
+  }
+  if (validFrom) return `Se puede elegir desde el ${dayText(validFrom)}`;
+  return validTo ? `Se puede elegir hasta el ${dayText(validTo)}` : "Se puede elegir siempre";
+}
+
+/** Line under a concept of a package: "3 meses; luego $ 80.000", "2 unidades, una vez", "Cada mes". */
+export function itemDetail(item: { billingPeriod: BillingPeriod; listPrice: number; promoMonths: number | null; quantity: number }): string {
+  const text = item.promoMonths
+    ? `${item.promoMonths} ${item.promoMonths === 1 ? "mes" : "meses"}; luego ${moneyText(item.listPrice)}`
+    : item.billingPeriod === "MONTHLY" ? "Cada mes" : "Una vez";
+  return item.quantity > 1 ? `${item.quantity} unidades · ${text}` : text;
+}

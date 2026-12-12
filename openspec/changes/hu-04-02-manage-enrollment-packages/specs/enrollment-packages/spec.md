@@ -57,3 +57,10 @@ Una academia MUST NOT leer ni escribir paquetes de otra ni usar sus conceptos.
 #### Scenario: [Int] A no toca B
 - **WHEN** un admin de A cambia o borra un paquete de B, o usa un concepto de B
 - **THEN** responde 404 en el paquete y 400 en el concepto, sin guardar nada
+
+### Requirement: Precio del ítem sin centavos
+El sistema MUST rechazar un precio con centavos en un ítem al crear o cambiar un paquete.
+
+#### Scenario: [Int] Con centavos
+- **WHEN** un admin crea o cambia un paquete con un ítem a 80000.50
+- **THEN** responde 400 `VALIDATION_ERROR` y no se guarda nada

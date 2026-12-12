@@ -425,6 +425,38 @@ export interface paths {
         patch: operations["ChangeBillingConcept"];
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/enrollment-packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListEnrollmentPackages"];
+        put?: never;
+        post: operations["CreateEnrollmentPackage"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/enrollment-packages/{packageId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete: operations["DeleteEnrollmentPackage"];
+        options?: never;
+        head?: never;
+        patch: operations["ChangeEnrollmentPackage"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -493,6 +525,17 @@ export interface components {
             id: string;
             status: components["schemas"]["MemberStatus"];
         };
+        /** @description Only `IsActive`, or the whole package, which replaces its data and items. */
+        ChangePackageRequest: {
+            name: null | string;
+            description: null | string;
+            /** Format: date */
+            validFrom: null | string;
+            /** Format: date */
+            validTo: null | string;
+            isActive: null | boolean;
+            items: null | components["schemas"]["PackageItemRequest"][];
+        };
         /** @description What a concept charges for, used by the reports. */
         ConceptCategory: unknown;
         /** @description A billing concept; the code is made by the API and never changes. */
@@ -557,6 +600,17 @@ export interface components {
             /** Format: double */
             defaultPrice: null | number;
             isActive: null | boolean;
+        };
+        /** @description A new package; `IsActive` defaults to true and empty dates mean no limit. */
+        CreatePackageRequest: {
+            name: null | string;
+            description: null | string;
+            /** Format: date */
+            validFrom: null | string;
+            /** Format: date */
+            validTo: null | string;
+            isActive: null | boolean;
+            items: null | components["schemas"]["PackageItemRequest"][];
         };
         CreateTenantRequest: {
             name: string;
@@ -771,6 +825,45 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
         };
+        /** @description A concept of a package. Empty price = list price; `Quantity` defaults to 1. */
+        PackageItemRequest: {
+            /** Format: uuid */
+            conceptId: null | string;
+            /** Format: double */
+            price: null | number;
+            /** Format: int32 */
+            promoMonths: null | number;
+            /** Format: int32 */
+            quantity: null | number;
+        };
+        /** @description A concept inside a package; `Price` empty means the `ListPrice` of the concept. */
+        PackageItemResponse: {
+            /** Format: uuid */
+            conceptId: string;
+            conceptName: string;
+            billingPeriod: components["schemas"]["BillingPeriod"];
+            /** Format: double */
+            price: null | number;
+            /** Format: double */
+            listPrice: number;
+            /** Format: int32 */
+            promoMonths: null | number;
+            /** Format: int32 */
+            quantity: number;
+        };
+        /** @description An enrollment package with its items, ordered by concept name. */
+        PackageResponse: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            description: null | string;
+            /** Format: date */
+            validFrom: null | string;
+            /** Format: date */
+            validTo: null | string;
+            isActive: boolean;
+            items: components["schemas"]["PackageItemResponse"][];
+        };
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfConceptResponse: {
             items: components["schemas"]["ConceptResponse"][];
@@ -822,6 +915,18 @@ export interface components {
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfMemberListItem: {
             items: components["schemas"]["MemberListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfPackageResponse: {
+            items: components["schemas"]["PackageResponse"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -3189,6 +3294,15 @@ export interface operations {
                     "application/problem+json": components["schemas"]["ApiProblem"];
                 };
             };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
             /** @description Error interno (INTERNAL_ERROR). */
             500: {
                 headers: {
@@ -3222,6 +3336,273 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ConceptResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ListEnrollmentPackages: {
+        parameters: {
+            query?: {
+                available?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfPackageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CreateEnrollmentPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CreatePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    DeleteEnrollmentPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description No Content */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ChangeEnrollmentPackage: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                packageId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChangePackageRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PackageResponse"];
                 };
             };
             /** @description Bad Request */

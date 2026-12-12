@@ -112,6 +112,147 @@ namespace AcademyPlatform.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.EnrollmentPackage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateTimeOffset?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("deleted_at");
+
+                    b.Property<Guid?>("DeletedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("deleted_by");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_active");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("name");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateOnly?>("ValidFrom")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_from");
+
+                    b.Property<DateOnly?>("ValidTo")
+                        .HasColumnType("date")
+                        .HasColumnName("valid_to");
+
+                    b.HasKey("Id")
+                        .HasName("pk_enrollment_packages");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_enrollment_packages_tenant_id_id");
+
+                    b.ToTable("enrollment_packages", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_enrollment_packages_valid_to", "valid_to >= valid_from");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.PackageItem", b =>
+                {
+                    b.Property<Guid>("PackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("package_id");
+
+                    b.Property<Guid>("ConceptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("concept_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<decimal?>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("price");
+
+                    b.Property<short?>("PromoMonths")
+                        .HasColumnType("smallint")
+                        .HasColumnName("promo_months");
+
+                    b.Property<short>("Quantity")
+                        .HasColumnType("smallint")
+                        .HasDefaultValue((short)1)
+                        .HasColumnName("quantity");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("PackageId", "ConceptId")
+                        .HasName("pk_package_items");
+
+                    b.HasIndex("TenantId", "ConceptId")
+                        .HasDatabaseName("ix_package_items_tenant_id_concept_id");
+
+                    b.HasIndex("TenantId", "PackageId")
+                        .HasDatabaseName("ix_package_items_tenant_id_package_id");
+
+                    b.ToTable("package_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_package_items_price", "price >= 0");
+
+                            t.HasCheckConstraint("ck_package_items_promo_months", "promo_months > 0");
+
+                            t.HasCheckConstraint("ck_package_items_quantity", "quantity > 0");
+                        });
+                });
+
             modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.DataConsent", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1169,6 +1310,25 @@ namespace AcademyPlatform.Api.Migrations
 
                             t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
                         });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.PackageItem", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.BillingConcept", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConceptId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_package_items_billing_concepts_tenant_id_concept_id");
+
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.EnrollmentPackage", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PackageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_package_items_enrollment_packages_tenant_id_package_id");
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.DataConsent", b =>

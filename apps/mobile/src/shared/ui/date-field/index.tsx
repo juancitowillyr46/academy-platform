@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useThemeColor } from "@/shared/theme/colors";
 import { Button, ButtonText } from "@/shared/ui/button";
-import { CalendarIcon } from "@/shared/ui/icons";
+import { CalendarIcon, CloseIcon } from "@/shared/ui/icons";
 import { Text } from "@/shared/ui/text";
 
 interface DateFieldProps {
@@ -16,6 +16,8 @@ interface DateFieldProps {
   /** `yyyy-MM-dd` (dates have no time zone, 6.2), or `null` when empty. */
   value: string | null;
   onChange: (value: string) => void;
+  /** For an optional date: a × empties it. */
+  onClear?: () => void;
   error?: string;
   /** Latest date that can be chosen; birth dates use today. */
   maximumDate?: Date;
@@ -33,7 +35,7 @@ const toValue = (date: Date) =>
 
 // Date field of the design system (6.5): looks like a text field and shows DD/MM/AAAA; tapping it opens the system calendar.
 // Android opens its own dialog; iOS shows the inline calendar in a bottom sheet with "Listo".
-export function DateField({ label, required = false, value, onChange, error, maximumDate, minimumDate }: DateFieldProps) {
+export function DateField({ label, required = false, value, onChange, onClear, error, maximumDate, minimumDate }: DateFieldProps) {
   const display = value ? dayText(value) : null;
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState<Date>(() => (value ? toDate(value) : (maximumDate ?? new Date())));
@@ -74,7 +76,13 @@ export function DateField({ label, required = false, value, onChange, error, max
         className={`h-13 flex-row items-center justify-between rounded-field bg-surface px-4 active:opacity-80 ${border}`}
       >
         <Text className={value ? undefined : "text-text-muted"}>{display ?? "DD/MM/AAAA"}</Text>
-        <CalendarIcon tone="textMuted" size={20} />
+        {onClear && value ? (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${label.toLowerCase()}`} hitSlop={12} onPress={onClear} className="active:opacity-60">
+            <CloseIcon tone="textMuted" size={18} />
+          </Pressable>
+        ) : (
+          <CalendarIcon tone="textMuted" size={20} />
+        )}
       </Pressable>
       {error ? (
         <View className="flex-row items-center gap-2">

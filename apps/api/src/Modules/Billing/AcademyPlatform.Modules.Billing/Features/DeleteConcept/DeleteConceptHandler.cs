@@ -7,12 +7,19 @@ namespace AcademyPlatform.Modules.Billing.Features.DeleteConcept;
 
 public sealed class DeleteConceptHandler(AppDbContext db)
 {
-    public async Task<Result> Handle(Guid conceptId, CancellationToken ct)
+    public Task<Result> Handle(Guid conceptId, CancellationToken ct) => SerializableTransaction.RunAsync(db, () => DeleteAsync(conceptId, ct), ct);
+
+    private async Task<Result> DeleteAsync(Guid conceptId, CancellationToken ct)
     {
         BillingConcept? concept = await db.Set<BillingConcept>().SingleOrDefaultAsync(c => c.Id == conceptId, ct);
         if (concept is null)
         {
             return ConceptErrors.NotFound;
+        }
+
+        if (await db.IsInAPackageAsync(conceptId, ct))
+        {
+            return ConceptErrors.InUse;
         }
 
         db.Remove(concept); // soft delete

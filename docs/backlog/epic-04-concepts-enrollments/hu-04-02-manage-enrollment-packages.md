@@ -16,6 +16,7 @@ Cambio: openspec/changes/hu-04-02-manage-enrollment-packages
 6. `[Int]` Dado un paquete con un concepto desactivado, entonces no aparece como disponible para inscribir.
 7. `[Int]` Dado un STAFF, entonces puede listar pero no crear, cambiar ni borrar (403 `INSUFFICIENT_ROLE`); un VIEWER no puede listar (403).
 8. `[M]` Un owner o admin ve los paquetes (boceto 23d), crea y edita uno con sus conceptos (bocetos 23e y 23f) y lo desactiva o borra desde sus acciones (boceto 23b).
+9. `[Int]` Dado un precio con centavos en un ítem, cuando creo o cambio un paquete, entonces responde 400 `VALIDATION_ERROR` y no se guarda nada.
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/enrollment-packages` → 201 · `GET ?available=true` → 200 (cada paquete con sus `items`)
@@ -24,7 +25,7 @@ Cambio: openspec/changes/hu-04-02-manage-enrollment-packages
 - Roles: `GET` OWNER, ADMIN y STAFF; el resto OWNER y ADMIN
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404
 
-**Notas técnicas:** un paquete tiene al menos un concepto, sin repetir; `promoMonths` exige `price`. `PATCH` recibe solo `{ isActive }` o el paquete completo, que reemplaza sus ítems.
+**Notas técnicas:** un paquete tiene al menos un concepto, sin repetir; `promoMonths` exige `price`. El precio dentro del paquete va en pesos enteros, de 0 en adelante y sin centavos (la columna sigue siendo `numeric(12,2)`). `PATCH` recibe solo `{ isActive }` o el paquete completo, que reemplaza sus ítems.
 
 **Impacto en arquitectura:** —
 **Impacto en documentación:** —
