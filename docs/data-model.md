@@ -490,7 +490,7 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 | promo_months | smallint | Sí | > 0; solo conceptos MONTHLY | Meses con precio especial | `3` |
 | quantity | smallint | No | Default 1; > 0 | Cantidad | `1` |
 
-**`enrollments`**
+**`enrollments`** — no se borra, se termina. RLS: leen, crean y modifican OWNER, ADMIN y STAFF; VIEWER no ve nada. Una sola sin terminar por jugador (único `(tenant_id, player_id)` donde `status <> 'ENDED'`)
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -501,7 +501,7 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 | end_date | date | Sí | — | Fin | `null` |
 | status | text | No | ACTIVE, PAUSED, ENDED | Estado | `ACTIVE` |
 
-**`enrollment_items`** — conceptos recurrentes de la inscripción
+**`enrollment_items`** — conceptos recurrentes de la inscripción. RLS: leen y crean OWNER, ADMIN y STAFF; modifican OWNER y ADMIN
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -513,11 +513,13 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 | discount_reason | text | Sí | Obligatorio si difiere del precio de lista | Motivo | `Promo enero 2027` |
 | start_period | text | No | `YYYY-MM` | Primer periodo | `2027-01` |
 | end_period | text | Sí | `YYYY-MM` | Último periodo | `null` |
+| voided_at | timestamptz | Sí | El ítem no se borra: anulado no genera cobros | Anulado | `null` |
 
-**`charges`** — lo que se debe
+**`charges`** — lo que se debe. RLS: leen y crean OWNER, ADMIN y STAFF; modifican OWNER y ADMIN. El trigger `guard_charge` solo deja cambiar `status` y `void_reason`
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
+| enrollment_id | uuid | Sí | FK compuesta → enrollments; vacío en cobros sueltos | Inscripción que lo creó | `e000…0001` |
 | enrollment_item_id | uuid | Sí | FK compuesta → enrollment_items; único `(enrollment_item_id, period)` | Origen recurrente | `e100…0001` |
 | player_id | uuid | Sí | FK compuesta → players | Jugador | `9000…0002` |
 | concept_id | uuid | No | FK compuesta → billing_concepts | Concepto | `d000…0001` |

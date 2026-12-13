@@ -33,7 +33,7 @@ public sealed class EnrollmentPackageConfiguration : IEntityTypeConfiguration<En
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.TenantId).ValueGeneratedNever();
         builder.Property(x => x.IsActive).HasDefaultValue(true).ValueGeneratedNever();
-        builder.HasAlternateKey(x => new { x.TenantId, x.Id }); // for the composite foreign keys of the tables that use a package
+        builder.HasAlternateKey(x => new { x.TenantId, x.Id }).HasName("ak_enrollment_packages_tenant_id_id"); // for the composite foreign keys of the tables that use a package
         builder.ConfigureAudit();
     }
 }

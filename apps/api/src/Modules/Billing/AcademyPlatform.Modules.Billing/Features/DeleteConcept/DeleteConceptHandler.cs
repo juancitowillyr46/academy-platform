@@ -17,7 +17,7 @@ public sealed class DeleteConceptHandler(AppDbContext db)
             return ConceptErrors.NotFound;
         }
 
-        if (await db.IsInAPackageAsync(conceptId, ct))
+        if (await db.IsConceptInUseAsync(conceptId, ct))
         {
             return ConceptErrors.InUse;
         }

@@ -8,7 +8,7 @@ namespace AcademyPlatform.Integration.Tests;
 public sealed class CoreSchemaTests(DatabaseFixture db)
 {
     private static readonly string[] CoreTables =
-        ["audit_logs", "billing_concepts", "data_consents", "enrollment_packages", "guardian_links", "guardians", "package_items", "people", "platform_admins", "player_positions", "players", "profiles", "tenant_branding", "tenant_invitations", "tenant_legal_profiles", "tenant_members", "tenants"];
+        ["audit_logs", "billing_concepts", "charges", "data_consents", "enrollment_items", "enrollment_packages", "enrollments", "guardian_links", "guardians", "package_items", "people", "platform_admins", "player_positions", "players", "profiles", "tenant_branding", "tenant_invitations", "tenant_legal_profiles", "tenant_members", "tenants"];
 
     // [V] Criterion 1: the initial migration creates the core tables with the conventions of 5.2.
     [Fact]

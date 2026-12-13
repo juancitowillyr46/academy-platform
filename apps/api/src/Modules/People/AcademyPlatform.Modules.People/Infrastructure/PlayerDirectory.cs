@@ -1,0 +1,16 @@
+using AcademyPlatform.Modules.People.Contracts;
+using AcademyPlatform.Modules.People.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace AcademyPlatform.Modules.People.Infrastructure;
+
+internal sealed class PlayerDirectory(AppDbContext db) : IPlayerDirectory
+{
+    public Task<DirectoryPlayer?> FindAsync(Guid playerId, CancellationToken ct) =>
+        db.Set<Player>()
+            .Where(p => p.PersonId == playerId)
+            .Join(db.Set<GuardianLink>().Where(l => l.IsPrimary), p => p.PersonId, l => l.PlayerId,
+                (p, l) => new DirectoryPlayer(p.Status == PlayerStatus.Active, l.GuardianId))
+            .SingleOrDefaultAsync(ct);
+}

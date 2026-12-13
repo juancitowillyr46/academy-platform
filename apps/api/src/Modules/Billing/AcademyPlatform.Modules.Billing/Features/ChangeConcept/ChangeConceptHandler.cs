@@ -21,7 +21,7 @@ public sealed class ChangeConceptHandler(AppDbContext db)
             return ConceptErrors.NotFound;
         }
 
-        if (request.BillingPeriod is { } period && period != concept.BillingPeriod && await db.IsInAPackageAsync(conceptId, ct))
+        if (request.BillingPeriod is { } period && period != concept.BillingPeriod && await db.IsConceptInUseAsync(conceptId, ct))
         {
             return ConceptErrors.InUse;
         }

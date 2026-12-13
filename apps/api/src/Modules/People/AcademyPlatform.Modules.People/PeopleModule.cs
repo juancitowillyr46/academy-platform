@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.People.Contracts;
 using AcademyPlatform.Modules.People.Features.ChangeGuardianLink;
 using AcademyPlatform.Modules.People.Features.CorrectPerson;
 using AcademyPlatform.Modules.People.Features.DeleteGuardian;
@@ -13,6 +14,7 @@ using AcademyPlatform.Modules.People.Features.SearchGuardians;
 using AcademyPlatform.Modules.People.Features.SearchPlayers;
 using AcademyPlatform.Modules.People.Features.UnlinkGuardian;
 using AcademyPlatform.Modules.People.Features.UpdatePlayer;
+using AcademyPlatform.Modules.People.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -41,7 +43,8 @@ public static class PeopleModule
             .AddScoped<DeleteGuardianHandler>()
             .AddScoped<RegisterConsentHandler>()
             .AddScoped<ListConsentsHandler>()
-            .AddScoped<RevokeConsentHandler>();
+            .AddScoped<RevokeConsentHandler>()
+            .AddScoped<IPlayerDirectory, PlayerDirectory>();
 
     public static IEndpointRouteBuilder MapPeopleEndpoints(this IEndpointRouteBuilder app)
     {

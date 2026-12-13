@@ -1,0 +1,36 @@
+using AcademyPlatform.Modules.Billing.Contracts;
+using AcademyPlatform.Modules.Billing.Persistence;
+using AcademyPlatform.Modules.Tenancy.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Persistence;
+using Microsoft.EntityFrameworkCore;
+
+namespace AcademyPlatform.Modules.Billing.Infrastructure;
+
+internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPlayerCharges
+{
+    public Task<bool> HasChargesAsync(Guid playerId, CancellationToken ct) =>
+        db.Set<Charge>().AnyAsync(c => c.PlayerId == playerId && c.Status != ChargeStatus.Void, ct);
+
+    public async Task<IReadOnlyList<Guid>> ResponsibleAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct) =>
+        await db.Set<Charge>()
+            .Where(c => guardianIds.Contains(c.ResponsibleGuardianId) && c.Status != ChargeStatus.Void)
+            .Select(c => c.ResponsibleGuardianId)
+            .Distinct()
+            .ToListAsync(ct);
+
+    public async Task EndEnrollmentsAsync(Guid playerId, CancellationToken ct)
+    {
+        List<Enrollment> open = await db.Set<Enrollment>().Where(e => e.PlayerId == playerId && e.Status != EnrollmentStatus.Ended).ToListAsync(ct);
+        if (open.Count == 0)
+        {
+            return;
+        }
+
+        DateOnly today = await clock.TodayAsync(ct);
+        foreach (Enrollment enrollment in open)
+        {
+            enrollment.Status = EnrollmentStatus.Ended;
+            enrollment.EndDate = today;
+        }
+    }
+}

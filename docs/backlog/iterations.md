@@ -390,6 +390,19 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Cierre (2026-12-12):** el Product Owner probó el flujo y lo aprobó. Tras la primera prueba se ajustó al diseño: los datos opcionales se abren con enlaces cortos bajo su título (boceto 11d, que faltaba), y el tipo y el número de documento van en una fila en todos los formularios de personas.
 
+## Iteración 34 · desde 2026-12-12
+
+**Objetivo:** que todo jugador quede inscrito y con sus cobros (flujo «Inscripción»), desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-04.03](epic-04-concepts-enrollments/hu-04-03-enroll-player.md) Inscribir jugador | M | 2 | — | Sí | Hecha |
+| [HU-04.09](epic-04-concepts-enrollments/hu-04-09-remove-enrollment-charges.md) Quitar cobros (nueva) | S | 1 | — | No | Pendiente |
+| [HU-04.10](epic-04-concepts-enrollments/hu-04-10-enrollment-screens.md) Pantallas de la ficha y «Sin cobros» (nueva) | M | 2 | — | No | Pendiente |
+| [HU-04.11](epic-04-concepts-enrollments/hu-04-11-register-and-enroll.md) Registrar e inscribir juntos (nueva) | M | 2 | — | Sí | Pendiente |
+
+**Concepto y diseño (aprobados el 2026-12-12):** todo jugador queda inscrito; solo los cobros se pueden dejar para después. Bocetos 4, 4b, 5, 5c, 5d, 5e, 13 y 13c.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
@@ -397,6 +410,9 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | 32 | **Conceptos y paquetes**: lo que la academia cobra, antes de inscribir (decidido el 2026-12-08) | HU-04.01 y HU-04.02 |
 | 33 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
 | Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
-| 34 | **Cobros, pagos y recibos** (EP-04 y EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| 34 | **Inscripción** (decidido el 2026-12-12): inscribir, asignar y quitar cobros | HU-04.03, HU-04.09 a HU-04.11 |
+| 35 | **Pagos y recibo** (EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| 36 | **Mensualidades y cobros sueltos** | HU-04.04 a HU-04.06 |
+| 37 | **Cartera e inicio** | Por definir en su concepto |
 | Después | Comprobante de inscripción en PDF, enviado al acudiente al celular o al correo (idea del 2026-12-12; depende del canal de envío de EP-07 y del texto de la autorización) | Historia nueva |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |
