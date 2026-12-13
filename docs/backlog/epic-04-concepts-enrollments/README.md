@@ -33,7 +33,7 @@ Que la academia defina lo que cobra e inscriba jugadores generando sus cobros.
 | [HU-04.01](hu-04-01-manage-billing-concepts.md) | Configurar conceptos de cobro | MVP | S | EP-01 | Hecha |
 | [HU-04.02](hu-04-02-manage-enrollment-packages.md) | Crear paquetes de inscripción | MVP | S | HU-04.01 | Hecha |
 | [HU-04.03](hu-04-03-enroll-player.md) | Inscribir jugador con paquete o conceptos sueltos | MVP | M | HU-04.02, EP-02 | Hecha |
-| [HU-04.09](hu-04-09-remove-enrollment-charges.md) | Quitar los cobros de una inscripción | MVP | S | HU-04.03 | Pendiente |
+| [HU-04.09](hu-04-09-remove-enrollment-charges.md) | Quitar los cobros de una inscripción | MVP | S | HU-04.03 | Hecha |
 | [HU-04.10](hu-04-10-enrollment-screens.md) | Pantallas de la inscripción en la ficha y filtro «Sin cobros» | MVP | M | HU-04.09, HU-02.15 | Pendiente |
 | [HU-04.11](hu-04-11-register-and-enroll.md) | Registrar e inscribir en una sola operación | MVP | M | HU-04.10, HU-02.23 | Pendiente |
 | [HU-04.04](hu-04-04-add-one-off-charge.md) | Agregar un cobro suelto | MVP | S | HU-04.01, EP-02 | Pendiente |

@@ -16,6 +16,10 @@ internal static class EnrollmentErrors
         new("PACKAGE_NOT_AVAILABLE", "Paquete no disponible", "El paquete ya no se puede usar.", StatusCodes.Status409Conflict);
     public static readonly Error HasCharges =
         new("ENROLLMENT_HAS_CHARGES", "Ya tiene cobros", "La inscripción ya tiene cobros asignados.", StatusCodes.Status409Conflict);
+    public static readonly Error WithoutCharges =
+        new("ENROLLMENT_WITHOUT_CHARGES", "Sin cobros", "La inscripción no tiene cobros.", StatusCodes.Status409Conflict);
+    public static readonly Error ChargeHasPayments =
+        new("CHARGE_HAS_PAYMENTS", "Cobro con pagos", "Hay cobros con pagos: no se pueden quitar.", StatusCodes.Status409Conflict);
 
     public static Error Invalid(string field, string detail) => new("VALIDATION_ERROR", "Datos inválidos", detail, StatusCodes.Status400BadRequest, field);
 

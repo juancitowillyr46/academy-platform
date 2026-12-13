@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-04.03: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
+/// <summary>HU-04.03 and HU-04.09: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
@@ -380,9 +380,122 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await SqlAsync(_admin, _tenant, $"with u as (update public.charges set status = 'VOID', void_reason = 'x' where tenant_id = '{_tenant}' returning 1) select count(*) from u"));
     }
 
+    // [Int] HU-04.09, criteria 1, 4 and 8: everything is voided with the reason, nothing is deleted, other charges stay and others are assigned.
+    [Fact]
+    public async Task Removes_the_charges_and_assigns_others()
+    {
+        Guid package = await CreatePackageAsync("Equivocado", Item(_monthly), Item(_fee));
+        Guid id = (await CreatedAsync(_staff, Enrollment(_player, package))).GetProperty("id").GetGuid();
+        await SqlAsync(_admin, _tenant, InsertCharge(_tenant, _player, _uniform, _guardian));
+
+        using HttpResponseMessage removed = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("  Paquete equivocado  "));
+
+        string text = await removed.Content.ReadAsStringAsync();
+        Assert.True(removed.StatusCode == HttpStatusCode.OK, text);
+        JsonElement body = JsonSerializer.Deserialize<JsonElement>(text);
+        Assert.Equal(("ACTIVE", Date(_today), 5, JsonValueKind.Null, 0, 0), (body.GetProperty("status").GetString(), body.GetProperty("startDate").GetString(),
+            body.GetProperty("billingDay").GetInt32(), body.GetProperty("packageId").ValueKind,
+            body.GetProperty("recurringItems").GetArrayLength(), body.GetProperty("charges").GetArrayLength()));
+        Assert.Equal(2, await CountAsync($"charges where enrollment_id = '{id}' and status = 'VOID' and void_reason = 'Paquete equivocado' and updated_by = '{_admin}'"));
+        Assert.Equal(1, await CountAsync($"enrollment_items where enrollment_id = '{id}' and voided_at is not null"));
+        Assert.Equal(1, await CountAsync($"charges where tenant_id = '{_tenant}' and enrollment_id is null and status = 'PENDING'"));
+        string logs = $"audit_logs where tenant_id = '{_tenant}' and user_id = '{_admin}' and action = 'UPDATE' and created_at is not null";
+        Assert.Equal(2, await CountAsync($"{logs} and entity = 'charges' and changes->'before'->>'status' = 'PENDING' and changes->'after'->>'status' = 'VOID' and changes->'after'->>'void_reason' = 'Paquete equivocado'"));
+        Assert.Equal(1, await CountAsync($"{logs} and entity = 'enrollment_items' and changes->'after' ? 'voided_at'"));
+        Assert.Equal(1, await CountAsync($"{logs} and entity = 'enrollments' and changes->'before'->>'package_id' = '{package}'"));
+
+        using HttpResponseMessage assigned = await SendAsync(_admin, HttpMethod.Post, AssignUrl(_tenant, id), Choice(null, _today, 5, _monthly));
+        Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
+        Assert.Equal([80000m], Amounts(await ReadAsync(_admin, _player)));
+    }
+
+    // [Int] HU-04.09, criterion 3: an enrollment without charges, also when two removals arrive at once.
+    [Fact]
+    public async Task There_must_be_charges_to_remove()
+    {
+        Guid id = (await CreatedAsync(_admin, Enrollment(_player, null))).GetProperty("id").GetGuid();
+        using HttpResponseMessage none = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));
+        await AssertProblemAsync(none, HttpStatusCode.Conflict, "ENROLLMENT_WITHOUT_CHARGES");
+
+        using HttpResponseMessage assigned = await SendAsync(_admin, HttpMethod.Post, AssignUrl(_tenant, id), Choice(null, _today, 5, _monthly));
+        Assert.Equal(HttpStatusCode.OK, assigned.StatusCode);
+        HttpResponseMessage[] responses = await Task.WhenAll(Enumerable.Range(0, 4)
+            .Select(_ => SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"))));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        foreach (HttpResponseMessage response in responses)
+        {
+            if (response.StatusCode != HttpStatusCode.OK)
+            {
+                await AssertProblemAsync(response, HttpStatusCode.Conflict, "ENROLLMENT_WITHOUT_CHARGES");
+            }
+
+            response.Dispose();
+        }
+    }
+
+    // [Int] HU-04.09, criterion 2: a paid or partly paid charge blocks everything; a free one, born paid, does not.
+    [Theory]
+    [InlineData("PARTIAL", false)]
+    [InlineData("PAID", false)]
+    [InlineData("PAID", true)]
+    public async Task Paid_charges_are_not_removed(string status, bool free)
+    {
+        Guid concept = free ? await CreateConceptAsync(_admin, _tenant, "Carné", "ONCE", 0) : _fee;
+        Guid id = (await CreatedAsync(_admin, Enrollment(_player, null, _today, 5, _monthly, concept))).GetProperty("id").GetGuid();
+        await _db.ExecuteAsync($"update public.charges set status = '{status}' where enrollment_id = '{id}' and concept_id = '{concept}'");
+
+        using HttpResponseMessage response = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));
+
+        if (free)
+        {
+            Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+            return;
+        }
+
+        await AssertProblemAsync(response, HttpStatusCode.Conflict, "CHARGE_HAS_PAYMENTS");
+        Assert.Equal(0, await CountAsync($"charges where enrollment_id = '{id}' and status = 'VOID'"));
+        Assert.Equal(0, await CountAsync($"enrollment_items where enrollment_id = '{id}' and voided_at is not null"));
+    }
+
+    // [Int] HU-04.09, criteria 5, 6 and 7: a wrong reason, another role or another academy change nothing, in the API and the database.
+    [Fact]
+    public async Task Only_owners_and_admins_of_the_academy_remove_charges()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        Guid tenantB = await CreateTenantAsync();
+        Guid adminB = await CreateMemberAsync(tenantB, "ADMIN");
+        Guid id = (await CreatedAsync(_admin, Enrollment(_player, null, _today, 5, _monthly))).GetProperty("id").GetGuid();
+
+        using HttpResponseMessage blank = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason(" "));
+        await AssertFieldAsync(blank, "reason");
+        foreach (Guid user in (Guid[])[_staff, viewer])
+        {
+            using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));
+            await AssertProblemAsync(response, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+            foreach (string table in (string[])["charges", "enrollment_items"])
+            {
+                Assert.Equal(0, await SqlAsync(user, _tenant, Touch(table, _tenant)));
+            }
+        }
+
+        foreach ((Guid user, Guid tenant) in ((Guid, Guid)[])[(_admin, tenantB), (adminB, _tenant), (adminB, tenantB)])
+        {
+            using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, RemoveUrl(tenant, id), Reason("Error"));
+            await AssertProblemAsync(response, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        }
+
+        Assert.Equal(1, await CountAsync($"charges where enrollment_id = '{id}' and status = 'PENDING'"));
+        Assert.Equal(1, await CountAsync($"enrollment_items where enrollment_id = '{id}' and voided_at is null"));
+    }
+
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/enrollments";
 
     private static string AssignUrl(Guid tenant, Guid enrollment) => $"{Url(tenant)}/{enrollment}/charges";
+
+    private static string RemoveUrl(Guid tenant, Guid enrollment) => $"{AssignUrl(tenant, enrollment)}/void";
+
+    private static JsonObject Reason(string reason) => new() { ["reason"] = reason };
 
     private static string PlayerUrl(Guid tenant, Guid player) => $"/api/v1/tenants/{tenant}/players/{player}";
 

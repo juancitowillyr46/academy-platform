@@ -10,6 +10,7 @@ using AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
 using AcademyPlatform.Modules.Billing.Features.GetEnrollment;
 using AcademyPlatform.Modules.Billing.Features.ListConcepts;
 using AcademyPlatform.Modules.Billing.Features.ListPackages;
+using AcademyPlatform.Modules.Billing.Features.RemoveCharges;
 using AcademyPlatform.Modules.Billing.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
@@ -36,6 +37,7 @@ public static class BillingModule
             .AddScoped<EnrollPlayerHandler>()
             .AddScoped<AssignChargesHandler>()
             .AddScoped<GetEnrollmentHandler>()
+            .AddScoped<RemoveChargesHandler>()
             .AddScoped<IPlayerCharges, PlayerCharges>();
 
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder app)
@@ -52,6 +54,7 @@ public static class BillingModule
         EnrollPlayerEndpoint.Map(tenant);
         AssignChargesEndpoint.Map(tenant);
         GetEnrollmentEndpoint.Map(tenant);
+        RemoveChargesEndpoint.Map(tenant);
         return app;
     }
 }

@@ -388,7 +388,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Concepto y diseño (aprobados el 2026-12-12):** dos pasos; el paquete y los cobros (HU-04.03) pasan al flujo 34. El celular del acudiente principal es obligatorio, también para un adulto que responde por sí mismo. Un jugador de 18 años o más da su propia autorización (bocetos 12d y 12e).
 
-**Para continuar:** fusionar el PR de HU-04.03 (pide la revisión del Product Owner: dinero y permisos) y programar HU-04.09 en una conversación nueva. La prueba en el celular del flujo queda para después de HU-04.11; la migración `AddEnrollments` todavía no se ha aplicado en Supabase local.
+**Para continuar:** fusionar el PR de HU-04.09 (pide la revisión del Product Owner: dinero y permisos) y programar HU-04.10 en una conversación nueva. La prueba en el celular del flujo queda para después de HU-04.11; la migración `AddEnrollments` todavía no se ha aplicado en Supabase local.
 
 **Cierre (2026-12-12):** el Product Owner probó el flujo y lo aprobó. Tras la primera prueba se ajustó al diseño: los datos opcionales se abren con enlaces cortos bajo su título (boceto 11d, que faltaba), y el tipo y el número de documento van en una fila en todos los formularios de personas.
 
@@ -399,7 +399,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
 |---|---|---|---|---|---|
 | [HU-04.03](epic-04-concepts-enrollments/hu-04-03-enroll-player.md) Inscribir jugador | M | 2 | — | Sí | Hecha |
-| [HU-04.09](epic-04-concepts-enrollments/hu-04-09-remove-enrollment-charges.md) Quitar cobros (nueva) | S | 1 | — | No | Pendiente |
+| [HU-04.09](epic-04-concepts-enrollments/hu-04-09-remove-enrollment-charges.md) Quitar cobros (nueva) | S | 1 | — | No | Hecha |
 | [HU-04.10](epic-04-concepts-enrollments/hu-04-10-enrollment-screens.md) Pantallas de la ficha y «Sin cobros» (nueva) | M | 2 | — | No | Pendiente |
 | [HU-04.11](epic-04-concepts-enrollments/hu-04-11-register-and-enroll.md) Registrar e inscribir juntos (nueva) | M | 2 | — | Sí | Pendiente |
 
