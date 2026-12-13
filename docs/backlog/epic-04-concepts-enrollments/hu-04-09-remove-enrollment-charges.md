@@ -3,7 +3,7 @@ MVP · S · Depende de: HU-04.03
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-09-remove-enrollment-charges
+Spec: openspec/specs/enrollments
 
 **Descripción:** como owner o admin, quiero quitar los cobros de una inscripción mal hecha, para asignar los correctos.
 
