@@ -1,11 +1,16 @@
+using AcademyPlatform.Modules.Billing.Contracts;
+using AcademyPlatform.Modules.Billing.Features.AssignCharges;
 using AcademyPlatform.Modules.Billing.Features.ChangeConcept;
 using AcademyPlatform.Modules.Billing.Features.ChangePackage;
 using AcademyPlatform.Modules.Billing.Features.CreateConcept;
 using AcademyPlatform.Modules.Billing.Features.CreatePackage;
 using AcademyPlatform.Modules.Billing.Features.DeleteConcept;
 using AcademyPlatform.Modules.Billing.Features.DeletePackage;
+using AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
+using AcademyPlatform.Modules.Billing.Features.GetEnrollment;
 using AcademyPlatform.Modules.Billing.Features.ListConcepts;
 using AcademyPlatform.Modules.Billing.Features.ListPackages;
+using AcademyPlatform.Modules.Billing.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
 using FluentValidation;
@@ -27,7 +32,11 @@ public static class BillingModule
             .AddScoped<ListPackagesHandler>()
             .AddScoped<CreatePackageHandler>()
             .AddScoped<ChangePackageHandler>()
-            .AddScoped<DeletePackageHandler>();
+            .AddScoped<DeletePackageHandler>()
+            .AddScoped<EnrollPlayerHandler>()
+            .AddScoped<AssignChargesHandler>()
+            .AddScoped<GetEnrollmentHandler>()
+            .AddScoped<IPlayerCharges, PlayerCharges>();
 
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
@@ -40,6 +49,9 @@ public static class BillingModule
         CreatePackageEndpoint.Map(tenant);
         ChangePackageEndpoint.Map(tenant);
         DeletePackageEndpoint.Map(tenant);
+        EnrollPlayerEndpoint.Map(tenant);
+        AssignChargesEndpoint.Map(tenant);
+        GetEnrollmentEndpoint.Map(tenant);
         return app;
     }
 }

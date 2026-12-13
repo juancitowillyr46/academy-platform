@@ -24,6 +24,6 @@ Spec: openspec/specs/billing-concepts
 - Roles: `GET` OWNER, ADMIN y STAFF; el resto OWNER y ADMIN
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 · 409 `CONCEPT_IN_USE`
 
-**Notas técnicas:** tabla `billing_concepts`; el código no se pide ni se cambia: lo genera la API en MAYÚSCULAS y la respuesta lo incluye. Nombre obligatorio, hasta 100 caracteres. El precio va en pesos enteros, de 0 en adelante y sin centavos (la columna sigue siendo `numeric(12,2)`). El código sale del nombre («Mensualidad Sub-10» → `MENSUALIDAD_SUB_10`) y no cambia al renombrar. El rechazo por cobros lo agrega la historia que cree `charges`.
+**Notas técnicas:** tabla `billing_concepts`; el código no se pide ni se cambia: lo genera la API en MAYÚSCULAS y la respuesta lo incluye. Nombre obligatorio, hasta 100 caracteres. El precio va en pesos enteros, de 0 en adelante y sin centavos (la columna sigue siendo `numeric(12,2)`). El código sale del nombre («Mensualidad Sub-10» → `MENSUALIDAD_SUB_10`) y no cambia al renombrar. Un concepto ya cobrado también está en uso (HU-04.03, criterio 12).
 **Impacto en arquitectura:** —
 **Impacto en documentación:** catálogo de errores ([6.2](../../conventions.md#62-api-rest)): `CONCEPT_IN_USE`.

@@ -457,6 +457,54 @@ export interface paths {
         patch: operations["ChangeEnrollmentPackage"];
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/enrollments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["EnrollPlayer"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/enrollments/{enrollmentId}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["AssignEnrollmentCharges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/players/{playerId}/enrollment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPlayerEnrollment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -490,6 +538,16 @@ export interface components {
             errors?: null | {
                 [key: string]: string[];
             };
+        };
+        /** @description A package or loose concepts for an enrollment that has no charges; the date and day replace the saved ones. */
+        AssignChargesRequest: {
+            /** Format: uuid */
+            packageId: null | string;
+            items: null | components["schemas"]["ChosenConceptRequest"][];
+            /** Format: int32 */
+            billingDay: null | number;
+            /** Format: date */
+            startDate: null | string;
         };
         BillingPeriod: unknown;
         BusinessType: unknown;
@@ -535,6 +593,23 @@ export interface components {
             validTo: null | string;
             isActive: null | boolean;
             items: null | components["schemas"]["PackageItemRequest"][];
+        };
+        /** @description A charge of the enrollment. */
+        ChargeResponse: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            /** Format: double */
+            amount: number;
+            /** Format: date */
+            dueDate: string;
+            status: components["schemas"]["ChargeStatus"];
+        };
+        ChargeStatus: unknown;
+        /** @description A concept chosen one by one; its price is always the list price. */
+        ChosenConceptRequest: {
+            /** Format: uuid */
+            conceptId: null | string;
         };
         /** @description What a concept charges for, used by the reports. */
         ConceptCategory: unknown;
@@ -642,6 +717,36 @@ export interface components {
         };
         DocumentType: unknown;
         DominantFoot: unknown;
+        /** @description The enrollment of a player, without what was voided. */
+        EnrollmentResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            playerId: string;
+            status: components["schemas"]["EnrollmentStatus"];
+            /** Format: date */
+            startDate: string;
+            /** Format: int32 */
+            billingDay: number;
+            /** Format: uuid */
+            packageId: null | string;
+            packageName: null | string;
+            recurringItems: components["schemas"]["RecurringItemResponse"][];
+            charges: components["schemas"]["ChargeResponse"][];
+        };
+        EnrollmentStatus: unknown;
+        /** @description Neither `PackageId` nor `Items`: enrolled without charges, assigned later. */
+        EnrollPlayerRequest: {
+            /** Format: uuid */
+            playerId: null | string;
+            /** Format: uuid */
+            packageId: null | string;
+            items: null | components["schemas"]["ChosenConceptRequest"][];
+            /** Format: int32 */
+            billingDay: null | number;
+            /** Format: date */
+            startDate: null | string;
+        };
         Gender: unknown;
         /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
         GetGuardianResponse: {
@@ -1005,6 +1110,19 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             email: string;
             hasAccount: boolean;
+        };
+        /** @description A monthly concept of the enrollment with the prices agreed. */
+        RecurringItemResponse: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            conceptId: string;
+            name: string;
+            /** Format: double */
+            price: number;
+            /** Format: double */
+            regularPrice: null | number;
+            promoUntilPeriod: null | string;
         };
         RegisterConsentRequest: {
             /** Format: uuid */
@@ -3622,6 +3740,224 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    EnrollPlayer: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EnrollPlayerRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    AssignEnrollmentCharges: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                enrollmentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AssignChargesRequest"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetPlayerEnrollment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                playerId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EnrollmentResponse"];
                 };
             };
             /** @description No autenticado (UNAUTHENTICATED). */

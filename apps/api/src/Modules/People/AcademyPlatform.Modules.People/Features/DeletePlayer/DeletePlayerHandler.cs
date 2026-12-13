@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.DeletePlayer;
 
-public sealed class DeletePlayerHandler(AppDbContext db)
+public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
 {
     private const string SerializationFailure = "40001";
     private const int MaxAttempts = 5;
@@ -17,6 +18,8 @@ public sealed class DeletePlayerHandler(AppDbContext db)
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
     private static readonly Error HasConsents = new("PLAYER_HAS_CONSENTS", "Autorizaciones vigentes", "Primero revoca las autorizaciones sobre este jugador.", StatusCodes.Status409Conflict);
     private static readonly Error OtherRole = new("PERSON_HAS_OTHER_ROLE", "Tiene otro rol", "Primero quita a esta persona como acudiente de los otros jugadores.", StatusCodes.Status409Conflict);
+
+    private static readonly Error InUse = new("PLAYER_IN_USE", "Jugador con cobros", "Primero quita sus cobros.", StatusCodes.Status409Conflict);
 
     public async Task<Result> Handle(Guid playerId, CancellationToken ct)
     {
@@ -55,6 +58,13 @@ public sealed class DeletePlayerHandler(AppDbContext db)
             return OtherRole;
         }
 
+        // A former guardian who is now deleted as a player may still answer for another player's charges (HU-04.03).
+        if (await charges.HasChargesAsync(playerId, ct) || (await charges.ResponsibleAmongAsync([playerId], ct)).Count > 0)
+        {
+            return InUse;
+        }
+
+        await charges.EndEnrollmentsAsync(playerId, ct);
         List<GuardianLink> links = await db.Set<GuardianLink>().Where(l => l.PlayerId == playerId).ToListAsync(ct);
         db.RemoveRange(links); // pure relations: deleted for real, kept in the audit log
         db.Remove(player);
@@ -69,7 +79,8 @@ public sealed class DeletePlayerHandler(AppDbContext db)
                 && !db.Set<DataConsent>().Any(c => (c.SubjectPersonId == g.PersonId || c.GrantedByPersonId == g.PersonId) && c.RevokedAt == null))
             .Select(g => g.PersonId)
             .ToListAsync(ct);
-        foreach (Guid orphan in orphans)
+        IReadOnlyList<Guid> responsible = await charges.ResponsibleAmongAsync(orphans, ct);
+        foreach (Guid orphan in orphans.Except(responsible))
         {
             await RemovePersonAsync(orphan, ct);
         }

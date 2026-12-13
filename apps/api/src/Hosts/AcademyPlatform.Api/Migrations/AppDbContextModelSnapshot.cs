@@ -112,6 +112,292 @@ namespace AcademyPlatform.Api.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Charge", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<Guid>("ConceptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("concept_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<Guid?>("EnrollmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrollment_id");
+
+                    b.Property<Guid?>("EnrollmentItemId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrollment_item_id");
+
+                    b.Property<string>("Period")
+                        .HasColumnType("text")
+                        .HasColumnName("period");
+
+                    b.Property<Guid?>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<Guid>("ResponsibleGuardianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("responsible_guardian_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<string>("VoidReason")
+                        .HasColumnType("text")
+                        .HasColumnName("void_reason");
+
+                    b.HasKey("Id")
+                        .HasName("pk_charges");
+
+                    b.HasIndex("EnrollmentItemId", "Period")
+                        .IsUnique()
+                        .HasDatabaseName("ix_charges_enrollment_item_id_period");
+
+                    b.HasIndex("TenantId", "ConceptId")
+                        .HasDatabaseName("ix_charges_tenant_id_concept_id");
+
+                    b.HasIndex("TenantId", "EnrollmentId")
+                        .HasDatabaseName("ix_charges_tenant_id_enrollment_id");
+
+                    b.HasIndex("TenantId", "EnrollmentItemId")
+                        .HasDatabaseName("ix_charges_tenant_id_enrollment_item_id");
+
+                    b.HasIndex("TenantId", "PlayerId")
+                        .HasDatabaseName("ix_charges_tenant_id_player_id");
+
+                    b.HasIndex("TenantId", "ResponsibleGuardianId")
+                        .HasDatabaseName("ix_charges_tenant_id_responsible_guardian_id");
+
+                    b.ToTable("charges", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_charges_amount", "amount >= 0");
+
+                            t.HasCheckConstraint("ck_charges_period", "period ~ '^[0-9]{4}-[0-9]{2}$'");
+
+                            t.HasCheckConstraint("ck_charges_status", "status in ('PENDING', 'PARTIAL', 'PAID', 'VOID')");
+
+                            t.HasCheckConstraint("ck_charges_void_reason", "status <> 'VOID' or void_reason is not null");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Enrollment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<short>("BillingDay")
+                        .HasColumnType("smallint")
+                        .HasColumnName("billing_day");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date")
+                        .HasColumnName("end_date");
+
+                    b.Property<Guid?>("PackageId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("package_id");
+
+                    b.Property<Guid>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<DateOnly>("StartDate")
+                        .HasColumnType("date")
+                        .HasColumnName("start_date");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_enrollments");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_enrollments_tenant_id_id");
+
+                    b.HasIndex("TenantId", "PackageId")
+                        .HasDatabaseName("ix_enrollments_tenant_id_package_id");
+
+                    b.HasIndex("TenantId", "PlayerId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_enrollments_open")
+                        .HasFilter("status <> 'ENDED'");
+
+                    b.ToTable("enrollments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_enrollments_billing_day", "billing_day between 1 and 28");
+
+                            t.HasCheckConstraint("ck_enrollments_status", "status in ('ACTIVE', 'PAUSED', 'ENDED')");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.EnrollmentItem", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("ConceptId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("concept_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("DiscountReason")
+                        .HasColumnType("text")
+                        .HasColumnName("discount_reason");
+
+                    b.Property<string>("EndPeriod")
+                        .HasColumnType("text")
+                        .HasColumnName("end_period");
+
+                    b.Property<Guid>("EnrollmentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("enrollment_id");
+
+                    b.Property<decimal>("Price")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("price");
+
+                    b.Property<string>("PromoUntilPeriod")
+                        .HasColumnType("text")
+                        .HasColumnName("promo_until_period");
+
+                    b.Property<decimal?>("RegularPrice")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("regular_price");
+
+                    b.Property<string>("StartPeriod")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("start_period");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.Property<DateTimeOffset?>("VoidedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("voided_at");
+
+                    b.HasKey("Id")
+                        .HasName("pk_enrollment_items");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_enrollment_items_tenant_id_id");
+
+                    b.HasIndex("TenantId", "ConceptId")
+                        .HasDatabaseName("ix_enrollment_items_tenant_id_concept_id");
+
+                    b.HasIndex("TenantId", "EnrollmentId")
+                        .HasDatabaseName("ix_enrollment_items_tenant_id_enrollment_id");
+
+                    b.ToTable("enrollment_items", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_enrollment_items_end_period", "end_period ~ '^[0-9]{4}-[0-9]{2}$'");
+
+                            t.HasCheckConstraint("ck_enrollment_items_price", "price >= 0");
+
+                            t.HasCheckConstraint("ck_enrollment_items_promo_until_period", "promo_until_period ~ '^[0-9]{4}-[0-9]{2}$'");
+
+                            t.HasCheckConstraint("ck_enrollment_items_regular_price", "regular_price >= 0");
+
+                            t.HasCheckConstraint("ck_enrollment_items_start_period", "start_period ~ '^[0-9]{4}-[0-9]{2}$'");
+                        });
+                });
+
             modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.EnrollmentPackage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -1310,6 +1596,60 @@ namespace AcademyPlatform.Api.Migrations
 
                             t.HasCheckConstraint("ck_audit_logs_actor_type", "actor_type in ('USER', 'SYSTEM')");
                         });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Charge", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.BillingConcept", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConceptId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_charges_billing_concepts_tenant_id_concept_id");
+
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EnrollmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_charges_enrollments_tenant_id_enrollment_id");
+
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.EnrollmentItem", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EnrollmentItemId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_charges_enrollment_items_tenant_id_enrollment_item_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Enrollment", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.EnrollmentPackage", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PackageId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_enrollments_enrollment_packages_tenant_id_package_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.EnrollmentItem", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.BillingConcept", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ConceptId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_enrollment_items_billing_concepts_tenant_id_concept_id");
+
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.Enrollment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EnrollmentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_enrollment_items_enrollments_tenant_id_enrollment_id");
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.PackageItem", b =>

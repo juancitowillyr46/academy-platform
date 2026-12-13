@@ -1,5 +1,6 @@
 using System.Data;
 using System.Data.Common;
+using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
@@ -9,7 +10,7 @@ using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.DeleteGuardian;
 
-public sealed class DeleteGuardianHandler(AppDbContext db)
+public sealed class DeleteGuardianHandler(AppDbContext db, IPlayerCharges charges)
 {
     private const string SerializationFailure = "40001";
     private const int MaxAttempts = 5;
@@ -18,6 +19,8 @@ public sealed class DeleteGuardianHandler(AppDbContext db)
     private static readonly Error InUse = new("GUARDIAN_IN_USE", "Acudiente en uso", "Primero quita al acudiente de sus jugadores.", StatusCodes.Status409Conflict);
     private static readonly Error HasConsents = new("GUARDIAN_HAS_CONSENTS", "Autorizaciones vigentes", "Primero revoca las autorizaciones vigentes de este acudiente.", StatusCodes.Status409Conflict);
     private static readonly Error OtherRole = new("PERSON_HAS_OTHER_ROLE", "Tiene otro rol", "Esta persona también es jugador: bórrala como jugador.", StatusCodes.Status409Conflict);
+
+    private static readonly Error HasCharges = new("GUARDIAN_IN_USE", "Acudiente en uso", "El acudiente responde por cobros sin anular.", StatusCodes.Status409Conflict);
 
     public async Task<Result> Handle(Guid guardianId, CancellationToken ct)
     {
@@ -49,6 +52,11 @@ public sealed class DeleteGuardianHandler(AppDbContext db)
         if (await db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == guardianId, ct))
         {
             return InUse;
+        }
+
+        if ((await charges.ResponsibleAmongAsync([guardianId], ct)).Count > 0)
+        {
+            return HasCharges;
         }
 
         if (await db.Set<DataConsent>().AnyAsync(c => (c.SubjectPersonId == guardianId || c.GrantedByPersonId == guardianId) && c.RevokedAt == null, ct))

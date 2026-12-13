@@ -19,10 +19,7 @@ public sealed class ListPackagesHandler(AppDbContext db, IAcademyClock clock)
         {
             // To enroll with today (academy time zone): active, inside its dates and with every concept active.
             DateOnly today = await clock.TodayAsync(ct);
-            packages = packages.Where(p => p.IsActive
-                && (p.ValidFrom == null || p.ValidFrom <= today)
-                && (p.ValidTo == null || p.ValidTo >= today)
-                && !db.Set<PackageItem>().Any(i => i.PackageId == p.Id && db.Set<BillingConcept>().Any(c => c.Id == i.ConceptId && !c.IsActive)));
+            packages = packages.AvailableOn(db, today);
         }
 
         int total = await packages.CountAsync(ct);

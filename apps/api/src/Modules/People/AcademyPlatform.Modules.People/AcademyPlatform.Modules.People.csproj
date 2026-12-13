@@ -4,6 +4,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../AcademyPlatform.Modules.People.Contracts/AcademyPlatform.Modules.People.Contracts.csproj" />
+    <ProjectReference Include="../../Billing/AcademyPlatform.Modules.Billing.Contracts/AcademyPlatform.Modules.Billing.Contracts.csproj" />
     <ProjectReference Include="../../Tenancy/AcademyPlatform.Modules.Tenancy.Contracts/AcademyPlatform.Modules.Tenancy.Contracts.csproj" />
     <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Kernel/AcademyPlatform.Shared.Kernel.csproj" />
     <ProjectReference Include="../../../Shared/AcademyPlatform.Shared.Contracts/AcademyPlatform.Shared.Contracts.csproj" />

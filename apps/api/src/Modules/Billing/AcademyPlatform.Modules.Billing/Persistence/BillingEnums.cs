@@ -4,3 +4,7 @@ namespace AcademyPlatform.Modules.Billing.Persistence;
 public enum ConceptCategory { MonthlyFee, EnrollmentFee, Uniform, Tournament, Other }
 
 public enum BillingPeriod { Monthly, Once }
+
+public enum EnrollmentStatus { Active, Paused, Ended }
+
+public enum ChargeStatus { Pending, Partial, Paid, Void }
