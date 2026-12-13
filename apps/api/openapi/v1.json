@@ -1525,6 +1525,13 @@
             }
           },
           {
+            "name": "withoutCharges",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {

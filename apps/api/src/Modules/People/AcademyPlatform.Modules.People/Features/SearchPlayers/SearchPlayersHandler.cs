@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Modules.Tenancy.Contracts;
 using AcademyPlatform.Shared.Contracts;
@@ -9,16 +10,16 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.People.Features.SearchPlayers;
 
-public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant, IAcademyClock clock)
+public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant, IAcademyClock clock, IPlayerCharges charges)
 {
     private const int DefaultPageSize = 20;
 
     private static readonly Error InvalidSearch = new("VALIDATION_ERROR", "Datos inválidos", "search admite hasta 100 caracteres, sin caracteres de control.", StatusCodes.Status400BadRequest);
     private static readonly Error InvalidStatus = new("VALIDATION_ERROR", "Datos inválidos", "status tiene un valor desconocido.", StatusCodes.Status400BadRequest);
-    private static readonly Error ConsentsHidden = new("INSUFFICIENT_ROLE", "Permiso insuficiente", "No tienes permiso para esta acción.", StatusCodes.Status403Forbidden);
+    private static readonly Error FilterNotAllowed = new("INSUFFICIENT_ROLE", "Permiso insuficiente", "No tienes permiso para esta acción.", StatusCodes.Status403Forbidden);
     private static readonly Dictionary<string, PlayerStatus> StatusByCode = Enum.GetValues<PlayerStatus>().ToDictionary(s => UpperSnake.ToCode(s.ToString()), StringComparer.Ordinal);
 
-    public async Task<Result<PagedResult<PlayerListItem>>> Handle(string? search, string? status, bool? withoutConsent, int? page, int? pageSize, CancellationToken ct)
+    public async Task<Result<PagedResult<PlayerListItem>>> Handle(string? search, string? status, bool? withoutConsent, bool? withoutCharges, int? page, int? pageSize, CancellationToken ct)
     {
         if (PersonSearch.IsInvalid(search))
         {
@@ -31,17 +32,24 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             return InvalidStatus;
         }
 
-        // VIEWER cannot read consents (RLS): it gets no value and cannot filter by them (HU-02.15).
+        // VIEWER cannot read consents nor charges (RLS): it gets no value and cannot filter by them (HU-02.15, HU-04.10).
         bool showConsent = PrivateData.IsVisible(tenant);
-        if (withoutConsent == true && !showConsent)
+        if ((withoutConsent == true || withoutCharges == true) && !showConsent)
         {
-            return ConsentsHidden;
+            return FilterNotAllowed;
         }
 
         IQueryable<Player> filtered = db.Set<Player>();
         if (withoutConsent == true)
         {
             filtered = filtered.Where(p => !db.Set<DataConsent>().Any(c => c.SubjectPersonId == p.PersonId && c.Purpose == ConsentPurpose.General && c.RevokedAt == null));
+        }
+
+        if (withoutCharges == true)
+        {
+            // Only who can be charged: active players, whatever the status asked (HU-04.10).
+            IReadOnlyList<Guid> charged = await charges.PlayersWithChargesAsync(ct);
+            filtered = filtered.Where(p => p.Status == PlayerStatus.Active && !charged.Contains(p.PersonId));
         }
 
         if (codes.Length > 0)

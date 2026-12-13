@@ -33,8 +33,8 @@ interface OpenSheet {
 }
 
 // Player file (board 5): initials, name, status and age; guardians first, then personal data and player data in one column,
-// each with "Editar" for OWNER and ADMIN (HU-02.19). What is owed arrives with EP-05.
-export function PlayerScreen({ playerId }: { playerId: string }) {
+// each with "Editar" for OWNER and ADMIN (HU-02.19). "Inscripción" comes from the route, since it belongs to billing (HU-04.10).
+export function PlayerScreen({ playerId, renderEnrollment }: { playerId: string; renderEnrollment?: (player: { active: boolean }) => React.ReactNode }) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   const makePrimary = useMakePrimary();
@@ -221,6 +221,8 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
               ) : null}
             </View>
           </Section>
+
+          {renderEnrollment?.({ active: player.status === "ACTIVE" })}
         </ScrollView>
       ) : null}
 

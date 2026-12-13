@@ -11,6 +11,17 @@ internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPla
     public Task<bool> HasChargesAsync(Guid playerId, CancellationToken ct) =>
         db.Set<Charge>().AnyAsync(c => c.PlayerId == playerId && c.Status != ChargeStatus.Void, ct);
 
+    public async Task<IReadOnlyList<Guid>> PlayersWithChargesAsync(CancellationToken ct)
+    {
+        IQueryable<Guid> charged = db.Set<Charge>()
+            .Where(c => c.PlayerId != null && c.Status != ChargeStatus.Void)
+            .Select(c => c.PlayerId!.Value);
+        IQueryable<Guid> recurring = db.Set<Enrollment>()
+            .Where(e => e.Status != EnrollmentStatus.Ended && db.Set<EnrollmentItem>().Any(i => i.EnrollmentId == e.Id && i.VoidedAt == null))
+            .Select(e => e.PlayerId);
+        return await charged.Union(recurring).ToListAsync(ct);
+    }
+
     public async Task<IReadOnlyList<Guid>> ResponsibleAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct) =>
         await db.Set<Charge>()
             .Where(c => guardianIds.Contains(c.ResponsibleGuardianId) && c.Status != ChargeStatus.Void)

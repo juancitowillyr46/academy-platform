@@ -26,9 +26,10 @@ export function SearchScreen() {
   const muted = useThemeColor("textMuted");
   const [text, setText] = useState("");
   const [search, setSearch] = useState("");
-  const [onlyActive, setOnlyActive] = useState(true);
-  // Not offered to VIEWER, who cannot read consents.
-  const [withoutConsent, setWithoutConsent] = useState(false);
+  // One chip at a time. The last two are not offered to VIEWER, who cannot read consents nor charges.
+  const [filter, setFilter] = useState<"ACTIVE" | "ALL" | "WITHOUT_CONSENT" | "WITHOUT_CHARGES">("ACTIVE");
+  const withoutConsent = filter === "WITHOUT_CONSENT";
+  const withoutCharges = filter === "WITHOUT_CHARGES";
 
   useEffect(() => {
     const timer = setTimeout(() => setSearch(text), SEARCH_DELAY_MS);
@@ -37,8 +38,9 @@ export function SearchScreen() {
 
   const { data, isPending, error, refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = usePlayerSearch({
     search,
-    onlyActive: onlyActive || withoutConsent,
+    onlyActive: filter !== "ALL",
     withoutConsent,
+    withoutCharges,
   });
 
   const guardians = useGuardianSearch(search);
@@ -48,6 +50,8 @@ export function SearchScreen() {
     guardians.isPending || guardians.data?.items.length ? undefined : (
       <EmptyState full icon={<SearchIcon tone="primary" />} message={`No encontramos a nadie con “${search.trim()}”`} action={{ label: "Borrar búsqueda", onPress: () => setText("") }} />
     )
+  ) : withoutCharges ? (
+    <EmptyState full icon={<CheckIcon tone="primary" />} message="Todos los jugadores activos tienen cobros" />
   ) : withoutConsent ? (
     <EmptyState full icon={<CheckIcon tone="primary" />} message="Todos los jugadores activos tienen autorización de datos" />
   ) : (
@@ -80,11 +84,16 @@ export function SearchScreen() {
             </Pressable>
           ) : null}
         </View>
-        <View className="flex-row gap-2">
-          <Chip label="Activos" selected={onlyActive && !withoutConsent} onPress={() => { setOnlyActive(true); setWithoutConsent(false); }} />
-          <Chip label="Todos" selected={!onlyActive && !withoutConsent} onPress={() => { setOnlyActive(false); setWithoutConsent(false); }} />
+        <View className="flex-row flex-wrap gap-2">
+          <Chip label="Activos" selected={filter === "ACTIVE"} onPress={() => setFilter("ACTIVE")} />
+          <Chip label="Todos" selected={filter === "ALL"} onPress={() => setFilter("ALL")} />
           {/* HU-02.19: the consent filter replaces the warning in each row; VIEWER cannot read consents. */}
-          {role !== "VIEWER" ? <Chip label="Sin autorización" selected={withoutConsent} onPress={() => setWithoutConsent(true)} /> : null}
+          {role !== "VIEWER" ? (
+            <>
+              <Chip label="Sin autorización" selected={withoutConsent} onPress={() => setFilter("WITHOUT_CONSENT")} />
+              <Chip label="Sin cobros" selected={withoutCharges} onPress={() => setFilter("WITHOUT_CHARGES")} />
+            </>
+          ) : null}
         </View>
       </Pressable>
 

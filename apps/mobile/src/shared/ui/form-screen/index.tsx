@@ -15,6 +15,12 @@ interface FormScreenProps {
   submitting?: boolean;
   /** Keeps the button off while the form is incomplete (board 11c). */
   submitDisabled?: boolean;
+  /** A button that voids or deletes is not the primary one (6.5). */
+  submitVariant?: "primary" | "danger";
+  /** Line under the title: who the form is about (board 5d). */
+  subtitle?: string;
+  /** An arrow instead of ×, for a screen opened from a file (boards 5d and 5e). */
+  backArrow?: boolean;
   /** "Paso 1 de 2" with its bars over the title, for forms in steps. */
   step?: { current: number; total: number };
   /** Replaces × with an arrow to the previous step. */
@@ -27,18 +33,18 @@ interface FormScreenProps {
 }
 
 // Frame of the forms (boards 8, 9, 19, 20 and 22): × to cancel and go back, title, one field per line and the main button at the bottom, without the tab bar.
-export function FormScreen({ testID, title, submitLabel, submitting = false, submitDisabled = false, step, onBack, formError = null, requiredNote = false, onSubmit, children }: FormScreenProps) {
+export function FormScreen({ testID, title, submitLabel, submitting = false, submitDisabled = false, submitVariant = "primary", subtitle, backArrow = false, step, onBack, formError = null, requiredNote = false, onSubmit, children }: FormScreenProps) {
   return (
     <SafeAreaView testID={testID} className="flex-1 bg-background">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
         <View className="h-14 flex-row items-center px-3">
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={onBack ? "Volver al paso anterior" : "Cancelar y volver"}
+            accessibilityLabel={onBack ? "Volver al paso anterior" : backArrow ? "Volver" : "Cancelar y volver"}
             onPress={onBack ?? (() => router.back())}
             className="h-11 w-11 items-center justify-center active:opacity-60"
           >
-            {onBack ? <BackIcon /> : <CloseIcon size={22} />}
+            {onBack || backArrow ? <BackIcon /> : <CloseIcon size={22} />}
           </Pressable>
         </View>
         <ScrollView contentContainerClassName="grow gap-5 px-5 pb-8" keyboardShouldPersistTaps="handled">
@@ -57,6 +63,11 @@ export function FormScreen({ testID, title, submitLabel, submitting = false, sub
           <Text variant="title" accessibilityRole="header">
             {title}
           </Text>
+          {subtitle ? (
+            <Text tone="muted" className="-mt-3">
+              {subtitle}
+            </Text>
+          ) : null}
           {requiredNote ? (
             <InfoNote className="-mt-3">Los campos con * son obligatorios.</InfoNote>
           ) : null}
@@ -68,7 +79,7 @@ export function FormScreen({ testID, title, submitLabel, submitting = false, sub
           ) : null}
           <View className="min-h-4 grow" />
           {submitLabel ? (
-            <Button onPress={onSubmit} isDisabled={submitting || submitDisabled}>
+            <Button variant={submitVariant} onPress={onSubmit} isDisabled={submitting || submitDisabled}>
               {submitting ? <ButtonSpinner /> : null}
               <ButtonText>{submitLabel}</ButtonText>
             </Button>
