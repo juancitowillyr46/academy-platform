@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.01, HU-02.05, HU-02.13, HU-02.20
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-23-register-full-enrollment
+Spec: openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero que el registro del jugador guarde de una vez todos sus datos y el celular del acudiente principal, para no dejar fichas a medias.
 
