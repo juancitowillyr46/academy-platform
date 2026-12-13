@@ -11,5 +11,5 @@
 
 ## 3. Cierre
 
-- [ ] 3.1 Docs (3.5 pantallas construidas); línea `Spec:`; marcar Hechas la historia
-- [ ] 3.2 `openspec validate --strict`; prueba `[M]` en el celular
+- [x] 3.1 Docs (3.5 pantallas construidas); línea `Spec:`; marcar Hechas la historia
+- [x] 3.2 `openspec validate --strict`; prueba `[M]` en el celular

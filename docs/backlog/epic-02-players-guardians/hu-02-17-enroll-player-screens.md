@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.02, HU-02.14, HU-02.15, HU-02.19, HU-02.21, HU-02.
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-17-enroll-player-screens
+Spec: openspec/specs/mobile-players
 
 **Descripción:** como owner, admin o staff, quiero inscribir a un jugador con su acudiente y su autorización de datos desde el celular, en pocos pasos, para hacerlo en la cancha mientras la familia está presente.
 

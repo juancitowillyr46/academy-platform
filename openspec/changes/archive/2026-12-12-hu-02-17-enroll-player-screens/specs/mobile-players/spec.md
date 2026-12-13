@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Inscribir en dos pasos
-Desde "Inscribir", OWNER, ADMIN y STAFF SHALL ver el paso del jugador y el del acudiente, parentesco y autorización; VIEWER SHALL NOT ver el botón.
+Desde "Inscribir", OWNER, ADMIN y STAFF SHALL ver el paso del jugador y el del acudiente, parentesco y autorización; VIEWER SHALL NOT ver el botón. Los datos opcionales del jugador SHALL abrirse con «Agregar contacto» y «Agregar datos deportivos», cada uno bajo su título.
 
 #### Scenario: [M] Recorrido
 - **WHEN** cada rol abre el inicio y STAFF avanza los pasos
