@@ -1,4 +1,6 @@
+using System.Data;
 using System.Data.Common;
+using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Modules.Tenancy.Contracts;
@@ -6,12 +8,14 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.RegisterPlayer;
 
-public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
+public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, IEnrollPlayer enrollments)
 {
     private const string UniqueViolation = "23505";
+    private const string SerializationFailure = "40001";
     private const string DeadlockDetected = "40P01";
     private const int MaxAttempts = 5;
 
@@ -30,9 +34,17 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
         {
             try
             {
-                return await RegisterAsync(request, today, ct);
+                // Serializable, as enrolling is (HU-04.03). Without a commit nothing stays: everything or nothing.
+                await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
+                Result<RegisterPlayerResponse> result = await RegisterAsync(request, today, ct);
+                if (result.IsSuccess)
+                {
+                    await transaction.CommitAsync(ct);
+                }
+
+                return result;
             }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or DeadlockDetected })
+            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure or DeadlockDetected })
             {
                 // Another request is registering one of these people: read again and reuse it.
                 // EF wraps a deadlock in InvalidOperationException, hence the base exception.
@@ -41,7 +53,6 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
         }
     }
 
-    // One SaveChanges: everything or nothing.
     private async Task<Result<RegisterPlayerResponse>> RegisterAsync(RegisterPlayerRequest request, DateOnly today, CancellationToken ct)
     {
         PlayerData data = request.Player;
@@ -92,18 +103,30 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock)
             db.Add(new Guardian { PersonId = guardian.Id });
         }
 
+        DateOnly joinedAt = data.JoinedAt ?? today;
         db.Add(new Player
         {
             PersonId = person.Id,
-            JoinedAt = data.JoinedAt ?? today,
+            JoinedAt = joinedAt,
             DominantFoot = data.DominantFoot,
             LeagueCardNumber = data.LeagueCardNumber?.ToUpperInvariant(),
         });
         AddPositions(person.Id, data);
         db.Add(new GuardianLink { GuardianId = guardian.Id, PlayerId = person.Id, Relationship = relationship, IsPrimary = true });
         await db.SaveChangesAsync(ct);
-        return new RegisterPlayerResponse(person.Id, guardian.Id, relationship, IsPrimary: true);
+
+        Result<Guid> enrolled = await enrollments.EnrollAsync(person.Id, ChoiceOf(request.Enrollment), joinedAt, today, ct);
+        if (!enrolled.IsSuccess)
+        {
+            Error error = enrolled.Error;
+            return error.Field is null ? error : error with { Field = $"enrollment.{error.Field}" };
+        }
+
+        return new RegisterPlayerResponse(person.Id, guardian.Id, relationship, IsPrimary: true, enrolled.Value);
     }
+
+    private static EnrollmentChoice? ChoiceOf(EnrollmentData? data) =>
+        data is null ? null : new EnrollmentChoice(data.PackageId, data.Items?.Select(i => i?.ConceptId).ToList(), data.BillingDay, data.StartDate);
 
     // The phone sent completes a guardian without one, by id or by document.
     private async Task<(Person? Person, bool IsNew)> GuardianAsync(GuardianData data, CancellationToken ct)

@@ -1,6 +1,7 @@
+import type { components } from "@academy-platform/api-client";
 import { phoneText } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
 import { BackHandler, Pressable, View } from "react-native";
 import { router, Stack } from "expo-router";
@@ -105,9 +106,18 @@ function AddLink({ label, onPress }: { label: string; onPress: () => void }) {
   );
 }
 
-// Boards 11 to 12e "Inscribir" (HU-02.17): the player, then who answers for them and the data consent. One form in
-// one route, so going back keeps what was written.
-export function EnrollScreen() {
+/** Step 3, what to charge. The route builds it with billing; a feature never imports another. */
+export interface ChargesStep {
+  /** What the registration sends; `null` while something required is missing. */
+  choice: components["schemas"]["EnrollmentData"] | null;
+  render: (firstName: string) => ReactNode;
+  /** Reads packages and concepts again: one may have stopped being available. */
+  refresh: () => void;
+}
+
+// Boards 11 to 13c "Inscribir" (HU-02.17, HU-04.11): the player, then who answers for them and the data consent, then
+// what to charge. One form in one route, so going back keeps what was written.
+export function EnrollScreen({ charges }: { charges: ChargesStep }) {
   const enroll = useEnrollPlayer();
   const showNotice = usePlayerNotice((state) => state.show);
   const [today] = useState(() => new Date());
@@ -181,13 +191,17 @@ export function EnrollScreen() {
   // Step 1 never asks for the phone, even if "El mismo jugador" was chosen before going back.
   const stepErrors = enrollmentErrors(step === 1 ? { ...form, responds: "" } : form, today);
   const incomplete =
-    step === 1 ? PLAYER_FIELDS.some((field) => stepErrors[field]) : searching || Object.keys(stepErrors).length > 0;
+    step === 1
+      ? PLAYER_FIELDS.some((field) => stepErrors[field])
+      : searching || Object.keys(stepErrors).length > 0 || (step === 3 && !charges.choice);
+  const guardianName = registered?.fullName ?? `${form.guardianFirstName.trim()} ${form.guardianLastName.trim()}`;
+  const whoIs = `${form.firstName.trim()} ${form.lastName.trim()}`;
 
-  // The system's "back" goes to step 1 instead of closing the form.
+  // The system's "back" goes to the step before instead of closing the form.
   useEffect(() => {
     if (step === 1) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      setStep(1);
+      setStep(step - 1);
       return true;
     });
     return () => subscription.remove();
@@ -197,7 +211,7 @@ export function EnrollScreen() {
     setFormError(null);
     let result;
     try {
-      result = await enroll.mutateAsync(enrollmentRequests(values, today));
+      result = await enroll.mutateAsync(enrollmentRequests(values, today, charges.choice));
     } catch (failure) {
       showFailure(failure, values);
       return;
@@ -207,7 +221,7 @@ export function EnrollScreen() {
     router.replace(`/players/${result.playerId}`);
   });
 
-  // Each message goes to its field, and the user to the step that has it (criterion 5).
+  // Each message goes to its field, and the user to the step that has it. What is of no field stays on step 3 (HU-04.11).
   const showFailure = (failure: unknown, values: EnrollmentForm) => {
     const problem = problemOf(failure);
     const fields: Partial<Record<keyof EnrollmentForm, string>> = {};
@@ -229,6 +243,8 @@ export function EnrollScreen() {
     setFormError(message);
     const playerStep = PLAYER_FIELDS.some((field) => fields[field] && !(field === "phone" && isSelf(values, today)));
     if (playerStep) setStep(1);
+    else if (Object.keys(fields).length > 0) setStep(2);
+    else charges.refresh();
   };
 
   const openContact = showContact || Boolean(form.phone || form.email || errors.phone || errors.email);
@@ -242,18 +258,19 @@ export function EnrollScreen() {
       <FormScreen
         key={step}
         testID="enroll-screen"
-        title={step === 1 ? "Datos del jugador" : `Acudiente de ${firstName}`}
-        step={{ current: step, total: 2 }}
-        onBack={step === 2 ? () => setStep(1) : undefined}
-        submitLabel={step === 1 ? "Continuar" : `Inscribir a ${firstName}`}
+        title={step === 1 ? "Datos del jugador" : step === 2 ? `Acudiente de ${firstName}` : "Paquete y cobros"}
+        subtitle={step === 3 ? (self ? whoIs : `${whoIs}, con ${guardianName} como acudiente`) : undefined}
+        step={{ current: step, total: 3 }}
+        onBack={step > 1 ? () => setStep(step - 1) : undefined}
+        submitLabel={step < 3 ? "Continuar" : `Inscribir a ${firstName}`}
         submitting={isSubmitting}
         submitDisabled={incomplete}
         formError={formError}
         requiredNote
         onSubmit={() => {
-          if (step === 2) return void onSubmit();
+          if (step === 3) return void onSubmit();
           setFormError(null);
-          setStep(2);
+          setStep(step + 1);
         }}
       >
         {step === 1 ? (
@@ -368,7 +385,7 @@ export function EnrollScreen() {
               <AddLink label="Agregar datos deportivos" onPress={() => setShowSports(true)} />
             )}
           </>
-        ) : (
+        ) : step === 2 ? (
           <>
             {adult ? (
               <Controller
@@ -445,6 +462,8 @@ export function EnrollScreen() {
                 : `Si eliges «Aún no», ${firstName} queda inscrito y su ficha muestra que falta la autorización.`}
             </InfoNote>
           </>
+        ) : (
+          charges.render(firstName)
         )}
       </FormScreen>
     </>

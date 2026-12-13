@@ -4,12 +4,14 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using AcademyPlatform.Api.Migrations;
 using AcademyPlatform.Integration.Tests.Tenancy;
+using Microsoft.EntityFrameworkCore.Migrations.Operations;
 using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-04.03, HU-04.09 and HU-04.10: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
+/// <summary>HU-04.03 and HU-04.09 to HU-04.11: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
@@ -541,7 +543,118 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         await AssertProblemAsync(other, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
     }
 
+    // [Int] HU-04.11 criterion 1: player, guardian, enrollment and charges at once; A cannot write in B.
+    [Fact]
+    public async Task Registration_enrolls_the_player()
+    {
+        Guid package = await CreatePackageAsync("Promo enero", Item(_monthly, 60000, promoMonths: 3), Item(_fee));
+
+        JsonElement registered = await RegisteredAsync(_staff, Registration("5000001", Choice(package, _today, 12)));
+
+        Guid player = registered.GetProperty("playerId").GetGuid();
+        JsonElement body = await ReadAsync(_staff, player);
+        Assert.Equal((registered.GetProperty("enrollmentId").GetGuid(), 12, Date(_today)),
+            (body.GetProperty("id").GetGuid(), body.GetProperty("billingDay").GetInt32(), body.GetProperty("startDate").GetString()));
+        Assert.Equal([50000m, 60000m], Amounts(body).Order());
+        Assert.Equal(2, await CountAsync($"charges where player_id = '{player}' and responsible_guardian_id = '{registered.GetProperty("guardianId").GetGuid()}' and created_by = '{_staff}'"));
+
+        Guid tenantB = await CreateTenantAsync();
+        using HttpResponseMessage inB = await SendAsync(_staff, HttpMethod.Post, PlayersUrl(tenantB), Registration("5000002", Choice(null, _today, 5)));
+        await AssertProblemAsync(inB, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        Assert.Equal(0, await CountAsync($"people where tenant_id = '{tenantB}'"));
+    }
+
+    // [Int] HU-04.11 criterion 2: without enrollment data, enrolled without charges from the joined date, day 5.
+    [Fact]
+    public async Task Registration_without_enrollment_data_still_enrolls()
+    {
+        JsonObject request = Registration("5000001", null);
+        request["player"]!["joinedAt"] = "2020-02-03";
+
+        JsonElement registered = await RegisteredAsync(_staff, request);
+
+        Guid player = registered.GetProperty("playerId").GetGuid();
+        Assert.Equal(1, await CountAsync($"enrollments where id = '{registered.GetProperty("enrollmentId").GetGuid()}' and player_id = '{player}' and status = 'ACTIVE' and start_date = '2020-02-03' and billing_day = 5 and package_id is null"));
+        Assert.Equal(0, await CountAsync($"charges where player_id = '{player}'"));
+    }
+
+    // [Int] HU-04.11 criterion 3: an error of the enrollment registers nobody.
+    [Fact]
+    public async Task A_failed_enrollment_registers_nobody()
+    {
+        Guid inactive = await CreatePackageAsync("Inactivo", Item(_monthly));
+        await _db.ExecuteAsync($"update public.enrollment_packages set is_active = false where id = '{inactive}'");
+        long people = await CountAsync($"people where tenant_id = '{_tenant}'");
+        long logs = await CountAsync($"audit_logs where tenant_id = '{_tenant}'");
+        JsonObject noDay = Choice(null, _today, 5);
+        noDay.Remove("billingDay");
+
+        using HttpResponseMessage package = await SendAsync(_staff, HttpMethod.Post, PlayersUrl(_tenant), Registration("5000001", Choice(inactive, _today, 5)));
+        await AssertProblemAsync(package, HttpStatusCode.Conflict, "PACKAGE_NOT_AVAILABLE");
+        foreach ((JsonObject choice, string field) in new[]
+        {
+            (Choice(null, _today, 5, Guid.CreateVersion7()), "enrollment.items[0].conceptId"),
+            (Choice(null, _today.AddDays(90), 5), "enrollment.startDate"),
+            (noDay, "enrollment.billingDay"),
+        })
+        {
+            using HttpResponseMessage response = await SendAsync(_staff, HttpMethod.Post, PlayersUrl(_tenant), Registration("5000001", choice));
+            await AssertFieldAsync(response, field);
+        }
+
+        Assert.Equal(people, await CountAsync($"people where tenant_id = '{_tenant}'"));
+        Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+        Assert.Equal(0, await CountAsync($"enrollments where tenant_id = '{_tenant}'"));
+    }
+
+    // [Int] HU-04.11 criterion 4: the active players without enrollment get one, each in their academy; twice adds nothing.
+    [Fact]
+    public async Task The_migration_enrolls_the_active_players()
+    {
+        (Guid ended, _) = await CreatePlayerAsync(_admin, _tenant, "1000002", "2000001");
+        (Guid inactive, _) = await CreatePlayerAsync(_admin, _tenant, "1000003", "2000001");
+        (Guid graduated, _) = await CreatePlayerAsync(_admin, _tenant, "1000004", "2000001");
+        (Guid deleted, _) = await CreatePlayerAsync(_admin, _tenant, "1000005", "2000001");
+        Guid tenantB = await CreateTenantAsync();
+        Guid adminB = await CreateMemberAsync(tenantB, "ADMIN");
+        (Guid playerB, _) = await CreatePlayerAsync(adminB, tenantB, "3000001", "4000001");
+        JsonElement enrolled = await RegisteredAsync(_staff, Registration("5000001", null));
+        await _db.ExecuteAsync($"insert into public.enrollments (id, tenant_id, player_id, billing_day, start_date, end_date, status) values (gen_random_uuid(), '{_tenant}', '{ended}', 10, '2026-01-01', '2026-02-01', 'ENDED')");
+        await _db.ExecuteAsync($"update public.players set status = 'INACTIVE' where person_id = '{inactive}'");
+        await _db.ExecuteAsync($"update public.players set status = 'GRADUATED' where person_id = '{graduated}'");
+        await _db.ExecuteAsync($"update public.players set deleted_at = now() where person_id = '{deleted}'");
+        string sql = Assert.Single(new EnrollExistingPlayers().UpOperations.OfType<SqlOperation>()).Sql;
+
+        await _db.ExecuteAsync(sql);
+        await _db.ExecuteAsync(sql);
+
+        foreach ((Guid tenant, Guid player) in new[] { (_tenant, _player), (_tenant, ended), (tenantB, playerB) })
+        {
+            Assert.Equal(1, await CountAsync($"enrollments e join public.players p on p.person_id = e.player_id and p.tenant_id = e.tenant_id where e.tenant_id = '{tenant}' and e.player_id = '{player}' and e.status = 'ACTIVE' and e.billing_day = 5 and e.start_date = p.joined_at and e.package_id is null and e.created_by is null"));
+        }
+
+        Assert.Equal(0, await CountAsync($"enrollments where player_id in ('{inactive}', '{graduated}', '{deleted}')"));
+        Assert.Equal(1, await CountAsync($"enrollments where player_id = '{enrolled.GetProperty("playerId").GetGuid()}'"));
+    }
+
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/enrollments";
+
+    private static string PlayersUrl(Guid tenant) => $"/api/v1/tenants/{tenant}/players";
+
+    private static JsonObject Registration(string document, JsonObject? enrollment) => new()
+    {
+        ["player"] = new JsonObject { ["firstName"] = "Tomás", ["lastName"] = "Ríos", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = "2016-05-14" },
+        ["guardian"] = new JsonObject { ["firstName"] = "Laura", ["lastName"] = "Ríos", ["documentType"] = "CC", ["documentNumber"] = $"9{document}", ["phone"] = "+573101234567" },
+        ["relationship"] = "MOTHER",
+        ["enrollment"] = enrollment,
+    };
+
+    private async Task<JsonElement> RegisteredAsync(Guid user, JsonObject request)
+    {
+        using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, PlayersUrl(_tenant), request);
+        Assert.True(response.StatusCode == HttpStatusCode.Created, await response.Content.ReadAsStringAsync());
+        return await response.Content.ReadFromJsonAsync<JsonElement>();
+    }
 
     private static string AssignUrl(Guid tenant, Guid enrollment) => $"{Url(tenant)}/{enrollment}/charges";
 
@@ -657,7 +770,10 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        return (body.GetProperty("playerId").GetGuid(), body.GetProperty("guardianId").GetGuid());
+        Guid player = body.GetProperty("playerId").GetGuid();
+        // Registering enrolls (HU-04.11): these tests start from a player without enrollment.
+        await _db.ExecuteAsync($"delete from public.enrollments where player_id = '{player}'");
+        return (player, body.GetProperty("guardianId").GetGuid());
     }
 
     private async Task<Guid> LinkAsync(Guid player, string document)

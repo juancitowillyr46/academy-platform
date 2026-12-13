@@ -1,3 +1,4 @@
+import { draftChoice, LATER, LOOSE, type ChargesDraft } from "@/features/billing/charges-draft";
 import { enrollmentRequests, type EnrollmentForm } from "@/features/players/enrollment";
 
 const today = new Date(2026, 11, 12);
@@ -47,5 +48,19 @@ describe("enrollment requests", () => {
     const withGuardian = enrollmentRequests({ ...adult, responds: "OTHER" }, today);
     expect(withGuardian.register).toMatchObject({ relationship: "MOTHER", guardian: { documentNumber: "42123456", phone: "+573005550101" } });
     expect(withGuardian.consent?.(ids).grantedByPersonId).toBe("player-1");
+  });
+});
+
+describe("registration with its enrollment", () => {
+  // [Unit] HU-04.11 criterion 5: one call, with a package, loose concepts or the charges left for later.
+  it("sends what step 3 chose", () => {
+    const base: ChargesDraft = { option: "", conceptIds: [], startDate: "2026-12-12", billingDay: "5" };
+    const sent = (draft: Partial<ChargesDraft>) => enrollmentRequests(minor, today, draftChoice({ ...base, ...draft })).register.enrollment;
+    const when = { billingDay: 5, startDate: "2026-12-12" };
+
+    expect(sent({ option: "package-1" })).toEqual({ packageId: "package-1", items: null, ...when });
+    expect(sent({ option: LOOSE, conceptIds: ["concept-1"] })).toEqual({ packageId: null, items: [{ conceptId: "concept-1" }], ...when });
+    expect(sent({ option: LATER })).toEqual({ packageId: null, items: null, ...when });
+    expect(draftChoice(base)).toBeNull();
   });
 });

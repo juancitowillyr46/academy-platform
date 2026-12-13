@@ -6,6 +6,9 @@ import type { Package } from "./packages-api";
 /** "Sin paquete": the concepts are chosen one by one. */
 export const LOOSE = "LOOSE";
 
+/** "Definir los cobros después": enrolled without charges, only on step 3 of "Inscribir" (HU-04.11). */
+export const LATER = "LATER";
+
 /** What is being chosen on screen; `""` while nothing is. */
 export interface ChargesDraft {
   option: string;
@@ -59,7 +62,7 @@ export function draftChoice(draft: ChargesDraft): ChargeChoice | null {
   const loose = draft.option === LOOSE;
   if (!draft.option || !draft.startDate || !draft.billingDay || (loose && draft.conceptIds.length === 0)) return null;
   return {
-    packageId: loose ? null : draft.option,
+    packageId: loose || draft.option === LATER ? null : draft.option,
     items: loose ? draft.conceptIds.map((conceptId) => ({ conceptId })) : null,
     billingDay: Number(draft.billingDay),
     startDate: draft.startDate,

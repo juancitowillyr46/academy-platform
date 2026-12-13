@@ -4783,6 +4783,64 @@
       },
       "DocumentType": { },
       "DominantFoot": { },
+      "EnrollmentData": {
+        "required": [
+          "packageId",
+          "items",
+          "billingDay",
+          "startDate"
+        ],
+        "type": "object",
+        "properties": {
+          "packageId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "items": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/EnrollmentItemData"
+            }
+          },
+          "billingDay": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "startDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        },
+        "description": "A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5 (HU-04.11)."
+      },
+      "EnrollmentItemData": {
+        "required": [
+          "conceptId"
+        ],
+        "type": "object",
+        "properties": {
+          "conceptId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        },
+        "description": "A concept chosen one by one."
+      },
       "EnrollmentResponse": {
         "required": [
           "id",
@@ -6400,6 +6458,16 @@
                 "$ref": "#/components/schemas/Relationship"
               }
             ]
+          },
+          "enrollment": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/EnrollmentData"
+              }
+            ]
           }
         },
         "description": "Without a guardian when the player is their own guardian (SELF)."
@@ -6409,7 +6477,8 @@
           "playerId",
           "guardianId",
           "relationship",
-          "isPrimary"
+          "isPrimary",
+          "enrollmentId"
         ],
         "type": "object",
         "properties": {
@@ -6426,6 +6495,10 @@
           },
           "isPrimary": {
             "type": "boolean"
+          },
+          "enrollmentId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       },

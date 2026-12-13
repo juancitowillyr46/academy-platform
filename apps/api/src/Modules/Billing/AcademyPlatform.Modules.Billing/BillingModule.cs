@@ -38,7 +38,8 @@ public static class BillingModule
             .AddScoped<AssignChargesHandler>()
             .AddScoped<GetEnrollmentHandler>()
             .AddScoped<RemoveChargesHandler>()
-            .AddScoped<IPlayerCharges, PlayerCharges>();
+            .AddScoped<IPlayerCharges, PlayerCharges>()
+            .AddScoped<IEnrollPlayer, RegistrationEnrollment>();
 
     public static IEndpointRouteBuilder MapBillingEndpoints(this IEndpointRouteBuilder app)
     {
