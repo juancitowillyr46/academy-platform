@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-04.02, EP-02
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-03-enroll-player
+Spec: openspec/specs/enrollments
 
 **Descripción:** como owner, admin o staff, quiero inscribir a un jugador, para que se le generen sus cobros.
 
