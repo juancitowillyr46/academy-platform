@@ -23,6 +23,7 @@ const minor: EnrollmentForm = {
   guardianDocumentNumber: "42123456",
   registeredId: "",
   registeredHasPhone: false,
+  registeredName: null,
   guardianFirstName: "Laura",
   guardianLastName: "Ríos",
   guardianPhone: "300 5550101",

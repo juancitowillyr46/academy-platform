@@ -51,7 +51,7 @@ export function RemoveChargesScreen({ playerId, player, playerError }: RemoveCha
         onError: (failure) => setFormError(saveErrorText(failure)),
         onSuccess: () => {
           showNotice("Cobros quitados");
-          router.back();
+          router.dismissTo(`/players/${playerId}`);
         },
       },
     );

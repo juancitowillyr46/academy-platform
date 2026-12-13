@@ -20,7 +20,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
     private static readonly Error PlayerNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
     private static readonly Error GuardianNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El acudiente no existe.", StatusCodes.Status404NotFound);
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
-    private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest);
+    private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest, "documentNumber");
     private static readonly Error AlreadyLinked = new("GUARDIAN_ALREADY_LINKED", "Acudiente ya vinculado", "Esa persona ya es acudiente del jugador.", StatusCodes.Status409Conflict);
     private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "Para recibir los avisos de pago, el acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
@@ -72,15 +72,19 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
             return AlreadyLinked;
         }
 
+        bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == person.Id, ct);
+        if (!isGuardian)
+        {
+            // Saved data is never replaced; an empty phone of who was not a guardian yet gets completed (HU-04.12).
+            // Nothing is saved if a check below fails.
+            person.Phone ??= request.Phone;
+            db.Add(new Guardian { PersonId = person.Id });
+        }
+
         // The payment notices go to the phone (HU-02.13); a saved guardian without one cannot receive them.
         if (request.ReceivesNotifications != false && string.IsNullOrEmpty(person.Phone))
         {
             return PhoneRequired;
-        }
-
-        if (!await db.Set<Guardian>().AnyAsync(g => g.PersonId == person.Id, ct))
-        {
-            db.Add(new Guardian { PersonId = person.Id });
         }
 
         var link = new GuardianLink

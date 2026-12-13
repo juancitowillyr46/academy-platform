@@ -402,10 +402,11 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | [HU-04.09](epic-04-concepts-enrollments/hu-04-09-remove-enrollment-charges.md) Quitar cobros (nueva) | S | 1 | — | No | Hecha |
 | [HU-04.10](epic-04-concepts-enrollments/hu-04-10-enrollment-screens.md) Pantallas de la ficha y «Sin cobros» (nueva) | M | 2 | — | No | Hecha |
 | [HU-04.11](epic-04-concepts-enrollments/hu-04-11-register-and-enroll.md) Registrar e inscribir juntos (nueva) | M | 2 | — | Sí | Hecha |
+| [HU-04.12](epic-04-concepts-enrollments/hu-04-12-enrollment-adjustments.md) Ajustes tras probar en el celular (nueva) | M | 1 | — | No | Hecha |
 
 **Concepto y diseño (aprobados el 2026-12-12):** todo jugador queda inscrito; solo los cobros se pueden dejar para después. Bocetos 4, 4b, 5, 5c, 5d, 5e, 13 y 13c.
 
-**Para continuar:** fusionar el PR de HU-04.11 (pide la revisión del Product Owner: datos de menores y dinero) y probar el flujo en el celular; las migraciones `AddEnrollments` y `EnrollExistingPlayers` todavía no se han aplicado en Supabase local.
+**Para continuar:** probar HU-04.12 en el celular y revisar su PR (datos personales: revisión del Product Owner).
 
 ## Próximos flujos (ADR 0035)
 

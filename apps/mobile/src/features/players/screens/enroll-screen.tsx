@@ -1,9 +1,8 @@
 import type { components } from "@academy-platform/api-client";
-import { phoneText } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState, type ReactNode } from "react";
 import { Controller, useForm, useWatch, type Control } from "react-hook-form";
-import { BackHandler, Pressable, View } from "react-native";
+import { BackHandler, Pressable } from "react-native";
 import { router, Stack } from "expo-router";
 
 import { problemOf } from "@/shared/api/problem-error";
@@ -18,26 +17,23 @@ import { SectionTitle } from "@/shared/ui/section-title";
 import { MultiOptionField, OptionField } from "@/shared/ui/select-field";
 import { Text } from "@/shared/ui/text";
 
-import { useEnrollPlayer, useGuardianByDocument } from "../api";
+import { useEnrollPlayer } from "../api";
+import { OtherTypeNotice, PersonCard } from "../components/person-card";
 import { CONSENT_CHANNEL_OPTIONS } from "../consent";
+import { useDocumentLookup } from "../document-lookup";
 import { dayValue, enrollmentErrors, enrollmentRequests, enrollmentSchema, isAdult, isSelf, PLAYER_FIELDS, type EnrollmentForm } from "../enrollment";
-import { DOCUMENT_PATTERN, documentKeyboard, formFailure } from "../form";
+import { documentKeyboard, formFailure } from "../form";
 import {
   ADULT_DOCUMENT_OPTIONS,
   DOCUMENT_OPTIONS,
   FOOT_OPTIONS,
   GENDER_OPTIONS,
-  guardianDetail,
   GUARDIAN_RELATIONSHIP_OPTIONS,
   NO_POSITION,
-  playerInitials,
   POSITION_OPTIONS,
   PRIMARY_POSITION_OPTIONS,
-  type GuardianListItem,
 } from "../labels";
 import { usePlayerNotice } from "../notice";
-
-const LOOKUP_DELAY_MS = 400;
 
 const RESPONDS_OPTIONS = [
   { value: "SELF", label: "El mismo jugador" },
@@ -155,6 +151,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
       guardianDocumentNumber: "",
       registeredId: "",
       registeredHasPhone: false,
+      registeredName: null,
       guardianFirstName: "",
       guardianLastName: "",
       guardianPhone: "",
@@ -170,22 +167,13 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
   const asksGuardian = !adult || form.responds === "OTHER";
   const firstName = form.firstName.trim().split(" ")[0];
 
-  // "Ya está registrado": the exact document is looked up once the user stops typing (HU-02.14).
+  // "Ya está registrado": any adult of the academy with that document (HU-02.14, HU-04.12).
   const guardianType = form.guardianDocumentType;
-  const guardianNumber = form.guardianDocumentNumber.trim();
-  const [lookup, setLookup] = useState({ type: guardianType, number: guardianNumber });
-  useEffect(() => {
-    const timer = setTimeout(() => setLookup({ type: guardianType, number: guardianNumber }), LOOKUP_DELAY_MS);
-    return () => clearTimeout(timer);
-  }, [guardianType, guardianNumber]);
-  const written = asksGuardian && DOCUMENT_PATTERN.test(guardianNumber);
-  const current = lookup.type === guardianType && lookup.number === guardianNumber;
-  const { data: found, isLoading } = useGuardianByDocument(lookup.type, lookup.number, written && current);
-  const registered = written && current ? (found ?? null) : null;
-  const searching = written && (!current || isLoading);
+  const { person: registered, otherType, searching } = useDocumentLookup(guardianType, form.guardianDocumentNumber, asksGuardian);
   useEffect(() => {
     setValue("registeredId", registered?.id ?? "");
     setValue("registeredHasPhone", Boolean(registered?.phone));
+    setValue("registeredName", registered && !registered.isGuardian ? { firstName: registered.firstName, lastName: registered.lastName } : null);
   }, [registered, setValue]);
 
   // Step 1 never asks for the phone, even if "El mismo jugador" was chosen before going back.
@@ -194,7 +182,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
     step === 1
       ? PLAYER_FIELDS.some((field) => stepErrors[field])
       : searching || Object.keys(stepErrors).length > 0 || (step === 3 && !charges.choice);
-  const guardianName = registered?.fullName ?? `${form.guardianFirstName.trim()} ${form.guardianLastName.trim()}`;
+  const guardianName = registered ? `${registered.firstName} ${registered.lastName}` : `${form.guardianFirstName.trim()} ${form.guardianLastName.trim()}`;
   const whoIs = `${form.firstName.trim()} ${form.lastName.trim()}`;
 
   // The system's "back" goes to the step before instead of closing the form.
@@ -428,7 +416,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
 
                 {registered ? (
                   <>
-                    <RegisteredGuardian guardian={registered} />
+                    <PersonCard person={registered} />
                     {registered.phone ? null : (
                       <>
                         <TextField control={control} name="guardianPhone" label={`Celular de ${registered.firstName.split(" ")[0]}`} required colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
@@ -438,6 +426,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
                   </>
                 ) : (
                   <>
+                    {otherType ? <OtherTypeNotice person={otherType} onChangeType={(next) => setValue("guardianDocumentType", next, { shouldValidate: true })} /> : null}
                     <TextField control={control} name="guardianFirstName" label="Nombres" required autoCapitalize="words" autoComplete="off" />
                     <TextField control={control} name="guardianLastName" label="Apellidos" required autoCapitalize="words" autoComplete="off" />
                     <TextField control={control} name="guardianPhone" label="Celular" required colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
@@ -467,32 +456,5 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
         )}
       </FormScreen>
     </>
-  );
-}
-
-/** A guardian found by their document: their data is used as saved (boards 12b and 12c). */
-function RegisteredGuardian({ guardian }: { guardian: GuardianListItem }) {
-  const players = guardianDetail(guardian.players);
-  const phone = phoneText(guardian.phone);
-  const detail = [
-    players ? `Ya está registrado: ${players.charAt(0).toLowerCase()}${players.slice(1)}.` : "Ya está registrado.",
-    phone ? `Se usan sus datos. Celular ${phone}` : "Se usan sus datos, falta su celular.",
-  ].join(" ");
-  return (
-    <View className="flex-row items-center gap-3 rounded-field bg-primary-soft px-4 py-3">
-      <View aria-hidden className="h-10 w-10 items-center justify-center rounded-full bg-background">
-        <Text variant="name" className="text-primary">
-          {playerInitials(guardian)}
-        </Text>
-      </View>
-      <View className="flex-1 gap-1">
-        <Text variant="name" className="text-primary">
-          {guardian.fullName}
-        </Text>
-        <Text variant="label" className="text-primary">
-          {detail}
-        </Text>
-      </View>
-    </View>
   );
 }

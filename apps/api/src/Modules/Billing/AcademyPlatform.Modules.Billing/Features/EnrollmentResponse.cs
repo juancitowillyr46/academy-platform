@@ -10,10 +10,10 @@ public sealed record RecurringItemResponse(Guid Id, Guid ConceptId, string Name,
 /// <summary>A charge of the enrollment.</summary>
 public sealed record ChargeResponse(Guid Id, string Description, decimal Amount, DateOnly DueDate, ChargeStatus Status);
 
-/// <summary>The enrollment of a player, without what was voided.</summary>
+/// <summary>The enrollment of a player, without what was voided. <see cref="Concepts"/>: the names of what is charged.</summary>
 public sealed record EnrollmentResponse(
     Guid Id, Guid PlayerId, EnrollmentStatus Status, DateOnly StartDate, int BillingDay, Guid? PackageId, string? PackageName,
-    IReadOnlyList<RecurringItemResponse> RecurringItems, IReadOnlyList<ChargeResponse> Charges)
+    IReadOnlyList<RecurringItemResponse> RecurringItems, IReadOnlyList<ChargeResponse> Charges, IReadOnlyList<string> Concepts)
 {
     internal static async Task<EnrollmentResponse> ForAsync(AppDbContext db, Enrollment e, CancellationToken ct)
     {
@@ -26,13 +26,20 @@ public sealed record EnrollmentResponse(
             .Join(db.Set<BillingConcept>().IgnoreQueryFilters(["SoftDelete"]), i => i.ConceptId, c => c.Id, (i, c) => new { Item = i, c.Name })
             .OrderBy(x => SearchText.Normalize(x.Name)).ThenBy(x => x.Item.Id)
             .ToListAsync(ct);
-        List<ChargeResponse> charges = await db.Set<Charge>()
+        var charged = await db.Set<Charge>()
             .Where(c => c.EnrollmentId == e.Id && c.Status != ChargeStatus.Void)
             .OrderBy(c => c.DueDate).ThenBy(c => SearchText.Normalize(c.Description)).ThenBy(c => c.Id)
-            .Select(c => new ChargeResponse(c.Id, c.Description, c.Amount, c.DueDate, c.Status))
+            .Select(c => new { c.ConceptId, Charge = new ChargeResponse(c.Id, c.Description, c.Amount, c.DueDate, c.Status) })
+            .ToListAsync(ct);
+        // Each concept once, whether it is charged monthly, once or both. A deleted concept keeps its name.
+        Guid[] conceptIds = [.. items.Select(x => x.Item.ConceptId), .. charged.Select(x => x.ConceptId)];
+        List<string> concepts = await db.Set<BillingConcept>().IgnoreQueryFilters(["SoftDelete"])
+            .Where(k => conceptIds.Contains(k.Id))
+            .OrderBy(k => SearchText.Normalize(k.Name)).ThenBy(k => k.Id)
+            .Select(k => k.Name)
             .ToListAsync(ct);
         return new EnrollmentResponse(e.Id, e.PlayerId, e.Status, e.StartDate, e.BillingDay, e.PackageId, packageName,
             [.. items.Select(x => new RecurringItemResponse(x.Item.Id, x.Item.ConceptId, x.Name, x.Item.Price, x.Item.RegularPrice, x.Item.PromoUntilPeriod))],
-            charges);
+            [.. charged.Select(x => x.Charge)], concepts);
     }
 }

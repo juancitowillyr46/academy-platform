@@ -82,19 +82,19 @@ export function useGuardianSearch(search: string) {
   });
 }
 
-/** The guardian with exactly this document, or null; only for the roles that register people (HU-02.14). */
-export function useGuardianByDocument(documentType: string, documentNumber: string, enabled: boolean) {
+/** The adults with this document number; only for the roles that register people (HU-02.14, HU-04.12). */
+export function usePersonByDocument(documentType: string, documentNumber: string, enabled: boolean) {
   const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
   const number = documentNumber.trim();
   return useQuery({
-    queryKey: [...playersKey(tenantId), "guardians", "document", documentType, number],
+    queryKey: [...playersKey(tenantId), "document", documentType, number],
     enabled,
     queryFn: async () => {
-      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/guardians", {
-        params: { query: { documentType, documentNumber: number, page: 1, pageSize: 1 } },
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/people/by-document", {
+        params: { query: { documentType, documentNumber: number } },
       });
       if (error || !data) throw new ProblemError(error ?? null);
-      return data.items[0] ?? null;
+      return data;
     },
   });
 }

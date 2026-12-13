@@ -297,6 +297,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/people/by-document": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["FindPersonByDocument"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
         parameters: {
             query?: never;
@@ -748,7 +764,7 @@ export interface components {
             /** Format: uuid */
             conceptId: null | string;
         };
-        /** @description The enrollment of a player, without what was voided. */
+        /** @description The enrollment of a player, without what was voided. IReadOnlyList&lt;string&gt; EnrollmentResponse.Concepts: the names of what is charged. */
         EnrollmentResponse: {
             /** Format: uuid */
             id: string;
@@ -764,6 +780,7 @@ export interface components {
             packageName: null | string;
             recurringItems: components["schemas"]["RecurringItemResponse"][];
             charges: components["schemas"]["ChargeResponse"][];
+            concepts: string[];
         };
         EnrollmentStatus: unknown;
         /** @description Neither `PackageId` nor `Items`: enrolled without charges, assigned later. */
@@ -777,6 +794,23 @@ export interface components {
             billingDay: null | number;
             /** Format: date */
             startDate: null | string;
+        };
+        /** @description An adult of the academy. IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first. */
+        FoundPerson: {
+            /** Format: uuid */
+            id: string;
+            firstName: string;
+            lastName: string;
+            documentType: null | components["schemas"]["DocumentType"];
+            phone: null | string;
+            isPlayer: boolean;
+            isGuardian: boolean;
+            players: components["schemas"]["FoundPersonPlayer"][];
+        };
+        /** @description Only what the card says about each player. */
+        FoundPersonPlayer: {
+            firstName: string;
+            relationship: components["schemas"]["Relationship"];
         };
         Gender: unknown;
         /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
@@ -1083,6 +1117,11 @@ export interface components {
             totalCount: number;
             /** Format: int32 */
             totalPages: number;
+        };
+        /** @description The adult with the exact document, and the adults with the same number under another type (HU-04.12). */
+        PersonByDocumentResponse: {
+            exact: null | components["schemas"]["FoundPerson"];
+            otherTypes: components["schemas"]["FoundPerson"][];
         };
         /** @description Always 0 until EP-05 (`v_charge_balances`). */
         PlayerBalance: {
@@ -2613,6 +2652,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PagedResultOfGuardianListItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    FindPersonByDocument: {
+        parameters: {
+            query?: {
+                documentType?: string;
+                documentNumber?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PersonByDocumentResponse"];
                 };
             };
             /** @description Bad Request */
