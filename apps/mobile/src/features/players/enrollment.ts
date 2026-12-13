@@ -129,8 +129,8 @@ export function enrollmentErrors(form: EnrollmentForm, today: Date): Partial<Rec
 const optional = (text: string) => text.trim() || null;
 const phone = (text: string) => (text.trim() ? toPhone(text) : null);
 
-/** The calls "Inscribir" makes: the registration and, when the family gave it, the GENERAL consent (HU-02.17). */
-export function enrollmentRequests(form: EnrollmentForm, today: Date) {
+/** The calls "Inscribir" makes: the registration with its enrollment and, when the family gave it, the GENERAL consent (HU-02.17). */
+export function enrollmentRequests(form: EnrollmentForm, today: Date, enrollment: Schemas["EnrollmentData"] | null = null) {
   const self = isSelf(form, today);
   const positions = form.primaryPosition !== "NONE";
   const register: Schemas["RegisterPlayerRequest"] = {
@@ -152,6 +152,7 @@ export function enrollmentRequests(form: EnrollmentForm, today: Date) {
     },
     guardian: self ? null : guardianData(form),
     relationship: (self ? "SELF" : form.relationship) as Schemas["RegisterPlayerRequest"]["relationship"],
+    enrollment,
   };
 
   // An adult gives their own consent, whoever answers for the payments (HU-02.02).

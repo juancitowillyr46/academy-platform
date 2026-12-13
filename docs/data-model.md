@@ -579,6 +579,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | Una suscripción vigente por tenant | Único parcial `tenant_id where status <> 'CANCELED'` |
 | Un acudiente principal por jugador | Único parcial `guardian_links (player_id) where is_primary` |
 | El acudiente principal tiene celular al registrar al jugador | API: 400 en el campo si la persona es nueva, 409 `GUARDIAN_PHONE_REQUIRED` si ya existe (HU-02.23) |
+| Todo jugador que se registra queda inscrito | API: `POST /players` crea la inscripción en la misma transacción, sin cobros si no se indican; una migración inscribió a los activos anteriores (HU-04.11) |
 | Una posición principal por jugador | Único parcial `player_positions (player_id) where is_primary` |
 | Número de camiseta único por grupo (vigentes) | Único parcial `(group_id, jersey_number) where end_date is null` |
 | Jugador una vez por grupo (vigente) | Único parcial `(group_id, player_id) where end_date is null` |

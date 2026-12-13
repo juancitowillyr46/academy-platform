@@ -733,6 +733,21 @@ export interface components {
         };
         DocumentType: unknown;
         DominantFoot: unknown;
+        /** @description A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5 (HU-04.11). */
+        EnrollmentData: {
+            /** Format: uuid */
+            packageId: null | string;
+            items: null | components["schemas"]["EnrollmentItemData"][];
+            /** Format: int32 */
+            billingDay: null | number;
+            /** Format: date */
+            startDate: null | string;
+        };
+        /** @description A concept chosen one by one. */
+        EnrollmentItemData: {
+            /** Format: uuid */
+            conceptId: null | string;
+        };
         /** @description The enrollment of a player, without what was voided. */
         EnrollmentResponse: {
             /** Format: uuid */
@@ -1154,6 +1169,7 @@ export interface components {
             player: components["schemas"]["PlayerData"];
             guardian: null | components["schemas"]["GuardianData"];
             relationship: null | components["schemas"]["Relationship"];
+            enrollment?: null | components["schemas"]["EnrollmentData"];
         };
         RegisterPlayerResponse: {
             /** Format: uuid */
@@ -1162,6 +1178,8 @@ export interface components {
             guardianId: string;
             relationship: components["schemas"]["Relationship"];
             isPrimary: boolean;
+            /** Format: uuid */
+            enrollmentId: string;
         };
         Relationship: unknown;
         /** @description Why the charges of the enrollment are voided. */

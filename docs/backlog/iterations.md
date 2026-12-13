@@ -400,12 +400,12 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 |---|---|---|---|---|---|
 | [HU-04.03](epic-04-concepts-enrollments/hu-04-03-enroll-player.md) Inscribir jugador | M | 2 | — | Sí | Hecha |
 | [HU-04.09](epic-04-concepts-enrollments/hu-04-09-remove-enrollment-charges.md) Quitar cobros (nueva) | S | 1 | — | No | Hecha |
-| [HU-04.10](epic-04-concepts-enrollments/hu-04-10-enrollment-screens.md) Pantallas de la ficha y «Sin cobros» (nueva) | M | 2 | — | No | Pendiente |
-| [HU-04.11](epic-04-concepts-enrollments/hu-04-11-register-and-enroll.md) Registrar e inscribir juntos (nueva) | M | 2 | — | Sí | Pendiente |
+| [HU-04.10](epic-04-concepts-enrollments/hu-04-10-enrollment-screens.md) Pantallas de la ficha y «Sin cobros» (nueva) | M | 2 | — | No | Hecha |
+| [HU-04.11](epic-04-concepts-enrollments/hu-04-11-register-and-enroll.md) Registrar e inscribir juntos (nueva) | M | 2 | — | Sí | Hecha |
 
 **Concepto y diseño (aprobados el 2026-12-12):** todo jugador queda inscrito; solo los cobros se pueden dejar para después. Bocetos 4, 4b, 5, 5c, 5d, 5e, 13 y 13c.
 
-**Para continuar:** fusionar el PR de HU-04.03 (pide la revisión del Product Owner: dinero y permisos) y programar HU-04.09 en una conversación nueva. La prueba en el celular del flujo queda para después de HU-04.11; la migración `AddEnrollments` todavía no se ha aplicado en Supabase local.
+**Para continuar:** fusionar el PR de HU-04.11 (pide la revisión del Product Owner: datos de menores y dinero) y probar el flujo en el celular; las migraciones `AddEnrollments` y `EnrollExistingPlayers` todavía no se han aplicado en Supabase local.
 
 ## Próximos flujos (ADR 0035)
 

@@ -8,7 +8,7 @@ import { OptionField } from "@/shared/ui/select-field";
 import { Text } from "@/shared/ui/text";
 
 import type { Concept } from "../api";
-import { draftLines, LOOSE, startDateRange, type ChargesDraft } from "../charges-draft";
+import { draftLines, LATER, LOOSE, startDateRange, type ChargesDraft } from "../charges-draft";
 import { chargesSummary } from "../charges-summary";
 import { namesText, priceText } from "../labels";
 import type { Package } from "../packages-api";
@@ -22,10 +22,12 @@ interface ChargesPickerProps {
   packages: readonly Package[];
   /** The whole catalog; only the active concepts are offered. */
   concepts: readonly Concept[];
+  /** Offers "Definir los cobros después" and says this under the date when it is chosen. */
+  laterNote?: string;
 }
 
-// Board 5d: a package or loose concepts, start date, billing day and what will be charged. HU-04.11 reuses it on step 3.
-export function ChargesPicker({ draft, onChange, packages, concepts }: ChargesPickerProps) {
+// Boards 5d, 13b and 13c: a package or loose concepts, start date, billing day and what will be charged.
+export function ChargesPicker({ draft, onChange, packages, concepts, laterNote }: ChargesPickerProps) {
   const loose = draft.option === LOOSE;
   const summary = chargesSummary(draftLines(draft, packages, concepts), draft.startDate, Number(draft.billingDay) || null);
   const range = startDateRange();
@@ -72,6 +74,9 @@ export function ChargesPicker({ draft, onChange, packages, concepts }: ChargesPi
               />
             ))}
             <Choice checked={false} title="Sin paquete" detail="Elegir los conceptos uno por uno" onPress={() => set({ option: LOOSE })} />
+            {laterNote ? (
+              <Choice checked={draft.option === LATER} title="Definir los cobros después" detail="Queda inscrito; se asignan desde su ficha" onPress={() => set({ option: LATER })} />
+            ) : null}
           </>
         )}
       </View>
@@ -84,6 +89,8 @@ export function ChargesPicker({ draft, onChange, packages, concepts }: ChargesPi
           <OptionField label="Día de cobro" required options={BILLING_DAYS} value={draft.billingDay} onChange={(billingDay) => set({ billingDay })} />
         </View>
       </View>
+
+      {laterNote && draft.option === LATER ? <InfoNote>{laterNote}</InfoNote> : null}
 
       {summary.lines.length > 0 ? (
         <View className="gap-2">

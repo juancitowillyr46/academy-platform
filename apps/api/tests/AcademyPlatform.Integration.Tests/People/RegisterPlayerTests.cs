@@ -50,7 +50,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
-        Assert.Equal(["guardianId", "isPrimary", "playerId", "relationship"], body.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
+        Assert.Equal(["enrollmentId", "guardianId", "isPrimary", "playerId", "relationship"], body.EnumerateObject().Select(p => p.Name).Order(StringComparer.Ordinal));
         Guid player = body.GetProperty("playerId").GetGuid();
         Guid guardian = body.GetProperty("guardianId").GetGuid();
         Assert.Equal($"/api/v1/tenants/{_tenant}/players/{player}", response.Headers.Location!.ToString());
@@ -463,7 +463,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         (await RegisterAsync(_staff, _tenant, Body())).EnsureSuccessStatusCode();
 
         string logs = $"audit_logs where tenant_id = '{_tenant}'";
-        Assert.Equal(5, await CountAsync($"{logs} and action = 'CREATE' and user_id = '{_staff}'"));
+        Assert.Equal(6, await CountAsync($"{logs} and action = 'CREATE' and user_id = '{_staff}'"));
         Assert.Equal(2, await CountAsync($"{logs} and entity = 'people' and changes->'after'->>'first_name' = '[REDACTED]'"));
         Assert.Equal(1, await CountAsync($"{logs} and entity = 'guardian_links' and changes->'after'->>'relationship' = 'MOTHER'"));
         string text = (await _db.ScalarAsync<string>($"select string_agg(changes::text, ' ') from public.{logs}"))!;
