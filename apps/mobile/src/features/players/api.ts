@@ -4,6 +4,7 @@ import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from "@tansta
 
 import { api } from "@/shared/api/api";
 import { ProblemError } from "@/shared/api/problem-error";
+import { playersKey } from "@/shared/api/query-keys";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 
 import type { enrollmentRequests } from "./enrollment";
@@ -17,10 +18,9 @@ export interface PlayerFilters {
   onlyActive: boolean;
   /** Only players without an active GENERAL consent (HU-02.15); never for VIEWER. */
   withoutConsent: boolean;
+  /** Only active players without charges (HU-04.10); never for VIEWER. */
+  withoutCharges: boolean;
 }
-
-/** Keys of everything about the active academy's players, invalidated together after a change. */
-export const playersKey = (tenantId: string | undefined) => ["players", tenantId] as const;
 
 export function usePlayerSearch(filters: PlayerFilters) {
   const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
@@ -34,6 +34,7 @@ export function usePlayerSearch(filters: PlayerFilters) {
             search: filters.search.trim() || undefined,
             status: filters.onlyActive ? "ACTIVE" : undefined,
             withoutConsent: filters.withoutConsent ? true : undefined,
+            withoutCharges: filters.withoutCharges ? true : undefined,
             page: pageParam,
             pageSize: PAGE_SIZE,
           },

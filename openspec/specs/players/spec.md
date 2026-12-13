@@ -1008,3 +1008,14 @@ Un jugador con cobros no anulados SHALL responder 409 PLAYER_IN_USE y un acudien
 #### Scenario: [Int] Sin cobros
 - **WHEN** se borra un jugador inscrito sin cobros
 - **THEN** 204 y su inscripción queda ENDED con fecha de hoy
+
+### Requirement: Players can be filtered by missing charges
+`withoutCharges=true` SHALL devolver los jugadores ACTIVE sin ítems recurrentes vigentes ni cobros no anulados.
+
+#### Scenario: [Int] Filtro
+- **WHEN** hay jugadores con cobros, con cobros anulados, inscritos sin cobros, sin inscripción e inactivos
+- **THEN** salen los anulados, los sin cobros y los sin inscripción activos, con total y páginas correctos
+
+#### Scenario: [Int] Roles y aislamiento
+- **WHEN** lo pide un VIEWER, y otra academia tiene jugadores sin cobros
+- **THEN** 403 INSUFFICIENT_ROLE y ningún dato ajeno

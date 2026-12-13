@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-04.03, HU-04.09, HU-02.15
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-10-enrollment-screens
+Spec: openspec/specs/mobile-players
 
 **Descripción:** como owner, admin o staff, quiero ver y asignar los cobros desde la ficha del jugador, para corregir una inscripción desde el celular.
 

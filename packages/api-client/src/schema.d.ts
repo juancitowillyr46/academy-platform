@@ -2237,6 +2237,7 @@ export interface operations {
                 search?: string;
                 status?: string;
                 withoutConsent?: boolean;
+                withoutCharges?: boolean;
                 page?: number;
                 pageSize?: number;
             };

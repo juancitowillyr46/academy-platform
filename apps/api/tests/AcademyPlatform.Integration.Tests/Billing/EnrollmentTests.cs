@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-04.03 and HU-04.09: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
+/// <summary>HU-04.03, HU-04.09 and HU-04.10: enrollments and their charges, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
@@ -489,6 +489,58 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await CountAsync($"enrollment_items where enrollment_id = '{id}' and voided_at is null"));
     }
 
+    // [Int] HU-04.10 criterion 6: active players with no monthly item and no charge that is not void, enrolled or not.
+    [Fact]
+    public async Task Players_without_charges_are_filtered()
+    {
+        (Guid charged, _) = await CreatePlayerAsync(_admin, _tenant, "1000002", "2000001");
+        (Guid voided, _) = await CreatePlayerAsync(_admin, _tenant, "1000003", "2000001");
+        (Guid enrolled, _) = await CreatePlayerAsync(_admin, _tenant, "1000004", "2000001");
+        (Guid inactive, _) = await CreatePlayerAsync(_admin, _tenant, "1000005", "2000001");
+        (Guid oneOff, Guid guardian) = await CreatePlayerAsync(_admin, _tenant, "1000006", "2000001");
+
+        // Its monthly item is in force although every charge was voided.
+        await CreatedAsync(_admin, Enrollment(charged, null, _today, 5, _monthly));
+        await _db.ExecuteAsync($"update public.charges set status = 'VOID', void_reason = 'Sql' where player_id = '{charged}'");
+        Guid id = (await CreatedAsync(_admin, Enrollment(voided, null, _today, 5, _monthly, _fee))).GetProperty("id").GetGuid();
+        using HttpResponseMessage removed = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));
+        Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        await CreatedAsync(_admin, Enrollment(enrolled, null));
+        using HttpResponseMessage changed = await SendAsync(_admin, HttpMethod.Patch, PlayerUrl(_tenant, inactive), new JsonObject { ["status"] = "INACTIVE" });
+        Assert.Equal(HttpStatusCode.OK, changed.StatusCode);
+        Assert.Equal(1, await SqlAsync(_admin, _tenant, InsertCharge(_tenant, oneOff, _fee, guardian)));
+
+        List<Guid> found = [];
+        foreach (int page in (int[])[1, 2])
+        {
+            JsonElement body = await SearchAsync(_staff, $"withoutCharges=true&pageSize=2&page={page}");
+            Assert.Equal(3, body.GetProperty("totalCount").GetInt32());
+            Assert.Equal(2, body.GetProperty("totalPages").GetInt32());
+            found.AddRange(Ids(body));
+        }
+
+        Assert.Equal(((Guid[])[_player, voided, enrolled]).Order(), found.Order());
+
+        // It never lists who is not active, whatever the status asked.
+        Assert.Empty(Ids(await SearchAsync(_staff, "withoutCharges=true&status=INACTIVE")));
+    }
+
+    // [Int] HU-04.10 criterion 6: VIEWER cannot filter by money; another academy's players and charges do not show nor count.
+    [Fact]
+    public async Task Only_who_charges_filters_players_without_charges()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        using HttpResponseMessage forbidden = await SendAsync(viewer, HttpMethod.Get, SearchUrl(_tenant, "withoutCharges=true"));
+        await AssertProblemAsync(forbidden, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+
+        Guid tenantB = await CreateTenantAsync();
+        Guid adminB = await CreateMemberAsync(tenantB, "ADMIN");
+        await CreatePlayerAsync(adminB, tenantB, "3000001", "4000001");
+        Assert.Equal([_player], Ids(await SearchAsync(_admin, "withoutCharges=true")));
+        using HttpResponseMessage other = await SendAsync(_admin, HttpMethod.Get, SearchUrl(tenantB, "withoutCharges=true"));
+        await AssertProblemAsync(other, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/enrollments";
 
     private static string AssignUrl(Guid tenant, Guid enrollment) => $"{Url(tenant)}/{enrollment}/charges";
@@ -563,6 +615,18 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
     private async Task<JsonElement> ReadAsync(Guid user, Guid player)
     {
         using HttpResponseMessage response = await SendAsync(user, HttpMethod.Get, EnrollmentUrl(_tenant, player));
+        string text = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, text);
+        return JsonSerializer.Deserialize<JsonElement>(text);
+    }
+
+    private static string SearchUrl(Guid tenant, string query) => $"/api/v1/tenants/{tenant}/players?{query}";
+
+    private static List<Guid> Ids(JsonElement page) => [.. page.GetProperty("items").EnumerateArray().Select(p => p.GetProperty("id").GetGuid())];
+
+    private async Task<JsonElement> SearchAsync(Guid user, string query)
+    {
+        using HttpResponseMessage response = await SendAsync(user, HttpMethod.Get, SearchUrl(_tenant, query));
         string text = await response.Content.ReadAsStringAsync();
         Assert.True(response.StatusCode == HttpStatusCode.OK, text);
         return JsonSerializer.Deserialize<JsonElement>(text);

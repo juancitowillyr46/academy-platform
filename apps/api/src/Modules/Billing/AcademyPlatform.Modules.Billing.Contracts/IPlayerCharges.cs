@@ -1,10 +1,13 @@
 namespace AcademyPlatform.Modules.Billing.Contracts;
 
-/// <summary>What deleting a player or a guardian needs to know about money (HU-04.03).</summary>
+/// <summary>What People needs to know about money: to delete a player or a guardian (HU-04.03) and to search (HU-04.10).</summary>
 public interface IPlayerCharges
 {
     /// <summary>Whether the player has charges that are not void.</summary>
     public Task<bool> HasChargesAsync(Guid playerId, CancellationToken ct);
+
+    /// <summary>The players with a monthly item in force or a charge that is not void.</summary>
+    public Task<IReadOnlyList<Guid>> PlayersWithChargesAsync(CancellationToken ct);
 
     /// <summary>Which of these guardians answer for a charge that is not void.</summary>
     public Task<IReadOnlyList<Guid>> ResponsibleAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct);
