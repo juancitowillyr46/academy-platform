@@ -9,6 +9,7 @@ import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useThemeColor } from "@/shared/theme/colors";
+import { DocumentField } from "@/shared/ui/document-field";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { InfoNote } from "@/shared/ui/info-note";
 import { Input } from "@/shared/ui/input";
@@ -18,20 +19,8 @@ import { Text } from "@/shared/ui/text";
 
 import { useGuardianByDocument, useLinkGuardian, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, toPhone } from "../form";
-import { DOCUMENT_OPTIONS, type PlayerProfile } from "../labels";
+import { ADULT_DOCUMENT_OPTIONS, GUARDIAN_RELATIONSHIP_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
-
-// Adult documents only: no TI or RC (HU-02.13 adds PPT, PEP and foreign documents).
-const ADULT_DOCUMENTS = DOCUMENT_OPTIONS.filter((option) => option.value !== "TI" && option.value !== "RC");
-
-// "El mismo jugador" is not offered: an additional guardian is another person.
-const RELATIONSHIP_OPTIONS = [
-  { value: "MOTHER", label: "Mamá" },
-  { value: "FATHER", label: "Papá" },
-  { value: "GRANDPARENT", label: "Abuelo o abuela" },
-  { value: "UNCLE_AUNT", label: "Tío o tía" },
-  { value: "OTHER", label: "Otro" },
-] as const;
 
 const FIELDS = ["documentType", "documentNumber", "firstName", "lastName", "phone", "email", "relationship"] as const;
 
@@ -166,25 +155,20 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
     >
       <Controller
         control={control}
-        name="documentType"
-        render={({ field: { onChange, value } }) => (
-          <OptionField label="Documento del acudiente" sheetTitle="Tipo de documento" required options={ADULT_DOCUMENTS} value={value} onChange={onChange} error={errors.documentType?.message} />
-        )}
-      />
-      <Controller
-        control={control}
         name="documentNumber"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
-            label="Número de documento"
+          <DocumentField
+            label="Documento del acudiente"
             required
+            options={ADULT_DOCUMENT_OPTIONS}
+            type={documentType}
+            onTypeChange={(next) => setValue("documentType", next, { shouldDirty: true, shouldValidate: true })}
+            typeError={errors.documentType?.message}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.documentNumber?.message}
             keyboardType={keyboard}
-            autoCapitalize="characters"
-            autoCorrect={false}
           />
         )}
       />
@@ -259,7 +243,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="relationship"
         render={({ field: { onChange, value } }) => (
-          <OptionField label="Es su" sheetTitle="Parentesco" required options={RELATIONSHIP_OPTIONS} value={value} onChange={onChange} error={errors.relationship?.message} />
+          <OptionField label="Es su" sheetTitle="Parentesco" required options={GUARDIAN_RELATIONSHIP_OPTIONS} value={value} onChange={onChange} error={errors.relationship?.message} />
         )}
       />
       <Controller

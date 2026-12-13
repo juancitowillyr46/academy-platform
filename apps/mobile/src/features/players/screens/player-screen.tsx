@@ -48,12 +48,14 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
   const canAddGuardian = canManage || role === "STAFF";
 
   // "Datos guardados" after a form saves: shown once, for a few seconds.
-  const notice = usePlayerNotice((state) => (state.notice?.playerId === playerId ? state.notice.text : null));
+  const notice = usePlayerNotice((state) => (state.notice?.playerId === playerId ? state.notice : null));
   const clearNotice = usePlayerNotice((state) => state.clear);
   const showNotice = usePlayerNotice((state) => state.show);
   const [consentOpen, setConsentOpen] = useState(false);
   useEffect(() => {
     if (!notice) return;
+    // The missing consent stays until tapped or until leaving the file.
+    if (notice.consentPending) return clearNotice;
     const timer = setTimeout(clearNotice, NOTICE_MS);
     return () => clearTimeout(timer);
   }, [notice, clearNotice]);
@@ -121,12 +123,19 @@ export function PlayerScreen({ playerId }: { playerId: string }) {
             </View>
           </View>
 
-          {notice ? (
+          {notice && !notice.consentPending ? (
             <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
               <Text variant="name" className="text-primary">
-                {notice}
+                {notice.text}
               </Text>
             </View>
+          ) : null}
+          {notice?.consentPending && !player.hasActiveConsent ? (
+            <Pressable accessibilityRole="button" onPress={() => setConsentOpen(true)} className="rounded-field bg-danger-soft px-4 py-3 active:opacity-70">
+              <Text variant="name" className="text-danger">
+                {notice.text}
+              </Text>
+            </Pressable>
           ) : null}
 
           {actionError ? (

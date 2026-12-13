@@ -43,6 +43,22 @@ export const POSITION_OPTIONS = [
   { value: "FORWARD", label: "Delantero" },
 ] as const;
 
+/** "Ninguna" in the list of the primary position: choosing it removes every position (HU-02.05). */
+export const NO_POSITION = "NONE";
+export const PRIMARY_POSITION_OPTIONS = [{ value: NO_POSITION, label: "Ninguna" }, ...POSITION_OPTIONS];
+
+// Adult documents only: no TI or RC (HU-02.13 adds PPT, PEP and foreign documents).
+export const ADULT_DOCUMENT_OPTIONS = DOCUMENT_OPTIONS.filter((option) => option.value !== "TI" && option.value !== "RC");
+
+/** What a guardian who is another person can be; "El mismo jugador" is not one of them. */
+export const GUARDIAN_RELATIONSHIP_OPTIONS = [
+  { value: "MOTHER", label: "Mamá" },
+  { value: "FATHER", label: "Papá" },
+  { value: "GRANDPARENT", label: "Abuelo o abuela" },
+  { value: "UNCLE_AUNT", label: "Tío o tía" },
+  { value: "OTHER", label: "Otro" },
+] as const;
+
 export const FOOT_OPTIONS = [
   { value: "RIGHT", label: "Derecho" },
   { value: "LEFT", label: "Izquierdo" },

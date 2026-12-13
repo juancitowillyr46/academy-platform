@@ -5,17 +5,18 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { Button, ButtonText } from "@/shared/ui/button";
-import { PersonIcon, PlayersIcon, SearchIcon } from "@/shared/ui/icons";
+import { PersonIcon, PlayersIcon, PlusIcon, SearchIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
 
 import { useHomeCounts } from "../api";
 
 // Home (board 3), HU-02.15: active players and Buscar; no consent warning (HU-02.19).
-// Not shown until their stories: Inscribir (HU-02.17), collection and overdue payments (EP-05).
+// "Inscribir" (HU-02.17) is not for VIEWER. Not shown until their stories: collection and overdue payments (EP-05).
 // "Cambiar de academia" and "Salir" are in Academia › Tu cuenta (HU-01.11).
 export function HomeScreen() {
   const tenant = useActiveTenant((state) => state.tenant);
+  const canEnroll = tenant?.role !== "VIEWER";
   const { data: counts, isPending, error, refetch } = useHomeCounts();
 
   return (
@@ -46,10 +47,18 @@ export function HomeScreen() {
           </View>
         ) : null}
 
-        <Button variant="primary" onPress={() => router.navigate("/search")}>
-          <SearchIcon tone="onPrimary" size={20} />
-          <ButtonText>Buscar jugador</ButtonText>
-        </Button>
+        <View className="gap-2">
+          {canEnroll ? (
+            <Button variant="primary" onPress={() => router.push("/players/new")}>
+              <PlusIcon tone="onPrimary" size={20} />
+              <ButtonText>Inscribir</ButtonText>
+            </Button>
+          ) : null}
+          <Button variant={canEnroll ? "secondary" : "primary"} onPress={() => router.navigate("/search")}>
+            <SearchIcon tone={canEnroll ? "primary" : "onPrimary"} size={20} />
+            <ButtonText>Buscar jugador</ButtonText>
+          </Button>
+        </View>
       </ScrollView>
     </SafeAreaView>
   );

@@ -5,6 +5,8 @@ import { Text } from "@/shared/ui/text";
 
 interface ChoiceFieldProps {
   label: string;
+  /** Adds " *" to the label (6.5); the form says once what it means. */
+  required?: boolean;
   options: readonly { value: string; label: string }[];
   value: string | null;
   onChange: (value: string) => void;
@@ -13,11 +15,11 @@ interface ChoiceFieldProps {
 }
 
 // Option selector of the design system (6.5): pills 48 high; the chosen one is `primary-soft` with a 2 px `primary` border and a check.
-export function ChoiceField({ label, options, value, onChange, error, hint }: ChoiceFieldProps) {
+export function ChoiceField({ label, required = false, options, value, onChange, error, hint }: ChoiceFieldProps) {
   return (
     <View className="gap-2" accessibilityRole="radiogroup" accessibilityLabel={label}>
       <Text variant="label" className="font-semibold">
-        {label}
+        {required ? `${label} *` : label}
       </Text>
       <View className="flex-row flex-wrap gap-2">
         {options.map((option) => {

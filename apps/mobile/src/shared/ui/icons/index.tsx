@@ -39,6 +39,12 @@ export const MoreIcon = (props: IconProps) => (
   </Icon>
 );
 
+export const PlusIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M12 5v14M5 12h14" />
+  </Icon>
+);
+
 export const BackIcon = (props: IconProps) => (
   <Icon {...props}>
     <Path d="M15 5l-7 7 7 7" />

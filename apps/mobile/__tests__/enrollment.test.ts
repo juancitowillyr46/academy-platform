@@ -1,0 +1,51 @@
+import { enrollmentRequests, type EnrollmentForm } from "@/features/players/enrollment";
+
+const today = new Date(2026, 11, 12);
+const ids = { playerId: "player-1", guardianId: "guardian-2" };
+
+const minor: EnrollmentForm = {
+  firstName: "Tomás",
+  lastName: "Ríos",
+  documentType: "TI",
+  documentNumber: "1088123456",
+  birthDate: "2015-03-02",
+  gender: null,
+  joinedAt: "2026-12-12",
+  phone: "",
+  email: "",
+  primaryPosition: "NONE",
+  otherPositions: [],
+  dominantFoot: null,
+  leagueCardNumber: "",
+  responds: "",
+  guardianDocumentType: "CC",
+  guardianDocumentNumber: "42123456",
+  registeredId: "",
+  registeredHasPhone: false,
+  guardianFirstName: "Laura",
+  guardianLastName: "Ríos",
+  guardianPhone: "300 5550101",
+  guardianEmail: "",
+  relationship: "MOTHER",
+  consent: "PAPER",
+};
+
+describe("enrollment requests", () => {
+  // [Unit] HU-02.17 criterion 3: without a consent now, no consent is sent.
+  it("sends no consent for Aún no", () => {
+    expect(enrollmentRequests({ ...minor, consent: "NOT_YET" }, today).consent).toBeNull();
+    expect(enrollmentRequests(minor, today).consent?.(ids)).toMatchObject({ subjectPersonId: "player-1", grantedByPersonId: "guardian-2", channel: "PAPER" });
+  });
+
+  // [Unit] HU-02.17 criterion 7: an adult gives their own consent; SELF only without a guardian.
+  it("lets an adult give the consent, alone or with a guardian", () => {
+    const adult = { ...minor, birthDate: "2008-12-12", phone: "300 5550102" };
+    const alone = enrollmentRequests({ ...adult, responds: "SELF" }, today);
+    expect(alone.register).toMatchObject({ relationship: "SELF", guardian: null, player: { phone: "+573005550102" } });
+    expect(alone.consent?.(ids).grantedByPersonId).toBe("player-1");
+
+    const withGuardian = enrollmentRequests({ ...adult, responds: "OTHER" }, today);
+    expect(withGuardian.register).toMatchObject({ relationship: "MOTHER", guardian: { documentNumber: "42123456", phone: "+573005550101" } });
+    expect(withGuardian.consent?.(ids).grantedByPersonId).toBe("player-1");
+  });
+});

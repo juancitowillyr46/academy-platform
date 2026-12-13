@@ -7,6 +7,7 @@ import { z } from "zod";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { DateField } from "@/shared/ui/date-field";
+import { DocumentField } from "@/shared/ui/document-field";
 import { FormScreen } from "@/shared/ui/form-screen";
 import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
@@ -82,6 +83,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
   const {
     control,
     handleSubmit,
+    setValue,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<EditForm>({
@@ -89,7 +91,8 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
     defaultValues: saved,
   });
 
-  const keyboard = documentKeyboard(useWatch({ control, name: "documentType" }));
+  const documentType = useWatch({ control, name: "documentType" });
+  const keyboard = documentKeyboard(documentType);
 
   const onSubmit = handleSubmit(async (form) => {
     setFormError(null);
@@ -160,25 +163,20 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       />
       <Controller
         control={control}
-        name="documentType"
-        render={({ field: { onChange, value } }) => (
-          <OptionField label="Documento" sheetTitle="Tipo de documento" required options={DOCUMENT_OPTIONS} value={value} onChange={onChange} error={errors.documentType?.message} />
-        )}
-      />
-      <Controller
-        control={control}
         name="documentNumber"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
-            label="Número de documento"
+          <DocumentField
+            label="Documento"
             required
+            options={DOCUMENT_OPTIONS}
+            type={documentType}
+            onTypeChange={(next) => setValue("documentType", next, { shouldDirty: true, shouldValidate: true })}
+            typeError={errors.documentType?.message}
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
             error={errors.documentNumber?.message}
             keyboardType={keyboard}
-            autoCapitalize="characters"
-            autoCorrect={false}
           />
         )}
       />
