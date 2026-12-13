@@ -161,3 +161,10 @@ El cambio SHALL quedar en `audit_logs` con autor, fecha, estado antes y después
 #### Scenario: [Int] Auditoría
 - **WHEN** se quitan los cobros
 - **THEN** cada cobro tiene su fila con PENDING, VOID y el motivo
+
+### Requirement: Existing active players are enrolled
+La migración SHALL inscribir sin cobros a cada jugador ACTIVE sin inscripción.
+
+#### Scenario: [Int] Migración
+- **WHEN** hay activos sin inscripción, uno ya inscrito, inactivos, graduados y borrados en dos academias
+- **THEN** solo los primeros ganan una, en su academia, con inicio en su ingreso y día 5; aplicarla dos veces no duplica

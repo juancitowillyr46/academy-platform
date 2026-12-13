@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-04.03, HU-04.10, HU-02.23, HU-02.17
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-11-register-and-enroll
+Spec: openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero que al inscribir un jugador queden sus datos y su inscripción de una vez, para que ningún jugador quede a medias.
 
