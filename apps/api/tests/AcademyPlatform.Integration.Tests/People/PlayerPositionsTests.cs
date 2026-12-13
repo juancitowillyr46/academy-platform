@@ -111,6 +111,7 @@ public sealed class PlayerPositionsTests : IAsyncLifetime, IDisposable
     }
 
     // [Int] Criterion 5: STAFF and VIEWER cannot change them, through the API or the database; nothing changes.
+    // STAFF may insert rows since HU-02.23 (positions at registration), but not change or delete them.
     [Theory]
     [InlineData("STAFF")]
     [InlineData("VIEWER")]
@@ -127,7 +128,12 @@ public sealed class PlayerPositionsTests : IAsyncLifetime, IDisposable
         }
 
         Assert.Equal(0, await SqlAsync(user, _tenant, Delete(_tenant)));
-        Assert.Equal("42501", (await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(user, _tenant, Insert(_tenant, _player, "FORWARD")))).SqlState);
+        Assert.Equal(0, await SqlAsync(user, _tenant, $"with u as (update public.player_positions set is_primary = false where player_id = '{_player}' returning 1) select count(*) from u"));
+        if (role == "VIEWER")
+        {
+            Assert.Equal("42501", (await Assert.ThrowsAsync<PostgresException>(() => SqlAsync(user, _tenant, Insert(_tenant, _player, "FORWARD")))).SqlState);
+        }
+
         Assert.Equal(before, await PositionsAsync(_player));
         Assert.Null(await _db.ScalarAsync<string>($"select dominant_foot from public.players where person_id = '{_player}'"));
     }

@@ -59,6 +59,37 @@ public class RegisterPlayerValidatorTests
         Assert.Equal(adult ? [] : ["Relationship"], await ErrorsAsync(new(Player with { BirthDate = date }, null, Relationship.Self)));
     }
 
+    // [Unit] HU-02.23, criteria 2 and 3: every optional field of the player.
+    [Fact]
+    public async Task Optional_player_data_is_validated()
+    {
+        PlayerData player = Player with
+        {
+            Gender = (Gender)9,
+            JoinedAt = Today.AddDays(1),
+            Phone = "3101234567",
+            Email = "correo",
+            PrimaryPosition = (Position)9,
+            DominantFoot = (DominantFoot)9,
+            LeagueCardNumber = "AB 1",
+        };
+
+        Assert.Equal(
+            ["Player.DominantFoot", "Player.Email", "Player.Gender", "Player.JoinedAt", "Player.LeagueCardNumber", "Player.Phone", "Player.PrimaryPosition"],
+            (await ErrorsAsync(new(player, Guardian, Relationship.Mother))).Order(StringComparer.Ordinal));
+    }
+
+    // [Unit] HU-02.23, criterion 2: the rules of HU-02.05; a primary without others is accepted.
+    [Theory]
+    [InlineData(null, new[] { Position.Forward }, "Player.PrimaryPosition")]
+    [InlineData(Position.Forward, new[] { Position.Forward }, "Player.OtherPositions")]
+    [InlineData(Position.Forward, new[] { Position.Defender, Position.Defender }, "Player.OtherPositions")]
+    [InlineData(Position.Forward, null, null)]
+    public async Task Positions_at_registration(Position? primary, Position[]? others, string? field) =>
+        Assert.Equal(
+            field is null ? [] : [field],
+            await ErrorsAsync(new(Player with { PrimaryPosition = primary, OtherPositions = others }, Guardian, Relationship.Mother)));
+
     private static async Task<string[]> ErrorsAsync(RegisterPlayerRequest request) =>
         [.. (await new RegisterPlayerValidator(new FixedClock()).ValidateAsync(request)).Errors.Select(e => e.PropertyName)];
 

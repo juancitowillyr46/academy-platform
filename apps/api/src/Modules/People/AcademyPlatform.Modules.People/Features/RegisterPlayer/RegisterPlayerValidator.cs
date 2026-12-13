@@ -9,7 +9,11 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
 {
     private const string NoControlCharacters = "^\\P{Cc}*\\z";
     private const string DocumentFormat = "^[A-Za-z0-9]{3,20}\\z";
+    private const string PhoneFormat = "^\\+[0-9]{8,15}\\z";
+    private const string EmailFormat = "^[!-~]+\\z";
     private const string InvalidText = "El texto no es válido.";
+    private const string InvalidPhone = "El celular empieza con + y tiene de 8 a 15 dígitos.";
+    private const string InvalidEmail = "El correo no es válido.";
     private const string InvalidDocument = "El documento tiene de 3 a 20 letras o números, sin puntos ni espacios.";
 
     private static readonly DateOnly Oldest = new(1900, 1, 1);
@@ -27,8 +31,11 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
         When(x => x.Guardian is { ExistingGuardianId: null } && x.Relationship != Relationship.Self, NewGuardianRules);
         When(x => x.Guardian is { ExistingGuardianId: not null }, () =>
             RuleFor(x => x.Guardian!.ExistingGuardianId)
-                .Must((x, _) => x.Guardian is { FirstName: null, LastName: null, DocumentType: null, DocumentNumber: null, Phone: null, Email: null })
-                .WithMessage("Con un acudiente existente no se envían sus datos."));
+                .Must((x, _) => x.Guardian is { FirstName: null, LastName: null, DocumentType: null, DocumentNumber: null, Email: null })
+                .WithMessage("Con un acudiente existente solo se envía el celular."));
+
+        // Whether a phone is required depends on what is saved: the handler decides (HU-02.23). Here, only its format.
+        RuleFor(x => x.Guardian!.Phone).Matches(PhoneFormat).WithMessage(InvalidPhone).When(x => x.Guardian?.Phone is not null);
     }
 
     private void PlayerRules(IAcademyClock clock)
@@ -43,6 +50,31 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
             .MustAsync(async (x, _, ct) => Age.IsAdult(x.Player.BirthDate!.Value, await clock.TodayAsync(ct)))
             .WithMessage("Solo un adulto puede ser su propio acudiente.")
             .When(x => x.Relationship == Relationship.Self && x.Player.BirthDate is not null);
+        OptionalPlayerRules(clock);
+    }
+
+    // The same rules as PATCH /players and PATCH /people (HU-02.23).
+    private void OptionalPlayerRules(IAcademyClock clock)
+    {
+        RuleFor(x => x.Player.Gender).IsInEnum();
+        RuleFor(x => x.Player.JoinedAt)
+            .MustAsync(async (date, ct) => date <= await clock.TodayAsync(ct)).WithMessage("La fecha de ingreso no puede ser futura.")
+            .When(x => x.Player.JoinedAt is not null);
+        RuleFor(x => x.Player.Phone).Matches(PhoneFormat).WithMessage(InvalidPhone).When(x => x.Player.Phone is not null);
+        RuleFor(x => x.Player.Email).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(254).EmailAddress()
+            .Matches(EmailFormat).WithMessage(InvalidEmail)
+            .When(x => x.Player.Email is not null);
+        RuleFor(x => x.Player.PrimaryPosition).IsInEnum();
+        RuleFor(x => x.Player.PrimaryPosition).NotNull().When(x => x.Player.OtherPositions is { Count: > 0 })
+            .WithMessage("Elige la posición principal antes de las otras.");
+        RuleForEach(x => x.Player.OtherPositions).IsInEnum();
+        RuleFor(x => x.Player.OtherPositions)
+            .Must(others => others!.Distinct().Count() == others!.Count).WithMessage("Una posición está repetida.")
+            .Must((x, others) => x.Player.PrimaryPosition is null || !others!.Contains(x.Player.PrimaryPosition.Value)).WithMessage("La posición principal no va entre las otras.")
+            .When(x => x.Player.OtherPositions is not null);
+        RuleFor(x => x.Player.DominantFoot).IsInEnum();
+        RuleFor(x => x.Player.LeagueCardNumber).Matches("^[A-Za-z0-9]{1,20}\\z").WithMessage("El carné tiene de 1 a 20 letras o números, sin espacios.")
+            .When(x => x.Player.LeagueCardNumber is not null);
     }
 
     private void NewGuardianRules()
@@ -52,10 +84,8 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
         RuleFor(x => x.Guardian!.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.Guardian!.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty().Matches(DocumentFormat).WithMessage(InvalidDocument)
             .Must((x, number) => !IsPlayer(x, number)).WithMessage("El jugador y el acudiente no pueden ser la misma persona.");
-        RuleFor(x => x.Guardian!.Phone).Cascade(CascadeMode.Stop).NotEmpty()
-            .Matches("^\\+[0-9]{8,15}\\z").WithMessage("El celular empieza con + y tiene de 8 a 15 dígitos.");
         RuleFor(x => x.Guardian!.Email).Cascade(CascadeMode.Stop).MaximumLength(254).EmailAddress()
-            .Matches("^[!-~]+\\z").WithMessage("El correo no es válido.");
+            .Matches(EmailFormat).WithMessage(InvalidEmail);
     }
 
     private static bool IsPlayer(RegisterPlayerRequest request, string? number) =>

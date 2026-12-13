@@ -692,7 +692,7 @@ export interface components {
             timezone: string;
             currency: string;
         };
-        /** @description An existing guardian by id, or the data of a new one. */
+        /** @description An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one (HU-02.23). */
         GuardianData: {
             /** Format: uuid */
             existingGuardianId: null | string;
@@ -955,6 +955,7 @@ export interface components {
             /** Format: double */
             overdue: number;
         };
+        /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23). */
         PlayerData: {
             firstName: string;
             lastName: string;
@@ -962,6 +963,15 @@ export interface components {
             birthDate: null | string;
             documentType: null | components["schemas"]["DocumentType"];
             documentNumber: string;
+            gender?: unknown;
+            /** Format: date */
+            joinedAt?: null | string;
+            phone?: null | string;
+            email?: null | string;
+            primaryPosition?: unknown;
+            otherPositions?: null | unknown[];
+            dominantFoot?: unknown;
+            leagueCardNumber?: null | string;
         };
         PlayerGuardian: {
             /** Format: uuid */

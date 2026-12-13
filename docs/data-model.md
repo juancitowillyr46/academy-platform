@@ -308,7 +308,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | birth_date | date | Sí | Obligatorio para jugadores (API) | Nacimiento | `2016-05-14` |
 | document_type | text | Sí | CC, TI, RC, CE, PA, PPT, PEP, FOREIGN_ID; obligatorio al registrar (API) | Tipo de documento | `TI` |
 | document_number | text | Sí | Único `(tenant_id, document_type, document_number)` entre los no borrados; obligatorio al registrar, 3 a 20 letras o números, en mayúsculas (API) | Número | `1088123456` |
-| phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para el acudiente que recibe avisos (API, HU-02.13); se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
+| phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para el acudiente principal al registrar al jugador, también si es el mismo jugador (API, HU-02.23), y para el que recibe avisos (HU-02.13); se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
 | email | text | Sí | Se cambia pero no se vacía (API) | Correo (en menores, opcional) | `null` |
 | gender | text | Sí | FEMALE, MALE, UNDISCLOSED («Prefiere no decir»); opcional; dato personal: `null` para VIEWER y fuera del historial (HU-02.20) | Género | `FEMALE` |
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
@@ -338,7 +338,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | league_card_number | text | Sí | 1 a 20 letras o números, en mayúsculas (API); puede repetirse entre jugadores; se cambia pero no se vacía; `null` para VIEWER y fuera del historial (HU-02.20) | Carné de la liga | `AB123` |
 | attributes | jsonb | No | Default `{}` | Extras de la academia | `{"talla_uniforme":"M"}` |
 
-**`player_positions`** — PK `(player_id, position)`; RLS: leen los miembros activos, y crean, cambian y borran OWNER y ADMIN (HU-02.05); relación pura con borrado real, que queda en `audit_logs`
+**`player_positions`** — PK `(player_id, position)`; RLS: leen los miembros activos, cambian y borran OWNER y ADMIN (HU-02.05), y crean OWNER, ADMIN y STAFF (STAFF solo al registrar al jugador, HU-02.23: lo limita la API); relación pura con borrado real, que queda en `audit_logs`
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -576,6 +576,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | Un usuario, una membresía por tenant | Único `(tenant_id, user_id)` |
 | Una suscripción vigente por tenant | Único parcial `tenant_id where status <> 'CANCELED'` |
 | Un acudiente principal por jugador | Único parcial `guardian_links (player_id) where is_primary` |
+| El acudiente principal tiene celular al registrar al jugador | API: 400 en el campo si la persona es nueva, 409 `GUARDIAN_PHONE_REQUIRED` si ya existe (HU-02.23) |
 | Una posición principal por jugador | Único parcial `player_positions (player_id) where is_primary` |
 | Número de camiseta único por grupo (vigentes) | Único parcial `(group_id, jersey_number) where end_date is null` |
 | Jugador una vez por grupo (vigente) | Único parcial `(group_id, player_id) where end_date is null` |
