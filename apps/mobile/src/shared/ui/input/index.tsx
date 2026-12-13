@@ -11,6 +11,8 @@ type InputProps = Omit<TextInputProps, "className"> & {
   label: string;
   /** Adds " *" to the label (6.5); the form says once what it means. */
   required?: boolean;
+  /** When the field shares a label drawn outside (the document row); `label` still names it. */
+  hideLabel?: boolean;
   error?: string;
   /** Colombian phone: flat flag and a fixed "+57" before the value (6.5). */
   colombianPhone?: boolean;
@@ -28,7 +30,7 @@ const ColombiaFlag = () => (
 );
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, required = false, error, colombianPhone = false, prefix, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
+  { label, required = false, hideLabel = false, error, colombianPhone = false, prefix, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -36,9 +38,11 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
 
   return (
     <View className={`gap-2 ${editable ? "" : "opacity-50"}`}>
-      <Text variant="label" className="font-semibold">
-        {required ? `${label} *` : label}
-      </Text>
+      {hideLabel ? null : (
+        <Text variant="label" className="font-semibold">
+          {required ? `${label} *` : label}
+        </Text>
+      )}
       <View className={`h-13 flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
         {colombianPhone ? (
           <View aria-hidden className="flex-row items-center gap-2">

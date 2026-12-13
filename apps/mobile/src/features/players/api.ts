@@ -6,6 +6,7 @@ import { api } from "@/shared/api/api";
 import { ProblemError } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 
+import type { enrollmentRequests } from "./enrollment";
 import type { PlayerListItem, PlayerProfile } from "./labels";
 
 const PAGE_SIZE = 20;
@@ -162,6 +163,33 @@ export const useLinkGuardian = () =>
   usePlayerChange(({ playerId, body }: { playerId: string; body: Schemas["LinkGuardianRequest"] }) =>
     api.POST("/api/v1/tenants/{tenantId}/players/{playerId}/guardians", { params: { path: { playerId } }, body }),
   );
+
+/**
+ * "Inscribir" (HU-02.17): registers the player and then the consent, when there is one. A consent that fails does not
+ * fail the enrollment: the player is already saved and the file says the consent is missing.
+ */
+export function useEnrollPlayer() {
+  const queryClient = useQueryClient();
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useMutation({
+    mutationFn: async ({ register, consent }: ReturnType<typeof enrollmentRequests>) => {
+      const { data, error } = await api.POST("/api/v1/tenants/{tenantId}/players", { body: register });
+      if (error || !data) throw new ProblemError(error ?? null);
+      let consentSaved = true;
+      if (consent) {
+        try {
+          const { response } = await api.POST("/api/v1/tenants/{tenantId}/consents", { body: consent(data) });
+          consentSaved = response.ok;
+        } catch {
+          consentSaved = false;
+        }
+      }
+      return { playerId: data.playerId, consentSaved };
+    },
+    // Also after a failure: the player may have been saved and the answer lost.
+    onSettled: () => queryClient.invalidateQueries({ queryKey: playersKey(tenantId) }),
+  });
+}
 
 /** Data consent from the player file (HU-02.21); refreshes the file, the search and the home counts. */
 export const useRegisterConsent = () =>

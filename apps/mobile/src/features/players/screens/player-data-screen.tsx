@@ -15,17 +15,13 @@ import { MultiOptionField, OptionField } from "@/shared/ui/select-field";
 
 import { useUpdatePlayer, usePlayer } from "../api";
 import { formFailure } from "../form";
-import { FOOT_OPTIONS, POSITION_OPTIONS, STATUS_OPTIONS, type PlayerProfile } from "../labels";
+import { FOOT_OPTIONS, NO_POSITION, POSITION_OPTIONS, PRIMARY_POSITION_OPTIONS, STATUS_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const FIELDS = ["joinedAt", "status", "primaryPosition", "otherPositions", "dominantFoot", "leagueCardNumber"] as const;
 
 /** The same rule as the API: 1 to 20 letters or digits, no spaces (HU-02.20). */
 const CARD_PATTERN = /^[A-Za-z0-9]{1,20}$/;
-
-/** "Ninguna" in the list of the primary position: choosing it removes every position (HU-02.05). */
-const NONE = "NONE";
-const PRIMARY_OPTIONS = [{ value: NONE, label: "Ninguna" }, ...POSITION_OPTIONS];
 
 const schema = z.object({
   joinedAt: z.string().nullable().refine((value): boolean => value !== null, "Elige la fecha en que entró."),
@@ -62,7 +58,7 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
   const saved: PlayerDataForm = {
     joinedAt: player.joinedAt,
     status: typeof player.status === "string" ? player.status : "ACTIVE",
-    primaryPosition: typeof player.primaryPosition === "string" ? player.primaryPosition : NONE,
+    primaryPosition: typeof player.primaryPosition === "string" ? player.primaryPosition : NO_POSITION,
     otherPositions: player.otherPositions.filter((position): position is string => typeof position === "string"),
     dominantFoot: typeof player.dominantFoot === "string" ? player.dominantFoot : null,
     leagueCardNumber: player.leagueCardNumber ?? "",
@@ -92,8 +88,8 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
     const body = {
       joinedAt: form.joinedAt !== saved.joinedAt ? form.joinedAt : null,
       status: form.status !== saved.status ? form.status : null,
-      primaryPosition: positionsChanged && form.primaryPosition !== NONE ? form.primaryPosition : null,
-      otherPositions: positionsChanged ? (form.primaryPosition === NONE ? [] : form.otherPositions) : null,
+      primaryPosition: positionsChanged && form.primaryPosition !== NO_POSITION ? form.primaryPosition : null,
+      otherPositions: positionsChanged ? (form.primaryPosition === NO_POSITION ? [] : form.otherPositions) : null,
       dominantFoot: form.dominantFoot !== saved.dominantFoot ? form.dominantFoot : null,
       leagueCardNumber: card && card !== saved.leagueCardNumber ? card : null,
     };
@@ -127,12 +123,12 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, value } }) => (
           <OptionField
             label="Posición principal"
-            options={PRIMARY_OPTIONS}
+            options={PRIMARY_POSITION_OPTIONS}
             value={value}
             onChange={(next) => {
               onChange(next);
               // The primary is not also among the others; without a primary there are no others.
-              setValue("otherPositions", next === NONE ? [] : getValues("otherPositions").filter((position) => position !== next));
+              setValue("otherPositions", next === NO_POSITION ? [] : getValues("otherPositions").filter((position) => position !== next));
             }}
             error={errors.primaryPosition?.message}
           />
@@ -148,7 +144,7 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
             values={value}
             onChange={onChange}
             emptyText="Ninguna"
-            editable={primary !== NONE}
+            editable={primary !== NO_POSITION}
             error={errors.otherPositions?.message}
           />
         )}
