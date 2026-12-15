@@ -406,11 +406,11 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Concepto y diseño (aprobados el 2026-12-12):** todo jugador queda inscrito; solo los cobros se pueden dejar para después. Bocetos 4, 4b, 5, 5c, 5d, 5e, 13 y 13c.
 
-**Pendiente de validar en el celular (HU-04.12, fusionada sin esta prueba el 2026-12-14):** si algo falla, se corrige en una rama nueva.
-- [ ] Criterios `[M]` 2, 4, 5, 6, 8 y 9 de la [historia](epic-04-concepts-enrollments/hu-04-12-enrollment-adjustments.md).
-- [ ] La tarjeta «Inscripción» con un paquete de nombre largo se ve del mismo tamaño.
-- [ ] El detalle de la inscripción muestra la carga hasta tener los datos.
-- [ ] En «Agregar acudiente», el documento del propio jugador avisa y no deja guardar.
+**Validado en el celular por el Product Owner el 2026-12-15 (HU-04.12, fusionada el 2026-12-14):** sin fallas. Se probó:
+- [x] Criterios `[M]` 2, 4, 5, 6, 8 y 9 de la [historia](epic-04-concepts-enrollments/hu-04-12-enrollment-adjustments.md).
+- [x] La tarjeta «Inscripción» con un paquete de nombre largo se ve del mismo tamaño.
+- [x] El detalle de la inscripción muestra la carga hasta tener los datos.
+- [x] En «Agregar acudiente», el documento del propio jugador avisa y no deja guardar.
 
 ## Próximos flujos (ADR 0035)
 

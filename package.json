@@ -8,7 +8,8 @@
     "db:stop": "supabase stop",
     "db:status": "supabase status",
     "db:reset": "node scripts/db-reset.mjs",
-    "db:token": "node scripts/db-token.mjs"
+    "db:token": "node scripts/db-token.mjs",
+    "dev": "node scripts/dev.mjs"
   },
   "devDependencies": {
     "ccusage": "20.1.3",
