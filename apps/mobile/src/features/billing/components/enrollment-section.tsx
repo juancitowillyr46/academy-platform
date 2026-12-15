@@ -92,8 +92,8 @@ function EnrollmentCard({ enrollment, onPress }: { enrollment: Enrollment | null
         <CheckIcon size={20} tone="primary" />
       </View>
       <View className="flex-1 gap-0.5">
-        <Text variant="name">{enrollment ? `Inscrito desde ${dayText(enrollment.startDate)}` : "Sin inscripción"}</Text>
-        <Text variant="label" tone="muted">
+        <Text variant="name" numberOfLines={1}>{enrollment ? `Inscrito desde ${dayText(enrollment.startDate)}` : "Sin inscripción"}</Text>
+        <Text variant="label" tone="muted" numberOfLines={1}>
           {detail}
         </Text>
       </View>

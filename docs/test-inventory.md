@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 820 pruebas al 2026-12-13 (rama de HU-04.12).
+Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 
 ## Resumen
 
@@ -16,8 +16,8 @@ Estado: 820 pruebas al 2026-12-13 (rama de HU-04.12).
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
 | Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 653 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
-| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 23 |
-| **Total** | | | **820** |
+| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
+| **Total** | | | **821** |
 
 ## Unitarias
 
@@ -927,7 +927,7 @@ Estado: 820 pruebas al 2026-12-13 (rama de HU-04.12).
 | Móvil | auth-routing.test.tsx | — | 2 |
 | Móvil | charges-summary.test.ts | HU-04.10 | 3 |
 | Móvil | consent.test.ts | HU-02.21 | 1 |
-| Móvil | enrollment.test.ts | HU-02.17, HU-04.11 | 3 |
+| Móvil | enrollment.test.ts | HU-02.17, HU-04.11, HU-04.12 | 4 |
 | Móvil | errors.test.ts | — | 3 |
 | Móvil | formats.test.ts | HU-02.19 | 2 |
 | Móvil | guardian-detail.test.ts | HU-02.14 | 1 |
@@ -947,16 +947,17 @@ Estado: 820 pruebas al 2026-12-13 (rama de HU-04.12).
 | 8 | Móvil | enrollment.test.ts | HU-02.17 | 3 | `enrollment requests › sends no consent for Aún no` |
 | 9 | Móvil | enrollment.test.ts | HU-02.17 | 7 | `enrollment requests › lets an adult give the consent, alone or with a guardian` |
 | 10 | Móvil | enrollment.test.ts | HU-04.11 | 5 | `registration with its enrollment › sends what step 3 chose` |
-| 11 | Móvil | errors.test.ts | — | — | `error handling › assigns validation errors to the form fields` |
-| 12 | Móvil | errors.test.ts | — | — | `error handling › calls the registered sign-out on a 401` |
-| 13 | Móvil | errors.test.ts | — | — | `error handling › translates a known code and shows the trace id for an unknown one` |
-| 14 | Móvil | formats.test.ts | HU-02.19 | 11 | `phones are grouped as typed and as read` |
-| 15 | Móvil | formats.test.ts | HU-02.19 | 12 | `only numeric documents are read with dots` |
-| 16 | Móvil | guardian-detail.test.ts | HU-02.14 | 7 | `a guardian row names the players by relationship` |
-| 17 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds a municipality by name ignoring case` |
-| 18 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds every municipality of a department` |
-| 19 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › gives every municipality a unique 5-digit code` |
-| 20 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › ignores accents in the text and in the data` |
-| 21 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › returns nothing for a text that matches no municipality` |
-| 22 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
-| 23 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |
+| 11 | Móvil | enrollment.test.ts | HU-04.12 | 4 | `a saved adult who is not a guardian yet › sends their saved data and only the missing phone` |
+| 12 | Móvil | errors.test.ts | — | — | `error handling › assigns validation errors to the form fields` |
+| 13 | Móvil | errors.test.ts | — | — | `error handling › calls the registered sign-out on a 401` |
+| 14 | Móvil | errors.test.ts | — | — | `error handling › translates a known code and shows the trace id for an unknown one` |
+| 15 | Móvil | formats.test.ts | HU-02.19 | 11 | `phones are grouped as typed and as read` |
+| 16 | Móvil | formats.test.ts | HU-02.19 | 12 | `only numeric documents are read with dots` |
+| 17 | Móvil | guardian-detail.test.ts | HU-02.14 | 7 | `a guardian row names the players by relationship` |
+| 18 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds a municipality by name ignoring case` |
+| 19 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › finds every municipality of a department` |
+| 20 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › gives every municipality a unique 5-digit code` |
+| 21 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › ignores accents in the text and in the data` |
+| 22 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › returns nothing for a text that matches no municipality` |
+| 23 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
+| 24 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |

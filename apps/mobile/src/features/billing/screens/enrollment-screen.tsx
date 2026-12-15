@@ -19,10 +19,11 @@ interface EnrollmentScreenProps {
   playerId: string;
   player: ChargedPlayer | undefined;
   playerError: Error | null;
+  onRetryPlayer: () => void;
 }
 
 // Board 5g "Inscripción" (HU-04.12): what is charged every month and what was charged at enrollment.
-export function EnrollmentScreen({ playerId, player, playerError }: EnrollmentScreenProps) {
+export function EnrollmentScreen({ playerId, player, playerError, onRetryPlayer }: EnrollmentScreenProps) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const canRemove = role === "OWNER" || role === "ADMIN";
   const enrollment = useEnrollment(playerId);
@@ -32,10 +33,16 @@ export function EnrollmentScreen({ playerId, player, playerError }: EnrollmentSc
   if (!player || !current) {
     return (
       <SafeAreaView className="flex-1 bg-background">
-        {enrollment.isPending && !error ? (
+        {!error && (enrollment.isPending || !player) ? (
           <LoadingState />
         ) : (
-          <ErrorState problem={error ? problemOf(error) : { code: "RESOURCE_NOT_FOUND" }} onRetry={() => void enrollment.refetch()} />
+          <ErrorState
+            problem={error ? problemOf(error) : { code: "RESOURCE_NOT_FOUND" }}
+            onRetry={() => {
+              if (playerError) onRetryPlayer();
+              void enrollment.refetch();
+            }}
+          />
         )}
       </SafeAreaView>
     );

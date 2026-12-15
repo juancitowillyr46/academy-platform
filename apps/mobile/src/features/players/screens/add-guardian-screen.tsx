@@ -90,7 +90,10 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
   const phoneRequired = useWatch({ control, name: "receivesNotifications" });
 
   // "Ya está registrado": any adult of the academy with that document (HU-02.14, HU-04.12).
-  const { person, otherType } = useDocumentLookup(documentType, documentNumber);
+  const { person: found, otherType } = useDocumentLookup(documentType, documentNumber);
+  // The player's own document is not a guardian: it is said on the field instead of offering their data.
+  const isOwnDocument = found?.id === player.id;
+  const person = isOwnDocument ? null : found;
   const registered = person?.isGuardian ? person : null;
   const adult = person && !person.isGuardian ? person : null;
   useEffect(() => {
@@ -150,6 +153,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
       title={`Acudiente para ${player.firstName.split(" ")[0]}`}
       submitLabel={firstName ? `Agregar a ${firstName}` : "Agregar acudiente"}
       submitting={isSubmitting}
+      submitDisabled={isOwnDocument}
       formError={formError}
       requiredNote
       onSubmit={() => void onSubmit()}
@@ -168,7 +172,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
-            error={errors.documentNumber?.message}
+            error={isOwnDocument ? "El jugador y el acudiente no pueden ser la misma persona." : errors.documentNumber?.message}
             keyboardType={keyboard}
           />
         )}
