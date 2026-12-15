@@ -132,6 +132,20 @@ Lo verifican las herramientas, no la revisión manual:
 - Plural, minúsculas, kebab-case. Acciones de negocio como sub-recurso con verbo: `POST .../payments/{id}/reverse`.
 - `tenantId` solo desde la ruta; se ignora en el body.
 
+**Versionado.** La versión va en la ruta (`/api/v1`). Los cambios compatibles se hacen dentro de v1; un cambio que rompa a un cliente ya instalado sale como v2 **solo en las rutas afectadas**, y la v1 se mantiene hasta que ningún cliente en uso la llame.
+
+| Compatible, sigue en v1 | Rompe, requiere v2 |
+|---|---|
+| Ruta nueva | Quitar o renombrar una ruta o un campo |
+| Campo nuevo en una respuesta | Cambiar el tipo o el significado de un campo |
+| Campo nuevo opcional en una petición | Volver obligatorio algo que era opcional |
+| Filtro nuevo opcional | Cambiar un código HTTP o un `code` de error que el cliente usa |
+| Corregir el contrato sin cambiar lo que viaja | Endurecer una validación que rechace peticiones antes válidas |
+
+- Un valor nuevo en un enumerado solo es compatible si las aplicaciones toleran un valor que no conocen.
+- Un fallo de seguridad o de aislamiento entre academias se corrige en v1 aunque rompa a un cliente.
+- Mientras no haya academias reales se puede romper v1 si la API y las aplicaciones se actualizan a la vez, diciéndolo en el PR.
+
 **Métodos y códigos:** GET 200; POST 201 + `Location` (crea) o 200/202 (acción); PUT/PATCH 200; DELETE 204.
 
 **Respuestas:** recurso directo sin envoltorio; listas `{ items, page, pageSize, totalCount, totalPages }`; `?page&pageSize` (máx. 100; excepción: `GET /me/tenants` devuelve una lista simple, porque una persona pertenece a pocas academias), filtros con coma, `?sort=-campo`, `?search=`.
@@ -169,7 +183,7 @@ Ver [testing.md](testing.md).
 - **Maquetación:** Tailwind CSS (grillas, espacios, responsive) + plugin oficial `tailwindcss-primeui`, que expone los colores del tema como clases (`bg-primary`, `text-surface-500`). Orden de capas CSS configurado para que Tailwind y PrimeNG no compitan.
 - **Marca blanca:** al cargar la academia se aplica su `primary_color` al tema en tiempo de ejecución; lo toman los componentes de PrimeNG y las clases de Tailwind.
 - **Rutas:** las pantallas de una academia van bajo `/t/:tenantId/...`, con un guard que verifica la membresía (la API igual la valida en cada petición).
-- **Llamadas a la API:** solo a través de `packages/api-client` (generado). Nunca tipos escritos a mano.
+- **Llamadas a la API:** un servicio propio en `shared/http/` sobre `HttpClient`, con las rutas y tipos generados de `packages/api-client` (ADR 0036). Nunca tipos escritos a mano.
 - **Errores:** un interceptor único lee el Problem Details; el mensaje al usuario sale del `code` (catálogo en `packages/domain`); los `errors` de validación se marcan en los campos del formulario; 401 → login.
 - **Formato:** dinero en pesos colombianos; fechas en la zona horaria de la academia.
 - **Estructura: `features/` + `shared/`.**
