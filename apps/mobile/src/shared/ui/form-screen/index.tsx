@@ -26,7 +26,7 @@ interface FormScreenProps {
   /** Replaces × with an arrow to the previous step. */
   onBack?: () => void;
   formError?: string | null;
-  /** Shows "Los campos con * son obligatorios." under the title (6.5); for forms with a required field. */
+  /** Shows "Completa los datos marcados con *." under the title (6.5); for forms with a required field. */
   requiredNote?: boolean;
   onSubmit?: () => void;
   children: React.ReactNode;
@@ -69,7 +69,7 @@ export function FormScreen({ testID, title, submitLabel, submitting = false, sub
             </Text>
           ) : null}
           {requiredNote ? (
-            <InfoNote className="-mt-3">Los campos con * son obligatorios.</InfoNote>
+            <InfoNote className="-mt-3">Completa los datos marcados con *.</InfoNote>
           ) : null}
           {children}
           {formError ? (

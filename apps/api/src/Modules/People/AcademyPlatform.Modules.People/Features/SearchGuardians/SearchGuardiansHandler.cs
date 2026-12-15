@@ -13,9 +13,7 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
     private const int DefaultPageSize = 20;
 
     private static readonly Error InvalidSearch = new("VALIDATION_ERROR", "Datos inválidos", "search admite hasta 100 caracteres, sin caracteres de control.", StatusCodes.Status400BadRequest, "search");
-    private static readonly Error InvalidDocument = new("VALIDATION_ERROR", "Datos inválidos", "documentType y documentNumber van juntos, con un tipo conocido.", StatusCodes.Status400BadRequest, "documentType");
     private static readonly Error DocumentsHidden = new("INSUFFICIENT_ROLE", "Permiso insuficiente", "No tienes permiso para esta acción.", StatusCodes.Status403Forbidden);
-    private static readonly Dictionary<string, DocumentType> TypeByCode = Enum.GetValues<DocumentType>().ToDictionary(t => UpperSnake.ToCode(t.ToString()), StringComparer.Ordinal);
 
     public async Task<Result<PagedResult<GuardianListItem>>> Handle(string? search, string? documentType, string? documentNumber, int? page, int? pageSize, CancellationToken ct)
     {
@@ -25,9 +23,9 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
         }
 
         bool byDocument = documentType is not null || documentNumber is not null;
-        if (byDocument && (string.IsNullOrWhiteSpace(documentNumber) || documentType is null || !TypeByCode.ContainsKey(documentType)))
+        if (byDocument && (string.IsNullOrWhiteSpace(documentNumber) || documentType is null || !PersonQueries.TypeByCode.ContainsKey(documentType)))
         {
-            return InvalidDocument;
+            return PersonQueries.InvalidDocument;
         }
 
         // The exact document tells whether someone exists: only for the roles that register people (HU-02.14).
@@ -38,7 +36,7 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
         }
 
         IQueryable<Person> matches = byDocument
-            ? db.Set<Person>().WithDocument(TypeByCode[documentType!], documentNumber!.Trim())
+            ? db.Set<Person>().WithDocument(PersonQueries.TypeByCode[documentType!], documentNumber!.Trim())
             : db.Set<Person>().Matching(search, showPrivate);
         var guardians = db.Set<Guardian>().Join(matches, g => g.PersonId, n => n.Id, (g, n) => n);
 
@@ -59,13 +57,9 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
             })
             .ToListAsync(ct);
 
-        // One query for the players of the whole page, with the tenant and soft delete filters of both tables.
+        // One query for the players of the whole page.
         Guid[] ids = [.. rows.Select(r => r.Id)];
-        var links = await db.Set<GuardianLink>().Where(l => ids.Contains(l.GuardianId))
-            .Join(db.Set<Person>(), l => l.PlayerId, p => p.Id, (l, p) => new { Link = l, Player = p })
-            .OrderBy(x => x.Player.BirthDate).ThenBy(x => x.Player.FirstName).ThenBy(x => x.Player.Id)
-            .Select(x => new { x.Link.GuardianId, x.Player.FirstName, x.Link.Relationship })
-            .ToListAsync(ct);
+        List<PlayerInCharge> links = await db.Set<GuardianLink>().PlayersInCharge(db.Set<Person>(), ids).ToListAsync(ct);
         ILookup<Guid, GuardianListPlayer> players = links.ToLookup(l => l.GuardianId, l => new GuardianListPlayer(l.FirstName, l.Relationship));
 
         List<GuardianListItem> items = [.. rows.Select(r => new GuardianListItem(

@@ -102,6 +102,7 @@ export type PlayerListItem = Schemas["PlayerListItem"];
 export type PlayerProfile = Schemas["GetPlayerResponse"];
 export type PlayerGuardian = Schemas["PlayerGuardian"];
 export type GuardianListItem = Schemas["GuardianListItem"];
+export type FoundPerson = Schemas["FoundPerson"];
 export type GuardianProfile = Schemas["GetGuardianResponse"];
 
 /** Name as listed in Buscar: last names first, as on league rosters. */

@@ -36,6 +36,7 @@ Que la academia defina lo que cobra e inscriba jugadores generando sus cobros.
 | [HU-04.09](hu-04-09-remove-enrollment-charges.md) | Quitar los cobros de una inscripción | MVP | S | HU-04.03 | Hecha |
 | [HU-04.10](hu-04-10-enrollment-screens.md) | Pantallas de la inscripción en la ficha y filtro «Sin cobros» | MVP | M | HU-04.09, HU-02.15 | Hecha |
 | [HU-04.11](hu-04-11-register-and-enroll.md) | Registrar e inscribir en una sola operación | MVP | M | HU-04.10, HU-02.23 | Hecha |
+| [HU-04.12](hu-04-12-enrollment-adjustments.md) | Ajustes de la inscripción tras probarla en el celular | MVP | M | HU-04.11 | Hecha |
 | [HU-04.04](hu-04-04-add-one-off-charge.md) | Agregar un cobro suelto | MVP | S | HU-04.01, EP-02 | Pendiente |
 | [HU-04.06](hu-04-06-void-charge.md) | Anular un cobro | MVP | S | HU-04.04 | Pendiente |
 | [HU-04.05](hu-04-05-generate-monthly-fees.md) | Generar las mensualidades del periodo | MVP | M | HU-04.03 | Pendiente |

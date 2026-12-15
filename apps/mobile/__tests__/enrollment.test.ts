@@ -23,6 +23,7 @@ const minor: EnrollmentForm = {
   guardianDocumentNumber: "42123456",
   registeredId: "",
   registeredHasPhone: false,
+  registeredName: null,
   guardianFirstName: "Laura",
   guardianLastName: "Ríos",
   guardianPhone: "300 5550101",
@@ -48,6 +49,18 @@ describe("enrollment requests", () => {
     const withGuardian = enrollmentRequests({ ...adult, responds: "OTHER" }, today);
     expect(withGuardian.register).toMatchObject({ relationship: "MOTHER", guardian: { documentNumber: "42123456", phone: "+573005550101" } });
     expect(withGuardian.consent?.(ids).grantedByPersonId).toBe("player-1");
+  });
+});
+
+describe("a saved adult who is not a guardian yet", () => {
+  // [Unit] HU-04.12 criterion 4: their document and saved names are sent, and the phone only if they lack it.
+  it("sends their saved data and only the missing phone", () => {
+    const found = { ...minor, registeredId: "person-3", registeredName: { firstName: "Andrés", lastName: "Gómez" }, guardianFirstName: "", guardianLastName: "" };
+    const sent = (registeredHasPhone: boolean) => enrollmentRequests({ ...found, registeredHasPhone }, today).register.guardian;
+    const saved = { existingGuardianId: null, firstName: "Andrés", lastName: "Gómez", documentType: "CC", documentNumber: "42123456", email: null };
+
+    expect(sent(true)).toEqual({ ...saved, phone: null });
+    expect(sent(false)).toEqual({ ...saved, phone: "+573005550101" });
   });
 });
 

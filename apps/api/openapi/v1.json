@@ -1986,6 +1986,106 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/people/by-document": {
+      "get": {
+        "tags": [
+          "People"
+        ],
+        "operationId": "FindPersonByDocument",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "documentType",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "documentNumber",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PersonByDocumentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
       "get": {
         "tags": [
@@ -4851,7 +4951,8 @@
           "packageId",
           "packageName",
           "recurringItems",
-          "charges"
+          "charges",
+          "concepts"
         ],
         "type": "object",
         "properties": {
@@ -4898,9 +4999,15 @@
             "items": {
               "$ref": "#/components/schemas/ChargeResponse"
             }
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
           }
         },
-        "description": "The enrollment of a player, without what was voided."
+        "description": "The enrollment of a player, without what was voided. IReadOnlyList&lt;string&gt; EnrollmentResponse.Concepts: the names of what is charged."
       },
       "EnrollmentStatus": { },
       "EnrollPlayerRequest": {
@@ -4952,6 +5059,76 @@
           }
         },
         "description": "Neither `PackageId` nor `Items`: enrolled without charges, assigned later."
+      },
+      "FoundPerson": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "documentType",
+          "phone",
+          "isPlayer",
+          "isGuardian",
+          "players"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "documentType": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/DocumentType"
+              }
+            ]
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isPlayer": {
+            "type": "boolean"
+          },
+          "isGuardian": {
+            "type": "boolean"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundPersonPlayer"
+            }
+          }
+        },
+        "description": "An adult of the academy. IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first."
+      },
+      "FoundPersonPlayer": {
+        "required": [
+          "firstName",
+          "relationship"
+        ],
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Relationship"
+          }
+        },
+        "description": "Only what the card says about each player."
       },
       "Gender": { },
       "GetGuardianResponse": {
@@ -6119,6 +6296,32 @@
           }
         },
         "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
+      },
+      "PersonByDocumentResponse": {
+        "required": [
+          "exact",
+          "otherTypes"
+        ],
+        "type": "object",
+        "properties": {
+          "exact": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FoundPerson"
+              }
+            ]
+          },
+          "otherTypes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FoundPerson"
+            }
+          }
+        },
+        "description": "The adult with the exact document, and the adults with the same number under another type (HU-04.12)."
       },
       "PlayerBalance": {
         "required": [

@@ -75,6 +75,21 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         Assert.Equal(body.GetRawText(), (await ReadAsync(_staff, _player)).GetRawText());
     }
 
+    // [Int] HU-04.12 criterion 1: the names of every concept, once each and without what was voided.
+    [Fact]
+    public async Task The_enrollment_names_its_concepts()
+    {
+        Guid package = await CreatePackageAsync("Promo", Item(_monthly), Item(_fee), Item(_uniform, quantity: 2));
+        JsonElement body = await CreatedAsync(_admin, Enrollment(_player, package));
+        Assert.Equal(["Matrícula", "Mensualidad", "Uniforme"], Concepts(body));
+
+        using HttpResponseMessage removed = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, body.GetProperty("id").GetGuid()), Reason("Error"));
+        Assert.Equal(HttpStatusCode.OK, removed.StatusCode);
+        Assert.Empty(Concepts(await ReadAsync(_admin, _player)));
+    }
+
+    private static string[] Concepts(JsonElement enrollment) => [.. enrollment.GetProperty("concepts").EnumerateArray().Select(c => c.GetString()!)];
+
     // [Int] Criteria 2, 3 and 5: loose concepts at the list price; a free one is born paid; a later start is the first period and the due date.
     [Fact]
     public async Task Enrolls_with_loose_concepts()

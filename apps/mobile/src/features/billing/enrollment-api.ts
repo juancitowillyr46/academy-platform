@@ -14,8 +14,12 @@ export interface Enrollment {
   startDate: string;
   billingDay: number;
   packageName: string | null;
+  /** Names of what is charged, monthly or once (HU-04.12). */
+  concepts: string[];
   /** Monthly items or charges that are not void. */
   hasCharges: boolean;
+  /** Monthly concepts; the price already counts the quantity. */
+  recurringItems: { id: string; name: string; price: number }[];
   charges: { id: string; description: string; amount: number }[];
 }
 
@@ -36,7 +40,9 @@ export function useEnrollment(playerId: string, enabled = true) {
         startDate: data.startDate,
         billingDay: Number(data.billingDay),
         packageName: data.packageName ?? null,
+        concepts: data.concepts,
         hasCharges: data.charges.length > 0 || data.recurringItems.length > 0,
+        recurringItems: data.recurringItems.map((item: Schemas["RecurringItemResponse"]) => ({ id: item.id, name: item.name, price: Number(item.price) })),
         charges: data.charges.map((charge: Schemas["ChargeResponse"]) => ({ id: charge.id, description: charge.description, amount: Number(charge.amount) })),
       };
     },

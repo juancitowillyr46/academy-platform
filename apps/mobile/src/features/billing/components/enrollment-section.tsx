@@ -7,10 +7,11 @@ import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
 import { Button, ButtonText } from "@/shared/ui/button";
 import { LoadingState } from "@/shared/ui/screen-state";
+import { CheckIcon, ChevronIcon } from "@/shared/ui/icons";
 import { SectionTitle } from "@/shared/ui/section-title";
 import { Text } from "@/shared/ui/text";
 
-import { useEnrollment } from "../enrollment-api";
+import { useEnrollment, type Enrollment } from "../enrollment-api";
 import { useBillingNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -21,11 +22,11 @@ interface EnrollmentSectionProps {
   active: boolean;
 }
 
-// "Inscripción" of the player file (boards 5 and 5c, HU-04.10). What is owed arrives with EP-05. VIEWER does not see it.
+// "Inscripción" of the player file: a card of fixed size that says the player is enrolled (boards 5, 5f and 5c, HU-04.12).
+// What is charged is in its detail. What is owed arrives with EP-05. VIEWER does not see it.
 export function EnrollmentSection({ playerId, active }: EnrollmentSectionProps) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const canCharge = role === "OWNER" || role === "ADMIN" || role === "STAFF";
-  const canRemove = role === "OWNER" || role === "ADMIN";
   const { data: enrollment, error, refetch } = useEnrollment(playerId, canCharge);
 
   const notice = useBillingNotice((state) => state.notice);
@@ -41,18 +42,7 @@ export function EnrollmentSection({ playerId, active }: EnrollmentSectionProps) 
 
   return (
     <View className="gap-3">
-      <SectionTitle
-        title="Inscripción"
-        action={
-          canRemove && enrollment?.hasCharges ? (
-            <Pressable accessibilityRole="button" onPress={() => router.push(`/players/${playerId}/charges/remove`)} className="min-h-11 justify-center px-2 active:opacity-60">
-              <Text variant="name" className="text-primary">
-                Quitar cobros
-              </Text>
-            </Pressable>
-          ) : undefined
-        }
-      />
+      <SectionTitle title="Inscripción" />
       {notice ? (
         <View role="status" className="rounded-field bg-primary-soft px-4 py-3">
           <Text variant="name" className="text-primary">
@@ -69,16 +59,10 @@ export function EnrollmentSection({ playerId, active }: EnrollmentSectionProps) 
           <LoadingState />
         )
       ) : (
-        <View className="gap-1">
-          {enrollment?.hasCharges ? <Row name="Paquete" value={enrollment.packageName ?? "Sin paquete"} /> : <Row name="Cobros" value="Sin asignar" />}
-          {enrollment ? (
-            <>
-              <Row name="Inicio" value={dayText(enrollment.startDate)} />
-              <Row name="Día de cobro" value={String(enrollment.billingDay)} />
-            </>
-          ) : null}
+        <View className="gap-2">
+          <EnrollmentCard enrollment={enrollment} onPress={enrollment?.hasCharges ? () => router.push(`/players/${playerId}/enrollment`) : undefined} />
           {!enrollment?.hasCharges && active ? (
-            <Button className="mt-2" onPress={() => router.push(`/players/${playerId}/charges/assign`)}>
+            <Button onPress={() => router.push(`/players/${playerId}/charges/assign`)}>
               <ButtonText>Asignar cobros</ButtonText>
             </Button>
           ) : null}
@@ -88,13 +72,32 @@ export function EnrollmentSection({ playerId, active }: EnrollmentSectionProps) 
   );
 }
 
-function Row({ name, value }: { name: string; value: string }) {
+/** Without charges there is nothing to open. */
+function EnrollmentCard({ enrollment, onPress }: { enrollment: Enrollment | null; onPress?: () => void }) {
+  const detail = !enrollment?.hasCharges
+    ? "Sin cobros asignados"
+    : enrollment.packageName
+      ? `Paquete ${enrollment.packageName}`
+      : enrollment.concepts.length === 1
+        ? "1 concepto"
+        : `${enrollment.concepts.length} conceptos`;
   return (
-    <View className="min-h-12 justify-center gap-0.5">
-      <Text variant="label" tone="muted">
-        {name}
-      </Text>
-      <Text variant="name">{value}</Text>
-    </View>
+    <Pressable
+      accessibilityRole={onPress ? "button" : undefined}
+      disabled={!onPress}
+      onPress={onPress}
+      className="min-h-16 flex-row items-center gap-3 rounded-block bg-surface px-4 py-3 active:opacity-60"
+    >
+      <View aria-hidden className="h-9 w-9 items-center justify-center rounded-icon bg-background">
+        <CheckIcon size={20} tone="primary" />
+      </View>
+      <View className="flex-1 gap-0.5">
+        <Text variant="name" numberOfLines={1}>{enrollment ? `Inscrito desde ${dayText(enrollment.startDate)}` : "Sin inscripción"}</Text>
+        <Text variant="label" tone="muted" numberOfLines={1}>
+          {detail}
+        </Text>
+      </View>
+      {onPress ? <ChevronIcon size={20} tone="textMuted" /> : null}
+    </Pressable>
   );
 }

@@ -97,6 +97,7 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
             b["documentType"] = "TI";
             b["documentNumber"] = "444";
             b["receivesNotifications"] = false; // the adult player has no phone (HU-02.13)
+            b.Remove("phone"); // sent, it would be saved (HU-04.12)
         })));
 
         Assert.Equal((other, _primary, adult), (byId, byDocument, onlyPlayer));
@@ -251,6 +252,56 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         silentBody["receivesNotifications"] = false;
         using HttpResponseMessage silent = await LinkAsync(_staff, _tenant, other, silentBody);
         Assert.Equal(HttpStatusCode.Created, silent.StatusCode);
+    }
+
+    // [Int] HU-04.12 criterion 7: the phone sent completes an adult who was not a guardian yet; a saved one stays.
+    [Theory]
+    [InlineData(null, "+573109999999")]
+    [InlineData("+573101111111", "+573101111111")]
+    public async Task Linking_completes_a_missing_phone(string? saved, string expected)
+    {
+        (Guid adult, _) = await CreatePlayerAsync(_staff, _tenant, "444", "333", "1990-01-01");
+        string value = saved is null ? "null" : $"'{saved}'";
+        await _db.ExecuteAsync($"update public.people set phone = {value} where id = '{adult}'");
+
+        Guid guardian = await GuardianOfAsync(await LinkAsync(_staff, _tenant, _player, Body(b =>
+        {
+            b["documentType"] = "TI";
+            b["documentNumber"] = "444";
+        })));
+
+        Assert.Equal(adult, guardian);
+        Assert.Equal(1, await CountAsync($"people where id = '{adult}' and phone = '{expected}' and first_name = 'Juan'"));
+    }
+
+    // [Int] HU-04.12 criterion 6: a minor's document is reported on its field, at registration and when linking.
+    [Fact]
+    public async Task A_minor_guardian_is_reported_on_the_document()
+    {
+        (Guid sibling, _) = await CreatePlayerAsync(_staff, _tenant, "222", "42123456");
+
+        using HttpResponseMessage linked = await LinkAsync(_staff, _tenant, sibling, Body(b =>
+        {
+            b["documentType"] = "TI";
+            b["documentNumber"] = "1088123456";
+        }));
+        using HttpResponseMessage registered = await PostAsync(_staff, $"/api/v1/tenants/{_tenant}/players", new JsonObject
+        {
+            ["player"] = new JsonObject { ["firstName"] = "Ana", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = "333", ["birthDate"] = "2017-01-01" },
+            ["guardian"] = new JsonObject { ["firstName"] = "Otro", ["lastName"] = "Nombre", ["documentType"] = "TI", ["documentNumber"] = "1088123456", ["phone"] = "+573101234567" },
+            ["relationship"] = "OTHER",
+        });
+
+        foreach ((HttpResponseMessage response, string field) in ((HttpResponseMessage, string)[])[(linked, "documentNumber"), (registered, "guardian.documentNumber")])
+        {
+            Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+            JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("VALIDATION_ERROR", body.GetProperty("code").GetString());
+            Assert.Equal([field], body.GetProperty("errors").EnumerateObject().Select(p => p.Name));
+            Assert.Equal("El acudiente debe ser mayor de edad.", body.GetProperty("errors").GetProperty(field)[0].GetString());
+        }
+
+        await AssertCountsAsync(people: 3, guardians: 1, links: 2);
     }
 
     // Criterion 10.

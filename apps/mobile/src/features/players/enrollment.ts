@@ -26,9 +26,11 @@ export interface EnrollmentForm {
   responds: string;
   guardianDocumentType: string;
   guardianDocumentNumber: string;
-  /** Id of the registered guardian found by the document (HU-02.14). */
+  /** Id of the person found by the guardian's document (HU-02.14, HU-04.12). */
   registeredId: string;
   registeredHasPhone: boolean;
+  /** Saved names of who is not a guardian yet: sent with the document instead of the id (HU-04.12). */
+  registeredName: { firstName: string; lastName: string } | null;
   guardianFirstName: string;
   guardianLastName: string;
   guardianPhone: string;
@@ -166,6 +168,16 @@ export function enrollmentRequests(form: EnrollmentForm, today: Date, enrollment
 }
 
 function guardianData(form: EnrollmentForm): Schemas["GuardianData"] {
+  if (form.registeredId && form.registeredName) {
+    return {
+      existingGuardianId: null,
+      ...form.registeredName,
+      documentType: form.guardianDocumentType as Schemas["GuardianData"]["documentType"],
+      documentNumber: form.guardianDocumentNumber.trim(),
+      phone: form.registeredHasPhone ? null : phone(form.guardianPhone),
+      email: null,
+    };
+  }
   if (form.registeredId) {
     return {
       existingGuardianId: form.registeredId,
