@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-04.11, HU-04.10, HU-02.14, HU-02.16
 
 Épica: [EP-04](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-04-12-enrollment-adjustments
+Spec: openspec/specs/enrollments, openspec/specs/mobile-players, openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero ver de un vistazo que un jugador está inscrito, consultar aparte qué se le cobra y saber de quién es un documento antes de inscribirlo o agregarlo como acudiente, para no confundirme ni registrar mal a una persona.
 
