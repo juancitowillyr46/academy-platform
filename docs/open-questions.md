@@ -41,6 +41,6 @@
 | Token de invitación en el proxy | El token va en la URL de aceptar (HU-01.04), de la vista previa y de la página `/invite/{token}` (HU-01.13): el proxy no debe guardar esas rutas en sus registros | En HU-00.08 |
 | Enlaces de instalación | Enlaces de App Store y Google Play (o de la distribución del piloto) para «Listo» de la página de invitación; mientras estén vacíos dice «Pide al dueño de tu academia el enlace para instalar PlayerTech» | En HU-10.06 |
 | Página de invitación en la nube | CORS de Supabase Auth desde el dominio de la API (en local se verificó `*`) y HTTPS del proxy | Al publicar la API (HU-00.08) |
-| Framework de la web | Revisar ADR 0018 (Angular) al empezar la web: React daría coherencia con el móvil | Al empezar la web |
+| Segundo factor del operador | El operador entra solo con correo y contraseña. Agregar TOTP y exigirlo en la API para las rutas `/platform` (ADR 0036), y limitar los intentos de entrada | Antes de crear la primera academia real |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |

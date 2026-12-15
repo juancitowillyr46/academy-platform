@@ -17,6 +17,8 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | Método | Ruta | HU |
 |---|---|---|
 | POST | `/api/v1/platform/tenants` | HU-01.01 |
+| GET | `/api/v1/platform/tenants` | HU-01.14 |
+| POST | `/api/v1/platform/tenants/{id}/suspend` · `/reactivate` | HU-01.15 |
 | GET | `/api/v1/me/tenants` | HU-01.02 |
 | GET · POST | `/api/v1/tenants/{tenantId}/invitations` | HU-01.03 |
 | POST | `/api/v1/platform/tenants/{id}/owner-invitation/send` | HU-01.09 |
@@ -43,6 +45,9 @@ Que una academia exista con su owner y sume a su equipo de forma segura.
 | [HU-01.10](hu-01-10-edit-academy-name.md) | Cambiar el nombre de la academia | MVP | S | HU-01.01, HU-01.11 | Hecha |
 | [HU-01.11](hu-01-11-academy-screens.md) | Pantallas de la academia: datos legales, miembros e invitar | MVP | M | HU-10.05, HU-01.03, HU-01.05, HU-01.07 | Hecha |
 | [HU-01.06](hu-01-06-revoke-invitation.md) | Cancelar una invitación | MVP | S | HU-01.03, HU-01.11 | Hecha |
+| [HU-01.14](hu-01-14-list-platform-academies.md) | Listar las academias (operador) | MVP | S | HU-01.01, HU-01.09 | Pendiente |
+| [HU-01.15](hu-01-15-suspend-reactivate-academy.md) | Suspender y reactivar una academia | MVP | M | HU-01.14 | Pendiente |
+| [HU-01.16](hu-01-16-mobile-suspended-notice.md) | Aviso de academia suspendida en el móvil | MVP | S | HU-01.15 | Pendiente |
 | [HU-01.08](hu-01-08-register-my-academy.md) | Registrar mi academia (autorregistro) | Post-MVP | M | EP-09, HU-03.05 | Pendiente |
 
 Cada historia con criterios tiene su archivo en esta carpeta (enlazado en la tabla). El estado vive solo en esta tabla.

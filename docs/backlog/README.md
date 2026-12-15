@@ -91,7 +91,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 | 8 | EP-06 | Facturación electrónica | MVP | HU-06.01, HU-06.02, HU-06.03, HU-06.04 | 2 S + 2 M | Pendiente |
 | 9 | EP-00 (cierre) | Aislamiento completo y despliegue del piloto | MVP | HU-00.11, HU-00.09, HU-00.08 | 2 M + 1 S | Pendiente |
 | — | EP-10 | Fundaciones del móvil | MVP | HU-10.01 a HU-10.06 | — | En curso |
-| — | EP-11 | Fundaciones de la web | Post-MVP | HU-11.01 a HU-11.06 | — | Pendiente (después del piloto) |
+| — | EP-11 | Fundaciones de la web | MVP (panel del operador) | HU-11.01 a HU-11.04, HU-11.07, HU-11.08 | — | En curso |
 | — | EP-08 | Marca blanca | Post-MVP | — | — | Pendiente |
 | — | EP-09 | Planes y suscripciones | Post-MVP | — (en el piloto: plan "Piloto" por seed) | — | Pendiente |
 

@@ -420,6 +420,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | 33 | **Inscribir**: jugador, acudiente (con el celular obligatorio del principal) y autorización | HU-02.17 y la parte de inscribir de HU-02.13 |
 | Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
 | 34 | **Inscripción** (decidido el 2026-12-12): inscribir, asignar y quitar cobros | HU-04.03, HU-04.09 a HU-04.11 |
+| Ahora | **Panel del operador** (web, ADR 0036; concepto y bocetos W1 a W6 aprobados el 2026-12-15) | HU-01.14 a HU-01.16, HU-11.01 a HU-11.04, HU-11.07, HU-11.08 |
 | 35 | **Pagos y recibo** (EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
 | 36 | **Mensualidades y cobros sueltos** | HU-04.04 a HU-04.06 |
 | 37 | **Cartera e inicio** | Por definir en su concepto |
