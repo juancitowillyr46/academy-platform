@@ -6,7 +6,7 @@ MVP · M · Depende de: —
 **Descripción:** dejar `apps/web` listo para construir el panel del operador, partiendo de la plantilla Sakai.
 
 **Criterios de aceptación**
-1. `[V]` `apps/web` parte de Sakai (licencia MIT, conservando su aviso) actualizado a Angular 22 y PrimeNG 22, sin las páginas de demostración; compila, pasa lint y pruebas, y `web.yml` lo comprueba en CI.
+1. `[V]` `apps/web` parte de Sakai ([primefaces/sakai-ng](https://github.com/primefaces/sakai-ng), licencia MIT, conservando su aviso), actualizado de Angular 21 y TypeScript 5.9 a Angular 22, PrimeNG 22 y TypeScript 6.0, sin las páginas de demostración; compila, pasa lint y pruebas, y `web.yml` lo comprueba en CI.
 2. `[M]` El panel tiene el menú lateral propio de los bocetos (W6, claro): cerrado muestra los iconos con su nombre al pasar el cursor, y el botón de menú lo abre con los textos.
 3. `[M]` En local, la web llama a la API en el mismo origen, bajo `/api`, con el proxy del servidor de desarrollo; la API no abre CORS.
 4. `[V]` La llave de PrimeNG se lee de `PRIMEUI_LICENSE_KEY` al compilar; no está en el repositorio y, si falta, la compilación no falla.
