@@ -323,6 +323,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
             {
                 b["player"]!["documentNumber"] = $"71{i:D3}";
                 b["guardian"]!["documentNumber"] = $"81{i:D3}";
+                b["guardian"]!["phone"] = $"+573100081{i:D3}";
             });
 
             HttpResponseMessage[] responses = await AtOnceAsync(body, body.DeepClone().AsObject());
@@ -343,8 +344,8 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         {
             string guardian = $"82{i:D3}";
             HttpResponseMessage[] responses = await AtOnceAsync(
-                Body(b => { b["player"]!["documentNumber"] = $"72{i:D3}"; b["guardian"]!["documentNumber"] = guardian; }),
-                Body(b => { b["player"]!["documentNumber"] = $"73{i:D3}"; b["guardian"]!["documentNumber"] = guardian; }));
+                Body(b => { b["player"]!["documentNumber"] = $"72{i:D3}"; b["guardian"]!["documentNumber"] = guardian; b["guardian"]!["phone"] = $"+573100082{i:D3}"; }),
+                Body(b => { b["player"]!["documentNumber"] = $"73{i:D3}"; b["guardian"]!["documentNumber"] = guardian; b["guardian"]!["phone"] = $"+573100082{i:D3}"; }));
 
             AssertStatuses(i, responses, HttpStatusCode.Created, HttpStatusCode.Created);
             await AssertCountsAsync(people: 3 * i, players: 2 * i, guardians: i, links: 2 * i);
@@ -579,6 +580,93 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.Equal(1, await CountAsync($"people where id = '{guardian}' and first_name = 'María' and gender = 'FEMALE' and phone = '+573101234567' and email = 'nuevo@mail.test'"));
+    }
+
+    // [Int] HU-02.24 criterion 1: no person, role, link or audit entry remains.
+    [Theory]
+    [InlineData(false, "guardian.phone")]
+    [InlineData(true, "player.phone")]
+    public async Task Another_guardian_phone_cannot_be_registered(bool self, string field)
+    {
+        await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        long logs = await CountAsync($"audit_logs where tenant_id = '{_tenant}'");
+        JsonObject body = self ? Self("1990-01-01", "+573101234567") : Body(b => b["guardian"]!["documentNumber"] = "999");
+        body["player"]!["documentNumber"] = "222";
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, body);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("GUARDIAN_PHONE_ALREADY_EXISTS", problem.GetProperty("code").GetString());
+        Assert.Equal("Ese celular ya es de otro acudiente.", problem.GetProperty("errors").GetProperty(field)[0].GetString());
+        await AssertCountsAsync(2, 1, 1, 1);
+        Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+    }
+
+    // [Int] HU-02.24 criterion 4: siblings and their guardian may share a phone.
+    [Fact]
+    public async Task Players_can_share_the_guardian_phone()
+    {
+        for (int i = 1; i <= 2; i++)
+        {
+            using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b =>
+            {
+                b["player"]!["documentNumber"] = $"100{i}";
+                b["player"]!["phone"] = "+573101234567";
+            }));
+            Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        }
+
+        await AssertCountsAsync(3, 2, 1, 2);
+    }
+
+    // [Int] HU-02.24 criterion 5: force overlapping serializable reads, twenty times.
+    [Fact]
+    public async Task Different_guardians_with_the_same_phone_at_once()
+    {
+        for (int i = 1; i <= 20; i++)
+        {
+            string phone = $"+573100099{i:D3}";
+            JsonObject BodyFor(int side) => Body(b =>
+            {
+                b["player"]!["documentNumber"] = $"P{i:D3}{side}";
+                b["guardian"]!["documentNumber"] = $"G{i:D3}{side}";
+                b["guardian"]!["phone"] = phone;
+            });
+            HttpResponseMessage[] responses = await AtOnceAsync(BodyFor(1), BodyFor(2));
+            try
+            {
+                AssertStatuses(i, responses, HttpStatusCode.Created, HttpStatusCode.Conflict);
+                await AssertProblemAsync(responses.Single(r => r.StatusCode == HttpStatusCode.Conflict), HttpStatusCode.Conflict, "GUARDIAN_PHONE_ALREADY_EXISTS");
+                Assert.Equal(1, await CountAsync($"people p join public.guardians g on g.person_id = p.id where p.tenant_id = '{_tenant}' and p.phone = '{phone}'"));
+                await AssertCountsAsync(2 * i, i, i, i);
+            }
+            finally
+            {
+                foreach (HttpResponseMessage response in responses)
+                {
+                    response.Dispose();
+                }
+            }
+        }
+    }
+
+    // [Int] HU-02.24 criterion 6: only live guardians of this academy reserve the phone.
+    [Fact]
+    public async Task Another_academy_and_deleted_guardians_do_not_reserve_the_phone()
+    {
+        Guid tenantB = await CreateTenantAsync();
+        Guid staffB = await CreateMemberAsync(tenantB, "STAFF");
+        Guid guardianB = await GuardianOfAsync(await RegisterAsync(staffB, tenantB, Body()));
+        string beforeB = await RowAsync(guardianB);
+        Guid guardian = await GuardianOfAsync(await RegisterAsync(_staff, _tenant, Body()));
+        await _db.ExecuteAsync($"update public.people set deleted_at = now() where id = '{guardian}'");
+        using HttpResponseMessage response = await RegisterAsync(_staff, _tenant, Body(b =>
+        {
+            b["player"]!["documentNumber"] = "222";
+            b["guardian"]!["documentNumber"] = "333";
+        }));
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
+        Assert.Equal(beforeB, await RowAsync(guardianB));
+        Assert.Equal(1, await CountAsync($"people p join public.guardians g on g.person_id = p.id where p.tenant_id = '{_tenant}' and p.phone = '+573101234567' and p.deleted_at is null"));
     }
 
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/players";

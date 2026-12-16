@@ -39,5 +39,15 @@ public class LinkGuardianValidatorTests
         Assert.Equal(["Relationship"], Errors(Existing with { Relationship = Relationship.Self }));
     }
 
+    // [Unit] HU-02.24 criterion 7.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Every_new_guardian_needs_a_phone(bool receivesNotifications)
+    {
+        Assert.Equal(["Phone"], Errors(Valid with { Phone = null, ReceivesNotifications = receivesNotifications }));
+        Assert.Empty(Errors(Existing with { ReceivesNotifications = receivesNotifications }));
+    }
+
     private static string[] Errors(LinkGuardianRequest request) => [.. new LinkGuardianValidator().Validate(request).Errors.Select(e => e.PropertyName)];
 }

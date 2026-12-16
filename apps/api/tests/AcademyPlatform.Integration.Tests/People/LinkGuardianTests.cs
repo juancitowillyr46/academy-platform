@@ -88,6 +88,9 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
     {
         (Guid sibling, Guid other) = await CreatePlayerAsync(_staff, _tenant, "222", "333");
         (Guid adult, _) = await CreatePlayerAsync(_staff, _tenant, "444", "333", "1990-01-01");
+        await _db.ExecuteAsync($"update public.people set phone = '+573108888888' where id = '{adult}'");
+        // Legacy duplicates remain usable without changing their saved contact.
+        await _db.ExecuteAsync($"update public.people set phone = '+573101234567' where id = '{other}'");
         string before = await RowsAsync();
 
         Guid byId = await GuardianOfAsync(await LinkAsync(_staff, _tenant, _player, Existing(other)));
@@ -96,8 +99,8 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         {
             b["documentType"] = "TI";
             b["documentNumber"] = "444";
-            b["receivesNotifications"] = false; // the adult player has no phone (HU-02.13)
-            b.Remove("phone"); // sent, it would be saved (HU-04.12)
+            b["receivesNotifications"] = false;
+            b["phone"] = "+573108888888";
         })));
 
         Assert.Equal((other, _primary, adult), (byId, byDocument, onlyPlayer));
@@ -216,9 +219,9 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await CountAsync($"guardian_links where tenant_id = '{_tenant}' and not is_primary and not receives_notifications"));
     }
 
-    // [Int] HU-02.13 criterion 3: a new guardian needs a phone only to receive notifications.
+    // [Int] HU-02.24 criterion 7: every new guardian needs a phone.
     [Fact]
-    public async Task A_new_guardian_without_notifications_needs_no_phone()
+    public async Task A_new_guardian_always_needs_a_phone()
     {
         using HttpResponseMessage withNotifications = await LinkAsync(_staff, _tenant, _player, Body(b => b.Remove("phone")));
         await AssertInvalidAsync(withNotifications, "phone");
@@ -229,13 +232,12 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
             b["receivesNotifications"] = false;
         }));
 
-        Assert.Equal(HttpStatusCode.Created, without.StatusCode);
-        Assert.Equal(1, await CountAsync($"people where tenant_id = '{_tenant}' and document_number = '79123456' and phone is null"));
+        await AssertInvalidAsync(without, "phone");
     }
 
-    // [Int] HU-02.13 criterion 4: a registered guardian without a phone cannot be linked receiving notifications.
+    // [Int] HU-02.24 criterion 8: a saved guardian without a phone cannot be linked, even without notifications.
     [Fact]
-    public async Task Notifications_need_the_guardian_phone()
+    public async Task A_saved_guardian_without_phone_cannot_be_linked()
     {
         (Guid other, _) = await CreatePlayerAsync(_staff, _tenant, "222", "333");
         await _db.ExecuteAsync($"update public.people set phone = null where id = '{_primary}'");
@@ -251,7 +253,8 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         JsonObject silentBody = Existing(_primary);
         silentBody["receivesNotifications"] = false;
         using HttpResponseMessage silent = await LinkAsync(_staff, _tenant, other, silentBody);
-        Assert.Equal(HttpStatusCode.Created, silent.StatusCode);
+        await AssertProblemAsync(silent, HttpStatusCode.Conflict, "GUARDIAN_PHONE_REQUIRED");
+        await AssertCountsAsync(people: 4, guardians: 2, links: 2);
     }
 
     // [Int] HU-04.12 criterion 7: the phone sent completes an adult who was not a guardian yet; a saved one stays.
@@ -386,6 +389,37 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "UNAUTHENTICATED");
     }
 
+    // [Int] HU-02.24 criterion 2: both sent and saved phones are checked before promotion.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Another_guardian_phone_cannot_be_linked(bool saved)
+    {
+        JsonObject body = Body(b => b["phone"] = "+573101234567");
+        if (saved)
+        {
+            (Guid adult, _) = await CreatePlayerAsync(_staff, _tenant, "444", "42123456", "1990-01-01");
+            await _db.ExecuteAsync($"update public.people set phone = '+573101234567' where id = '{adult}'");
+            body["documentType"] = "TI";
+            body["documentNumber"] = "444";
+            body["phone"] = "+573108888888";
+        }
+
+        string before = await RowsAsync();
+        long guardians = await CountAsync($"guardians where tenant_id = '{_tenant}'");
+        long links = await CountAsync($"guardian_links where tenant_id = '{_tenant}'");
+        long logs = await CountAsync($"audit_logs where tenant_id = '{_tenant}'");
+        using HttpResponseMessage response = await LinkAsync(_staff, _tenant, _player, body);
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("GUARDIAN_PHONE_ALREADY_EXISTS", problem.GetProperty("code").GetString());
+        Assert.Equal("Ese celular ya es de otro acudiente.", problem.GetProperty("errors").GetProperty("phone")[0].GetString());
+        Assert.Equal(before, await RowsAsync());
+        Assert.Equal(guardians, await CountAsync($"guardians where tenant_id = '{_tenant}'"));
+        Assert.Equal(links, await CountAsync($"guardian_links where tenant_id = '{_tenant}'"));
+        Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+    }
+
     private static string Url(Guid tenant, Guid player) => $"/api/v1/tenants/{tenant}/players/{player}/guardians";
 
     private static JsonObject Body(Action<JsonObject>? change = null)
@@ -452,8 +486,8 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
     {
         using HttpResponseMessage response = await PostAsync(user, $"/api/v1/tenants/{tenant}/players", new JsonObject
         {
-            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? "+573101234567" : null },
-            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = "+573101234567" },
+            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? $"+57{document.PadLeft(10, '0')}" : null },
+            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = guardianDocument == "42123456" ? "+573101234567" : $"+57{guardianDocument.PadLeft(10, '0')}" },
             ["relationship"] = guardianDocument is null ? "SELF" : "MOTHER",
         });
         response.EnsureSuccessStatusCode();

@@ -427,9 +427,9 @@ public sealed class DeletePersonTests : IAsyncLifetime, IDisposable
             ["lastName"] = "Pérez",
             ["documentType"] = documentType,
             ["documentNumber"] = document,
-            ["phone"] = "+573109999999",
+            ["phone"] = $"+578{document.PadLeft(9, '0')}",
             ["relationship"] = "FATHER",
-            ["receivesNotifications"] = false, // an existing person may have no phone (HU-02.13)
+            ["receivesNotifications"] = false,
         });
         response.EnsureSuccessStatusCode();
         return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("guardianId").GetGuid();
@@ -473,8 +473,8 @@ public sealed class DeletePersonTests : IAsyncLifetime, IDisposable
     {
         using HttpResponseMessage response = await Client(user).PostAsJsonAsync($"/api/v1/tenants/{tenant}/players", new JsonObject
         {
-            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? "+573101234567" : null },
-            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = "+573101234567" },
+            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? $"+57{document.PadLeft(10, '0')}" : null },
+            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = guardianDocument == "42123456" ? "+573101234567" : $"+57{guardianDocument.PadLeft(10, '0')}" },
             ["relationship"] = guardianDocument is null ? "SELF" : "MOTHER",
         });
         response.EnsureSuccessStatusCode();
