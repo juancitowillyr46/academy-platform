@@ -7,7 +7,7 @@ namespace AcademyPlatform.Modules.People.Persistence;
 /// <summary>A player in the charge of a guardian.</summary>
 internal sealed record PlayerInCharge(Guid GuardianId, string FirstName, Relationship Relationship);
 
-/// <summary>Finding people by document, which is saved in upper case.</summary>
+/// <summary>Reusable queries over people and their roles.</summary>
 internal static class PersonQueries
 {
     public static IQueryable<Person> WithDocument(this IQueryable<Person> people, DocumentType? type, string number)
@@ -15,6 +15,12 @@ internal static class PersonQueries
         string normalized = NormalizeDocument(number);
         return people.Where(p => p.DocumentType == type && p.DocumentNumber == normalized);
     }
+
+    /// <summary>Other live guardians with this phone, under both tables' tenant and soft delete filters.</summary>
+    public static IQueryable<Person> WithGuardianPhone(this IQueryable<Person> people, IQueryable<Guardian> guardians, string phone, Guid exceptPersonId) =>
+        people.Where(p => p.Id != exceptPersonId && p.Phone == phone && guardians.Any(g => g.PersonId == p.Id));
+
+    public static readonly Error GuardianPhoneTaken = new("GUARDIAN_PHONE_ALREADY_EXISTS", "Celular repetido", "Ese celular ya es de otro acudiente.", StatusCodes.Status409Conflict, "phone");
 
     public static string NormalizeDocument(string number) => number.ToUpperInvariant();
 

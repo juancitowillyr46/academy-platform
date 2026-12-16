@@ -24,7 +24,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
     private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest, "guardian.documentNumber");
     private static readonly Error JoinedBeforeBirth = new("VALIDATION_ERROR", "Datos inválidos", "La fecha de ingreso no puede ser anterior a la fecha de nacimiento.", StatusCodes.Status400BadRequest, "player.joinedAt");
-    private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "Para recibir los avisos de pago, el acudiente necesita un celular.", StatusCodes.Status409Conflict);
+    private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "El acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
     public async Task<Result<RegisterPlayerResponse>> Handle(RegisterPlayerRequest request, CancellationToken ct)
     {
@@ -98,7 +98,15 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
             return isNewGuardian ? MissingPhone(relationship) : PhoneRequired;
         }
 
-        if (!await db.Set<Guardian>().AnyAsync(g => g.PersonId == guardian.Id, ct))
+        bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == guardian.Id, ct);
+        bool phoneChanged = db.Entry(guardian).Property(p => p.Phone).OriginalValue != guardian.Phone;
+        if ((!isGuardian || phoneChanged)
+            && await db.Set<Person>().WithGuardianPhone(db.Set<Guardian>(), guardian.Phone, guardian.Id).AnyAsync(ct))
+        {
+            return PersonQueries.GuardianPhoneTaken with { Field = relationship == Relationship.Self ? "player.phone" : "guardian.phone" };
+        }
+
+        if (!isGuardian)
         {
             db.Add(new Guardian { PersonId = guardian.Id });
         }
