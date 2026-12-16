@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-01.15
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-01-16-mobile-suspended-notice
+
 **Descripción:** como miembro de una academia suspendida, quiero entender por qué no puedo usarla, para saber a quién acudir.
 
 **Criterios de aceptación**

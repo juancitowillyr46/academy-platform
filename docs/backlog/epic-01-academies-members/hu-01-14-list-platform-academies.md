@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-01.01, HU-01.09
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-01-14-list-platform-academies
+
 **Descripción:** como administrador de plataforma, quiero ver todas las academias con su estado y el de la invitación del dueño, para saber cuáles existen y a cuáles les falta entrar.
 
 **Criterios de aceptación**

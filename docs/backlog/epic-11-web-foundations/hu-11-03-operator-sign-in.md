@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-11.04, HU-01.14
 
 Épica: [EP-11](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-11-03-operator-sign-in
+
 **Descripción:** como operador, quiero entrar al panel con mi correo y contraseña, para administrar las academias.
 
 **Criterios de aceptación**

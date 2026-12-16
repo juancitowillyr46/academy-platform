@@ -9,12 +9,12 @@
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(28.8 767.97)">
 <title>G</title>
 <polygon fill="white" stroke="transparent" points="-28.8,28.8 -28.8,-767.97 1546.8,-767.97 1546.8,28.8 -28.8,28.8"/>
-<text text-anchor="start" x="521.5" y="-721.77" font-family="DejaVu Sans" font-weight="bold" font-size="18.00">Web (Angular 22) — diagrama de componentes</text>
+<text text-anchor="start" x="521.5" y="-721.77" font-family="DejaVu Sans" font-weight="bold" font-size="18.00">Web (Angular 21) — diagrama de componentes</text>
 <text text-anchor="start" x="496" y="-709.37" font-family="DejaVu Sans" font-size="11.00">Flechas: &quot;usa / depende de&quot;. Las features no se importan entre sí; shared no importa features.</text>
 <g id="clust1" class="cluster">
 <title>cluster_app</title>
 <path fill="#eeedfe" stroke="#534ab7" stroke-width="1.2" d="M205,-70.17C205,-70.17 1020,-70.17 1020,-70.17 1026,-70.17 1032,-76.17 1032,-82.17 1032,-82.17 1032,-682.17 1032,-682.17 1032,-688.17 1026,-694.17 1020,-694.17 1020,-694.17 205,-694.17 205,-694.17 199,-694.17 193,-688.17 193,-682.17 193,-682.17 193,-82.17 193,-82.17 193,-76.17 199,-70.17 205,-70.17"/>
-<text text-anchor="start" x="433.5" y="-679.97" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">apps/web · Angular 22 (zoneless, standalone)</text>
+<text text-anchor="start" x="433.5" y="-679.97" font-family="DejaVu Sans" font-weight="bold" font-size="14.00">apps/web · Angular 21 (zoneless, standalone)</text>
 </g>
 <g id="clust2" class="cluster">
 <title>cluster_features</title>
@@ -188,8 +188,8 @@
 <g id="node21" class="node">
 <title>primeng</title>
 <path fill="#ffffff" stroke="#854f0b" d="M1249,-203.17C1249,-203.17 1084,-203.17 1084,-203.17 1078,-203.17 1072,-197.17 1072,-191.17 1072,-191.17 1072,-179.17 1072,-179.17 1072,-173.17 1078,-167.17 1084,-167.17 1084,-167.17 1249,-167.17 1249,-167.17 1255,-167.17 1261,-173.17 1261,-179.17 1261,-179.17 1261,-191.17 1261,-191.17 1261,-197.17 1255,-203.17 1249,-203.17"/>
-<text text-anchor="start" x="1126" y="-187.57" font-family="DejaVu Sans" font-weight="bold" font-size="12.00" fill="#2c2c2a">PrimeNG 22</text>
-<text text-anchor="start" x="1085" y="-177.17" font-family="DejaVu Sans" font-size="10.00" fill="#5f5e5a">licencia Community · preset Aura</text>
+<text text-anchor="start" x="1126" y="-187.57" font-family="DejaVu Sans" font-weight="bold" font-size="12.00" fill="#2c2c2a">PrimeNG 21</text>
+<text text-anchor="start" x="1085" y="-177.17" font-family="DejaVu Sans" font-size="10.00" fill="#5f5e5a">MIT · preset Aura</text>
 </g>
 <!-- config&#45;&gt;primeng -->
 <g id="edge22" class="edge">

@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-11.03, HU-01.14, HU-01.09
 
 Épica: [EP-11](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-11-07-academy-list-and-create
+
 **Descripción:** como operador, quiero ver las academias y crear una con la invitación a su dueño, para no depender de Scalar.
 
 **Criterios de aceptación**

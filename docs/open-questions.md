@@ -15,8 +15,7 @@
 | Conteo en Cobros | El inicio cuenta jugadores con pagos vencidos; la lista de Cobros, ¿por jugador o por acudiente (quien paga)? Propuesta: Cobros agrupa por acudiente y el inicio dice "14 jugadores (11 familias)" | Al llegar a EP-05 |
 | Marcas de terceros | El diseño toma patrones de iOS, pero no usa marcas ajenas. Revisar las reglas de Meta para el botón "Recordar por WhatsApp" y las de revisión de la App Store | Antes de HU-10.06 |
 | Licencia del repositorio | Público: ¿MIT, otra, o todos los derechos reservados? | Antes del primer release |
-| Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |
-| Migración a Angular 23 | Angular 23 se espera hacia junio de 2027; Angular 22 tiene LTS hasta junio de 2028 | Planificar en 2027 |
+| Versión de la web | Angular 21 deja de tener correcciones de seguridad hacia mayo de 2027. Subir a una versión con soporte implica PrimeNG con licencia PrimeUI o cambiar de librería (ADR 0037) | Antes de mayo de 2027 |
 | Proveedor de facturación | Factus, Alegra o Dataico: sandbox, modelo aliado y precio | Antes de HU-06.02 |
 | Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
 | Validación legal | Revisión con un especialista en protección de datos | Antes del piloto con datos reales |

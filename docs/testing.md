@@ -90,7 +90,7 @@ Organización: unitarias junto al archivo (`*.spec.ts`), HTTP simulado con `Http
 
 **Consideraciones por ser un repositorio público**
 - Ningún secreto en el código, el historial ni los workflows: gitleaks en CI y revisión en cada PR.
-- La llave `service_role`, las credenciales de facturación y la llave de licencia de PrimeNG nunca se escriben en el repositorio (solo variables de entorno, Vault o secretos de GitHub).
+- La llave `service_role`, las credenciales de facturación nunca se escriben en el repositorio (solo variables de entorno, Vault o secretos de GitHub).
 - El seed y los ejemplos usan solo datos ficticios (`@test.com`, documentos inventados).
 - No usar runners propios (self-hosted) en el repositorio público: un PR externo podría ejecutar código en esa máquina.
 - Los workflows que corren con PRs de terceros no deben tener acceso a secretos (`pull_request`, no `pull_request_target`).
