@@ -47,6 +47,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.21](hu-02-21-register-consent-from-player-file.md) | Registrar la autorización de datos desde la ficha | MVP | S | HU-02.02, HU-02.19 | Hecha |
 | [HU-02.22](hu-02-22-edit-guardian.md) | Editar acudiente | MVP | S | HU-02.10, HU-02.13, HU-02.14, HU-02.19 | Hecha |
 | [HU-02.23](hu-02-23-register-full-enrollment.md) | Registrar en una sola llamada todos los datos de la inscripción | MVP | M | HU-02.13, HU-02.20 | Hecha |
+| [HU-02.24](hu-02-24-unique-phone.md) | Celular único por acudiente | MVP | M | HU-02.13, HU-02.22, HU-02.23, HU-04.12 | Pendiente |
 | [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
 | [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |
 
