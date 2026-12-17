@@ -4,7 +4,7 @@
 
 ## 2. Pruebas primero
 
-- [x] 2.1 `[Unit]` El validador exige el celular a todo acudiente nuevo
+- [x] 2.1 `[Unit]` El validador comprueba el formato cuando se envía el celular; la obligatoriedad efectiva se cubre en integración (aprobado por el PO el 2026-12-16)
 - [x] 2.2 `[Int]` Inscribir, vincular y corregir con el celular de otro acudiente (criterios 1 a 3)
 - [x] 2.3 `[Int]` Jugadores que repiten, otra academia y acudiente borrado (criterios 4 y 6)
 - [x] 2.4 `[Int]` Dos registros a la vez, 20 repeticiones (criterio 5)
@@ -44,3 +44,4 @@
 - [ ] 6.6 Tarjetas con `phoneEnding` y ejemplos del criterio 13, incluidos `DateField` y `DocumentField`
 - [x] 6.7 Aplicar impactos en 6.5 de convenciones, contrato del README de EP-02 y pregunta abierta de VIEWER
 - [ ] 6.8 Ejecutar build y test completos de API, Jest, tipos y lint del móvil; revisión de aislamiento de ocho puntos del endpoint y validación estricta final
+- [ ] 6.9 Adaptar `LinkGuardian` al celular efectivo: formato enviado en el validador, obligación en handler y casos de integración del criterio 7; actualizar inventario de las pruebas adaptadas

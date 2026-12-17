@@ -45,15 +45,11 @@ El celular de un acudiente de otra academia, o de un acudiente borrado, SHALL po
 - **THEN** las dos responden 201 y B no cambia
 
 ### Requirement: A new guardian needs a phone
-Al agregar un acudiente nuevo, el celular SHALL ser obligatorio, reciba avisos o no; sin él SHALL responder 400 `VALIDATION_ERROR` en `phone`.
-
-#### Scenario: [Unit] El validador exige el celular
-- **WHEN** se valida un acudiente nuevo sin celular y con `receivesNotifications: false`
-- **THEN** hay un error en `phone`
+Al agregar un acudiente nuevo, el celular efectivo (guardado o enviado) SHALL ser obligatorio, reciba avisos o no; sin él SHALL responder 400 `VALIDATION_ERROR` en `phone`. El validador SHALL comprobar el formato cuando se envíe; el handler SHALL resolver la obligatoriedad dentro de la transacción.
 
 #### Scenario: [Int] Acudiente nuevo sin celular
-- **WHEN** un staff agrega un acudiente nuevo sin celular y sin avisos
-- **THEN** responde 400 `VALIDATION_ERROR` en `phone` sin crear nada
+- **WHEN** un staff agrega una persona nueva sin celular, una existente con celular guardado y `phone: null`, y una existente sin celular
+- **THEN** la persona con celular guardado se vincula sin reenviarlo; las otras dos responden 400 `VALIDATION_ERROR` en `phone` sin crear nada
 
 ### Requirement: A saved guardian without a phone cannot be linked
 Vincular a un acudiente registrado sin celular, o activarle los avisos, SHALL responder 409 `GUARDIAN_PHONE_REQUIRED` y nada SHALL cambiar.

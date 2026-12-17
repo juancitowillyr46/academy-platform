@@ -14,7 +14,7 @@ Cambio: openspec/changes/hu-02-24-unique-phone
 4. `[Int]` Dado un jugador que no es acudiente, entonces puede tener el celular de un acudiente o de otro jugador, al inscribirlo y al corregirlo. Dos hermanos con la misma acudiente se inscriben.
 5. `[Int]` Dados dos registros a la vez, repetidos al menos 20 veces, con acudientes distintos y el mismo celular, entonces uno responde 201, el otro 409 `GUARDIAN_PHONE_ALREADY_EXISTS`, y queda un solo acudiente con ese número. Nunca 500.
 6. `[Int]` Dado el celular de un acudiente de otra academia, o de uno borrado, entonces se puede usar.
-7. `[Unit]` `[Int]` Dado un acudiente nuevo sin celular, cuando lo agrego, entonces responde 400 `VALIDATION_ERROR` en `phone`, aunque no reciba avisos.
+7. `[Int]` Dado un acudiente nuevo sin celular, cuando lo agrego, entonces responde 400 `VALIDATION_ERROR` en `phone`, aunque no reciba avisos.
 8. `[Int]` Dado un acudiente ya registrado sin celular, cuando lo agrego a otro jugador, entonces responde 409 `GUARDIAN_PHONE_REQUIRED` y nada cambia, aunque no reciba avisos.
 9. `[M]` En «Agregar acudiente», el celular está siempre marcado como obligatorio y el interruptor de avisos ya no dice «Necesita el celular».
 10. `[M]` En «Inscribir», «Agregar acudiente», «Editar acudiente» y «Editar datos», al dejar de escribir el celular (400 ms, como el documento) sale «Ese celular ya es de otro acudiente.» debajo del campo y el botón no envía hasta cambiarlo; si el número guardado no está en el formulario, el aviso sale encima del botón al guardar (bocetos 9b y 24).
@@ -25,7 +25,7 @@ Cambio: openspec/changes/hu-02-24-unique-phone
 **Contrato**
 - Cambian:
   - `POST /api/v1/tenants/{tenantId}/players` (HU-02.01) y `POST /players/{playerId}/guardians` (HU-02.03): 409 `GUARDIAN_PHONE_ALREADY_EXISTS`.
-  - `POST /players/{playerId}/guardians`: `phone` es obligatorio para todo acudiente nuevo.
+  - `POST /players/{playerId}/guardians`: todo acudiente nuevo necesita celular efectivo (guardado o enviado). Se acepta `phone: null` para una persona existente que ya tiene celular. Sin celular efectivo responde 400 `VALIDATION_ERROR` en `phone`; si se envía, el validador comprueba su formato.
   - `PATCH /api/v1/tenants/{tenantId}/people/{personId}` (HU-02.10): 409 `GUARDIAN_PHONE_ALREADY_EXISTS`.
 - `GET /api/v1/tenants/{tenantId}/guardians/phone-in-use?phone=%2B573101111111&exceptPersonId={uuid?}` → 200 `{ "inUse": bool }` (OWNER, ADMIN, STAFF).
 - `GET /people/by-document`: `exact.phone` y `otherTypes[].phone` se reemplazan por `phoneEnding`. Es un cambio de contrato.
