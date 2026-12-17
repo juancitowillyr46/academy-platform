@@ -26,6 +26,8 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | GET | `/api/v1/tenants/{tenantId}/people/by-document?documentType={code}&documentNumber={number}` | HU-02.24 (contrato actualizado) |
 | GET | `/api/v1/tenants/{tenantId}/guardians/phone-in-use?phone=%2B573101111111&exceptPersonId={uuid?}` | HU-02.24 |
 
+| GET | `/api/v1/tenants/{tenantId}/players/document-in-use?documentType=TI&documentNumber=1098765432&exceptPlayerId={uuid?}` | HU-02.25 |
+
 `by-document` devuelve `{ exact, otherTypes }`; cada persona contiene `phoneEnding` (últimos cuatro dígitos o `null`), sin `phone` completo. `phone-in-use` devuelve únicamente `{ inUse: bool }`, solo para OWNER, ADMIN y STAFF y dentro de la academia.
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
@@ -52,6 +54,7 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | [HU-02.22](hu-02-22-edit-guardian.md) | Editar acudiente | MVP | S | HU-02.10, HU-02.13, HU-02.14, HU-02.19 | Hecha |
 | [HU-02.23](hu-02-23-register-full-enrollment.md) | Registrar en una sola llamada todos los datos de la inscripción | MVP | M | HU-02.13, HU-02.20 | Hecha |
 | [HU-02.24](hu-02-24-unique-phone.md) | Celular único por acudiente | MVP | M | HU-02.13, HU-02.22, HU-02.23, HU-04.12 | Hecha |
+| [HU-02.25](hu-02-25-player-document-check.md) | Avisar al escribir el documento de un jugador ya registrado | MVP | S | HU-02.10, HU-02.17, HU-02.24 | Pendiente |
 | [HU-02.06](hu-02-06-register-health-data.md) | Registrar datos de salud | Post-MVP | M | HU-02.02 | Pendiente |
 | [HU-02.07](hu-02-07-anonymize-person.md) | Anonimizar una persona a solicitud | Post-MVP | M | HU-02.01 | Pendiente |
 
