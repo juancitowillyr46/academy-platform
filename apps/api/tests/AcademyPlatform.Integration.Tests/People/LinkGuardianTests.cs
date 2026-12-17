@@ -420,6 +420,37 @@ public sealed class LinkGuardianTests : IAsyncLifetime, IDisposable
         Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
     }
 
+    // [Int] HU-02.24 criterion 7: existing people use the saved phone without sending it again.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task Existing_people_use_the_saved_phone_or_report_it_missing(bool hasPhone)
+    {
+        (Guid adult, _) = await CreatePlayerAsync(_staff, _tenant, "444", "42123456", "1990-01-01");
+        string value = hasPhone ? "'+573108888888'" : "null";
+        await _db.ExecuteAsync($"update public.people set phone={value} where id='{adult}'");
+        string before = await RowsAsync();
+        long links = await CountAsync($"guardian_links where tenant_id='{_tenant}'");
+        using HttpResponseMessage response = await LinkAsync(_staff, _tenant, _player, Body(b =>
+        {
+            b["documentType"] = "TI";
+            b["documentNumber"] = "444";
+            b["phone"] = null;
+            b["receivesNotifications"] = false;
+        }));
+        Assert.Equal(hasPhone ? HttpStatusCode.Created : HttpStatusCode.BadRequest, response.StatusCode);
+        if (!hasPhone)
+        {
+            JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
+            Assert.Equal("VALIDATION_ERROR", body.GetProperty("code").GetString());
+            Assert.Equal(["phone"], body.GetProperty("errors").EnumerateObject().Select(p => p.Name));
+        }
+
+        Assert.Equal(before, await RowsAsync());
+        Assert.Equal(hasPhone ? 1 : 0, await CountAsync($"guardians where person_id='{adult}'"));
+        Assert.Equal(links + (hasPhone ? 1 : 0), await CountAsync($"guardian_links where tenant_id='{_tenant}'"));
+    }
+
     private static string Url(Guid tenant, Guid player) => $"/api/v1/tenants/{tenant}/players/{player}/guardians";
 
     private static JsonObject Body(Action<JsonObject>? change = null)

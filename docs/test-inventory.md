@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 831 pruebas al 2026-12-16 (rama de HU-02.24).
+Estado: 843 pruebas al 2026-12-16 (rama de HU-02.24).
 
 ## Resumen
 
@@ -14,10 +14,10 @@ Estado: 831 pruebas al 2026-12-16 (rama de HU-02.24).
 |---|---|---|---:|
 | Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 74 |
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
-| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 661 |
+| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 673 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
 | Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
-| **Total** | | | **831** |
+| **Total** | | | **843** |
 
 ## Unitarias
 
@@ -114,8 +114,8 @@ Estado: 831 pruebas al 2026-12-16 (rama de HU-02.24).
 | 70 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_and_remove_of_own_tenant_entity_work` |
 | 71 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_and_remove_with_foreign_Id_and_own_TenantId_do_not_touch_the_foreign_row` |
 | 72 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_of_unloaded_entity_from_another_tenant_throws` |
-| 73 | People | LinkGuardianValidatorTests | HU-02.24 | 7 | `Every_new_guardian_needs_a_phone(receivesNotifications: True)` |
-| 74 | People | LinkGuardianValidatorTests | HU-02.24 | 7 | `Every_new_guardian_needs_a_phone(receivesNotifications: False)` |
+| 73 | People | LinkGuardianValidatorTests | HU-02.24 | Contrato (formato) | `Phone_format_is_checked_when_sent(receivesNotifications: True)` |
+| 74 | People | LinkGuardianValidatorTests | HU-02.24 | Contrato (formato) | `Phone_format_is_checked_when_sent(receivesNotifications: False)` |
 
 ## Arquitectura
 
@@ -212,12 +212,13 @@ Estado: 831 pruebas al 2026-12-16 (rama de HU-02.24).
 | OpenApi | OpenApiContractTests | — | 1 |
 | OpenApi | OpenApiDocsTests | HU-00.03, HU-00.07 | 4 |
 | People | ChangeGuardianLinkTests | HU-02.04, HU-02.13 | 19 |
+| People | CheckGuardianPhoneTests | HU-02.24 | 9 |
 | People | ConsentTests | HU-02.02 | 26 |
 | People | CorrectPersonTests | HU-02.10, HU-02.13, HU-02.24 | 22 |
 | People | DeletePersonTests | HU-02.03, HU-02.11 | 20 |
-| People | FindPersonByDocumentTests | HU-04.12 | 9 |
+| People | FindPersonByDocumentTests | HU-04.12, HU-02.24 | 10 |
 | People | GenderAndLeagueCardTests | HU-02.20 | 5 |
-| People | LinkGuardianTests | HU-02.03, HU-02.13, HU-04.12, HU-02.24 | 33 |
+| People | LinkGuardianTests | HU-02.03, HU-02.13, HU-04.12, HU-02.24 | 35 |
 | People | RegisterPlayerTests | HU-02.01, HU-02.18, HU-02.23, HU-02.24 | 48 |
 | People | PlayerPositionsTests | HU-02.05 | 14 |
 | People | SearchGuardiansTests | HU-02.14 | 20 |
@@ -910,6 +911,18 @@ Estado: 831 pruebas al 2026-12-16 (rama de HU-02.24).
 | 659 | People | LinkGuardianTests | HU-02.24 | 2 | `Another_guardian_phone_cannot_be_linked(saved: False)` |
 | 660 | People | LinkGuardianTests | HU-02.24 | 2 | `Another_guardian_phone_cannot_be_linked(saved: True)` |
 | 661 | People | CorrectPersonTests | HU-02.24 | 3, 4 | `Guardian_phone_changes_are_unique_but_players_can_repeat` |
+| 662 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "OWNER")` |
+| 663 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "ADMIN")` |
+| 664 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "STAFF")` |
+| 665 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Players_deleted_people_and_deleted_guardian_roles_do_not_reserve_phones` |
+| 666 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Another_academy_is_isolated` |
+| 667 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Viewer_cannot_check_a_phone` |
+| 668 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: null)` |
+| 669 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: "3101111111")` |
+| 670 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: "+57310abc111")` |
+| 671 | People | FindPersonByDocumentTests | HU-02.24 | 12 | `Lookup_returns_only_phone_endings_in_exact_and_other_types` |
+| 672 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: True)` |
+| 673 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: False)` |
 
 ## Punta a punta
 
