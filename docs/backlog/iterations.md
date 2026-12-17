@@ -412,6 +412,24 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 - [x] El detalle de la inscripción muestra la carga hasta tener los datos.
 - [x] En «Agregar acudiente», el documento del propio jugador avisa y no deja guardar.
 
+## Iteración 35 · desde 2026-12-16
+
+**Objetivo:** registrar los pagos tal como llegan y entregar un recibo (flujo «Pagos y recibo»), desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-05.01](epic-05-payments/hu-05-01-register-payment.md) Registrar pago | M | 2 | — | Sí | Pendiente |
+| [HU-05.02](epic-05-payments/hu-05-02-list-pending-charges.md) Consultar cobros y pagos | M | 2 | — | Sí | Pendiente |
+| [HU-05.03](epic-05-payments/hu-05-03-guardian-account-statement.md) Estado de cuenta del acudiente | M | 1 | — | No | Pendiente |
+| [HU-05.04](epic-05-payments/hu-05-04-reverse-payment.md) Revertir un pago | S | 1 | — | Sí | Pendiente |
+| [HU-05.08](epic-05-payments/hu-05-08-cash-receipt.md) Recibo de caja en PDF (nueva) | M | 2 | — | Sí | Pendiente |
+| [HU-05.09](epic-05-payments/hu-05-09-charges-screens.md) Pantallas de cobros y estado de cuenta (nueva) | M | 2 | — | No | Pendiente |
+| [HU-05.10](epic-05-payments/hu-05-10-payment-screens.md) Pantallas de registrar pago, recibo y reversa (nueva) | M | 2 | — | No | Pendiente |
+
+**Concepto y diseño (aprobados el 2026-12-16):** sin saldo a favor; un pago puede cubrir a hermanos; 5 medios fijos y sin foto del comprobante; revierten solo owner y admin; recibo de caja con número consecutivo por academia y «Este documento no es factura de venta»; «Cobros» agrupado por acudiente, sin recordatorio masivo. HU-05.05 pasa a Post-MVP; HU-05.06 y HU-05.07 van en el flujo 37. Bocetos 5, 6, 6b, 10, 14, 14b, 15 y 15b a 15f.
+
+**Evaluación técnica (aprobada el 2026-12-16):** STAFF puede modificar cobros pero no anularlos; contador de recibos por academia, sin saltos; `Idempotency-Key` como columna de `payments`; saldos y nombre de quien registra guardados al pagar; la deuda es del acudiente responsable; datos legales del recibo para cualquier miembro con una función de solo lectura; `v_account_statements` pasa a ser una consulta; el PDF lo genera la API cada vez que se pide, sin Storage. Verificado en Supabase local: hoy STAFF no puede modificar `charges` (0 filas) ni leer los datos legales. Decidido el 2026-12-16: sin datos legales el pago se registra, pero el recibo responde 409 `LEGAL_PROFILE_REQUIRED`; el número de recibo lleva el prefijo fijo «RC» («RC-000124», bocetos 15c a 15f); el PDF (`receipt-RC-000124.pdf`) no se guarda y usa los datos vigentes de la academia, sin copia en el pago; lleva dirección, municipio y contacto de la academia, documento del pagador y valor en letras en mayúsculas («CIEN MIL PESOS M/CTE») (boceto 15g); la API tiene la lista DIVIPOLA y rechaza códigos que no existen; el logo llega con HU-08.01. Pendiente: revisión del recibo por un contador y licencia de QuestPDF.
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |
@@ -421,8 +439,8 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | Después | Foto del jugador: primer archivo que sube la app (almacenamiento por academia; pregunta legal sobre la imagen de un menor) | Historia nueva |
 | 34 | **Inscripción** (decidido el 2026-12-12): inscribir, asignar y quitar cobros | HU-04.03, HU-04.09 a HU-04.11 |
 | Ahora | **Panel del operador** (web, ADR 0036; concepto y bocetos W1 a W6 aprobados el 2026-12-15) | HU-01.14 a HU-01.16, HU-11.01 a HU-11.04, HU-11.07, HU-11.08 |
-| 35 | **Pagos y recibo** (EP-05): el recibo reemplaza por ahora a la factura electrónica | Por definir en su concepto |
+| 35 | **Pagos y recibo** (EP-05): el recibo reemplaza por ahora a la factura electrónica | HU-05.01 a HU-05.04, HU-05.08 a HU-05.10 |
 | 36 | **Mensualidades y cobros sueltos** | HU-04.04 a HU-04.06 |
-| 37 | **Cartera e inicio** | Por definir en su concepto |
+| 37 | **Cartera e inicio** | HU-05.06, HU-05.07 y lo que defina su concepto |
 | Después | Comprobante de inscripción en PDF, enviado al acudiente al celular o al correo (idea del 2026-12-12; depende del canal de envío de EP-07 y del texto de la autorización) | Historia nueva |
 | Después | Facturación electrónica (EP-06); autorización de datos y preguntas legales (sección 9 de open-questions.md) | — |

@@ -1,5 +1,5 @@
 # HU-05.05 Cambiar el pagador de un pago
-MVP · S · Depende de: HU-05.01
+Post-MVP · S · Depende de: HU-05.01
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
