@@ -211,3 +211,19 @@ export function useGuardianPhoneInUse(phone: string, exceptPersonId: string | un
     },
   });
 }
+
+/** Only availability and another document type; never player identities. */
+export function usePlayerDocumentInUse(documentType: string, documentNumber: string, exceptPlayerId: string | undefined, enabled: boolean) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "document-in-use", documentType, documentNumber, exceptPlayerId ?? null],
+    enabled: enabled && Boolean(tenantId),
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/players/document-in-use", {
+        params: { query: { documentType, documentNumber, exceptPlayerId } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+  });
+}

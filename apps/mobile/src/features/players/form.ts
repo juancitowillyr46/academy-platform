@@ -31,6 +31,7 @@ export function formFailure(error: unknown, fields: readonly string[]): FormFail
   const message = toUserMessage(problem);
   switch (problem?.code) {
     case "DOCUMENT_ALREADY_EXISTS":
+      return { fields: { documentNumber: problem.detail ?? message }, form: null };
     case "GUARDIAN_ALREADY_LINKED":
       return { fields: { documentNumber: message }, form: null };
     case "GUARDIAN_PHONE_ALREADY_EXISTS": {

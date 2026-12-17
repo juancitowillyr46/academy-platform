@@ -16,9 +16,11 @@ Editar datos SHALL usar el mismo aviso con `exceptPlayerId`; su documento no avi
 - **WHEN** se edita el documento propio, el de otro jugador y el de un acudiente que no juega
 - **THEN** el propio no avisa, el otro jugador muestra la tarjeta y el acudiente solo muestra el error de guardar bajo el campo
 
-### Requirement: Duplicate phone and document notices share one warning card
-Los tres avisos SHALL usar un componente ámbar con alerta. El celular repetido SHALL decir «Ese celular ya es de otro acudiente» y «Escribe otro número.», sin borde rojo, tanto junto al campo como encima del botón si no hay campo (criterio 7).
+## MODIFIED Requirements
 
-#### Scenario: [M] Tarjeta común de celular repetido
-- **WHEN** un celular es de otro acudiente en Inscribir, Agregar acudiente, Editar acudiente o Editar datos
-- **THEN** se muestra la misma tarjeta ámbar junto al campo o encima del botón con número guardado oculto
+### Requirement: Celular repetido entre acudientes
+En las cuatro pantallas, tras 400 ms, el celular repetido SHALL bloquear el envío y usar la misma tarjeta ámbar con alerta que los dos avisos de documento: «Ese celular ya es de otro acudiente» y «Escribe otro número.», sin borde rojo. Con número guardado sin campo SHALL salir encima del botón al guardar. Un jugador que no es acudiente puede repetirlo (HU-02.25 criterio 7).
+
+#### Scenario: [M] Consultar el celular antes de guardar (criterio 10)
+- **WHEN** se escribe un celular válido de otro acudiente en las cuatro pantallas y pasan 400 ms sin cambios
+- **THEN** aparece la tarjeta ámbar junto al campo y no se envía; con celular guardado sin campo el 409 se muestra con la misma tarjeta encima del botón

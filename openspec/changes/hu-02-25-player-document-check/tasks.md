@@ -8,14 +8,14 @@
 - [x] 2.4 Adaptar integración de inscripción repetida al nuevo mensaje (criterio 4); inventario manual en el mismo commit
 
 ## 3. Implementación
-- [ ] 3.1 Slice CheckPlayerDocument y mensaje exclusivo de inscripción; pruebas anteriores pasan
-- [ ] 3.2 Hook de 400 ms en inscripción y edición, exclusión del jugador y bloqueo solo de coincidencia exacta
-- [ ] 3.3 Componente único de tarjeta ámbar para documento y celular, incluidos errores al guardar y número oculto
-- [ ] 3.4 Regenerar OpenAPI y api-client; aplicar impacto en catálogo 6.2
+- [x] 3.1 Slice CheckPlayerDocument y mensaje exclusivo de inscripción; pruebas anteriores pasan
+- [x] 3.2 Hook de 400 ms en inscripción y edición, exclusión del jugador y bloqueo solo de coincidencia exacta
+- [x] 3.3 Componente único de tarjeta ámbar para documento y celular, incluidos errores al guardar y número oculto
+- [x] 3.4 Regenerar OpenAPI y api-client; aplicar impacto en catálogo 6.2
 
 ## 4. Verificación
-- [ ] 4.1 dotnet build y test completos; Jest, tipos y lint móvil
-- [ ] 4.2 Autorrevisión de ocho puntos de aislamiento; openspec validate --strict
+- [x] 4.1 dotnet build y test completos; Jest, tipos y lint móvil
+- [x] 4.2 Autorrevisión de ocho puntos de aislamiento; openspec validate --strict
 
 ## Cierre posterior a aprobación
 - Prueba en celular por el PO y revisión del usuario pendientes.

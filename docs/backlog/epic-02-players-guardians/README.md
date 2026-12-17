@@ -25,7 +25,6 @@ Registrar jugadores y sus acudientes cumpliendo la protección de datos de menor
 | GET | `/api/v1/tenants/{tenantId}/guardians` · `/guardians/{guardianId}` | HU-02.14 |
 | GET | `/api/v1/tenants/{tenantId}/people/by-document?documentType={code}&documentNumber={number}` | HU-02.24 (contrato actualizado) |
 | GET | `/api/v1/tenants/{tenantId}/guardians/phone-in-use?phone=%2B573101111111&exceptPersonId={uuid?}` | HU-02.24 |
-
 | GET | `/api/v1/tenants/{tenantId}/players/document-in-use?documentType=TI&documentNumber=1098765432&exceptPlayerId={uuid?}` | HU-02.25 |
 
 `by-document` devuelve `{ exact, otherTypes }`; cada persona contiene `phoneEnding` (últimos cuatro dígitos o `null`), sin `phone` completo. `phone-in-use` devuelve únicamente `{ inUse: bool }`, solo para OWNER, ADMIN y STAFF y dentro de la academia.

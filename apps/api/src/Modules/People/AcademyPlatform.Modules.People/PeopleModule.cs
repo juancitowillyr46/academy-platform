@@ -1,6 +1,7 @@
 using AcademyPlatform.Modules.People.Contracts;
 using AcademyPlatform.Modules.People.Features.ChangeGuardianLink;
 using AcademyPlatform.Modules.People.Features.CheckGuardianPhone;
+using AcademyPlatform.Modules.People.Features.CheckPlayerDocument;
 using AcademyPlatform.Modules.People.Features.CorrectPerson;
 using AcademyPlatform.Modules.People.Features.DeleteGuardian;
 using AcademyPlatform.Modules.People.Features.DeletePlayer;
@@ -37,6 +38,7 @@ public static class PeopleModule
             .AddScoped<SearchGuardiansHandler>()
             .AddScoped<FindPersonByDocumentHandler>()
             .AddScoped<CheckGuardianPhoneHandler>()
+            .AddScoped<CheckPlayerDocumentHandler>()
             .AddScoped<GetGuardianHandler>()
             .AddScoped<LinkGuardianHandler>()
             .AddScoped<ChangeGuardianLinkHandler>()
@@ -59,6 +61,7 @@ public static class PeopleModule
         SearchGuardiansEndpoint.Map(tenant);
         FindPersonByDocumentEndpoint.Map(tenant);
         CheckGuardianPhoneEndpoint.Map(tenant);
+        CheckPlayerDocumentEndpoint.Map(tenant);
         GetGuardianEndpoint.Map(tenant);
         LinkGuardianEndpoint.Map(tenant);
         ChangeGuardianLinkEndpoint.Map(tenant);

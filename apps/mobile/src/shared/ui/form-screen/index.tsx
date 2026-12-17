@@ -26,6 +26,8 @@ interface FormScreenProps {
   /** Replaces × with an arrow to the previous step. */
   onBack?: () => void;
   formError?: string | null;
+  /** A contextual notice above the submit button, separate from a form failure. */
+  formNotice?: React.ReactNode;
   /** Shows "Completa los datos marcados con *." under the title (6.5); for forms with a required field. */
   requiredNote?: boolean;
   onSubmit?: () => void;
@@ -33,7 +35,7 @@ interface FormScreenProps {
 }
 
 // Frame of the forms (boards 8, 9, 19, 20 and 22): × to cancel and go back, title, one field per line and the main button at the bottom, without the tab bar.
-export function FormScreen({ testID, title, submitLabel, submitting = false, submitDisabled = false, submitVariant = "primary", subtitle, backArrow = false, step, onBack, formError = null, requiredNote = false, onSubmit, children }: FormScreenProps) {
+export function FormScreen({ testID, title, submitLabel, submitting = false, submitDisabled = false, submitVariant = "primary", subtitle, backArrow = false, step, onBack, formError = null, formNotice, requiredNote = false, onSubmit, children }: FormScreenProps) {
   return (
     <SafeAreaView testID={testID} className="flex-1 bg-background">
       <KeyboardAvoidingView className="flex-1" behavior={Platform.OS === "ios" ? "padding" : undefined}>
@@ -72,6 +74,7 @@ export function FormScreen({ testID, title, submitLabel, submitting = false, sub
             <InfoNote className="-mt-3">Completa los datos marcados con *.</InfoNote>
           ) : null}
           {children}
+          {formNotice}
           {formError ? (
             <View role="alert" className="rounded-field bg-danger-soft px-4 py-3">
               <Text className="text-danger">{formError}</Text>
