@@ -47,8 +47,8 @@ const schema = z
     if (form.registered) return;
     if (!form.adult && !form.firstName) context.addIssue({ code: "custom", path: ["firstName"], message: "Escribe los nombres." });
     if (!form.adult && !form.lastName) context.addIssue({ code: "custom", path: ["lastName"], message: "Escribe los apellidos." });
-    // The phone is required only to receive the payment notices (HU-02.13); when written, it is checked.
-    if (!form.adult?.phone && (form.phone.trim() ? !isMobile(form.phone) : form.receivesNotifications))
+    // Every new guardian needs a phone, even without payment notices (HU-02.24).
+    if (!form.adult?.phone && !isMobile(form.phone))
       context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 1234567." });
     if (!form.adult && form.email && !z.email().safeParse(form.email).success)
       context.addIssue({ code: "custom", path: ["email"], message: "Escribe un correo como nombre@correo.com." });
@@ -87,7 +87,6 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
   const documentType = useWatch({ control, name: "documentType" });
   const documentNumber = useWatch({ control, name: "documentNumber" }).trim();
   const keyboard = documentKeyboard(documentType);
-  const phoneRequired = useWatch({ control, name: "receivesNotifications" });
 
   // "Ya está registrado": any adult of the academy with that document (HU-02.14, HU-04.12).
   const { person: found, otherType } = useDocumentLookup(documentType, documentNumber);
@@ -127,7 +126,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
               documentNumber: form.documentNumber.trim(),
               firstName: form.adult?.firstName ?? form.firstName.trim(),
               lastName: form.adult?.lastName ?? form.lastName.trim(),
-              // The API asks for the phone to send the notices: the saved one goes as it is.
+              // Every new guardian needs a phone: the saved one goes as it is.
               phone: form.adult?.phone ?? (form.phone.trim() ? toPhone(form.phone) : null),
               email: form.adult ? null : form.email.trim() || null,
               relationship: form.relationship,
@@ -202,7 +201,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
               <Input
                 label={`Celular de ${firstName}`}
                 colombianPhone
-                required={phoneRequired}
+                required
                 placeholder="300 1234567"
                 value={value}
                 onChangeText={onChange}
@@ -240,7 +239,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
           <Input
             label="Celular"
             colombianPhone
-            required={phoneRequired}
+            required
             placeholder="300 1234567"
             value={value}
             onChangeText={onChange}
@@ -286,9 +285,6 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
           <View className="min-h-11 flex-row items-center justify-between gap-3">
             <View className="shrink gap-0.5">
               <Text variant="name">Recibe los avisos de pago</Text>
-              <Text variant="label" tone="muted">
-                Necesita el celular
-              </Text>
             </View>
             <Switch accessibilityLabel="Recibe los avisos de pago" value={value} onValueChange={onChange} trackColor={{ true: primary }} />
           </View>

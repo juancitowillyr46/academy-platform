@@ -20,8 +20,8 @@
 
 ## 4. Móvil
 
-- [ ] 4.1 Mensajes en `packages/domain` y error en su campo en `form.ts` e «Inscribir»
-- [ ] 4.2 Celular siempre obligatorio en «Agregar acudiente»
+- [x] 4.1 Mensajes en `packages/domain` y error en su campo en `form.ts` e «Inscribir»
+- [x] 4.2 Celular siempre obligatorio en «Agregar acudiente»
 
 ## 5. Cierre
 

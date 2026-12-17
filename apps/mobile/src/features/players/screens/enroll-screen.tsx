@@ -227,11 +227,16 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
         else message = text;
       }
     }
+    // A registered person's saved phone is not an input on step 2 (HU-02.24).
+    if (fields.guardianPhone && values.registeredId && values.registeredHasPhone) {
+      message = fields.guardianPhone;
+      delete fields.guardianPhone;
+    }
     for (const [field, text] of Object.entries(fields)) setError(field as keyof EnrollmentForm, { message: text });
     setFormError(message);
     const playerStep = PLAYER_FIELDS.some((field) => fields[field] && !(field === "phone" && isSelf(values, today)));
     if (playerStep) setStep(1);
-    else if (Object.keys(fields).length > 0) setStep(2);
+    else if (Object.keys(fields).length > 0 || problem?.code === "GUARDIAN_PHONE_ALREADY_EXISTS") setStep(2);
     else charges.refresh();
   };
 
