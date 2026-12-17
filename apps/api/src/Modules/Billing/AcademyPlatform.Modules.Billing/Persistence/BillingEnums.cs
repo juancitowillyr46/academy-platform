@@ -8,3 +8,7 @@ public enum BillingPeriod { Monthly, Once }
 public enum EnrollmentStatus { Active, Paused, Ended }
 
 public enum ChargeStatus { Pending, Partial, Paid, Void }
+
+public enum PaymentMethod { Cash, Transfer, Nequi, Daviplata, Card }
+
+public enum PaymentStatus { Confirmed, Reversed }

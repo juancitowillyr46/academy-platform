@@ -20,6 +20,8 @@ public static class EnumColumns
         new(typeof(BillingPeriod), "billing_concepts", "billing_period"),
         new(typeof(EnrollmentStatus), "enrollments", "status"),
         new(typeof(ChargeStatus), "charges", "status"),
+        new(typeof(PaymentMethod), "payments", "method"),
+        new(typeof(PaymentStatus), "payments", "status"),
         new(typeof(TenantStatus), "tenants", "status"),
         new(typeof(MemberRole), "tenant_members", "role"),
         new(typeof(MemberStatus), "tenant_members", "status"),

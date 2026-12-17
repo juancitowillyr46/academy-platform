@@ -8,8 +8,10 @@ using AcademyPlatform.Modules.Billing.Features.DeleteConcept;
 using AcademyPlatform.Modules.Billing.Features.DeletePackage;
 using AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
 using AcademyPlatform.Modules.Billing.Features.GetEnrollment;
+using AcademyPlatform.Modules.Billing.Features.GetPayment;
 using AcademyPlatform.Modules.Billing.Features.ListConcepts;
 using AcademyPlatform.Modules.Billing.Features.ListPackages;
+using AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 using AcademyPlatform.Modules.Billing.Features.RemoveCharges;
 using AcademyPlatform.Modules.Billing.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
@@ -38,6 +40,8 @@ public static class BillingModule
             .AddScoped<AssignChargesHandler>()
             .AddScoped<GetEnrollmentHandler>()
             .AddScoped<RemoveChargesHandler>()
+            .AddScoped<RegisterPaymentHandler>()
+            .AddScoped<GetPaymentHandler>()
             .AddScoped<IPlayerCharges, PlayerCharges>()
             .AddScoped<IEnrollPlayer, RegistrationEnrollment>();
 
@@ -56,6 +60,8 @@ public static class BillingModule
         AssignChargesEndpoint.Map(tenant);
         GetEnrollmentEndpoint.Map(tenant);
         RemoveChargesEndpoint.Map(tenant);
+        RegisterPaymentEndpoint.Map(tenant);
+        GetPaymentEndpoint.Map(tenant);
         return app;
     }
 }

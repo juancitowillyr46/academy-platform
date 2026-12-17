@@ -24,6 +24,7 @@ revoke delete on all tables in schema public from app_api;
 alter default privileges in schema public revoke delete on tables from app_api;
 -- audit_logs is immutable (HU-00.10): the general grant above must not give UPDATE back.
 revoke update, delete, truncate on table public.audit_logs from app_api;
+revoke update, delete, truncate on table public.payment_allocations from app_api;
 -- HU-01.01: platform admins are neither created nor changed from the API.
 revoke insert, update, delete, truncate on table public.platform_admins from app_api;
 -- HU-02.09: guardian_links is a pure relation, deleted for real (docs/data-model.md 5.2); its policy allows only OWNER and ADMIN.

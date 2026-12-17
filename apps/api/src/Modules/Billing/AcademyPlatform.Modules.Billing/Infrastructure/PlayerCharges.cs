@@ -29,6 +29,13 @@ internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPla
             .Distinct()
             .ToListAsync(ct);
 
+    public async Task<IReadOnlyList<Guid>> PayersAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct) =>
+        await db.Set<Payment>()
+            .Where(p => guardianIds.Contains(p.PayerGuardianId))
+            .Select(p => p.PayerGuardianId)
+            .Distinct()
+            .ToListAsync(ct);
+
     public async Task EndEnrollmentsAsync(Guid playerId, CancellationToken ct)
     {
         List<Enrollment> open = await db.Set<Enrollment>().Where(e => e.PlayerId == playerId && e.Status != EnrollmentStatus.Ended).ToListAsync(ct);

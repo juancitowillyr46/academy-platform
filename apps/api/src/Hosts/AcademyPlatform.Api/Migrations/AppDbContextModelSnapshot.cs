@@ -193,6 +193,9 @@ namespace AcademyPlatform.Api.Migrations
                     b.HasKey("Id")
                         .HasName("pk_charges");
 
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_charges_tenant_id_id");
+
                     b.HasIndex("EnrollmentItemId", "Period")
                         .IsUnique()
                         .HasDatabaseName("ix_charges_enrollment_item_id_period");
@@ -536,6 +539,239 @@ namespace AcademyPlatform.Api.Migrations
                             t.HasCheckConstraint("ck_package_items_promo_months", "promo_months > 0");
 
                             t.HasCheckConstraint("ck_package_items_quantity", "quantity > 0");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Payment", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("idempotency_key");
+
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("method");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text")
+                        .HasColumnName("notes");
+
+                    b.Property<DateOnly>("PaidOn")
+                        .HasColumnType("date")
+                        .HasColumnName("paid_on");
+
+                    b.Property<Guid>("PayerGuardianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payer_guardian_id");
+
+                    b.Property<decimal>("PendingAfter")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("pending_after");
+
+                    b.Property<int>("ReceiptNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("receipt_number");
+
+                    b.Property<string>("Reference")
+                        .HasColumnType("text")
+                        .HasColumnName("reference");
+
+                    b.Property<Guid>("RegisteredByMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("registered_by_member_id");
+
+                    b.Property<string>("RegisteredByName")
+                        .HasColumnType("text")
+                        .HasColumnName("registered_by_name");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("request_hash");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payments");
+
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_payments_tenant_id_id");
+
+                    b.HasIndex("TenantId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_tenant_id_idempotency_key");
+
+                    b.HasIndex("TenantId", "PaidOn")
+                        .HasDatabaseName("ix_payments_tenant_id_paid_on");
+
+                    b.HasIndex("TenantId", "PayerGuardianId")
+                        .HasDatabaseName("ix_payments_tenant_id_payer_guardian_id");
+
+                    b.HasIndex("TenantId", "ReceiptNumber")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payments_tenant_id_receipt_number");
+
+                    b.ToTable("payments", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payments_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_payments_method", "method in ('CASH', 'TRANSFER', 'NEQUI', 'DAVIPLATA', 'CARD')");
+
+                            t.HasCheckConstraint("ck_payments_pending_after", "pending_after >= 0");
+
+                            t.HasCheckConstraint("ck_payments_receipt_number", "receipt_number > 0");
+
+                            t.HasCheckConstraint("ck_payments_status", "status in ('CONFIRMED', 'REVERSED')");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.PaymentAllocation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Amount")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("BalanceAfter")
+                        .HasPrecision(12, 2)
+                        .HasColumnType("numeric(12,2)")
+                        .HasColumnName("balance_after");
+
+                    b.Property<Guid>("ChargeId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("charge_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<Guid>("PaymentId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("payment_id");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("Id")
+                        .HasName("pk_payment_allocations");
+
+                    b.HasIndex("PaymentId", "ChargeId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_payment_allocations_payment_id_charge_id");
+
+                    b.HasIndex("TenantId", "ChargeId")
+                        .HasDatabaseName("ix_payment_allocations_tenant_id_charge_id");
+
+                    b.HasIndex("TenantId", "PaymentId")
+                        .HasDatabaseName("ix_payment_allocations_tenant_id_payment_id");
+
+                    b.ToTable("payment_allocations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_payment_allocations_amount", "amount > 0");
+
+                            t.HasCheckConstraint("ck_payment_allocations_balance_after", "balance_after >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.ReceiptCounter", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("CreatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("created_by");
+
+                    b.Property<int>("LastNumber")
+                        .HasColumnType("integer")
+                        .HasColumnName("last_number");
+
+                    b.Property<DateTimeOffset>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<Guid?>("UpdatedBy")
+                        .HasColumnType("uuid")
+                        .HasColumnName("updated_by");
+
+                    b.HasKey("TenantId")
+                        .HasName("pk_receipt_counters");
+
+                    b.ToTable("receipt_counters", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_receipt_counters_last_number", "last_number > 0");
                         });
                 });
 
@@ -1525,6 +1761,9 @@ namespace AcademyPlatform.Api.Migrations
                     b.HasKey("Id")
                         .HasName("pk_tenant_members");
 
+                    b.HasAlternateKey("TenantId", "Id")
+                        .HasName("ak_tenant_members_tenant_id_id");
+
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_tenant_members_user_id");
 
@@ -1673,6 +1912,25 @@ namespace AcademyPlatform.Api.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_package_items_enrollment_packages_tenant_id_package_id");
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.PaymentAllocation", b =>
+                {
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.Charge", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ChargeId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_allocations_charges_tenant_id_charge_id");
+
+                    b.HasOne("AcademyPlatform.Modules.Billing.Persistence.Payment", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "PaymentId")
+                        .HasPrincipalKey("TenantId", "Id")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_payment_allocations_payments_tenant_id_payment_id");
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.People.Persistence.DataConsent", b =>

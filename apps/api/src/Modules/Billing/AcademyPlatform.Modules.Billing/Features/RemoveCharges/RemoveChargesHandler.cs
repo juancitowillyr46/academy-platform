@@ -29,7 +29,6 @@ public sealed class RemoveChargesHandler(AppDbContext db, TimeProvider time)
             return EnrollmentErrors.WithoutCharges;
         }
 
-        // EP-05 must add the payment allocations to this rule.
         if (charges.Any(c => c.HasPayments))
         {
             return EnrollmentErrors.ChargeHasPayments;

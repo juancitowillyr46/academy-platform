@@ -35,6 +35,7 @@ public static class TenancyModule
             .AddValidatedOptions<InvitePageOptions>(InvitePageOptions.SectionName)
             .AddValidatorsFromAssembly(typeof(TenancyModule).Assembly)
             .AddScoped<IAcademyClock, AcademyClock>()
+            .AddScoped<IOwnProfile, OwnProfile>()
             .AddScoped<CreateTenantHandler>()
             .AddScoped<ListMyTenantsHandler>()
             .AddScoped<InviteMemberHandler>()

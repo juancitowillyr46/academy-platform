@@ -553,6 +553,38 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["RegisterPayment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/payments/{paymentId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -562,6 +594,12 @@ export interface components {
             tenantId: string;
             name: string;
             role: components["schemas"]["MemberRole"];
+        };
+        AllocationRequest: {
+            /** Format: uuid */
+            chargeId: null | string;
+            /** Format: double */
+            amount: null | number;
         };
         /** @description Error body (Problem Details, RFC 9457) as documented by the contract. */
         ApiProblem: {
@@ -1137,6 +1175,43 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
+        PaymentAllocationResponse: {
+            /** Format: uuid */
+            chargeId: string;
+            description: string;
+            playerName: null | string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            balanceAfter: number;
+        };
+        PaymentMethod: unknown;
+        PaymentPayerResponse: {
+            /** Format: uuid */
+            id: string;
+            fullName: null | string;
+        };
+        /** @description A payment as its receipt shows it (HU-05.01): what was saved when it was registered, never recalculated. */
+        PaymentResponse: {
+            /** Format: uuid */
+            id: string;
+            receiptCode: string;
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            reference: null | string;
+            /** Format: date */
+            paidOn: string;
+            /** Format: date-time */
+            registeredAt: string;
+            status: components["schemas"]["PaymentStatus"];
+            payer: components["schemas"]["PaymentPayerResponse"];
+            registeredByName: null | string;
+            /** Format: double */
+            pendingAfter: number;
+            allocations: components["schemas"]["PaymentAllocationResponse"][];
+        };
+        PaymentStatus: unknown;
         /** @description The adult with the exact document, and the adults with the same number under another type (HU-04.12). */
         PersonByDocumentResponse: {
             exact: null | components["schemas"]["FoundPerson"];
@@ -1221,6 +1296,19 @@ export interface components {
             purpose: null | components["schemas"]["ConsentPurpose"];
             policyVersion: string;
             channel: null | components["schemas"]["ConsentChannel"];
+        };
+        /** @description A payment and how it is split among charges; the allocations add up to the amount (no credit). */
+        RegisterPaymentRequest: {
+            /** Format: uuid */
+            payerGuardianId: null | string;
+            /** Format: double */
+            amount: null | number;
+            method: null | components["schemas"]["PaymentMethod"];
+            reference: null | string;
+            /** Format: date */
+            paidOn: null | string;
+            notes: null | string;
+            allocations: null | components["schemas"]["AllocationRequest"][];
         };
         /** @description Without a guardian when the player is their own guardian (SELF). */
         RegisterPlayerRequest: {
@@ -4297,6 +4385,146 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    RegisterPayment: {
+        parameters: {
+            query?: never;
+            header?: {
+                "Idempotency-Key"?: string;
+            };
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RegisterPaymentRequest"];
+            };
+        };
+        responses: {
+            /** @description Created */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetPayment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                paymentId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
