@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-05.01
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-04-reverse-payment
+
 **Descripción:** como owner o admin, quiero revertir un pago mal registrado, para que los cobros recuperen su saldo y el recibo quede anulado.
 
 **Criterios de aceptación**

@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-05.01, HU-05.04
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-08-cash-receipt
+
 **Descripción:** como owner, admin o staff, quiero obtener el recibo de un pago en PDF, para entregárselo al acudiente como constancia mientras no hay factura electrónica.
 
 **Criterios de aceptación**

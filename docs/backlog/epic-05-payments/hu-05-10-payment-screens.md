@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-05.01, HU-05.04, HU-05.08, HU-05.09
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-10-payment-screens
+
 **Descripción:** como owner, admin o staff, quiero registrar un pago desde el celular y compartir el recibo, y como owner o admin revertirlo, para llevar la caja al día.
 
 **Criterios de aceptación**

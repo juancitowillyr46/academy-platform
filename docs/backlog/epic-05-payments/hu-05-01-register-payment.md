@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-04.03, HU-04.09
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-01-register-payment
+
 **Descripción:** como owner, admin o staff, quiero registrar un pago y aplicarlo a uno o varios cobros, también de hermanos, para que la cuenta quede al día aunque paguen por partes.
 
 **Criterios de aceptación**

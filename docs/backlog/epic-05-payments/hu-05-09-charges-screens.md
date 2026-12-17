@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-05.02, HU-05.03, HU-04.10
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-09-charges-screens
+
 **Descripción:** como owner, admin o staff, quiero ver en el celular quién debe y qué se ha pagado, para saber a quién cobrar.
 
 **Criterios de aceptación**

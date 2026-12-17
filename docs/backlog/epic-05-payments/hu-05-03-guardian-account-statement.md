@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-05.02
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-05-03-guardian-account-statement
+
 **Descripción:** como owner, admin o staff, quiero ver en la ficha del acudiente cuánto debe y de qué, para cobrarle o registrar su pago.
 
 **Criterios de aceptación**
