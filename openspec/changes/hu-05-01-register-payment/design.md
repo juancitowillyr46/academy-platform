@@ -50,10 +50,21 @@ Errores: 400 `VALIDATION_ERROR` · 401 · 403 `INSUFFICIENT_ROLE` / `TENANT_SUSP
 - **`GUARDIAN_IN_USE`:** `IPlayerCharges.PayersAmongAsync(guardianIds)`, usado por el borrado de acudientes junto a `ResponsibleAmongAsync`.
 - **Validación:** la forma con FluentValidation (incluida la suma y la llave); las reglas con `Result` (6.1).
 
+## Ajustes al implementar
+
+- **Reintentos:** con 10 pagos a la vez, 5 intentos no alcanzaban (40001 en la fila del contador). Registrar un pago usa hasta 12 intentos, con una espera corta al azar entre ellos (`SerializableTransaction`).
+- **Llave:** el encabezado se valida en el handler (`IdempotencyKey.Check`), no en FluentValidation, que solo ve el cuerpo; el error va en el campo `idempotencyKey`. `paidOn` no futuro también va en el handler: necesita la zona horaria de la academia.
+- **`Charge.HasPayments`** sigue mirando el estado: ahora solo un pago deja un cobro PARTIAL o PAID (un cobro gratis nace PAID y no cuenta).
+- **Escenario de concurrencia:** dos pagos de $50.000 sobre un saldo de $80.000. Con dos de $80.000 el perdedor encuentra el cobro PAID y el criterio 3 manda `CHARGE_ALREADY_PAID`.
+- **`registered_by_name`** admite nulo: un miembro puede no tener perfil.
+- **Orden de los abonos** en la respuesta: por vencimiento y descripción del cobro.
+- **`tenant_members`** recibe la llave `(tenant_id, id)` para la FK compuesta de `payments`. `app_api.sql` vuelve a quitar UPDATE en `payment_allocations`, porque da UPDATE a todas las tablas.
+- **Borrar un jugador** tampoco borra a un acudiente huérfano que hizo pagos.
+
 ## Risks / Trade-offs
 
 - [El contador serializa los pagos de una academia] → Volumen bajo; la prueba de 10 pagos a la vez lo cubre.
-- [Más reintentos con mucho uso a la vez] → 5 intentos; la prueba de concurrencia exige 201 o 409, nunca 500.
+- [Más reintentos con mucho uso a la vez] → 12 intentos con espera al azar; la prueba de concurrencia exige 201 o 409, nunca 500.
 - [Cambiar `charges_update` amplía permisos de STAFF] → `guard_charge` impide VOID y cualquier otra columna; prueba en la base.
 
 ## Migration Plan

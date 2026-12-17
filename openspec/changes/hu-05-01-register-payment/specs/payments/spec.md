@@ -43,8 +43,8 @@ El estado del cobro SHALL ser PENDING sin abonos, PARTIAL con abonos menores al 
 Dos pagos a la vez sobre el mismo cobro SHALL dejar pasar solo lo que cabe en el saldo; el otro SHALL responder 409 `ALLOCATION_EXCEEDS_BALANCE`, nunca 500.
 
 #### Scenario: [Int] Pagos a la vez
-- **WHEN** dos pagos de $80.000 llegan a la vez a un cobro con saldo $80.000
-- **THEN** uno responde 201, el otro 409, y el cobro queda PAID con un solo abono
+- **WHEN** dos pagos de $50.000 llegan a la vez a un cobro con saldo $80.000
+- **THEN** uno responde 201, el otro 409 `ALLOCATION_EXCEEDS_BALANCE`, y el cobro queda PARTIAL con un solo abono
 
 ### Requirement: Receipt numbers are consecutive per academy
 Cada pago SHALL recibir el siguiente número de recibo de su academia, desde 1, sin saltos ni repetidos, y SHALL mostrarse como `receiptCode` con el prefijo fijo «RC» y 6 dígitos («RC-000001»).
