@@ -308,7 +308,7 @@ Es tabla de plataforma, no del tenant (no implementa `ITenantEntity`): cada usua
 | birth_date | date | Sí | Obligatorio para jugadores (API) | Nacimiento | `2016-05-14` |
 | document_type | text | Sí | CC, TI, RC, CE, PA, PPT, PEP, FOREIGN_ID; obligatorio al registrar (API) | Tipo de documento | `TI` |
 | document_number | text | Sí | Único `(tenant_id, document_type, document_number)` entre los no borrados; obligatorio al registrar, 3 a 20 letras o números, en mayúsculas (API) | Número | `1088123456` |
-| phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para todo acudiente nuevo, también si es el mismo jugador; único entre acudientes no borrados de la academia (API, HU-02.24), sin índice ni migración; los jugadores lo pueden repetir; se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
+| phone | text | Sí | `+` y de 8 a 15 dígitos (API); obligatorio para todo acudiente nuevo, también si es el mismo jugador; único entre acudientes no borrados de la academia (API, HU-02.24), sin índice único; índice normal `(tenant_id, phone)` con filtro `phone is not null and deleted_at is null` para limitar los bloqueos de la transacción serializable al número consultado; los jugadores lo pueden repetir; se cambia pero no se vacía | Celular (en menores, opcional) | `null` |
 | email | text | Sí | Se cambia pero no se vacía (API) | Correo (en menores, opcional) | `null` |
 | gender | text | Sí | FEMALE, MALE, UNDISCLOSED («Prefiere no decir»); opcional; dato personal: `null` para VIEWER y fuera del historial (HU-02.20) | Género | `FEMALE` |
 | user_id | uuid | Sí | FK → auth.users | Cuenta, si tiene | `null` |
@@ -579,7 +579,7 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | Una suscripción vigente por tenant | Único parcial `tenant_id where status <> 'CANCELED'` |
 | Un acudiente principal por jugador | Único parcial `guardian_links (player_id) where is_primary` |
 | Todo acudiente necesita celular al registrarse o vincularse, reciba avisos o no | API: 400 en el campo si la persona es nueva, 409 `GUARDIAN_PHONE_REQUIRED` si ya existe; sin limpieza de datos históricos (HU-02.24) |
-| Celular único entre acudientes no borrados de una academia | API: consulta de `people` y `guardians` dentro de transacción serializable con reintento al inscribir, vincular o cambiar celular; 409 `GUARDIAN_PHONE_ALREADY_EXISTS`. Sin índice, migración ni trigger; jugadores pueden repetirlo y duplicados guardados no se limpian ni bloquean otros cambios (HU-02.24) |
+| Celular único entre acudientes no borrados de una academia | API: consulta de `people` y `guardians` dentro de transacción serializable con reintento al inscribir, vincular o cambiar celular; 409 `GUARDIAN_PHONE_ALREADY_EXISTS`. Sin índice único ni trigger; migración `AddPeoplePhoneIndex` con índice normal `(tenant_id, phone)`, filtrado por `phone is not null and deleted_at is null`, para limitar los bloqueos al número consultado; jugadores pueden repetirlo y duplicados guardados no se limpian ni bloquean otros cambios (HU-02.24) |
 | Todo jugador que se registra queda inscrito | API: `POST /players` crea la inscripción en la misma transacción, sin cobros si no se indican; una migración inscribió a los activos anteriores (HU-04.11) |
 | Una posición principal por jugador | Único parcial `player_positions (player_id) where is_primary` |
 | Número de camiseta único por grupo (vigentes) | Único parcial `(group_id, jersey_number) where end_date is null` |

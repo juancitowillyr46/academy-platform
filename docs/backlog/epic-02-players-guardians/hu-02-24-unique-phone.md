@@ -26,9 +26,9 @@ Cambio: openspec/changes/hu-02-24-unique-phone
   - `PATCH /api/v1/tenants/{tenantId}/people/{personId}` (HU-02.10): 409 `GUARDIAN_PHONE_ALREADY_EXISTS`.
 - Errores nuevos: 409 `GUARDIAN_PHONE_ALREADY_EXISTS`. El mensaje no dice de quién es el número.
 
-**Notas técnicas:** decisión del Product Owner (2026-12-16): el celular es único entre acudientes, no entre personas; los jugadores lo pueden repetir. La regla se comprueba en la API, sin índice ni migración: quién es acudiente está en `guardians` y el celular en `people`. Las tres operaciones la comprueban dentro de una transacción serializable con reintento. Los duplicados y los acudientes sin celular ya guardados no se tocan. Reemplaza los criterios 3 y 4 de HU-02.13 en lo que permitían un acudiente sin celular cuando no recibe avisos. Datos personales: historia delicada.
+**Notas técnicas:** decisión del Product Owner (2026-12-16): el celular es único entre acudientes, no entre personas; los jugadores lo pueden repetir. La regla se comprueba en la API, sin índice único; un índice normal en `(tenant_id, phone)` limita los bloqueos de la transacción serializable al número consultado: quién es acudiente está en `guardians` y el celular en `people`. Las tres operaciones la comprueban dentro de una transacción serializable con reintento. Los duplicados y los acudientes sin celular ya guardados no se tocan. Reemplaza los criterios 3 y 4 de HU-02.13 en lo que permitían un acudiente sin celular cuando no recibe avisos. Datos personales: historia delicada.
 
 **Bocetos:** «Agregar acudiente» y el error de celular repetido se actualizan y aprueban antes del código.
 
 **Impacto en arquitectura:** —
-**Impacto en documentación:** [5.4 y 5.6](../../data-model.md) (reglas de `phone`) y [6.2](../../conventions.md) (código `GUARDIAN_PHONE_ALREADY_EXISTS`).
+**Impacto en documentación:** [5.4 y 5.5](../../data-model.md) (reglas de `phone`) y [6.2](../../conventions.md) (código `GUARDIAN_PHONE_ALREADY_EXISTS`).

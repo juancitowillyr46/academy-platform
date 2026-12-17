@@ -870,6 +870,10 @@ namespace AcademyPlatform.Api.Migrations
                     b.HasAlternateKey("TenantId", "Id")
                         .HasName("ak_person_tenant_id_id");
 
+                    b.HasIndex("TenantId", "Phone")
+                        .HasDatabaseName("ix_people_tenant_id_phone")
+                        .HasFilter("phone is not null and deleted_at is null");
+
                     b.HasIndex("TenantId", "DocumentType", "DocumentNumber")
                         .IsUnique()
                         .HasDatabaseName("ix_people_tenant_id_document_type_document_number")

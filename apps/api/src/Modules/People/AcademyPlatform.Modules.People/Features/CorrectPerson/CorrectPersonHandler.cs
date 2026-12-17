@@ -49,7 +49,8 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
 
     private async Task<Result<CorrectPersonResponse>> CorrectAsync(Guid personId, CorrectPersonRequest request, CancellationToken ct)
     {
-        bool hasRole = await db.Set<Player>().AnyAsync(p => p.PersonId == personId, ct) || await db.Set<Guardian>().AnyAsync(g => g.PersonId == personId, ct);
+        bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == personId, ct);
+        bool hasRole = isGuardian || await db.Set<Player>().AnyAsync(p => p.PersonId == personId, ct);
         Person? person = hasRole ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == personId, ct) : null;
         if (person is null)
         {
@@ -62,8 +63,7 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
             return MustBeAdult;
         }
 
-        if (request.Phone is { } phone && phone != person.Phone
-            && await db.Set<Guardian>().AnyAsync(g => g.PersonId == personId, ct)
+        if (isGuardian && request.Phone is { } phone && phone != person.Phone
             && await db.Set<Person>().WithGuardianPhone(db.Set<Guardian>(), phone, personId).AnyAsync(ct))
         {
             return PersonQueries.GuardianPhoneTaken;

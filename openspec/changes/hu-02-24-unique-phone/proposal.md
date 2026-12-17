@@ -23,7 +23,7 @@ Ninguna.
 
 ## Impact
 
-- Módulo People: `RegisterPlayer`, `LinkGuardian`, `CorrectPerson`. Sin tablas ni migración.
+- Módulo People: `RegisterPlayer`, `LinkGuardian`, `CorrectPerson`. Sin tablas nuevas; migración `AddPeoplePhoneIndex` para el índice normal `(tenant_id, phone)` de `people`.
 - Móvil: formularios de acudiente y catálogo de errores (`packages/domain`).
-- `docs/data-model.md` (5.4 y 5.6) y `docs/conventions.md` (6.2).
+- `docs/data-model.md` (5.4 y 5.5) y `docs/conventions.md` (6.2).
 - Pruebas que hoy repiten un celular entre acudientes distintos.
