@@ -30,7 +30,7 @@
 - [x] 5.1 Revisión de aislamiento (8 puntos)
 - [x] 5.2 Regenerar `apps/api/openapi/v1.json`
 - [x] 5.3 Aplicar los impactos en `docs/data-model.md` y `docs/conventions.md`
-- [ ] 5.4 Marcar la historia como Hecha en la tabla de EP-02
+- [x] 5.4 Marcar la historia como Hecha en la tabla de EP-02
 - [x] 5.5 `openspec validate --strict`
 - [x] 5.6 Ejecutar `dotnet build` y `dotnet test` completos tras la revisión anterior del índice y la consulta de acudiente, incluida la prueba existente de 20 repeticiones, sin añadir pruebas en esa revisión
 
