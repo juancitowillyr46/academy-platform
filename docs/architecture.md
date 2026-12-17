@@ -10,7 +10,7 @@
 | Autenticación | Supabase Auth (JWT) | Supabase |
 | Archivos | Supabase Storage | Supabase |
 | Móvil (MVP) | Expo SDK 58 (React Native) + gluestack-ui v5 + NativeWind v5 (mismo repositorio) | Piloto: TestFlight (iOS) y prueba interna (Android) con Expo Build/Submit; correcciones con Expo Update. Después, tiendas |
-| Web (después del piloto) | Angular 22 + PrimeNG 22 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
+| Web (después del piloto) | Angular 21 + PrimeNG 21 + Tailwind CSS v4 (mismo repositorio) | Contenedor en Dokploy (nginx) |
 
 Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324 y su SMTP 54325).
 
@@ -122,7 +122,7 @@ academy-platform/
 │   │       ├── AcademyPlatform.Integration.Tests/     → Testcontainers (supabase/postgres)
 │   │       └── AcademyPlatform.E2E.Tests/             → requiere `corepack pnpm db:start`
 │   │
-│   ├── web/                         → Angular 22 + PrimeNG 22 + Tailwind CSS v4 (features + shared) — después del piloto
+│   ├── web/                         → Angular 21 + PrimeNG 21 + Tailwind CSS v4 (features + shared) — después del piloto
 │   │   ├── CLAUDE.md                → reglas propias de la web (estructura, PrimeNG/Tailwind, errores)
 │   │   ├── angular.json
 │   │   ├── package.json
@@ -277,7 +277,7 @@ flowchart LR
     MR["app/ · Expo Router<br/>(auth) · select-tenant · (app)/(tabs)"] --> MF["src/features/*<br/>players · payments · charges · …"]
     MF --> MS["src/shared/*<br/>auth · tenant · api · errors · ui · theme"]
   end
-  subgraph Web["apps/web · Angular 22"]
+  subgraph Web["apps/web · Angular 21"]
     WR["app.routes.ts<br/>/t/:tenantId/..."] --> WF["features/*<br/>tenancy · people · billing · …"]
     WF --> WS["shared/*<br/>auth · tenant · http · errors · layout · ui"]
   end
@@ -290,7 +290,7 @@ flowchart LR
   WS --> AC
   WS --> DM
   MS --> GS["gluestack-ui v5 + NativeWind v5"]
-  WS --> PN["PrimeNG 22 + Tailwind v4"]
+  WS --> PN["PrimeNG 21 + Tailwind v4"]
   AC --> API["API .NET 10"]
   MS --> SA["Supabase Auth"]
   WS --> SA

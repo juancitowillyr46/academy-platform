@@ -4,7 +4,7 @@
 
 **Descripción**
 Dejar lista la base de la web y, sobre ella, el panel del operador.
-- **Incluye:** proyecto Angular 22 + PrimeNG 22 + Tailwind CSS v4 ([6.4](../../conventions.md#64-convenciones-del-frontend-angular)), cliente de la API, autenticación, interceptores y errores, y las pantallas del operador (bocetos W1 a W6).
+- **Incluye:** proyecto Angular 21 + PrimeNG 21 + Tailwind CSS v4 ([6.4](../../conventions.md#64-convenciones-del-frontend-angular)), cliente de la API, autenticación, interceptores y errores, y las pantallas del operador (bocetos W1 a W6).
 - **No incluye por ahora:** pantallas de dentro de una academia (ADR 0031), marca blanca y despliegue.
 
 **Criterios de aceptación**
@@ -12,7 +12,7 @@ Dejar lista la base de la web y, sobre ella, el panel del operador.
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
-| [HU-11.01](hu-11-01-web-project.md) | Proyecto Angular 22 con PrimeNG 22 y Tailwind CSS v4 | MVP | M | — | Pendiente |
+| [HU-11.01](hu-11-01-web-project.md) | Proyecto Angular 21 con PrimeNG 21 y Tailwind CSS v4 | MVP | M | — | Pendiente |
 | [HU-11.02](hu-11-02-api-client.md) | Cliente de la API en la web | MVP | S | HU-11.01 | Pendiente |
 | [HU-11.04](hu-11-04-interceptors-errors.md) | Interceptores y manejo de errores | MVP | S | HU-11.02 | Pendiente |
 | [HU-11.03](hu-11-03-operator-sign-in.md) | Entrar como operador | MVP | M | HU-11.04, HU-01.14 | Pendiente |
@@ -21,4 +21,4 @@ Dejar lista la base de la web y, sobre ella, el panel del operador.
 | HU-11.05 | Contexto de academia y marca | Post-MVP | M | HU-11.03 | Pendiente |
 | HU-11.06 | Despliegue de la web | Post-MVP | M | HU-00.08 | Pendiente |
 
-Las historias sin archivo están *por refinar*. La web sigue la [sección 6.4](../../conventions.md#64-convenciones-del-frontend-angular) (la llave `PRIMEUI_LICENSE_KEY` nunca entra al repositorio) y las pruebas mínimas de 6.3.
+Las historias sin archivo están *por refinar*. La web sigue la [sección 6.4](../../conventions.md#64-convenciones-del-frontend-angular) y las pruebas mínimas de 6.3.

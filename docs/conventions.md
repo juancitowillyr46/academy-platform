@@ -196,17 +196,11 @@ Ver [testing.md](testing.md).
 
 | Pieza | Versión | Licencia / soporte |
 |---|---|---|
-| Angular | 22 | Soporte activo hasta junio de 2027; LTS hasta junio de 2028. Angular pasó a un ciclo anual (la 23 se espera hacia junio de 2027) |
-| PrimeNG | 22 | Licencia PrimeUI **Community**: gratis, renovación anual confirmando elegibilidad, máximo 4 desarrolladores; uso comercial y SaaS permitidos. Organizaciones: menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos anuales. Si se deja de calificar → licencia comercial |
+| Angular | 21 | MIT. Correcciones de seguridad hasta mayo de 2027 (ADR 0037) |
+| PrimeNG | 21 | MIT, sin llave (ADR 0037). La 22 en adelante usa la licencia PrimeUI: no se actualiza sin una decisión nueva |
 | Tailwind CSS | 4 | MIT |
 | tailwindcss-primeui | Última compatible | MIT |
 | @supabase/supabase-js | Última | MIT |
-
-**Llave de licencia de PrimeNG (repositorio público)**
-- La llave puede quedar dentro del bundle compilado, pero **no puede publicarse en el repositorio**.
-- Se guarda como secreto (`PRIMEUI_LICENSE_KEY`): en local, en un archivo `.env` ignorado por git; en CI, como secreto de GitHub Actions; en el servidor de despliegue, como variable de entorno del build.
-- El build la inyecta; si falta (por ejemplo, en PRs de terceros sin acceso a secretos), la app compila pero puede mostrar un aviso de licencia. Esto no debe romper el pipeline.
-- Recordatorio anual de renovación (ver pendientes).
 
 **Especificaciones técnicas de Angular**
 

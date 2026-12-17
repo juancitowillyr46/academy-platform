@@ -3,6 +3,8 @@ MVP · M · Depende de: HU-01.14
 
 Épica: [EP-01](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-01-15-suspend-reactivate-academy
+
 **Descripción:** como administrador de plataforma, quiero suspender una academia y reactivarla después, para cortar su acceso sin borrar sus datos.
 
 **Criterios de aceptación**

@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-11.01
 
 Épica: [EP-11](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-11-02-api-client
+
 **Descripción:** llamar a la API desde Angular con `HttpClient` y los tipos generados del contrato, sin escribir tipos a mano.
 
 **Criterios de aceptación**

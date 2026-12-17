@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-11.07, HU-01.15
 
 Épica: [EP-11](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-11-08-suspend-screens
+
 **Descripción:** como operador, quiero suspender y reactivar una academia desde la lista, con una confirmación, para no hacerlo por error.
 
 **Criterios de aceptación**

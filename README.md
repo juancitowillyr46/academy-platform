@@ -32,7 +32,7 @@ dotnet format apps/api/AcademyPlatform.slnx --verify-no-changes
 | Background jobs | Hangfire (inside the API at first) |
 | Database & auth | PostgreSQL on Supabase (Auth, Storage, Vault) with Row-Level Security |
 | Mobile (MVP) | Expo (React Native), Expo Router, gluestack-ui v5, NativeWind v5, TanStack Query |
-| Web (after the pilot) | Angular 22, PrimeNG 22, Tailwind CSS v4 |
+| Web (after the pilot) | Angular 21, PrimeNG 21, Tailwind CSS v4 |
 | CI | GitHub Actions |
 
 ## Multi-tenancy in one paragraph

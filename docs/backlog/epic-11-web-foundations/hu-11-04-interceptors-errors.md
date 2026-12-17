@@ -3,6 +3,8 @@ MVP · S · Depende de: HU-11.02
 
 Épica: [EP-11](README.md) · Estado: ver la tabla de la épica
 
+Cambio: openspec/changes/hu-11-04-interceptors-errors
+
 **Descripción:** enviar la sesión en cada llamada y mostrar los errores de la API en español desde un solo sitio.
 
 **Criterios de aceptación**

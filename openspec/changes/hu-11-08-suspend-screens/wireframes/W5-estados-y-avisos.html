@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>W5 - Estados y avisos del panel</title>
+<!-- Exported from the canvas "Wireframes móvil MVP", board WebEstados. Static reference: not code to copy. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+*{box-sizing:border-box}
+input,button,select,textarea{font:inherit}
+a{color:#17201B;text-decoration:none}a:hover{color:#17201B}
+a:focus-visible,button:focus-visible{outline:2px solid #17201B;outline-offset:2px}
+.t{border-collapse:separate;border-spacing:0;overflow:clip}
+.t tbody tr:last-child td{border-bottom:0}
+</style>
+</head>
+<body>
+<div style="width: 1280px; height: 800px; background: #FFFFFF; font-family: 'Public Sans', sans-serif; color: #17201B; position: relative; overflow: hidden">
+<div style="padding: 28px 32px; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-size: 22px; font-weight: 800">Estados y avisos</h1>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px">
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Entrar: datos mal escritos</h2><p role="status" style="margin: 0; background: #FDECE7; color: #9A3412; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">El correo o la contraseña no coinciden.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Entrar: la cuenta no es de operador (se cierra la sesión)</h2><p role="status" style="margin: 0; background: #FDECE7; color: #9A3412; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">Esta cuenta no tiene acceso al panel.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Crear: invitación enviada</h2><p role="status" style="margin: 0; background: #E6F4EC; color: #17603B; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">Academia creada. Enviamos la invitación a marta.ruiz@example.com.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Crear: el dueño ya tiene cuenta</h2><p role="status" style="margin: 0; background: #E6F4EC; color: #17603B; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">Academia creada. carlos.dueno@example.com ya puede entrar en la app.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Crear: el correo falló</h2><p role="status" style="margin: 0; background: #FDECE7; color: #9A3412; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">La academia se creó, pero no pudimos enviar la invitación. Usa «Reenviar» en la lista.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Crear: dirección web repetida</h2><p role="status" style="margin: 0; background: #FDECE7; color: #9A3412; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 600">Esa dirección web ya está en uso. Escribe otra.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Reactivar (confirmación)</h2><p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>¿Reactivar Academia Los Halcones?</strong><br>Su equipo vuelve a entrar y todo queda como estaba.</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" style="height: 44px; padding: 0 20px; border-radius: 10px; background: #FFFFFF; color: #17201B; border: 1px solid #C9CFCC; font-size: 14px; font-weight: 700; white-space: nowrap; ">Cancelar</button><button type="button" style="height: 44px; padding: 0 20px; border-radius: 10px; background: #1D4ED8; color: #FFFFFF; border: 1px solid #1D4ED8; font-size: 14px; font-weight: 700; white-space: nowrap; ">Reactivar academia</button></div></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Listado vacío</h2><p style="margin: 0; font-size: 14px; line-height: 1.5"><strong>Todavía no hay academias.</strong><br>Crea la primera para invitar a su dueño.</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" style="height: 44px; padding: 0 20px; border-radius: 10px; background: #1D4ED8; color: #FFFFFF; border: 1px solid #1D4ED8; font-size: 14px; font-weight: 700; white-space: nowrap; ">Crear academia</button></div></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Listado sin resultados</h2><p style="margin: 0; font-size: 14px; line-height: 1.5">Ninguna academia coincide con la búsqueda.</p></section>
+<section style="border: 1px solid #E3E7E5; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; gap: 10px"><h2 style="margin: 0; font-size: 13px; font-weight: 600; color: #5B625E">Listado: no se pudo cargar</h2><p style="margin: 0; font-size: 14px; line-height: 1.5">No pudimos cargar las academias.</p><div style="display: flex; justify-content: flex-end; gap: 10px"><button type="button" style="height: 44px; padding: 0 20px; border-radius: 10px; background: #FFFFFF; color: #17201B; border: 1px solid #C9CFCC; font-size: 14px; font-weight: 700; white-space: nowrap; ">Reintentar</button></div></section>
+</div>
+</div>
+</div>
+</body>
+</html>
