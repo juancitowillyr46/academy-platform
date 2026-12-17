@@ -47,8 +47,8 @@ Sin datos legales, el pago SHALL registrarse igual, pero el recibo y el emisor S
 - **THEN** STAFF recibe `{ displayName, legalName, taxId, footer }` con «NIT 901.234.567-7» y VIEWER 403
 
 ### Requirement: Receipt values are written like the app
-Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia, el número como «RC-000124» (prefijo fijo RC y 6 dígitos), el valor en letras como «Cien mil pesos m/cte.» y el municipio con su nombre DANE.
+Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia, el número como «RC-000124» (prefijo fijo RC y 6 dígitos), el valor en letras en mayúsculas como «CIEN MIL PESOS M/CTE» y el municipio con su nombre DANE; un código DANE que no existe SHALL rechazarse al guardar los datos legales.
 
 #### Scenario: [Unit] Formato
-- **WHEN** se formatean 100000, una hora UTC, el número 124, el valor 1250500 en letras y el código 66001
-- **THEN** dan «$ 100.000», la hora local de la academia, «RC-000124», «Un millón doscientos cincuenta mil quinientos pesos m/cte.» y «Pereira»
+- **WHEN** se formatean 100000, una hora UTC, el número 124, el valor 1250500 en letras y el código 66001, y se validan los datos legales con el código 99999
+- **THEN** dan «$ 100.000», la hora local de la academia, «RC-000124», «UN MILLÓN DOSCIENTOS CINCUENTA MIL QUINIENTOS PESOS M/CTE» y «Pereira», y el código 99999 no es válido

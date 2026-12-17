@@ -6,7 +6,7 @@
 
 ## 2. Pruebas primero
 
-- [ ] 2.1 `[Unit]` formato de valores, fechas, número, valor en letras y municipio; lista DIVIPOLA igual a la de `packages/domain`
+- [ ] 2.1 `[Unit]` formato de valores, fechas, número, valor en letras y municipio; lista DIVIPOLA igual a la de `packages/domain`; el validador de datos legales rechaza un código que no existe
 - [ ] 2.2 `[Int]` recibo normal y anulado (texto del PDF), datos guardados y vigentes, academia sin datos legales (409 y después 200), emisor
 - [ ] 2.3 `[Int]` STAFF con razón social, VIEWER 403, otra academia 404, y `receipt_issuer` en la base; filas en `docs/test-inventory.md`
 
