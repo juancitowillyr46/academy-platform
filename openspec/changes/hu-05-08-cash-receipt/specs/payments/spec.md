@@ -5,11 +5,11 @@ Registrar los pagos tal como llegan, repartidos entre cobros, consultarlos, reve
 ## ADDED Requirements
 
 ### Requirement: A payment has a cash receipt in PDF
-`GET /payments/{paymentId}/receipt` SHALL responder un PDF con el nombre de la academia, razón social y NIT, «Recibo de caja N.º» y el número, la fecha elegida con la hora del registro, recibido de, medio, referencia, valor, cada abono con jugador, concepto y saldo, el total pendiente, quién registró, el pie de recibo y «Este documento no es factura de venta.».
+`GET /payments/{paymentId}/receipt` SHALL responder un PDF tamaño carta con el nombre de la academia, razón social, NIT, dirección, municipio, teléfono y correo, «Recibo de caja N.º» y el número, la fecha elegida con la hora del registro, recibido de con su documento, el valor en letras y en números, medio, referencia, cada abono con jugador, concepto y saldo, el total pendiente, quién registró, el pie de recibo y «Este documento no es factura de venta.».
 
 #### Scenario: [Int] Recibo
 - **WHEN** se pide el recibo de un pago con dos abonos
-- **THEN** 200 `application/pdf`, archivo `recibo-RC-000124.pdf`, y el texto del PDF contiene cada uno de esos datos
+- **THEN** 200 `application/pdf`, archivo `receipt-RC-000124.pdf`, y el texto del PDF contiene cada uno de esos datos
 
 ### Requirement: A reversed payment has a voided receipt
 El recibo de un pago revertido SHALL decir «RECIBO ANULADO» con la fecha, quién lo revirtió y el motivo, y SHALL omitir el total pendiente.
@@ -19,7 +19,7 @@ El recibo de un pago revertido SHALL decir «RECIBO ANULADO» con la fecha, qui�
 - **THEN** el texto contiene «RECIBO ANULADO», la fecha, el nombre y el motivo, y no «Total que queda pendiente»
 
 ### Requirement: The receipt uses the data kept at payment time
-Saldos, total pendiente y nombre de quien registró SHALL ser los guardados al pagar; razón social, NIT y pie SHALL ser los vigentes.
+Saldos, total pendiente y nombre de quien registró SHALL ser los guardados al pagar; los datos de la academia y el nombre y documento del pagador SHALL ser los vigentes.
 
 #### Scenario: [Int] Datos guardados y vigentes
 - **WHEN** después del pago se registra otro abono al mismo cobro y el owner cambia la razón social
@@ -47,8 +47,8 @@ Sin datos legales, el pago SHALL registrarse igual, pero el recibo y el emisor S
 - **THEN** STAFF recibe `{ displayName, legalName, taxId, footer }` con «NIT 901.234.567-7» y VIEWER 403
 
 ### Requirement: Receipt values are written like the app
-Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número como «RC-000124» (prefijo fijo RC y 6 dígitos).
+Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia, el número como «RC-000124» (prefijo fijo RC y 6 dígitos), el valor en letras como «Cien mil pesos m/cte.» y el municipio con su nombre DANE.
 
 #### Scenario: [Unit] Formato
-- **WHEN** se formatean 100000, una hora UTC y el número 124
-- **THEN** dan «$ 100.000», la hora local de la academia y «RC-000124»
+- **WHEN** se formatean 100000, una hora UTC, el número 124, el valor 1250500 en letras y el código 66001
+- **THEN** dan «$ 100.000», la hora local de la academia, «RC-000124», «Un millón doscientos cincuenta mil quinientos pesos m/cte.» y «Pereira»
