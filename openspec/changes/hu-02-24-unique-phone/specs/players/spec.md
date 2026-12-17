@@ -66,6 +66,20 @@ Vincular a un acudiente registrado sin celular, o activarle los avisos, SHALL re
 - **WHEN** un admin de A pide la ficha de un jugador de B y activa los avisos de un vínculo de B
 - **THEN** recibe 404 y B no cambia
 
+### Requirement: Guardian phone availability is private and tenant scoped
+`GET /api/v1/tenants/{tenantId}/guardians/phone-in-use` SHALL admitir `phone` y `exceptPersonId` opcional y devolver solo `{ "inUse": bool }` a OWNER, ADMIN y STAFF. SHALL contar solo otros acudientes vigentes de la academia usando `PersonQueries`; jugadores, borrados, otra academia y la persona excluida no cuentan. VIEWER SHALL recibir 403, el celular inválido 400 `VALIDATION_ERROR`, y un recurso de B consultado con acceso solo a A SHALL responder 404.
+
+#### Scenario: [Int] Consultar disponibilidad con permisos y aislamiento (criterio 11)
+- **WHEN** owner, admin y staff consultan un celular de otro acudiente y después uno de jugador, borrado, otra academia o de `exceptPersonId`; VIEWER y una petición inválida hacen la misma consulta
+- **THEN** solo el otro acudiente vigente responde `inUse: true`, no se revelan identidades, VIEWER recibe 403, el celular inválido 400 y A no obtiene información de B
+
+### Requirement: Document lookup returns only the phone ending
+`GET /people/by-document` SHALL devolver `phoneEnding` con los últimos cuatro dígitos, o `null` sin celular, en `exact` y `otherTypes`; SHALL NOT devolver la propiedad `phone` ni el número completo.
+
+#### Scenario: [Int] Minimizar el celular por documento (criterio 12)
+- **WHEN** se busca un documento con coincidencia exacta y personas bajo otros tipos, con celular y sin él
+- **THEN** cada resultado contiene únicamente `phoneEnding` con cuatro dígitos o `null`, sin `phone` ni celulares completos
+
 ## REMOVED Requirements
 
 ### Requirement: A new guardian without notifications needs no phone

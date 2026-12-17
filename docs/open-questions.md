@@ -44,3 +44,4 @@
 | Segundo factor del operador | El operador entra solo con correo y contraseña. Agregar TOTP y exigirlo en la API para las rutas `/platform` (ADR 0036), y limitar los intentos de entrada | Antes de crear la primera academia real |
 | CAPTCHA en el registro | Turnstile o hCaptcha en Supabase Auth (en React Native requiere WebView) | Antes de abrir el autorregistro (HU-01.08) |
 | Versiones locales y nube | Al crear el proyecto en la nube: comparar Postgres y Auth con las imágenes locales (CLI fijada, `major_version`, imagen de las pruebas) y decidir si se versionan los archivos de versión que deja `supabase link` | Al crear el proyecto en la nube |
+| Celulares de acudientes y VIEWER | VIEWER ve los celulares de los acudientes en `GET /players/{id}`; revisar con los permisos de VIEWER (HU-02.24). No se modifica ese permiso en esta historia | Antes del piloto con datos reales |

@@ -6,7 +6,7 @@ El celular está en `people`; ser acudiente es tener fila en `guardians`. `Regis
 
 **Goals:** ningún acudiente nuevo o cambiado repite el celular de otro de su academia.
 
-**Non-Goals:** limpiar datos guardados; avisar mientras se escribe; los celulares de usuarios, datos legales e invitaciones.
+**Non-Goals:** limpiar datos guardados; los celulares de usuarios, datos legales e invitaciones.
 
 ## Contrato
 
@@ -15,6 +15,8 @@ El celular está en `people`; ser acudiente es tener fila en `guardians`. `Regis
 | `POST /api/v1/tenants/{tenantId}/players` | 409 `GUARDIAN_PHONE_ALREADY_EXISTS`, `errors["guardian.phone"]` o `errors["player.phone"]` |
 | `POST /api/v1/tenants/{tenantId}/players/{playerId}/guardians` | 409 igual, `errors["phone"]`; 400 en `phone` si un acudiente nuevo va sin él |
 | `PATCH /api/v1/tenants/{tenantId}/people/{personId}` | 409 igual, `errors["phone"]` |
+| `GET /api/v1/tenants/{tenantId}/guardians/phone-in-use?phone=%2B573101111111&exceptPersonId={uuid?}` | 200 `{ "inUse": bool }`; OWNER, ADMIN, STAFF; 400 `VALIDATION_ERROR` y 403 para VIEWER |
+| `GET /api/v1/tenants/{tenantId}/people/by-document` | **Cambio de contrato:** `exact.phone` y `otherTypes[].phone` pasan a `phoneEnding`, cuatro dígitos o `null` |
 
 Título «Celular repetido», detalle «Ese celular ya es de otro acudiente.»
 
@@ -41,3 +43,13 @@ Título «Celular repetido», detalle «Ese celular ya es de otro acudiente.»
 
 - Sin respaldo de unicidad en la base: el índice es normal y un camino futuro que cree acudientes debe comprobar la regla.
 - El índice normal en `(tenant_id, phone)` limita los bloqueos de la lectura serializable al número consultado. No elimina los conflictos de concurrencia: se conservan los cinco intentos y la prueba existente de 20 repeticiones debe seguir respondiendo 201 y 409, nunca 500.
+
+## Ampliación aprobada el 2026-12-16
+
+- Slice `CheckGuardianPhone` en People: request de query sin tenant, respuesta `CheckGuardianPhoneResponse(bool InUse)`, validador FluentValidation con el formato internacional de People (`+` y 8 a 15 dígitos), handler de lectura con `PersonQueries.WithGuardianPhone` y exclusión de `exceptPersonId`. Registro en `PeopleModule`, sin tocar el host ni crear migraciones.
+- Ruta con `RequireTenantRole(Owner, Admin, Staff)`. No devuelve personas ni teléfonos. Filtros Tenant y SoftDelete de ambas tablas y RLS intactos. El 409 al guardar sigue siendo la autoridad ante concurrencia.
+- `FoundPerson.PhoneEnding` sustituye a `Phone` en `PersonByDocumentResponse`, tanto en coincidencia exacta como otros tipos. El cliente se regenera desde OpenAPI. La tarjeta y el estado «tiene celular» usan el sufijo; nunca se usa como celular completo al guardar.
+- `usePhoneInUse` espera 400 ms como `useDocumentLookup`, consulta solo números válidos, descarta resultados de valores anteriores y bloquea mientras consulta o el número está en uso. En edición usa `exceptPersonId`; un jugador que no es acudiente mantiene el permiso de repetir celular. La búsqueda por documento ya informa `isGuardian`.
+- La inscripción consulta solo el campo visible de quien queda como acudiente, no el celular opcional de un jugador. Un celular guardado oculto conserva el aviso del 409 encima del botón.
+- Ejemplos del criterio 13 en los campos de las cuatro pantallas y en `DateField`/`DocumentField`, sin datos ficticios en placeholders.
+- Datos personales: el riesgo de probar números ya existe con el documento, restringido a la academia y a los mismos roles. Se minimiza la respuesta; no se cambia en esta historia la visibilidad de celulares de acudientes para VIEWER en `GET /players/{id}`: se registra como pregunta abierta.

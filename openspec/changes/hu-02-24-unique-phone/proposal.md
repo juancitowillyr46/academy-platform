@@ -8,7 +8,9 @@ Cada acudiente de la academia debe tener su propio celular para que los avisos l
 
 - 409 `GUARDIAN_PHONE_ALREADY_EXISTS` al inscribir, agregar un acudiente o corregir sus datos con el celular de otro acudiente. Los jugadores lo pueden repetir.
 - **BREAKING**: todo acudiente nuevo necesita celular, y uno guardado sin él no se vincula a otro jugador, aunque no reciba avisos.
-- Móvil: el celular siempre es obligatorio en «Agregar acudiente» y el error nuevo sale en su campo.
+- Móvil: el celular siempre es obligatorio en «Agregar acudiente»; el error se consulta después de 400 ms y bloquea el envío. Ejemplos de entrada en las cuatro pantallas.
+- Consulta de disponibilidad de celular limitada a OWNER, ADMIN y STAFF y a la academia, sin identificar personas.
+- **BREAKING**: `by-document` entrega `phoneEnding` en lugar del celular completo.
 
 ## Capabilities
 
