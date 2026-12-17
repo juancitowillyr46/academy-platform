@@ -118,6 +118,14 @@ Lo verifican las herramientas, no la revisión manual:
 - Comentarios, mensajes de scripts y errores técnicos: en inglés. Los mensajes para el usuario: en español.
 - Comentarios: explican el porqué, no el qué. Sin código comentado. Un `TODO` siempre lleva el código de su HU (`// TODO HU-04.05: …`).
 
+### Código terminado en la primera entrega
+
+El código se escribe en su forma final desde la primera entrega; no se deja para refactorizar después (decisión del PO, 2026-12-13). Aplica a la API, al móvil y a la web. Antes de abrir el PR se revisa el diff contra esta lista, igual que contra los 8 puntos de aislamiento:
+- **Base de datos:** cada handler va a la base las veces necesarias y no más; sin consultas repetidas, sin cargar entidades o columnas que no usa y sin N+1.
+- **Una regla, un lugar:** un filtro, una condición o un cálculo no se copia entre slices o pantallas; se extrae según la tabla de Diseño (por ejemplo, una consulta reutilizable).
+- **Legible:** nombres que dicen qué hace el código; métodos cortos con un solo nivel de abstracción; sin condicionales duplicados ni comentarios que repitan lo que se lee.
+- **Sin sobrar:** ninguna abstracción fuera de las de la tabla de Diseño, nada "por si acaso" y sin código muerto.
+
 ## 6.2 API REST
 
 **Rutas**

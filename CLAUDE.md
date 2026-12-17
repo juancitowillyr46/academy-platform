@@ -55,6 +55,7 @@ Stories are worked by flow (ADR 0035): first the concept and the design of every
 **Code design**
 - Follow section 6.1 in `docs/conventions.md`: the patterns we use and do not use, the anatomy of a slice, FluentValidation for request shape, `Result` for business rules.
 - No new abstraction (interface, repository, base class, helper) without a reason listed in 6.1.
+- Write code in its final form from the first delivery, not refactored later: check the diff against "Código terminado en la primera entrega" in 6.1 before the PR.
 
 **Data**
 - Table and column names in `snake_case`; `id uuid` (v7, generated in the API); money `numeric(12,2)` / `decimal`.

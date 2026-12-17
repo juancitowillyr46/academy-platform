@@ -1,0 +1,21 @@
+# Tasks
+
+## 1. Antes de empezar
+
+- [ ] 1.1 `npx expo install expo-file-system expo-sharing` y prueba de descargar y compartir un PDF en Expo Go; si falla, parar y avisar
+
+## 2. Pruebas primero
+
+- [ ] 2.1 `[Unit]` reparto propuesto y validación del reparto manual (`apps/mobile/__tests__/payment-allocation.test.ts`, la regla en `packages/domain`); pasan con el `jest` del móvil
+
+## 3. Código
+
+- [ ] 3.1 Reglas de reparto en `packages/domain`; pasan las pruebas de 2.1
+- [ ] 3.2 Registrar pago, pagador y «Repartir de otra forma»
+- [ ] 3.3 Envío con `Idempotency-Key`, recibo en pantalla y «Compartir recibo»
+- [ ] 3.4 Detalle del pago y reversa; `pnpm typecheck` y `pnpm lint` pasan
+
+## 4. Cierre
+
+- [ ] 4.1 Revisión en el celular de los criterios `[M]` por el Product Owner
+- [ ] 4.2 Marcar Hecha en la tabla de EP-05 y `openspec validate --strict`
