@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.13, HU-02.22, HU-02.23, HU-04.12
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-24-unique-phone
+Spec: openspec/specs/players · openspec/specs/mobile-players
 
 **Descripción:** como owner, admin o staff, quiero que dos acudientes de la academia no puedan tener el mismo celular y que todo acudiente tenga uno, para que cada aviso llegue a la persona correcta. Un jugador sí puede repetir un celular, por ejemplo el de su mamá.
 
