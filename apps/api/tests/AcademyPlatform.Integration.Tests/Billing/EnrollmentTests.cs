@@ -659,7 +659,7 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
     private static JsonObject Registration(string document, JsonObject? enrollment) => new()
     {
         ["player"] = new JsonObject { ["firstName"] = "Tomás", ["lastName"] = "Ríos", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = "2016-05-14" },
-        ["guardian"] = new JsonObject { ["firstName"] = "Laura", ["lastName"] = "Ríos", ["documentType"] = "CC", ["documentNumber"] = $"9{document}", ["phone"] = "+573101234567" },
+        ["guardian"] = new JsonObject { ["firstName"] = "Laura", ["lastName"] = "Ríos", ["documentType"] = "CC", ["documentNumber"] = $"9{document}", ["phone"] = $"+579{document.PadLeft(9, '0')}" },
         ["relationship"] = "MOTHER",
         ["enrollment"] = enrollment,
     };
@@ -780,7 +780,7 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, $"/api/v1/tenants/{tenant}/players", new JsonObject
         {
             ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = "2016-05-14" },
-            ["guardian"] = new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = "+573101234567" },
+            ["guardian"] = new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = guardianDocument == "42123456" ? "+573101234567" : $"+57{guardianDocument.PadLeft(10, '0')}" },
             ["relationship"] = "MOTHER",
         });
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());

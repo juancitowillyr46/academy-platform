@@ -6,18 +6,18 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
+Estado: 843 pruebas al 2026-12-16 (rama de HU-02.24).
 
 ## Resumen
 
 | Suite | Proyecto | Marca | Pruebas |
 |---|---|---|---:|
-| Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 72 |
+| Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 74 |
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
-| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 653 |
+| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 673 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
 | Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
-| **Total** | | | **821** |
+| **Total** | | | **843** |
 
 ## Unitarias
 
@@ -31,7 +31,7 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | Conventions | ValidatedOptionsTests | — | 2 |
 | People | ChangeGuardianLinkValidatorTests | HU-02.04 | 2 |
 | People | CorrectPersonValidatorTests | HU-02.10, HU-02.13 | 2 |
-| People | LinkGuardianValidatorTests | HU-02.03 | 3 |
+| People | LinkGuardianValidatorTests | HU-02.03, HU-02.24 | 5 |
 | People | RegisterPlayerValidatorTests | HU-02.01, HU-02.23 | 19 |
 | People | UpdatePlayerValidatorTests | HU-02.05, HU-02.12, HU-02.19 | 2 |
 | Tenancy | InviteMemberValidatorTests | HU-01.03 | 4 |
@@ -114,6 +114,8 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | 70 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_and_remove_of_own_tenant_entity_work` |
 | 71 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_and_remove_with_foreign_Id_and_own_TenantId_do_not_touch_the_foreign_row` |
 | 72 | Tenancy | TenantSaveChangesInterceptorTests | — | — | `Update_of_unloaded_entity_from_another_tenant_throws` |
+| 73 | People | LinkGuardianValidatorTests | HU-02.24 | Contrato (formato) | `Phone_format_is_checked_when_sent(receivesNotifications: True)` |
+| 74 | People | LinkGuardianValidatorTests | HU-02.24 | Contrato (formato) | `Phone_format_is_checked_when_sent(receivesNotifications: False)` |
 
 ## Arquitectura
 
@@ -210,13 +212,14 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | OpenApi | OpenApiContractTests | — | 1 |
 | OpenApi | OpenApiDocsTests | HU-00.03, HU-00.07 | 4 |
 | People | ChangeGuardianLinkTests | HU-02.04, HU-02.13 | 19 |
+| People | CheckGuardianPhoneTests | HU-02.24 | 9 |
 | People | ConsentTests | HU-02.02 | 26 |
-| People | CorrectPersonTests | HU-02.10, HU-02.13 | 21 |
+| People | CorrectPersonTests | HU-02.10, HU-02.13, HU-02.24 | 22 |
 | People | DeletePersonTests | HU-02.03, HU-02.11 | 20 |
-| People | FindPersonByDocumentTests | HU-04.12 | 9 |
+| People | FindPersonByDocumentTests | HU-04.12, HU-02.24 | 10 |
 | People | GenderAndLeagueCardTests | HU-02.20 | 5 |
-| People | LinkGuardianTests | HU-02.03, HU-02.13, HU-04.12 | 31 |
-| People | RegisterPlayerTests | HU-02.01, HU-02.18, HU-02.23 | 43 |
+| People | LinkGuardianTests | HU-02.03, HU-02.13, HU-04.12, HU-02.24 | 35 |
+| People | RegisterPlayerTests | HU-02.01, HU-02.18, HU-02.23, HU-02.24 | 48 |
 | People | PlayerPositionsTests | HU-02.05 | 14 |
 | People | SearchGuardiansTests | HU-02.14 | 20 |
 | People | SearchPlayersTests | HU-02.08, HU-02.13, HU-02.14, HU-02.15, HU-02.16, HU-02.19, HU-02.21 | 33 |
@@ -430,7 +433,7 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | 181 | People | LinkGuardianTests | HU-02.03 | — | `A_failure_leaves_nothing` |
 | 182 | People | LinkGuardianTests | HU-02.03 | — | `A_guardian_is_linked_once` |
 | 183 | People | LinkGuardianTests | HU-04.12 | 6 | `A_minor_guardian_is_reported_on_the_document` |
-| 184 | People | LinkGuardianTests | HU-02.13 | 3 | `A_new_guardian_without_notifications_needs_no_phone` |
+| 184 | People | LinkGuardianTests | HU-02.24 | 7 | `A_new_guardian_always_needs_a_phone` |
 | 185 | People | LinkGuardianTests | HU-02.03 | — | `A_session_is_required` |
 | 186 | People | LinkGuardianTests | HU-02.03 | — | `A_viewer_cannot_link` |
 | 187 | People | LinkGuardianTests | HU-02.03 | — | `Another_academy_is_isolated` |
@@ -449,7 +452,7 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | 200 | People | LinkGuardianTests | HU-02.03 | — | `Links_a_new_guardian(role: "OWNER")` |
 | 201 | People | LinkGuardianTests | HU-02.03 | — | `Links_a_new_guardian(role: "STAFF")` |
 | 202 | People | LinkGuardianTests | HU-02.03 | — | `Notifications_can_be_off` |
-| 203 | People | LinkGuardianTests | HU-02.13 | 4 | `Notifications_need_the_guardian_phone` |
+| 203 | People | LinkGuardianTests | HU-02.24 | 8 | `A_saved_guardian_without_phone_cannot_be_linked` |
 | 204 | People | LinkGuardianTests | HU-02.03 | — | `Players_of_any_status(status: "ACTIVE")` |
 | 205 | People | LinkGuardianTests | HU-02.03 | — | `Players_of_any_status(status: "GRADUATED")` |
 | 206 | People | LinkGuardianTests | HU-02.03 | — | `Players_of_any_status(status: "INACTIVE")` |
@@ -900,6 +903,26 @@ Estado: 821 pruebas al 2026-12-13 (rama de HU-04.12).
 | 651 | Tenancy | TenantIsolationTests | — | — | `Member_of_two_tenants_sees_only_the_route_tenant_rows` |
 | 652 | Tenancy | TenantIsolationTests | — | — | `Non_member_disabled_member_and_unknown_tenant_are_indistinguishable_404` |
 | 653 | Tenancy | TenantIsolationTests | — | — | `Suspended_tenant_returns_403_to_active_member_and_404_to_strangers` |
+| 654 | People | RegisterPlayerTests | HU-02.24 | 1 | `Another_guardian_phone_cannot_be_registered(self: False, field: "guardian.phone")` |
+| 655 | People | RegisterPlayerTests | HU-02.24 | 1 | `Another_guardian_phone_cannot_be_registered(self: True, field: "player.phone")` |
+| 656 | People | RegisterPlayerTests | HU-02.24 | 4 | `Players_can_share_the_guardian_phone` |
+| 657 | People | RegisterPlayerTests | HU-02.24 | 5 | `Different_guardians_with_the_same_phone_at_once` |
+| 658 | People | RegisterPlayerTests | HU-02.24 | 6 | `Another_academy_and_deleted_guardians_do_not_reserve_the_phone` |
+| 659 | People | LinkGuardianTests | HU-02.24 | 2 | `Another_guardian_phone_cannot_be_linked(saved: False)` |
+| 660 | People | LinkGuardianTests | HU-02.24 | 2 | `Another_guardian_phone_cannot_be_linked(saved: True)` |
+| 661 | People | CorrectPersonTests | HU-02.24 | 3, 4 | `Guardian_phone_changes_are_unique_but_players_can_repeat` |
+| 662 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "OWNER")` |
+| 663 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "ADMIN")` |
+| 664 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Authorized_roles_get_only_availability_and_can_exclude_a_person(role: "STAFF")` |
+| 665 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Players_deleted_people_and_deleted_guardian_roles_do_not_reserve_phones` |
+| 666 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Another_academy_is_isolated` |
+| 667 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Viewer_cannot_check_a_phone` |
+| 668 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: null)` |
+| 669 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: "3101111111")` |
+| 670 | People | CheckGuardianPhoneTests | HU-02.24 | 11 | `Invalid_phones_are_reported_on_the_field(phone: "+57310abc111")` |
+| 671 | People | FindPersonByDocumentTests | HU-02.24 | 12 | `Lookup_returns_only_phone_endings_in_exact_and_other_types` |
+| 672 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: True)` |
+| 673 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: False)` |
 
 ## Punta a punta
 

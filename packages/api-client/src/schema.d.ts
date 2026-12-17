@@ -313,6 +313,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/guardians/phone-in-use": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["CheckGuardianPhone"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
         parameters: {
             query?: never;
@@ -638,6 +654,9 @@ export interface components {
             status: components["schemas"]["ChargeStatus"];
         };
         ChargeStatus: unknown;
+        CheckGuardianPhoneResponse: {
+            inUse: boolean;
+        };
         /** @description A concept chosen one by one; its price is always the list price. */
         ChosenConceptRequest: {
             /** Format: uuid */
@@ -802,7 +821,7 @@ export interface components {
             firstName: string;
             lastName: string;
             documentType: null | components["schemas"]["DocumentType"];
-            phone: null | string;
+            phoneEnding: null | string;
             isPlayer: boolean;
             isGuardian: boolean;
             players: components["schemas"]["FoundPersonPlayer"][];
@@ -2722,6 +2741,76 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PersonByDocumentResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND). */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    CheckGuardianPhone: {
+        parameters: {
+            query?: {
+                phone?: string;
+                exceptPersonId?: string;
+            };
+            header?: never;
+            path: {
+                tenantId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckGuardianPhoneResponse"];
                 };
             };
             /** @description Bad Request */

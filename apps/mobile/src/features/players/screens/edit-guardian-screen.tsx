@@ -15,6 +15,7 @@ import { useCorrectPerson, useGuardian } from "../api";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, toPhone } from "../form";
 import { DOCUMENT_OPTIONS, type GuardianProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
+import { usePhoneInUse } from "../phone-lookup";
 
 // A phone saved from another country keeps its code and is shown as it is.
 const FOREIGN_PHONE = /^\+[0-9]{8,15}$/;
@@ -83,7 +84,13 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
   const documentType = useWatch({ control, name: "documentType" });
   const keyboard = documentKeyboard(documentType);
 
+  const writtenPhone = useWatch({ control, name: "phone" });
+  const phoneChanged = (writtenPhone.trim().startsWith("+") ? writtenPhone.trim() : toPhone(writtenPhone)) !== guardian.phone;
+  const phoneCheck = usePhoneInUse(writtenPhone, guardian.id, phoneChanged);
+  const checkingPhone = phoneCheck.checking;
+
   const onSubmit = handleSubmit(async (form) => {
+    if (checkingPhone || phoneCheck.inUse) return;
     setFormError(null);
     const next: Saved = {
       ...form,
@@ -132,6 +139,7 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
       title={`Editar a ${guardian.firstName.split(" ")[0]}`}
       submitLabel="Guardar cambios"
       submitting={isSubmitting}
+      submitDisabled={checkingPhone || phoneCheck.inUse}
       formError={formError}
       requiredNote
       onSubmit={() => void onSubmit()}
@@ -140,14 +148,14 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
         control={control}
         name="firstName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombres" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Nombres" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="lastName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Apellidos" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Apellidos" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
@@ -177,11 +185,11 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
             label="Celular"
             // A phone saved from another country keeps its code: no Colombian prefix.
             colombianPhone={!value.startsWith("+")}
-            placeholder="300 1234567"
+            placeholder="10 dígitos, empieza por 3"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
-            error={errors.phone?.message}
+            error={phoneCheck.error ?? errors.phone?.message}
             keyboardType="phone-pad"
             autoComplete="off"
             maxLength={14}

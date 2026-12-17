@@ -13,10 +13,11 @@ import { Input } from "@/shared/ui/input";
 import { ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { OptionField } from "@/shared/ui/select-field";
 
-import { useCorrectPerson, usePlayer } from "../api";
+import { useCorrectPerson, usePersonByDocument, usePlayer } from "../api";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, toPhone } from "../form";
 import { DOCUMENT_OPTIONS, GENDER_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
+import { usePhoneInUse } from "../phone-lookup";
 
 // The API accepts birth dates from 1900 (HU-02.10).
 const OLDEST = new Date(1900, 0, 1);
@@ -94,7 +95,18 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
   const documentType = useWatch({ control, name: "documentType" });
   const keyboard = documentKeyboard(documentType);
 
+  const writtenPhone = useWatch({ control, name: "phone" });
+  const phoneChanged = (writtenPhone.trim().startsWith("+") ? writtenPhone.trim() : toPhone(writtenPhone)) !== player.phone;
+  const selfGuardian = player.guardians.some((guardian) => guardian.id === player.id);
+  const lookupRole = phoneChanged && !selfGuardian && Boolean(saved.documentType) && DOCUMENT_PATTERN.test(saved.documentNumber);
+  const role = usePersonByDocument(saved.documentType, saved.documentNumber, lookupRole);
+  const registeredPerson = role.data?.exact;
+  const isGuardian = selfGuardian || Boolean(registeredPerson?.id === player.id && registeredPerson.isGuardian);
+  const phoneCheck = usePhoneInUse(writtenPhone, player.id, phoneChanged && isGuardian);
+  const checkingPhone = phoneCheck.checking || (lookupRole && role.isFetching);
+
   const onSubmit = handleSubmit(async (form) => {
+    if (checkingPhone || phoneCheck.inUse) return;
     setFormError(null);
     const next: Saved = {
       ...form,
@@ -143,6 +155,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       title={`Datos personales de ${player.firstName.split(" ")[0]}`}
       submitLabel="Guardar cambios"
       submitting={isSubmitting}
+      submitDisabled={checkingPhone || phoneCheck.inUse}
       formError={formError}
       requiredNote
       onSubmit={() => void onSubmit()}
@@ -151,14 +164,14 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="firstName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombres" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Nombres" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="lastName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Apellidos" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Apellidos" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
@@ -202,11 +215,11 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
             label="Celular"
             // A phone saved from another country keeps its code: no Colombian prefix.
             colombianPhone={!value.startsWith("+")}
-            placeholder="300 1234567"
+            placeholder="10 dígitos, empieza por 3"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
-            error={errors.phone?.message}
+            error={phoneCheck.error ?? errors.phone?.message}
             keyboardType="phone-pad"
             autoComplete="off"
             maxLength={14}

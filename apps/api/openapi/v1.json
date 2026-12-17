@@ -2086,6 +2086,107 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/guardians/phone-in-use": {
+      "get": {
+        "tags": [
+          "Guardians"
+        ],
+        "operationId": "CheckGuardianPhone",
+        "parameters": [
+          {
+            "name": "tenantId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "phone",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exceptPersonId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CheckGuardianPhoneResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Recurso inexistente o de otra academia (RESOURCE_NOT_FOUND).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/guardians/{guardianId}": {
       "get": {
         "tags": [
@@ -4412,6 +4513,17 @@
         "description": "A charge of the enrollment."
       },
       "ChargeStatus": { },
+      "CheckGuardianPhoneResponse": {
+        "required": [
+          "inUse"
+        ],
+        "type": "object",
+        "properties": {
+          "inUse": {
+            "type": "boolean"
+          }
+        }
+      },
       "ChosenConceptRequest": {
         "required": [
           "conceptId"
@@ -5066,7 +5178,7 @@
           "firstName",
           "lastName",
           "documentType",
-          "phone",
+          "phoneEnding",
           "isPlayer",
           "isGuardian",
           "players"
@@ -5093,7 +5205,7 @@
               }
             ]
           },
-          "phone": {
+          "phoneEnding": {
             "type": [
               "null",
               "string"

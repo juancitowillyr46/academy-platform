@@ -51,6 +51,7 @@ public sealed class PersonConfiguration : IEntityTypeConfiguration<Person>
         builder.Property(x => x.TenantId).ValueGeneratedNever();
         builder.HasAlternateKey(x => new { x.TenantId, x.Id });
         builder.HasIndex(x => new { x.TenantId, x.DocumentType, x.DocumentNumber }).IsUnique().HasFilter("deleted_at is null");
+        builder.HasIndex(x => new { x.TenantId, x.Phone }).HasFilter("phone is not null and deleted_at is null");
         builder.ConfigureAudit();
     }
 }

@@ -25,7 +25,7 @@ public class LinkGuardianValidatorTests
         Assert.Equal(["LastName"], Errors(Valid with { LastName = new string('a', 101) }));
         Assert.Equal(["DocumentType"], Errors(Valid with { DocumentType = null }));
         Assert.Equal(["DocumentNumber"], Errors(Valid with { DocumentNumber = "12" }));
-        Assert.Equal(["Phone"], Errors(Valid with { Phone = null }));
+        Assert.Equal(["Phone"], Errors(Valid with { Phone = "3101111111" }));
         Assert.Equal(["Email"], Errors(Valid with { Email = "correo" }));
         Assert.Equal(["Relationship"], Errors(Valid with { Relationship = null }));
         Assert.Equal(["ExistingGuardianId"], Errors(Existing with { Phone = "+573109999999" }));
@@ -37,6 +37,17 @@ public class LinkGuardianValidatorTests
     {
         Assert.Equal(["Relationship"], Errors(Valid with { Relationship = Relationship.Self }));
         Assert.Equal(["Relationship"], Errors(Existing with { Relationship = Relationship.Self }));
+    }
+
+    // [Unit] HU-02.24 contract: format is checked when sent; required effective phone is covered by integration.
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void Phone_format_is_checked_when_sent(bool receivesNotifications)
+    {
+        Assert.Empty(Errors(Valid with { Phone = null, ReceivesNotifications = receivesNotifications }));
+        Assert.Equal(["Phone"], Errors(Valid with { Phone = "3101111111", ReceivesNotifications = receivesNotifications }));
+        Assert.Empty(Errors(Existing with { ReceivesNotifications = receivesNotifications }));
     }
 
     private static string[] Errors(LinkGuardianRequest request) => [.. new LinkGuardianValidator().Validate(request).Errors.Select(e => e.PropertyName)];

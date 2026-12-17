@@ -33,6 +33,10 @@ export function formFailure(error: unknown, fields: readonly string[]): FormFail
     case "DOCUMENT_ALREADY_EXISTS":
     case "GUARDIAN_ALREADY_LINKED":
       return { fields: { documentNumber: message }, form: null };
+    case "GUARDIAN_PHONE_ALREADY_EXISTS": {
+      const field = ["guardian.phone", "player.phone", "phone"].find((name) => problem.errors?.[name]?.length) ?? "phone";
+      return fields.includes(field) ? { fields: { [field]: message }, form: null } : { fields: {}, form: message };
+    }
     case "GUARDIAN_PHONE_REQUIRED":
       return { fields: { phone: message }, form: null };
     case "PERSON_MUST_BE_ADULT":

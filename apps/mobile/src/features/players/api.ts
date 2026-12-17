@@ -195,3 +195,19 @@ export function useEnrollPlayer() {
 /** Data consent from the player file (HU-02.21); refreshes the file, the search and the home counts. */
 export const useRegisterConsent = () =>
   usePlayerChange((body: Schemas["RegisterConsentRequest"]) => api.POST("/api/v1/tenants/{tenantId}/consents", { body }));
+
+/** Availability exposes no guardian identity; the route and query key belong to the active academy. */
+export function useGuardianPhoneInUse(phone: string, exceptPersonId: string | undefined, enabled: boolean) {
+  const tenantId = useActiveTenant((state) => state.tenant?.tenantId);
+  return useQuery({
+    queryKey: [...playersKey(tenantId), "phone-in-use", phone, exceptPersonId ?? null],
+    enabled: enabled && Boolean(tenantId),
+    queryFn: async () => {
+      const { data, error } = await api.GET("/api/v1/tenants/{tenantId}/guardians/phone-in-use", {
+        params: { query: { phone, exceptPersonId } },
+      });
+      if (error || !data) throw new ProblemError(error ?? null);
+      return data;
+    },
+  });
+}

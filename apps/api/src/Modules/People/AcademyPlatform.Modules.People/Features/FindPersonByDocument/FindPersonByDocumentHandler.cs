@@ -28,7 +28,7 @@ public sealed class FindPersonByDocumentHandler(AppDbContext db, IAcademyClock c
                 p.FirstName,
                 p.LastName,
                 p.DocumentType,
-                p.Phone,
+                PhoneEnding = p.Phone == null ? null : p.Phone.Substring(p.Phone.Length >= 4 ? p.Phone.Length - 4 : 0),
                 p.BirthDate,
                 IsPlayer = db.Set<Player>().Any(x => x.PersonId == p.Id),
                 IsGuardian = db.Set<Guardian>().Any(x => x.PersonId == p.Id),
@@ -49,7 +49,7 @@ public sealed class FindPersonByDocumentHandler(AppDbContext db, IAcademyClock c
             : await db.Set<GuardianLink>().PlayersInCharge(db.Set<Person>(), guardianIds).ToListAsync(ct);
         ILookup<Guid, FoundPersonPlayer> inCharge = links.ToLookup(l => l.GuardianId, l => new FoundPersonPlayer(l.FirstName, l.Relationship));
 
-        FoundPerson[] found = [.. adults.Select(p => new FoundPerson(p.Id, p.FirstName, p.LastName, p.DocumentType, p.Phone, p.IsPlayer, p.IsGuardian, [.. inCharge[p.Id]]))];
+        FoundPerson[] found = [.. adults.Select(p => new FoundPerson(p.Id, p.FirstName, p.LastName, p.DocumentType, p.PhoneEnding, p.IsPlayer, p.IsGuardian, [.. inCharge[p.Id]]))];
 
         return new PersonByDocumentResponse(
             found.FirstOrDefault(p => p.DocumentType == type),

@@ -53,7 +53,7 @@ public sealed class FindPersonByDocumentTests : IAsyncLifetime, IDisposable
         await ExecuteAsync($"update public.people set deleted_at = now() where id = '{deleted}'");
 
         using var expected = JsonDocument.Parse($$$"""
-            {"exact":{"id":"{{{guardian}}}","firstName":"María","lastName":"Gómez","documentType":"CC","phone":"+573100000001","isPlayer":false,"isGuardian":true,"players":[{"firstName":"Juan","relationship":"MOTHER"}]},"otherTypes":[]}
+            {"exact":{"id":"{{{guardian}}}","firstName":"María","lastName":"Gómez","documentType":"CC","phoneEnding":"0001","isPlayer":false,"isGuardian":true,"players":[{"firstName":"Juan","relationship":"MOTHER"}]},"otherTypes":[]}
             """);
         JsonElement found = await FindAsync(user, "CC", "ab123");
         Assert.True(JsonElement.DeepEquals(expected.RootElement, found), found.ToString());
@@ -102,6 +102,29 @@ public sealed class FindPersonByDocumentTests : IAsyncLifetime, IDisposable
 
         Assert.Equal((JsonValueKind.Null, 0), (fromA.GetProperty("exact").ValueKind, fromA.GetProperty("otherTypes").GetArrayLength()));
         await AssertProblemAsync(inB, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
+    // [Int] HU-02.24 criterion 12: both branches have only an ending, or null.
+    [Fact]
+    public async Task Lookup_returns_only_phone_endings_in_exact_and_other_types()
+    {
+        await CreatePersonAsync(_tenant, "Ana", "CC", "999", null);
+        await CreatePersonAsync(_tenant, "Pedro", "CE", "999", null);
+        Guid noPhone = await CreatePersonAsync(_tenant, "Luis", "PA", "999", null);
+        await ExecuteAsync($"update public.people set phone=null where id='{noPhone}'");
+        JsonElement body = await FindAsync(_staff, "CC", "999");
+        Assert.Equal("0001", body.GetProperty("exact").GetProperty("phoneEnding").GetString());
+        JsonElement[] found = [body.GetProperty("exact"), .. body.GetProperty("otherTypes").EnumerateArray()];
+        foreach (JsonElement person in found)
+        {
+            Assert.False(person.TryGetProperty("phone", out _));
+            Assert.Equal(person.GetProperty("id").GetGuid() == noPhone ? null : "0001", person.GetProperty("phoneEnding").GetString());
+        }
+
+        Assert.DoesNotContain("+573100000001", body.GetRawText(), StringComparison.Ordinal);
+        JsonElement withoutPhone = (await FindAsync(_staff, "PA", "999")).GetProperty("exact");
+        Assert.Equal(JsonValueKind.Null, withoutPhone.GetProperty("phoneEnding").ValueKind);
+        Assert.False(withoutPhone.TryGetProperty("phone", out _));
     }
 
     private static async Task AssertProblemAsync(HttpResponseMessage response, HttpStatusCode status, string code)

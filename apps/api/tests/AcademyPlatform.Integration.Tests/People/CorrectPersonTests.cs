@@ -301,6 +301,30 @@ public sealed class CorrectPersonTests : IAsyncLifetime, IDisposable
         await AssertProblemAsync(response, HttpStatusCode.Unauthorized, "UNAUTHENTICATED");
     }
 
+    // [Int] HU-02.24 criteria 3 and 4, including legacy duplicates.
+    [Fact]
+    public async Task Guardian_phone_changes_are_unique_but_players_can_repeat()
+    {
+        (_, Guid other) = await CreatePlayerAsync(_admin, _tenant, "222", "333");
+        string before = await RowAsync(other);
+        long logs = await CountAsync($"audit_logs where tenant_id = '{_tenant}'");
+        using HttpResponseMessage conflict = await CorrectAsync(_admin, _tenant, other, new() { ["phone"] = "+573101234567", ["firstName"] = "Otro" });
+        Assert.Equal(HttpStatusCode.Conflict, conflict.StatusCode);
+        JsonElement problem = await conflict.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("GUARDIAN_PHONE_ALREADY_EXISTS", problem.GetProperty("code").GetString());
+        Assert.Equal("Ese celular ya es de otro acudiente.", problem.GetProperty("errors").GetProperty("phone")[0].GetString());
+        Assert.Equal(before, await RowAsync(other));
+        Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
+        using HttpResponseMessage player = await CorrectAsync(_admin, _tenant, _player, new() { ["phone"] = "+573101234567" });
+        Assert.Equal(HttpStatusCode.OK, player.StatusCode);
+        await _db.ExecuteAsync($"update public.people set phone = '+573101234567' where id = '{other}'");
+        using HttpResponseMessage same = await CorrectAsync(_admin, _tenant, other, new() { ["phone"] = "+573101234567" });
+        using HttpResponseMessage name = await CorrectAsync(_admin, _tenant, other, new() { ["firstName"] = "Otro" });
+        Assert.Equal(HttpStatusCode.OK, same.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, name.StatusCode);
+        Assert.Equal(3, await CountAsync($"people where tenant_id = '{_tenant}' and phone = '+573101234567'"));
+    }
+
     private static string Url(Guid tenant, Guid person) => $"/api/v1/tenants/{tenant}/people/{person}";
 
     private async Task<HttpResponseMessage> CorrectAsync(Guid user, Guid tenant, Guid person, JsonObject body)
@@ -357,8 +381,8 @@ public sealed class CorrectPersonTests : IAsyncLifetime, IDisposable
     {
         using HttpResponseMessage response = await PostAsync(user, $"/api/v1/tenants/{tenant}/players", new JsonObject
         {
-            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? "+573101234567" : null },
-            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = "+573101234567" },
+            ["player"] = new JsonObject { ["firstName"] = "Juan", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = birthDate, ["phone"] = guardianDocument is null ? $"+57{document.PadLeft(10, '0')}" : null },
+            ["guardian"] = guardianDocument is null ? null : new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = guardianDocument, ["phone"] = guardianDocument == "42123456" ? "+573101234567" : $"+57{guardianDocument.PadLeft(10, '0')}" },
             ["relationship"] = guardianDocument is null ? "SELF" : "MOTHER",
         });
         response.EnsureSuccessStatusCode();

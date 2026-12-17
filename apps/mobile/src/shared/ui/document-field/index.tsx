@@ -39,7 +39,7 @@ export function DocumentField({ label, required = false, options, type, onTypeCh
           <DownIcon tone="textMuted" size={18} />
         </Pressable>
         <View className="flex-1">
-          <Input label="Número de documento" hideLabel placeholder="Número" autoCapitalize="characters" autoCorrect={false} {...number} />
+          <Input label="Número de documento" hideLabel placeholder="Sin puntos ni espacios" autoCapitalize="characters" autoCorrect={false} {...number} />
         </View>
       </View>
       {typeError ? (

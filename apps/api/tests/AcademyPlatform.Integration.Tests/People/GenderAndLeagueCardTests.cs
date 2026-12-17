@@ -189,7 +189,7 @@ public sealed class GenderAndLeagueCardTests : IAsyncLifetime, IDisposable
         using HttpResponseMessage response = await client.PostAsJsonAsync($"/api/v1/tenants/{tenant}/players", new JsonObject
         {
             ["player"] = new JsonObject { ["firstName"] = "Ana", ["lastName"] = "Pérez", ["documentType"] = "TI", ["documentNumber"] = document, ["birthDate"] = "2016-05-14" },
-            ["guardian"] = new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = $"4{document}", ["phone"] = "+573101234567" },
+            ["guardian"] = new JsonObject { ["firstName"] = "María", ["lastName"] = "Gómez", ["documentType"] = "CC", ["documentNumber"] = $"4{document}", ["phone"] = $"+574{document.PadLeft(9, '0')}" },
             ["relationship"] = "MOTHER",
         });
         response.EnsureSuccessStatusCode();
