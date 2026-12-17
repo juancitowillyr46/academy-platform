@@ -26,6 +26,7 @@ Registrar los pagos tal como ocurren (parciales, por cualquier acudiente vincula
 | GET | `/api/v1/tenants/{tenantId}/guardians/{guardianId}/account-statement` | HU-05.03 |
 | POST | `/api/v1/tenants/{tenantId}/payments/{paymentId}/reverse` | HU-05.04 |
 | GET | `/api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` | HU-05.08 |
+| GET | `/api/v1/tenants/{tenantId}/receipt-issuer` | HU-05.08 |
 | PATCH | `/api/v1/tenants/{tenantId}/payments/{paymentId}/payer` | HU-05.05 |
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |

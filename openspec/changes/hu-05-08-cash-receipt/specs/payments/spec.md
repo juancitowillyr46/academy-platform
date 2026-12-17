@@ -32,12 +32,19 @@ STAFF SHALL obtener el recibo con la razón social y el NIT aunque no pueda leer
 - **WHEN** STAFF pide un recibo, VIEWER pide el mismo y ADMIN de A pide uno de B
 - **THEN** STAFF recibe el PDF con razón social y NIT, VIEWER 403 y ADMIN 404
 
-### Requirement: An academy without legal data still gets receipts
-Sin datos legales, el recibo SHALL salir sin la línea de razón social y NIT.
+### Requirement: Receipts require the academy legal data
+Sin datos legales, el pago SHALL registrarse igual, pero el recibo y el emisor SHALL responder 409 `LEGAL_PROFILE_REQUIRED`; al completarlos, los recibos de los pagos anteriores SHALL poder obtenerse.
 
 #### Scenario: [Int] Sin datos legales
-- **WHEN** se pide el recibo en una academia sin datos legales
-- **THEN** 200 con el PDF, sin razón social ni NIT
+- **WHEN** en una academia sin datos legales se registra un pago, se pide su recibo y el emisor, y después el owner completa los datos y se pide de nuevo el recibo
+- **THEN** el pago responde 201, el recibo y el emisor 409 `LEGAL_PROFILE_REQUIRED`, y al final el recibo responde 200 con razón social y NIT
+
+### Requirement: The receipt issuer is available to money handlers
+`GET /receipt-issuer` SHALL dar a OWNER, ADMIN y STAFF el nombre de la academia, la razón social, el NIT escrito y el pie, para mostrar el recibo en pantalla; VIEWER SHALL recibir 403 `INSUFFICIENT_ROLE`.
+
+#### Scenario: [Int] Emisor
+- **WHEN** STAFF y VIEWER piden el emisor
+- **THEN** STAFF recibe `{ displayName, legalName, taxId, footer }` con «NIT 901.234.567-7» y VIEWER 403
 
 ### Requirement: Receipt values are written like the app
 Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número con 6 dígitos.

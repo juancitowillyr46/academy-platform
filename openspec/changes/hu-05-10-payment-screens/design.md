@@ -6,5 +6,6 @@
 - **Reparto propuesto en `packages/domain`** (`allocatePayment`, `validateAllocation`): funciones puras con sus pruebas, para que el celular y una futura web usen la misma regla. La API vuelve a validar todo.
 - **Cobros que se pueden pagar:** la pantalla usa `GET /charges?guardianId=` del responsable (HU-05.02), ordenados por vencimiento. «Cambiar» lista los acudientes vinculados a los jugadores de esos cobros con la ficha de cada jugador (HU-02.08).
 - **`Idempotency-Key`:** un UUID creado al abrir la confirmación y guardado en el estado de la pantalla; se reutiliza en cada reintento y se cambia solo si el usuario cambia datos del pago.
-- **Rutas:** `payments/new` (desde la ficha del jugador o del acudiente, con el id del responsable), `payments/[paymentId]` (detalle) y `payments/[paymentId]/receipt` (recibo en pantalla con los datos de `GET /payments/{id}`; el PDF solo se baja al compartir).
+- **Rutas:** `payments/new` (desde la ficha del jugador o del acudiente, con el id del responsable), `payments/[paymentId]` (detalle) y `payments/[paymentId]/receipt` (recibo en pantalla con `GET /payments/{id}` y `GET /receipt-issuer`; el PDF solo se baja al compartir).
+- **Sin datos legales:** si `GET /receipt-issuer` responde 409 `LEGAL_PROFILE_REQUIRED`, la ruta del recibo muestra el aviso; el enlace a «Datos legales» solo para OWNER.
 - **Roles:** «Revertir pago» se oculta a STAFF con el helper de roles de `packages/domain`; la API también responde 403.

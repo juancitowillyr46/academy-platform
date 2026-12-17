@@ -50,6 +50,13 @@ El detalle SHALL mostrar estado, recibo, fecha, medio, quién registró y a qué
 - **WHEN** un staff abre un pago, y un admin lo abre, lo revierte con motivo y abre el recibo
 - **THEN** el staff no ve «Revertir pago»; el admin ve los bocetos 15d, 15e y 15f
 
+### Requirement: Without legal data the app explains why there is no receipt
+Sin datos legales, después de registrar SHALL mostrarse «Pago registrado» con el aviso «Para compartir recibos, el dueño debe completar los datos legales», y al owner el enlace a «Datos legales»; igual en «Ver y compartir recibo».
+
+#### Scenario: [M] Sin datos legales
+- **WHEN** un staff registra un pago en una academia sin datos legales, y el owner abre ese pago
+- **THEN** el staff ve el aviso sin enlace; el owner ve el enlace, completa los datos y después comparte el recibo
+
 ### Requirement: Payment screens follow 6.5
 Las pantallas de formulario SHALL ir sin barra inferior, con un botón principal deshabilitado hasta completar y los errores de la API con su mensaje en español.
 

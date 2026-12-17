@@ -12,13 +12,15 @@ Cambio: openspec/changes/hu-05-08-cash-receipt
 2. `[Int]` Dado un pago revertido, entonces el recibo dice «RECIBO ANULADO», la fecha, quién lo revirtió y el motivo, y no muestra el total pendiente (boceto 15f).
 3. `[Int]` Dado el recibo de un pago, entonces los datos son los guardados al registrarlo: si después cambian un saldo o el nombre de quien lo registró, el recibo no cambia. La razón social, el NIT y el pie son los vigentes.
 4. `[Int]` Dado un STAFF, entonces obtiene el recibo aunque no pueda leer los datos legales de la academia; dado un VIEWER, 403 `INSUFFICIENT_ROLE`; dado un pago de otra academia, 404.
-5. `[Int]` Dada una academia sin datos legales, entonces el recibo sale sin la línea de razón social y NIT.
-6. `[Unit]` Dados los valores y fechas, entonces se escriben como en la app: «$ 100.000», «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número con 6 dígitos.
+5. `[Int]` Dada una academia sin datos legales, entonces el pago se registra igual, pero pedir su recibo o los datos del emisor responde 409 `LEGAL_PROFILE_REQUIRED`; cuando el owner los completa, los recibos de todos los pagos, también los anteriores, se pueden obtener.
+6. `[Int]` Dado el emisor del recibo, entonces cualquier owner, admin o staff obtiene el nombre de la academia, la razón social, el NIT y el pie, para mostrar el recibo en pantalla; VIEWER recibe 403.
+7. `[Unit]` Dados los valores y fechas, entonces se escriben como en la app: «$ 100.000», «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número con 6 dígitos.
 
 **Contrato**
 - `GET /api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` → 200 `application/pdf`, archivo `recibo-000124.pdf`
-- Errores: 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND`
+- `GET /api/v1/tenants/{tenantId}/receipt-issuer` → 200 `{ displayName, legalName, taxId, footer }` (`taxId` ya escrito: «NIT 901.234.567-7»)
+- Errores: 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND` · 409 `LEGAL_PROFILE_REQUIRED`
 
 **Notas técnicas:** el PDF se genera cada vez que se pide, sin guardarlo (no se usa Storage en este flujo). Puerto `IPdfGenerator` en `Shared.Contracts` con adaptador QuestPDF. Una función de solo lectura (`security definer`) da a cualquier miembro de la academia la razón social, el NIT y su dígito de verificación; el pie sale de `tenant_branding.receipt_footer`. El recibo no tiene valor fiscal: la revisión por un contador sigue pendiente (open-questions.md).
 **Impacto en arquitectura:** primer adaptador de `IPdfGenerator` (QuestPDF; confirmar su licencia).
-**Impacto en documentación:** [3.3](../../architecture.md) (adaptador de `IPdfGenerator`), [open-questions.md](../../open-questions.md) (revisión legal del recibo y licencia de QuestPDF).
+**Impacto en documentación:** [3.3](../../architecture.md) (adaptador de `IPdfGenerator`), [6.2](../../conventions.md#62-api-rest) (`LEGAL_PROFILE_REQUIRED`), [open-questions.md](../../open-questions.md) (revisión legal del recibo y licencia de QuestPDF).
