@@ -1121,3 +1121,10 @@ Vincular a un acudiente registrado sin celular, o activarle los avisos, SHALL re
 #### Scenario: [Int] Minimizar el celular por documento (criterio 12)
 - **WHEN** se busca un documento con coincidencia exacta y personas bajo otros tipos, con celular y sin él
 - **THEN** cada resultado contiene únicamente `phoneEnding` con cuatro dígitos o `null`, sin `phone` ni celulares completos
+
+### Requirement: A guardian who paid is not deleted
+Un acudiente que hizo algún pago SHALL recibir 409 `GUARDIAN_IN_USE` al borrarlo, aunque ya no esté vinculado a jugadores.
+
+#### Scenario: [Int] Acudiente con pagos
+- **WHEN** se borra un acudiente sin vínculos que hizo un pago
+- **THEN** 409 `GUARDIAN_IN_USE` y nada cambia
