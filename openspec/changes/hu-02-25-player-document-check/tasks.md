@@ -2,10 +2,10 @@
 - [x] 1.1 Historia literal, fila pendiente y contrato de EP-02; propuesta, diseño y un requisito/escenario por criterio
 
 ## 2. Pruebas primero
-- [ ] 2.1 Integración: coincidencia de jugadores, roles, exclusión, normalización y borrados (criterio 1)
-- [ ] 2.2 Integración: otros tipos y número libre (criterio 2)
-- [ ] 2.3 Integración: respuesta mínima, VIEWER, validación y aislamiento A/B (criterio 3)
-- [ ] 2.4 Adaptar integración de inscripción repetida al nuevo mensaje (criterio 4); inventario manual en el mismo commit
+- [x] 2.1 Integración: coincidencia de jugadores, roles, exclusión, normalización y borrados (criterio 1)
+- [x] 2.2 Integración: otros tipos y número libre (criterio 2)
+- [x] 2.3 Integración: respuesta mínima, VIEWER, validación y aislamiento A/B (criterio 3)
+- [x] 2.4 Adaptar integración de inscripción repetida al nuevo mensaje (criterio 4); inventario manual en el mismo commit
 
 ## 3. Implementación
 - [ ] 3.1 Slice CheckPlayerDocument y mensaje exclusivo de inscripción; pruebas anteriores pasan
