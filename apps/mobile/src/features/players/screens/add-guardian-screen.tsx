@@ -1,4 +1,3 @@
-import { phoneText } from "@academy-platform/domain";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useEffect, useState } from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
@@ -23,6 +22,7 @@ import { useDocumentLookup } from "../document-lookup";
 import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, toPhone } from "../form";
 import { ADULT_DOCUMENT_OPTIONS, GUARDIAN_RELATIONSHIP_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
+import { usePhoneInUse } from "../phone-lookup";
 
 const FIELDS = ["documentType", "documentNumber", "firstName", "lastName", "phone", "email", "relationship"] as const;
 
@@ -35,7 +35,7 @@ const schema = z
     /** The document belongs to a registered guardian: its data is not asked again (HU-02.14). */
     registered: z.boolean(),
     /** An adult who is not a guardian yet: their names are used, the phone is asked only if missing (HU-04.12). */
-    adult: z.object({ firstName: z.string(), lastName: z.string(), phone: z.string().nullable() }).nullable(),
+    adult: z.object({ firstName: z.string(), lastName: z.string(), phoneEnding: z.string().nullable() }).nullable(),
     firstName: NAME,
     lastName: NAME,
     phone: z.string(),
@@ -48,7 +48,7 @@ const schema = z
     if (!form.adult && !form.firstName) context.addIssue({ code: "custom", path: ["firstName"], message: "Escribe los nombres." });
     if (!form.adult && !form.lastName) context.addIssue({ code: "custom", path: ["lastName"], message: "Escribe los apellidos." });
     // Every new guardian needs a phone, even without payment notices (HU-02.24).
-    if (!form.adult?.phone && !isMobile(form.phone))
+    if (!form.adult?.phoneEnding && !isMobile(form.phone))
       context.addIssue({ code: "custom", path: ["phone"], message: "Escribe los 10 dígitos del celular, como 300 1234567." });
     if (!form.adult && form.email && !z.email().safeParse(form.email).success)
       context.addIssue({ code: "custom", path: ["email"], message: "Escribe un correo como nombre@correo.com." });
@@ -97,13 +97,18 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
   const adult = person && !person.isGuardian ? person : null;
   useEffect(() => {
     setValue("registered", person?.isGuardian === true);
-    setValue("adult", person && !person.isGuardian ? { firstName: person.firstName, lastName: person.lastName, phone: person.phone ?? null } : null);
+    setValue("adult", person && !person.isGuardian ? { firstName: person.firstName, lastName: person.lastName, phoneEnding: person.phoneEnding ?? null } : null);
   }, [person, setValue]);
 
   const typedName = useWatch({ control, name: "firstName" }).trim().split(" ")[0];
   const firstName = person ? person.firstName.split(" ")[0] : typedName;
 
+  const writtenPhone = useWatch({ control, name: "phone" });
+  const phoneVisible = !person || Boolean(adult && !adult.phoneEnding);
+  const phoneCheck = usePhoneInUse(writtenPhone, person?.id, phoneVisible);
+
   const onSubmit = handleSubmit(async (form) => {
+    if (phoneCheck.checking || phoneCheck.inUse) return;
     setFormError(null);
     try {
       await link.mutateAsync({
@@ -126,8 +131,8 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
               documentNumber: form.documentNumber.trim(),
               firstName: form.adult?.firstName ?? form.firstName.trim(),
               lastName: form.adult?.lastName ?? form.lastName.trim(),
-              // Every new guardian needs a phone: the saved one goes as it is.
-              phone: form.adult?.phone ?? (form.phone.trim() ? toPhone(form.phone) : null),
+              // The server reuses the saved phone; its ending is never sent as a phone.
+              phone: form.adult?.phoneEnding ? null : form.phone.trim() ? toPhone(form.phone) : null,
               email: form.adult ? null : form.email.trim() || null,
               relationship: form.relationship,
               receivesNotifications: form.receivesNotifications,
@@ -136,7 +141,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
     } catch (failure) {
       const { fields, form: message } = formFailure(failure, FIELDS);
       // A saved phone is not on the form: its error goes above the button.
-      const hidden = registered || form.adult?.phone ? fields.phone : undefined;
+      const hidden = registered || form.adult?.phoneEnding ? fields.phone : undefined;
       if (hidden) delete fields.phone;
       for (const [field, text] of Object.entries(fields)) setError(field as keyof GuardianForm, { message: text });
       setFormError(hidden ?? message);
@@ -152,7 +157,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
       title={`Acudiente para ${player.firstName.split(" ")[0]}`}
       submitLabel={firstName ? `Agregar a ${firstName}` : "Agregar acudiente"}
       submitting={isSubmitting}
-      submitDisabled={isOwnDocument}
+      submitDisabled={isOwnDocument || phoneCheck.checking || phoneCheck.inUse}
       formError={formError}
       requiredNote
       onSubmit={() => void onSubmit()}
@@ -182,7 +187,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
             {registered.firstName} {registered.lastName}
           </Text>
           <Text variant="label" className="text-primary">
-            {[`Ya está registrado, se usan sus datos.`, phoneText(registered.phone) ? `Celular ${phoneText(registered.phone)}` : null].filter(Boolean).join(" ")}
+            {[`Ya está registrado, se usan sus datos.`, registered.phoneEnding ? `Celular terminado en ${registered.phoneEnding}` : null].filter(Boolean).join(" ")}
           </Text>
         </View>
       ) : adult ? (
@@ -192,7 +197,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
       ) : (
         <InfoNote>Si ya está registrado, aparece con sus datos y no los vuelves a escribir.</InfoNote>
       )}
-      {adult && !adult.phone ? (
+      {adult && !adult.phoneEnding ? (
         <>
           <Controller
             control={control}
@@ -202,11 +207,11 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
                 label={`Celular de ${firstName}`}
                 colombianPhone
                 required
-                placeholder="300 1234567"
+                placeholder="10 dígitos, empieza por 3"
                 value={value}
                 onChangeText={onChange}
                 onBlur={onBlur}
-                error={errors.phone?.message}
+                error={phoneCheck.error ?? errors.phone?.message}
                 keyboardType="phone-pad"
                 autoComplete="off"
                 maxLength={14}
@@ -222,14 +227,14 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="firstName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Nombres" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Nombres" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.firstName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
         control={control}
         name="lastName"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input label="Apellidos" required value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
+          <Input label="Apellidos" required placeholder="Como en su documento" value={value} onChangeText={onChange} onBlur={onBlur} error={errors.lastName?.message} autoCapitalize="words" autoComplete="off" />
         )}
       />
       <Controller
@@ -240,11 +245,11 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
             label="Celular"
             colombianPhone
             required
-            placeholder="300 1234567"
+            placeholder="10 dígitos, empieza por 3"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
-            error={errors.phone?.message}
+            error={phoneCheck.error ?? errors.phone?.message}
             keyboardType="phone-pad"
             autoComplete="off"
             maxLength={14}

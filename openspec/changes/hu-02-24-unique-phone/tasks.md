@@ -32,16 +32,16 @@
 - [x] 5.3 Aplicar los impactos en `docs/data-model.md` y `docs/conventions.md`
 - [ ] 5.4 Marcar la historia como Hecha en la tabla de EP-02
 - [x] 5.5 `openspec validate --strict`
-- [x] 5.6 Ejecutar `dotnet build` y `dotnet test` completos tras las correcciones, incluida la prueba existente de 20 repeticiones, sin añadir pruebas
+- [x] 5.6 Ejecutar `dotnet build` y `dotnet test` completos tras la revisión anterior del índice y la consulta de acudiente, incluida la prueba existente de 20 repeticiones, sin añadir pruebas en esa revisión
 
 ## 6. Ampliación aprobada durante la prueba en celular (2026-12-16)
 
 - [x] 6.1 Actualizar la historia primero y el cambio OpenSpec: criterios 10 a 13, contrato, diseño y aprobación de bocetos; validar con `--strict`
-- [ ] 6.2 Pruebas primero: consulta de celular, roles, formatos, exclusión, borrados y aislamiento A/B (criterio 11), y `phoneEnding` en ambas ramas de `by-document` (criterio 12); inventario en el mismo commit
-- [ ] 6.3 Implementar `CheckGuardianPhone` y minimizar `PersonByDocumentResponse`/`FoundPerson`
-- [ ] 6.4 Regenerar OpenAPI y `packages/api-client`
-- [ ] 6.5 Implementar `usePhoneInUse` con 400 ms en las cuatro pantallas; conservar jugadores con celular repetido y errores de números ocultos al guardar
-- [ ] 6.6 Tarjetas con `phoneEnding` y ejemplos del criterio 13, incluidos `DateField` y `DocumentField`
+- [x] 6.2 Pruebas primero: consulta de celular, roles, formatos, exclusión, borrados y aislamiento A/B (criterio 11), y `phoneEnding` en ambas ramas de `by-document` (criterio 12); inventario en el mismo commit
+- [x] 6.3 Implementar `CheckGuardianPhone` y minimizar `PersonByDocumentResponse`/`FoundPerson`
+- [x] 6.4 Regenerar OpenAPI y `packages/api-client`
+- [x] 6.5 Implementar `usePhoneInUse` con 400 ms en las cuatro pantallas; conservar jugadores con celular repetido y errores de números ocultos al guardar
+- [x] 6.6 Tarjetas con `phoneEnding` y ejemplos del criterio 13, incluidos `DateField` y `DocumentField`
 - [x] 6.7 Aplicar impactos en 6.5 de convenciones, contrato del README de EP-02 y pregunta abierta de VIEWER
-- [ ] 6.8 Ejecutar build y test completos de API, Jest, tipos y lint del móvil; revisión de aislamiento de ocho puntos del endpoint y validación estricta final
-- [ ] 6.9 Adaptar `LinkGuardian` al celular efectivo: formato enviado en el validador, obligación en handler y casos de integración del criterio 7; actualizar inventario de las pruebas adaptadas
+- [x] 6.8 Ejecutar build y test completos de API, Jest, tipos y lint del móvil; revisión de aislamiento de ocho puntos del endpoint y validación estricta final
+- [x] 6.9 Adaptar `LinkGuardian` al celular efectivo: formato enviado en el validador, obligación en handler y casos de integración del criterio 7; actualizar inventario de las pruebas adaptadas

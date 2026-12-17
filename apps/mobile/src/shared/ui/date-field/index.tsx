@@ -33,7 +33,7 @@ const toDate = (value: string) => {
 const toValue = (date: Date) =>
   `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 
-// Date field of the design system (6.5): looks like a text field and shows DD/MM/AAAA; tapping it opens the system calendar.
+// Date field of the design system (6.5): looks like a text field and shows dd/mm/aaaa; tapping it opens the system calendar.
 // Android opens its own dialog; iOS shows the inline calendar in a bottom sheet with "Listo".
 export function DateField({ label, required = false, value, onChange, onClear, error, maximumDate, minimumDate }: DateFieldProps) {
   const display = value ? dayText(value) : null;
@@ -75,7 +75,7 @@ export function DateField({ label, required = false, value, onChange, onClear, e
         onPress={show}
         className={`h-13 flex-row items-center justify-between rounded-field bg-surface px-4 active:opacity-80 ${border}`}
       >
-        <Text className={value ? undefined : "text-text-muted"}>{display ?? "DD/MM/AAAA"}</Text>
+        <Text className={value ? undefined : "text-text-muted"}>{display ?? "dd/mm/aaaa"}</Text>
         {onClear && value ? (
           <Pressable accessibilityRole="button" accessibilityLabel={`Quitar ${label.toLowerCase()}`} hitSlop={12} onPress={onClear} className="active:opacity-60">
             <CloseIcon tone="textMuted" size={18} />

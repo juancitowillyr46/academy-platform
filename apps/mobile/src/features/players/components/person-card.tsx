@@ -1,4 +1,3 @@
-import { phoneText } from "@academy-platform/domain";
 import { Pressable, View } from "react-native";
 
 import { Text } from "@/shared/ui/text";
@@ -8,9 +7,9 @@ import { ADULT_DOCUMENT_OPTIONS, guardianDetail, playerInitials, type FoundPerso
 /** Someone already saved with that document: their data is used as it is (boards 12b, 12c and 12g). */
 export function PersonCard({ person }: { person: FoundPerson }) {
   const players = guardianDetail(person.players);
-  const phone = phoneText(person.phone);
+  const phoneEnding = person.phoneEnding;
   const role = players ? `: ${players.charAt(0).toLowerCase()}${players.slice(1)}` : !person.isGuardian && person.isPlayer ? " como jugador" : "";
-  const detail = `Ya está registrado${role}. ${phone ? `Se usan sus datos. Celular ${phone}` : "Se usan sus datos, falta su celular."}`;
+  const detail = `Ya está registrado${role}. ${phoneEnding ? `Se usan sus datos. Celular terminado en ${phoneEnding}` : "Se usan sus datos, falta su celular."}`;
   return (
     <View className="flex-row items-center gap-3 rounded-field bg-primary-soft px-4 py-3">
       <View aria-hidden className="h-10 w-10 items-center justify-center rounded-full bg-background">

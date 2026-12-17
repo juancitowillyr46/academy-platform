@@ -24,6 +24,8 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
     private static readonly Error AlreadyLinked = new("GUARDIAN_ALREADY_LINKED", "Acudiente ya vinculado", "Esa persona ya es acudiente del jugador.", StatusCodes.Status409Conflict);
     private static readonly Error PhoneRequired = new("GUARDIAN_PHONE_REQUIRED", "Falta el celular", "El acudiente necesita un celular.", StatusCodes.Status409Conflict);
 
+    private static readonly Error MissingPhone = new("VALIDATION_ERROR", "Datos inválidos", "El celular del acudiente es obligatorio.", StatusCodes.Status400BadRequest, "phone");
+
     public async Task<Result<LinkGuardianResponse>> Handle(Guid playerId, LinkGuardianRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -84,7 +86,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         // Legacy guardians without a phone must complete it before being linked (HU-02.24).
         if (string.IsNullOrEmpty(person.Phone))
         {
-            return PhoneRequired;
+            return isGuardian ? PhoneRequired : MissingPhone;
         }
 
         if (!isGuardian && await db.Set<Person>().WithGuardianPhone(db.Set<Guardian>(), person.Phone, person.Id).AnyAsync(ct))

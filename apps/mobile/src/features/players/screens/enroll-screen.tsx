@@ -34,6 +34,7 @@ import {
   PRIMARY_POSITION_OPTIONS,
 } from "../labels";
 import { usePlayerNotice } from "../notice";
+import { usePhoneInUse } from "../phone-lookup";
 
 const RESPONDS_OPTIONS = [
   { value: "SELF", label: "El mismo jugador" },
@@ -57,13 +58,13 @@ const API_FIELDS: Record<string, keyof EnrollmentForm> = {
 /** A text field of the form. */
 type TextName = "firstName" | "lastName" | "phone" | "email" | "leagueCardNumber" | "guardianFirstName" | "guardianLastName" | "guardianPhone" | "guardianEmail";
 
-function TextField({ control, name, ...props }: { control: Control<EnrollmentForm>; name: TextName } & Omit<React.ComponentProps<typeof Input>, "value" | "onChangeText" | "onBlur" | "error">) {
+function TextField({ control, name, liveError, ...props }: { control: Control<EnrollmentForm>; name: TextName; liveError?: string } & Omit<React.ComponentProps<typeof Input>, "value" | "onChangeText" | "onBlur" | "error">) {
   return (
     <Controller
       control={control}
       name={name}
       render={({ field: { onChange, onBlur, value }, fieldState }) => (
-        <Input {...props} value={value} onChangeText={onChange} onBlur={onBlur} error={fieldState.error?.message} />
+        <Input {...props} value={value} onChangeText={onChange} onBlur={onBlur} error={liveError ?? fieldState.error?.message} />
       )}
     />
   );
@@ -172,16 +173,23 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
   const { person: registered, otherType, searching } = useDocumentLookup(guardianType, form.guardianDocumentNumber, asksGuardian);
   useEffect(() => {
     setValue("registeredId", registered?.id ?? "");
-    setValue("registeredHasPhone", Boolean(registered?.phone));
+    setValue("registeredHasPhone", Boolean(registered?.phoneEnding));
     setValue("registeredName", registered && !registered.isGuardian ? { firstName: registered.firstName, lastName: registered.lastName } : null);
   }, [registered, setValue]);
+
+  const guardianPhoneVisible = asksGuardian && !registered?.phoneEnding;
+  const phoneCheck = usePhoneInUse(
+    self ? form.phone : form.guardianPhone,
+    self ? undefined : registered?.id,
+    step >= 2 && !searching && (self || guardianPhoneVisible),
+  );
 
   // Step 1 never asks for the phone, even if "El mismo jugador" was chosen before going back.
   const stepErrors = enrollmentErrors(step === 1 ? { ...form, responds: "" } : form, today);
   const incomplete =
     step === 1
       ? PLAYER_FIELDS.some((field) => stepErrors[field])
-      : searching || Object.keys(stepErrors).length > 0 || (step === 3 && !charges.choice);
+      : searching || phoneCheck.checking || phoneCheck.inUse || Object.keys(stepErrors).length > 0 || (step === 3 && !charges.choice);
   const guardianName = registered ? `${registered.firstName} ${registered.lastName}` : `${form.guardianFirstName.trim()} ${form.guardianLastName.trim()}`;
   const whoIs = `${form.firstName.trim()} ${form.lastName.trim()}`;
 
@@ -196,6 +204,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
   }, [step]);
 
   const onSubmit = handleSubmit(async (values) => {
+    if (phoneCheck.checking || phoneCheck.inUse) return;
     setFormError(null);
     let result;
     try {
@@ -261,6 +270,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
         formError={formError}
         requiredNote
         onSubmit={() => {
+          if (incomplete) return;
           if (step === 3) return void onSubmit();
           setFormError(null);
           setStep(step + 1);
@@ -269,7 +279,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
         {step === 1 ? (
           <>
             <TextField control={control} name="firstName" label="Nombres" required placeholder="Como en su documento" autoCapitalize="words" autoComplete="off" />
-            <TextField control={control} name="lastName" label="Apellidos" required autoCapitalize="words" autoComplete="off" />
+            <TextField control={control} name="lastName" label="Apellidos" required placeholder="Como en su documento" autoCapitalize="words" autoComplete="off" />
             <Controller
               control={control}
               name="documentNumber"
@@ -329,7 +339,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
             {openContact ? (
               <>
                 <SectionTitle title="Contacto" />
-                <TextField control={control} name="phone" label="Celular" colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
+                <TextField control={control} name="phone" label="Celular" colombianPhone placeholder="10 dígitos, empieza por 3" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
                 <TextField control={control} name="email" label="Correo" placeholder="nombre@correo.com" keyboardType="email-address" autoCapitalize="none" autoComplete="off" autoCorrect={false} />
               </>
             ) : (
@@ -372,7 +382,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
                   )}
                 />
                 <ListField control={control} name="dominantFoot" label="Pie dominante" options={FOOT_OPTIONS} />
-                <TextField control={control} name="leagueCardNumber" label="Carné de la liga" autoCapitalize="characters" autoComplete="off" autoCorrect={false} maxLength={20} />
+                <TextField control={control} name="leagueCardNumber" label="Carné de la liga" placeholder="Número del carné" autoCapitalize="characters" autoComplete="off" autoCorrect={false} maxLength={20} />
               </>
             ) : (
               <AddLink label="Agregar datos deportivos" onPress={() => setShowSports(true)} />
@@ -392,7 +402,7 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
 
             {self ? (
               <>
-                <TextField control={control} name="phone" label="Celular" required colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
+                <TextField control={control} name="phone" liveError={phoneCheck.error} label="Celular" required colombianPhone placeholder="10 dígitos, empieza por 3" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
                 <InfoNote>Recibe los avisos de pago por WhatsApp en este número.</InfoNote>
               </>
             ) : null}
@@ -422,9 +432,9 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
                 {registered ? (
                   <>
                     <PersonCard person={registered} />
-                    {registered.phone ? null : (
+                    {registered.phoneEnding ? null : (
                       <>
-                        <TextField control={control} name="guardianPhone" label={`Celular de ${registered.firstName.split(" ")[0]}`} required colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
+                        <TextField control={control} name="guardianPhone" liveError={phoneCheck.error} label={`Celular de ${registered.firstName.split(" ")[0]}`} required colombianPhone placeholder="10 dígitos, empieza por 3" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
                         <InfoNote>Como acudiente principal, recibe los avisos de pago por WhatsApp en este número. Se guarda en sus datos.</InfoNote>
                       </>
                     )}
@@ -432,9 +442,9 @@ export function EnrollScreen({ charges }: { charges: ChargesStep }) {
                 ) : (
                   <>
                     {otherType ? <OtherTypeNotice person={otherType} onChangeType={(next) => setValue("guardianDocumentType", next, { shouldValidate: true })} /> : null}
-                    <TextField control={control} name="guardianFirstName" label="Nombres" required autoCapitalize="words" autoComplete="off" />
-                    <TextField control={control} name="guardianLastName" label="Apellidos" required autoCapitalize="words" autoComplete="off" />
-                    <TextField control={control} name="guardianPhone" label="Celular" required colombianPhone placeholder="300 1234567" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
+                    <TextField control={control} name="guardianFirstName" label="Nombres" required placeholder="Como en su documento" autoCapitalize="words" autoComplete="off" />
+                    <TextField control={control} name="guardianLastName" label="Apellidos" required placeholder="Como en su documento" autoCapitalize="words" autoComplete="off" />
+                    <TextField control={control} name="guardianPhone" liveError={phoneCheck.error} label="Celular" required colombianPhone placeholder="10 dígitos, empieza por 3" keyboardType="phone-pad" autoComplete="off" maxLength={14} />
                     <InfoNote>Recibe los avisos de pago por WhatsApp en este número.</InfoNote>
                     <TextField control={control} name="guardianEmail" label="Correo" placeholder="nombre@correo.com" keyboardType="email-address" autoCapitalize="none" autoComplete="off" autoCorrect={false} />
                   </>

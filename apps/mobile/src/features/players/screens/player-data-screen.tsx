@@ -162,6 +162,7 @@ function PlayerDataFormScreen({ player }: { player: PlayerProfile }) {
         render={({ field: { onChange, onBlur, value } }) => (
           <Input
             label="Carné de la liga"
+            placeholder="Número del carné"
             value={value}
             onChangeText={onChange}
             onBlur={onBlur}
