@@ -21,7 +21,7 @@ Cambio: openspec/changes/hu-05-02-list-pending-charges
 - `GET /api/v1/tenants/{tenantId}/charges/summary` → 200 `{ overdue, overdueGuardians }`
 - `GET /api/v1/tenants/{tenantId}/players/{playerId}`: `balance` pasa a `{ pending, pendingCount, overdue, overdueCount }` con datos reales.
 - `GET /api/v1/tenants/{tenantId}/charges/overdue-by-guardian?page=&pageSize=` → 200, lista paginada `{ guardianId, fullName, overdue, oldestDueDate, players: [{ playerId, firstName, categories }] }`
-- `GET /api/v1/tenants/{tenantId}/payments?paidOn=&playerId=&guardianId=&page=&pageSize=` → 200, lista paginada `{ id, receiptNumber, payerName, amount, method, paidOn, registeredAt, status, concepts }`; con `playerId`, `amount` es lo aplicado a ese jugador.
+- `GET /api/v1/tenants/{tenantId}/payments?paidOn=&playerId=&guardianId=&page=&pageSize=` → 200, lista paginada `{ id, receiptCode, payerName, amount, method, paidOn, registeredAt, status, concepts }`; con `playerId`, `amount` es lo aplicado a ese jugador.
 - `GET /api/v1/tenants/{tenantId}/payments/summary?paidOn=` → 200 `{ total, count }`
 - Errores: 400 `VALIDATION_ERROR` · 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND`
 

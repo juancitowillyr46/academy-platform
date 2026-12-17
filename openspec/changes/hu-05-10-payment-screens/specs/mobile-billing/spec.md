@@ -41,7 +41,7 @@ Al registrar, la app SHALL usar la misma `Idempotency-Key` en todos los reintent
 
 #### Scenario: [M] Compartir por WhatsApp
 - **WHEN** se toca «Compartir recibo» en el boceto 15c y se elige WhatsApp
-- **THEN** se envía el PDF `recibo-000124.pdf`
+- **THEN** se envía el PDF `recibo-RC-000124.pdf`
 
 ### Requirement: Payment detail and reversal
 El detalle SHALL mostrar estado, recibo, fecha, medio, quién registró y a qué se aplicó, con «Ver y compartir recibo»; «Revertir pago» SHALL verse solo para owner y admin y SHALL pedir motivo con lo que el acudiente vuelve a deber; después, el recibo SHALL verse anulado.

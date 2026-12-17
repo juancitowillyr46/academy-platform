@@ -11,7 +11,7 @@ Todas: OWNER, ADMIN, STAFF; VIEWER → 403 `INSUFFICIENT_ROLE`. Listas paginadas
 - `GET /charges?playerId=&guardianId=&status=&overdue=&page=&pageSize=` → `{ id, playerId, playerName, description, category, period, amount, paid, balance, dueDate, paidOn, status, isOverdue }`. `playerId` y `guardianId` no van juntos (400). Sin `status`: PENDING y PARTIAL. Orden: vencimiento, luego descripción.
 - `GET /charges/summary` → `{ overdue, overdueGuardians }`.
 - `GET /charges/overdue-by-guardian?page=&pageSize=` → `{ guardianId, fullName, overdue, oldestDueDate, players: [{ playerId, firstName, categories }] }`. Orden: `overdue` de mayor a menor, luego `guardianId`.
-- `GET /payments?paidOn=&playerId=&guardianId=&page=&pageSize=` → `{ id, receiptNumber, payerName, amount, method, paidOn, registeredAt, status, concepts }`; a lo más un filtro de persona; orden `registeredAt` de más reciente a más antiguo.
+- `GET /payments?paidOn=&playerId=&guardianId=&page=&pageSize=` → `{ id, receiptCode, payerName, amount, method, paidOn, registeredAt, status, concepts }`; a lo más un filtro de persona; orden `registeredAt` de más reciente a más antiguo.
 - `GET /payments/summary?paidOn=` (obligatorio) → `{ total, count }`, solo CONFIRMED.
 - `GET /players/{playerId}` → `balance: { pending, pendingCount, overdue, overdueCount }`, `null` para VIEWER.
 - Errores: 400 `VALIDATION_ERROR` · 401 · 403 `INSUFFICIENT_ROLE` / `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND` (jugador o acudiente del filtro que no es de la academia).

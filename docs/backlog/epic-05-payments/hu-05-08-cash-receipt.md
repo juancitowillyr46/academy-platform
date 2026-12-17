@@ -8,16 +8,16 @@ Cambio: openspec/changes/hu-05-08-cash-receipt
 **Descripción:** como owner, admin o staff, quiero obtener el recibo de un pago en PDF, para entregárselo al acudiente como constancia mientras no hay factura electrónica.
 
 **Criterios de aceptación**
-1. `[Int]` Dado un pago, cuando pido su recibo, entonces responde un PDF con: nombre de la academia, razón social y NIT, «Recibo de caja N.º 000124», fecha elegida con la hora del registro, recibido de, medio de pago, referencia, valor recibido, cada abono con el jugador, el concepto y el saldo que le quedó, el total que quedaba pendiente, quién lo registró, el pie de recibo de la academia y «Este documento no es factura de venta.» (boceto 15c).
+1. `[Int]` Dado un pago, cuando pido su recibo, entonces responde un PDF con: nombre de la academia, razón social y NIT, «Recibo de caja N.º RC-000124», fecha elegida con la hora del registro, recibido de, medio de pago, referencia, valor recibido, cada abono con el jugador, el concepto y el saldo que le quedó, el total que quedaba pendiente, quién lo registró, el pie de recibo de la academia y «Este documento no es factura de venta.» (boceto 15c).
 2. `[Int]` Dado un pago revertido, entonces el recibo dice «RECIBO ANULADO», la fecha, quién lo revirtió y el motivo, y no muestra el total pendiente (boceto 15f).
 3. `[Int]` Dado el recibo de un pago, entonces los datos son los guardados al registrarlo: si después cambian un saldo o el nombre de quien lo registró, el recibo no cambia. La razón social, el NIT y el pie son los vigentes.
 4. `[Int]` Dado un STAFF, entonces obtiene el recibo aunque no pueda leer los datos legales de la academia; dado un VIEWER, 403 `INSUFFICIENT_ROLE`; dado un pago de otra academia, 404.
 5. `[Int]` Dada una academia sin datos legales, entonces el pago se registra igual, pero pedir su recibo o los datos del emisor responde 409 `LEGAL_PROFILE_REQUIRED`; cuando el owner los completa, los recibos de todos los pagos, también los anteriores, se pueden obtener.
 6. `[Int]` Dado el emisor del recibo, entonces cualquier owner, admin o staff obtiene el nombre de la academia, la razón social, el NIT y el pie, para mostrar el recibo en pantalla; VIEWER recibe 403.
-7. `[Unit]` Dados los valores y fechas, entonces se escriben como en la app: «$ 100.000», «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número con 6 dígitos.
+7. `[Unit]` Dados los valores y fechas, entonces se escriben como en la app: «$ 100.000», «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número como «RC-000124» (prefijo fijo RC y 6 dígitos).
 
 **Contrato**
-- `GET /api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` → 200 `application/pdf`, archivo `recibo-000124.pdf`
+- `GET /api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` → 200 `application/pdf`, archivo `recibo-RC-000124.pdf`
 - `GET /api/v1/tenants/{tenantId}/receipt-issuer` → 200 `{ displayName, legalName, taxId, footer }` (`taxId` ya escrito: «NIT 901.234.567-7»)
 - Errores: 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND` · 409 `LEGAL_PROFILE_REQUIRED`
 

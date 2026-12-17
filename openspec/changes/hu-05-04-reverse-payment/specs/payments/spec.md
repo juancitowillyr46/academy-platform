@@ -15,8 +15,8 @@ Revertir un pago CONFIRMED con un motivo SHALL dejarlo REVERSED con fecha, quié
 Un pago revertido SHALL conservar su número de recibo, y el siguiente pago SHALL recibir un número nuevo.
 
 #### Scenario: [Int] Número conservado
-- **WHEN** se revierte el pago con recibo 5 y se registra otro
-- **THEN** el revertido sigue con el 5 y el nuevo recibe el 6
+- **WHEN** se revierte el pago con recibo «RC-000005» y se registra otro
+- **THEN** el revertido sigue con «RC-000005» y el nuevo recibe «RC-000006»
 
 ### Requirement: A payment is reversed once and with a reason
 Un pago ya REVERSED SHALL responder 409 `PAYMENT_ALREADY_REVERSED`; un motivo vacío, 400 `VALIDATION_ERROR`.

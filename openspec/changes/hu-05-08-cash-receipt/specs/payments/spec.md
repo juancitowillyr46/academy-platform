@@ -9,7 +9,7 @@ Registrar los pagos tal como llegan, repartidos entre cobros, consultarlos, reve
 
 #### Scenario: [Int] Recibo
 - **WHEN** se pide el recibo de un pago con dos abonos
-- **THEN** 200 `application/pdf`, archivo `recibo-000124.pdf`, y el texto del PDF contiene cada uno de esos datos
+- **THEN** 200 `application/pdf`, archivo `recibo-RC-000124.pdf`, y el texto del PDF contiene cada uno de esos datos
 
 ### Requirement: A reversed payment has a voided receipt
 El recibo de un pago revertido SHALL decir «RECIBO ANULADO» con la fecha, quién lo revirtió y el motivo, y SHALL omitir el total pendiente.
@@ -47,8 +47,8 @@ Sin datos legales, el pago SHALL registrarse igual, pero el recibo y el emisor S
 - **THEN** STAFF recibe `{ displayName, legalName, taxId, footer }` con «NIT 901.234.567-7» y VIEWER 403
 
 ### Requirement: Receipt values are written like the app
-Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número con 6 dígitos.
+Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.» en la zona horaria de la academia y el número como «RC-000124» (prefijo fijo RC y 6 dígitos).
 
 #### Scenario: [Unit] Formato
 - **WHEN** se formatean 100000, una hora UTC y el número 124
-- **THEN** dan «$ 100.000», la hora local de la academia y «000124»
+- **THEN** dan «$ 100.000», la hora local de la academia y «RC-000124»

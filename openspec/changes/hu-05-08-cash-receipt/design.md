@@ -6,7 +6,7 @@ Desde HU-05.01 y HU-05.04 el pago guarda número, saldos, total pendiente y los 
 
 ## Contrato
 
-`GET /api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` (OWNER, ADMIN, STAFF) → 200 `application/pdf`, `Content-Disposition: attachment; filename="recibo-000124.pdf"`.
+`GET /api/v1/tenants/{tenantId}/payments/{paymentId}/receipt` (OWNER, ADMIN, STAFF) → 200 `application/pdf`, `Content-Disposition: attachment; filename="recibo-RC-000124.pdf"`.
 `GET /api/v1/tenants/{tenantId}/receipt-issuer` (OWNER, ADMIN, STAFF) → 200 `{ "displayName": "Academia Los Pumas", "legalName": "Club Deportivo Los Pumas", "taxId": "NIT 901.234.567-7", "footer": "Gracias por confiar en nosotros." }`.
 
 Errores de las dos: 401 · 403 `INSUFFICIENT_ROLE` / `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND` (solo el recibo) · 409 `LEGAL_PROFILE_REQUIRED`.

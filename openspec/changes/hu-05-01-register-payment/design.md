@@ -18,7 +18,7 @@ Petición:
 
 Respuesta 201 (y 200 en `GET /payments/{paymentId}`):
 ```json
-{ "id": "…", "receiptNumber": 124, "amount": 100000, "method": "NEQUI", "reference": "M98765432", "paidOn": "2026-12-05",
+{ "id": "…", "receiptCode": "RC-000124", "amount": 100000, "method": "NEQUI", "reference": "M98765432", "paidOn": "2026-12-05",
   "registeredAt": "2026-12-05T19:10:00-05:00", "status": "CONFIRMED", "payer": { "id": "…", "fullName": "Laura Ríos" },
   "registeredByName": "Diego Pérez", "pendingAfter": 180000,
   "allocations": [{ "chargeId": "…", "description": "Uniforme completo", "playerName": "Tomás Ríos", "amount": 40000, "balanceAfter": 0 }],
@@ -41,6 +41,7 @@ Errores: 400 `VALIDATION_ERROR` · 401 · 403 `INSUFFICIENT_ROLE` / `TENANT_SUSP
 
 - **Transacción serializable con reintento** (`SerializableTransaction`, ya usada en Billing): lee los cobros y sus abonos confirmados, valida, inserta y actualiza estados. Dos pagos sobre el mismo cobro chocan (40001), el segundo reintenta, lee el saldo nuevo y responde 409. Se eligió frente a `SELECT … FOR UPDATE` porque ya es el patrón del módulo y cubre también la llave y el contador. El índice `(tenant_id, charge_id)` evita que el predicado bloquee toda la tabla.
 - **Número de recibo:** `insert into receipt_counters … on conflict (tenant_id) do update set last_number = last_number + 1 returning last_number`, dentro de la misma transacción. Si la transacción falla, el número no se consume: sin saltos. Los pagos de una academia se serializan en esa fila; es aceptable para el volumen de una academia. Una secuencia de Postgres deja saltos y no es por academia.
+- **Prefijo «RC» (decisión del 2026-12-17):** la base guarda solo el entero; la API arma `receiptCode` («RC-» y 6 dígitos, más si pasa de 999.999) en un solo lugar de Billing, que usan la respuesta, la lista y el PDF. El celular nunca lo arma. Sin prefijo por academia ni reinicio por año.
 - **Llave de idempotencia en `payments`:** se guarda con el hash SHA-256 de la petición normalizada. Antes de validar se busca la llave: misma llave y mismo hash → se devuelve el pago guardado (201, mismo cuerpo); hash distinto → 409. Dos peticiones a la vez con la misma llave: la segunda choca con el único (23505), reintenta y encuentra la primera. No se usa caché ni tabla aparte: el pago y su llave se guardan juntos o no se guardan.
 - **Saldo:** monto del cobro menos la suma de sus abonos de pagos CONFIRMED. La regla del estado vive en `Domain` (`ChargeBalance`), con su prueba unitaria; `Charge.HasPayments` pasa a mirar los abonos confirmados (lo pedía el comentario de `RemoveCharges`).
 - **`pendingAfter`:** suma de los saldos, después del pago, de los cobros no anulados cuyo responsable es alguno de los responsables de los cobros pagados. La deuda es del responsable, no del pagador.

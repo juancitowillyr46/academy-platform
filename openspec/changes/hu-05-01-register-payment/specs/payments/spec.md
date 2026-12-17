@@ -47,11 +47,11 @@ Dos pagos a la vez sobre el mismo cobro SHALL dejar pasar solo lo que cabe en el
 - **THEN** uno responde 201, el otro 409, y el cobro queda PAID con un solo abono
 
 ### Requirement: Receipt numbers are consecutive per academy
-Cada pago SHALL recibir el siguiente número de recibo de su academia, desde 1, sin saltos ni repetidos.
+Cada pago SHALL recibir el siguiente número de recibo de su academia, desde 1, sin saltos ni repetidos, y SHALL mostrarse como `receiptCode` con el prefijo fijo «RC» y 6 dígitos («RC-000001»).
 
 #### Scenario: [Int] Números a la vez
 - **WHEN** se registran 10 pagos a la vez en la academia A y uno en la academia B
-- **THEN** A tiene los números 1 a 10 sin repetir y B tiene el 1
+- **THEN** A tiene los números 1 a 10 sin repetir y B tiene el 1, que se muestra «RC-000001»
 
 ### Requirement: The payment keeps what the receipt shows
 El pago SHALL guardar el saldo de cada cobro después del abono, el total pendiente del acudiente responsable y el nombre de quien lo registró, sin cambiar después.
