@@ -11,9 +11,9 @@
 ## 3. Código
 
 - [ ] 3.1 Reglas de reparto en `packages/domain`; pasan las pruebas de 2.1
-- [ ] 3.2 Registrar pago, pagador y «Repartir de otra forma»
+- [ ] 3.2 «Registrar pago» en las dos fichas, la pantalla, el pagador y «Repartir de otra forma»
 - [ ] 3.3 Envío con `Idempotency-Key`, recibo en pantalla y «Compartir recibo»
-- [ ] 3.4 Detalle del pago y reversa; `pnpm typecheck` y `pnpm lint` pasan
+- [ ] 3.4 Detalle del pago, abierto desde las tres listas de pagos, y reversa; `pnpm typecheck` y `pnpm lint` pasan
 
 ## 4. Cierre
 

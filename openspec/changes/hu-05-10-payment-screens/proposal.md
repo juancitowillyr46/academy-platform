@@ -8,6 +8,7 @@ Registrar el pago en el momento en que llega, compartir el recibo y corregir un 
 
 ## What Changes
 
+- «Registrar pago» en las fichas del jugador y del acudiente, y abrir un pago desde las listas de HU-05.09.
 - Registrar pago con reparto propuesto de la deuda más vieja a la más nueva y «Repartir de otra forma».
 - Envío seguro ante doble toque o corte de red (`Idempotency-Key` estable por intento).
 - Recibo en pantalla y «Compartir recibo» con el PDF.
