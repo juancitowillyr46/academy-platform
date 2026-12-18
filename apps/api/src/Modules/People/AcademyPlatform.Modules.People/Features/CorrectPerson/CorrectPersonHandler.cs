@@ -58,7 +58,7 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
         }
 
         if (request.BirthDate is { } birthDate && birthDate != person.BirthDate && !Age.IsAdult(birthDate, await clock.TodayAsync(ct))
-            && await HasAdultDutiesAsync(personId, ct))
+            && await HasDutiesOnlyForAdultsAsync(personId, ct))
         {
             return MustBeAdult;
         }
@@ -82,8 +82,12 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
         return new CorrectPersonResponse(person.Id, person.FirstName, person.LastName, person.DocumentType, person.DocumentNumber, person.BirthDate, person.Phone, person.Email);
     }
 
-    // A guardian of anyone (themselves included) or the author of an active consent must be an adult.
-    private async Task<bool> HasAdultDutiesAsync(Guid personId, CancellationToken ct) =>
-        await db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == personId, ct)
-        || await db.Set<DataConsent>().AnyAsync(c => c.GrantedByPersonId == personId && c.RevokedAt == null, ct);
+    private async Task<bool> HasDutiesOnlyForAdultsAsync(Guid personId, CancellationToken ct) =>
+        await IsGuardianOfAnyPlayerAsync(personId, ct) || await GaveActiveConsentAsync(personId, ct);
+
+    private Task<bool> IsGuardianOfAnyPlayerAsync(Guid personId, CancellationToken ct) =>
+        db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == personId, ct);
+
+    private Task<bool> GaveActiveConsentAsync(Guid personId, CancellationToken ct) =>
+        db.Set<DataConsent>().AnyAsync(c => c.GrantedByPersonId == personId && c.RevokedAt == null, ct);
 }

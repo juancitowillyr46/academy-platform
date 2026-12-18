@@ -12,7 +12,7 @@ public sealed class RemoveChargesHandler(AppDbContext db, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(request);
         string reason = request.Reason!.Trim();
-        return SerializableTransaction.RunAsync(db, () => RemoveAsync(enrollmentId, reason, ct), ct);
+        return SerializableTransaction.RunRetryingConflictsAsync(db, () => RemoveAsync(enrollmentId, reason, ct), ct);
     }
 
     private async Task<Result<EnrollmentResponse>> RemoveAsync(Guid enrollmentId, string reason, CancellationToken ct)

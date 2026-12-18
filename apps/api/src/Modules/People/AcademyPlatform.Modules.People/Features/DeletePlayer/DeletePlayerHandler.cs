@@ -79,10 +79,7 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
                 && !db.Set<DataConsent>().Any(c => (c.SubjectPersonId == g.PersonId || c.GrantedByPersonId == g.PersonId) && c.RevokedAt == null))
             .Select(g => g.PersonId)
             .ToListAsync(ct);
-        // A guardian who answers for charges or made a payment stays.
-        IReadOnlyList<Guid> responsible = await charges.ResponsibleAmongAsync(orphans, ct);
-        IReadOnlyList<Guid> payers = await charges.PayersAmongAsync(orphans, ct);
-        foreach (Guid orphan in orphans.Except(responsible).Except(payers))
+        foreach (Guid orphan in await WithoutChargesOrPaymentsAsync(orphans, ct))
         {
             await RemovePersonAsync(orphan, ct);
         }
@@ -90,6 +87,13 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
+    }
+
+    private async Task<IEnumerable<Guid>> WithoutChargesOrPaymentsAsync(List<Guid> guardians, CancellationToken ct)
+    {
+        IReadOnlyList<Guid> responsible = await charges.ResponsibleAmongAsync(guardians, ct);
+        IReadOnlyList<Guid> payers = await charges.PayersAmongAsync(guardians, ct);
+        return guardians.Except(responsible).Except(payers);
     }
 
     // The person and their guardian role, if any (the player role is removed by the caller).

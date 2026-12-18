@@ -32,9 +32,9 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             return InvalidStatus;
         }
 
-        // VIEWER cannot read consents nor charges (RLS): it gets no value and cannot filter by them.
-        bool showConsent = PrivateData.IsVisible(tenant);
-        if ((withoutConsent == true || withoutCharges == true) && !showConsent)
+        bool canSeePrivateData = PrivateData.IsVisible(tenant);
+        bool filtersByPrivateData = withoutConsent == true || withoutCharges == true;
+        if (filtersByPrivateData && !canSeePrivateData)
         {
             return FilterNotAllowed;
         }
@@ -58,7 +58,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             filtered = filtered.Where(p => statuses.Contains(p.Status));
         }
 
-        IQueryable<Person> matches = db.Set<Person>().Matching(search, PrivateData.IsVisible(tenant));
+        IQueryable<Person> matches = db.Set<Person>().Matching(search, canSeePrivateData);
         var players = filtered.Join(matches, p => p.PersonId, n => n.Id, (p, n) => new { Player = p, Person = n });
 
         int size = Math.Clamp(pageSize ?? DefaultPageSize, 1, PagedResult<PlayerListItem>.MaxPageSize);
@@ -79,7 +79,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
                 PrimaryGuardianName = db.Set<GuardianLink>().Where(l => l.PlayerId == x.Person.Id && l.IsPrimary)
                     .Join(db.Set<Person>(), l => l.GuardianId, g => g.Id, (l, g) => g.FirstName + " " + g.LastName)
                     .FirstOrDefault(),
-                HasActiveConsent = showConsent
+                HasActiveConsent = canSeePrivateData
                     ? db.Set<DataConsent>().Any(c => c.SubjectPersonId == x.Person.Id && c.Purpose == ConsentPurpose.General && c.RevokedAt == null)
                     : (bool?)null,
             })

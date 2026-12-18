@@ -9,12 +9,11 @@ namespace AcademyPlatform.Modules.Billing.Features.AssignCharges;
 
 public sealed class AssignChargesHandler(AppDbContext db, IPlayerDirectory players, IAcademyClock clock)
 {
-    // Serializable: two assignments at once make one read again and find the charges.
     public async Task<Result<EnrollmentResponse>> Handle(Guid enrollmentId, AssignChargesRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         DateOnly today = await clock.TodayAsync(ct);
-        return await SerializableTransaction.RunAsync(db, () => AssignAsync(enrollmentId, request, today, ct), ct);
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => AssignAsync(enrollmentId, request, today, ct), ct);
     }
 
     private async Task<Result<EnrollmentResponse>> AssignAsync(Guid enrollmentId, AssignChargesRequest request, DateOnly today, CancellationToken ct)

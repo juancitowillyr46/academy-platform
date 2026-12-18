@@ -41,18 +41,17 @@ public sealed class InviteMemberHandler(
         string tenantName = await db.Set<Tenant>().Where(t => t.Id == tenant.TenantId).Select(t => t.Name).SingleAsync(ct);
         try
         {
-            return await SaveAndSendAsync(email, role, tenantName, ct);
+            return await SaveOnlyIfEmailIsSentAsync(email, role, tenantName, ct);
         }
         catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: UniqueViolation })
         {
             // Another request just invited the same email: renew that invitation.
             db.ChangeTracker.Clear();
-            return await SaveAndSendAsync(email, role, tenantName, ct);
+            return await SaveOnlyIfEmailIsSentAsync(email, role, tenantName, ct);
         }
     }
 
-    // The email goes out before the commit: if it fails, nothing is saved and the previous link still works.
-    private async Task<Result<InviteMemberResponse>> SaveAndSendAsync(string email, InvitationRole role, string tenantName, CancellationToken ct)
+    private async Task<Result<InviteMemberResponse>> SaveOnlyIfEmailIsSentAsync(string email, InvitationRole role, string tenantName, CancellationToken ct)
     {
         var token = InvitationToken.Create();
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
@@ -80,7 +79,8 @@ public sealed class InviteMemberHandler(
             return EmailNotSent;
         }
 
-        await transaction.CommitAsync(CancellationToken.None); // the email is already out, even if the client leaves
+        CancellationToken evenIfTheClientLeaves = CancellationToken.None;
+        await transaction.CommitAsync(evenIfTheClientLeaves);
         return new InviteMemberResponse(invitation.Id, invitation.Email, invitation.Role, invitation.ExpiresAt);
     }
 }

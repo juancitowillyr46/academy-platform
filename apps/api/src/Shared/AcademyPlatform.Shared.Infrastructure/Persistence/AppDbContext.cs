@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using AcademyPlatform.Shared.Contracts;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
+using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using Microsoft.Extensions.Options;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
@@ -55,10 +56,10 @@ public sealed class AppDbContext(DbContextOptions<AppDbContext> options, IOption
             Expression current = Expression.Property(Expression.Constant(this), nameof(CurrentTenantId));
             var builder = modelBuilder.Entity(entityType.ClrType);
             builder.HasQueryFilter(TenantFilter, Expression.Lambda(Expression.Equal(tenantId, current), entity));
-
-            // UPDATE/DELETE carry "AND tenant_id = @original": if the row belongs to another academy they affect 0 rows and EF throws
-            // DbUpdateConcurrencyException (covers Update/Attach/Remove of hand-built entities with another academy's Id).
-            builder.Property(nameof(ITenantEntity.TenantId)).IsConcurrencyToken();
+            RejectWritesToRowsOfAnotherTenant(builder);
         }
     }
+
+    private static void RejectWritesToRowsOfAnotherTenant(EntityTypeBuilder builder) =>
+        builder.Property(nameof(ITenantEntity.TenantId)).IsConcurrencyToken();
 }
