@@ -60,7 +60,7 @@ public sealed class DeleteGuardianHandler(AppDbContext db, IPlayerCharges charge
             return HasCharges;
         }
 
-        if ((await charges.PayersAmongAsync([guardianId], ct)).Count > 0)
+        if (await charges.PayersAmongAsync([guardianId], ct) is not [])
         {
             return HasPayments;
         }

@@ -31,7 +31,6 @@ internal static class MoneyRules
 {
     private const decimal Largest = 9_999_999_999.99m; // the columns are numeric(12,2)
 
-    /// <summary>More than zero, with at most two decimals.</summary>
     public static IRuleBuilderOptions<T, decimal?> Money<T>(this IRuleBuilderInitial<T, decimal?> rule) =>
         rule.Cascade(CascadeMode.Stop).NotNull().GreaterThan(0).LessThanOrEqualTo(Largest)
             .Must(value => decimal.Round(value!.Value, 2) == value).WithMessage("El valor admite hasta dos decimales.");

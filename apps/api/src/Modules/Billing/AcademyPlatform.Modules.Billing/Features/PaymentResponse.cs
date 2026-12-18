@@ -21,14 +21,26 @@ public sealed record PaymentResponse(
             .Join(db.Set<Charge>(), a => a.ChargeId, c => c.Id, (a, c) => new { a.ChargeId, c.DueDate, c.Description, c.PlayerId, a.Amount, a.BalanceAfter })
             .OrderBy(a => a.DueDate).ThenBy(a => a.Description).ThenBy(a => a.ChargeId) // oldest debt first, as the phone proposes it
             .ToListAsync(ct);
-        Guid[] personIds = [payment.PayerGuardianId, .. allocations.Where(a => a.PlayerId is not null).Select(a => a.PlayerId!.Value).Distinct()];
+        Guid[] personIds = [payment.PayerGuardianId, .. allocations.Select(a => a.PlayerId).OfType<Guid>().Distinct()];
         IReadOnlyDictionary<Guid, string> names = await people.FullNamesAsync(personIds, ct);
         return new PaymentResponse(
-            payment.Id, ReceiptCodeOf(payment.ReceiptNumber), payment.Amount, payment.Method, payment.Reference, payment.PaidOn, payment.CreatedAt,
-            payment.Status, new PaymentPayerResponse(payment.PayerGuardianId, names.GetValueOrDefault(payment.PayerGuardianId)), payment.RegisteredByName,
-            payment.PendingAfter,
-            [.. allocations.Select(a => new PaymentAllocationResponse(
-                a.ChargeId, a.Description, a.PlayerId is { } player ? names.GetValueOrDefault(player) : null, a.Amount, a.BalanceAfter))]);
+            Id: payment.Id,
+            ReceiptCode: ReceiptCodeOf(payment.ReceiptNumber),
+            Amount: payment.Amount,
+            Method: payment.Method,
+            Reference: payment.Reference,
+            PaidOn: payment.PaidOn,
+            RegisteredAt: payment.CreatedAt,
+            Status: payment.Status,
+            Payer: new PaymentPayerResponse(payment.PayerGuardianId, names.GetValueOrDefault(payment.PayerGuardianId)),
+            RegisteredByName: payment.RegisteredByName,
+            PendingAfter: payment.PendingAfter,
+            Allocations: [.. allocations.Select(a => new PaymentAllocationResponse(
+                ChargeId: a.ChargeId,
+                Description: a.Description,
+                PlayerName: a.PlayerId is { } player ? names.GetValueOrDefault(player) : null,
+                Amount: a.Amount,
+                BalanceAfter: a.BalanceAfter))]);
     }
 }
 

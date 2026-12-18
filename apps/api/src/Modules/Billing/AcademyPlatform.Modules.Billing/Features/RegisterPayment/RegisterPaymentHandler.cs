@@ -16,11 +16,9 @@ namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 public sealed class RegisterPaymentHandler(
     AppDbContext db, IPlayerDirectory people, IAcademyClock clock, IOwnProfile profile, ITenantContext tenant)
 {
-    // Every payment of an academy takes the next receipt number: the ones that arrive at once retry in turn.
+    // Payments at once all take the academy's next receipt number and retry in turn: 12 covers ten at once, 5 did not.
     private const int MaxAttempts = 12;
 
-    // Serializable: two payments on the same charge, two with the same key or two taking a receipt number at once make one read
-    // again; it then finds the new balance, the saved payment or the next number.
     public async Task<Result<PaymentResponse>> Handle(string? idempotencyKey, RegisterPaymentRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -35,32 +33,33 @@ public sealed class RegisterPaymentHandler(
         }
 
         string? registeredBy = await profile.FullNameAsync(ct);
-        string hash = HashOf(request);
-        return await SerializableTransaction.RunAsync(db, () => RegisterAsync(idempotencyKey!, hash, request, registeredBy, ct), ct, MaxAttempts);
+        string fingerprint = RequestFingerprint(request);
+        // Serializable: of two payments on the same charge, key or receipt number, one reads again and sees the other's result.
+        return await SerializableTransaction.RunAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, MaxAttempts);
     }
 
-    private async Task<Result<PaymentResponse>> RegisterAsync(string key, string hash, RegisterPaymentRequest request, string? registeredBy, CancellationToken ct)
+    private async Task<Result<PaymentResponse>> RegisterAsync(string key, string fingerprint, RegisterPaymentRequest request, string? registeredBy, CancellationToken ct)
     {
         if (await db.Set<Payment>().AsNoTracking().SingleOrDefaultAsync(p => p.IdempotencyKey == key, ct) is { } saved)
         {
-            return saved.RequestHash == hash ? await PaymentResponse.ForAsync(db, people, saved, ct) : PaymentErrors.IdempotencyKeyReused;
+            return saved.RequestHash == fingerprint ? await PaymentResponse.ForAsync(db, people, saved, ct) : PaymentErrors.IdempotencyKeyReused;
         }
 
         // The validator requires every value used here.
         Guid payer = request.PayerGuardianId!.Value;
-        var allocations = request.Allocations!.ToDictionary(a => a.ChargeId!.Value, a => a.Amount!.Value);
-        if (await people.PlayersOfGuardianAsync(payer, ct) is not { } linked)
+        var amountByCharge = request.Allocations!.ToDictionary(a => a.ChargeId!.Value, a => a.Amount!.Value);
+        if (await people.PlayersOfGuardianAsync(payer, ct) is not { } linkedPlayers)
         {
             return PaymentErrors.PayerNotFound;
         }
 
-        List<Charge> charges = await db.Set<Charge>().Where(c => allocations.Keys.Contains(c.Id)).ToListAsync(ct);
-        if (charges.Count != allocations.Count)
+        List<Charge> charges = await db.Set<Charge>().Where(c => amountByCharge.Keys.Contains(c.Id)).ToListAsync(ct);
+        if (charges.Count != amountByCharge.Count)
         {
             return PaymentErrors.ChargeNotFound;
         }
 
-        if (charges.Any(c => c.PlayerId is not { } player || !linked.Contains(player)))
+        if (charges.Any(c => c.PlayerId is not { } player || !linkedPlayers.Contains(player)))
         {
             return PaymentErrors.PayerNotLinked;
         }
@@ -70,63 +69,74 @@ public sealed class RegisterPaymentHandler(
             return PaymentErrors.ChargeAlreadyPaid;
         }
 
-        Dictionary<Guid, decimal> paid = await ConfirmedAllocations()
-            .Where(a => allocations.Keys.Contains(a.ChargeId))
+        Dictionary<Guid, decimal> paidBefore = await AllocationsOfConfirmedPayments()
+            .Where(a => amountByCharge.Keys.Contains(a.ChargeId))
             .GroupBy(a => a.ChargeId)
             .ToDictionaryAsync(g => g.Key, g => g.Sum(a => a.Amount), ct);
-        if (charges.Any(c => allocations[c.Id] > c.Amount - paid.GetValueOrDefault(c.Id)))
+        if (charges.Any(c => amountByCharge[c.Id] > c.Amount - paidBefore.GetValueOrDefault(c.Id)))
         {
             return PaymentErrors.AllocationExceedsBalance;
         }
 
+        decimal amount = request.Amount!.Value;
+        int receiptNumber = await NextReceiptNumberAsync(ct);
+        decimal pendingAfter = await ResponsibleDebtBeforeAsync(charges, ct) - amount;
         var payment = new Payment
         {
             Id = Guid.CreateVersion7(),
             PayerGuardianId = payer,
-            Amount = request.Amount!.Value,
+            Amount = amount,
             Method = request.Method!.Value,
             Reference = Clean(request.Reference),
             PaidOn = request.PaidOn!.Value,
             Notes = Clean(request.Notes),
-            ReceiptNumber = await NextReceiptNumberAsync(ct),
+            ReceiptNumber = receiptNumber,
             RegisteredByMemberId = tenant.MemberId!.Value, // a tenant route always has the member
             RegisteredByName = registeredBy,
-            PendingAfter = await PendingAsync(charges, ct) - request.Amount.Value,
+            PendingAfter = pendingAfter,
             IdempotencyKey = key,
-            RequestHash = hash,
+            RequestHash = fingerprint,
         };
         db.Add(payment);
-        foreach (AllocationRequest allocation in request.Allocations!)
+        foreach (Charge charge in charges)
         {
-            Charge charge = charges.Single(c => c.Id == allocation.ChargeId);
-            decimal paidAfter = paid.GetValueOrDefault(charge.Id) + allocation.Amount!.Value;
-            charge.Status = ChargeBalance.StatusFor(charge.Amount, paidAfter);
-            db.Add(new PaymentAllocation
-            {
-                Id = Guid.CreateVersion7(),
-                PaymentId = payment.Id,
-                ChargeId = charge.Id,
-                Amount = allocation.Amount.Value,
-                BalanceAfter = charge.Amount - paidAfter,
-            });
+            Allocate(payment, charge, amountByCharge[charge.Id], paidBefore.GetValueOrDefault(charge.Id));
         }
 
         await db.SaveChangesAsync(ct);
-        // Read back: the replay of the same key answers the same body, with the values as the database keeps them.
-        Payment stored = await db.Set<Payment>().AsNoTracking().SingleAsync(p => p.Id == payment.Id, ct);
+        return await StoredResponseAsync(payment.Id, ct);
+    }
+
+    private void Allocate(Payment payment, Charge charge, decimal amount, decimal paidBefore)
+    {
+        decimal paidAfter = paidBefore + amount;
+        charge.Status = ChargeBalance.StatusFor(charge.Amount, paidAfter);
+        db.Add(new PaymentAllocation
+        {
+            Id = Guid.CreateVersion7(),
+            PaymentId = payment.Id,
+            ChargeId = charge.Id,
+            Amount = amount,
+            BalanceAfter = charge.Amount - paidAfter,
+        });
+    }
+
+    // Built from the saved row, so the first answer and a replay of the same key are the same body.
+    private async Task<PaymentResponse> StoredResponseAsync(Guid paymentId, CancellationToken ct)
+    {
+        Payment stored = await db.Set<Payment>().AsNoTracking().SingleAsync(p => p.Id == paymentId, ct);
         return await PaymentResponse.ForAsync(db, people, stored, ct);
     }
 
-    private IQueryable<PaymentAllocation> ConfirmedAllocations() =>
+    private IQueryable<PaymentAllocation> AllocationsOfConfirmedPayments() =>
         db.Set<PaymentAllocation>().Where(a => db.Set<Payment>().Any(p => p.Id == a.PaymentId && p.Status == PaymentStatus.Confirmed));
 
-    // The debt belongs to the responsible guardian of each charge: what all of them owe before this payment.
-    private async Task<decimal> PendingAsync(List<Charge> charges, CancellationToken ct)
+    private async Task<decimal> ResponsibleDebtBeforeAsync(List<Charge> charges, CancellationToken ct)
     {
         List<Guid> responsible = [.. charges.Select(c => c.ResponsibleGuardianId).Distinct()];
         IQueryable<Charge> owed = db.Set<Charge>().Where(c => responsible.Contains(c.ResponsibleGuardianId) && c.Status != ChargeStatus.Void);
         decimal charged = await owed.SumAsync(c => c.Amount, ct);
-        decimal paid = await ConfirmedAllocations().Where(a => owed.Any(c => c.Id == a.ChargeId)).SumAsync(a => a.Amount, ct);
+        decimal paid = await AllocationsOfConfirmedPayments().Where(a => owed.Any(c => c.Id == a.ChargeId)).SumAsync(a => a.Amount, ct);
         return charged - paid;
     }
 
@@ -144,8 +154,7 @@ public sealed class RegisterPaymentHandler(
 
     private static string? Clean(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
-    // The same key must come with the same request: payer, amount, method, reference, date, notes and allocations.
-    private static string HashOf(RegisterPaymentRequest request)
+    private static string RequestFingerprint(RegisterPaymentRequest request)
     {
         string normalized = JsonSerializer.Serialize(new object?[]
         {

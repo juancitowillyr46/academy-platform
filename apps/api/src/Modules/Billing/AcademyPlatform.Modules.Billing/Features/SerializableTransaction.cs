@@ -17,7 +17,6 @@ internal static class SerializableTransaction
     // Serialization failure, deadlock and the same item inserted twice at once.
     private static readonly string[] Retryable = ["40001", "40P01", "23505"];
 
-    // Payments ask for more attempts: all of an academy take the next number of the same receipt counter.
     public static async Task<T> RunAsync<T>(AppDbContext db, Func<Task<T>> work, CancellationToken ct, int maxAttempts = DefaultAttempts)
     {
         for (int attempt = 1; ; attempt++)
