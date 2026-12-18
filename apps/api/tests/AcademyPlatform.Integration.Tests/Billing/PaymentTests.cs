@@ -302,6 +302,36 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
         Assert.Equal(("RC-000003", JsonValueKind.Null), (next.GetProperty("receiptCode").GetString(), next.GetProperty("reversal").ValueKind));
     }
 
+    // [Int] HU-05.04, criteria 1 and 2: once its only payment is reversed, the charges of the enrollment can be removed, and the payment keeps its receipt.
+    [Fact]
+    public async Task Charges_of_a_reversed_payment_can_be_removed()
+    {
+        Guid enrollment = await _db.ScalarAsync<Guid>($"select id from public.enrollments where player_id = '{_player}'");
+        string charges = $"/api/v1/tenants/{_tenant}/enrollments/{enrollment}/charges";
+        using HttpResponseMessage assigned = await SendAsync(_admin, HttpMethod.Post, charges, new JsonObject
+        {
+            ["items"] = new JsonArray(new JsonObject { ["conceptId"] = _concept }),
+            ["billingDay"] = 5,
+            ["startDate"] = Date(_today),
+        });
+        Assert.True(assigned.StatusCode == HttpStatusCode.OK, await assigned.Content.ReadAsStringAsync());
+        Guid charge = await _db.ScalarAsync<Guid>($"select id from public.charges where enrollment_id = '{enrollment}'");
+        Guid payment = (await PaidAsync(_staff, Payment(120000, (charge, 120000)))).GetProperty("id").GetGuid();
+        using HttpResponseMessage paid = await SendAsync(_admin, HttpMethod.Post, $"{charges}/void", new JsonObject { ["reason"] = "Error" });
+        await AssertProblemAsync(paid, HttpStatusCode.Conflict, "CHARGE_HAS_PAYMENTS");
+
+        using HttpResponseMessage reversed = await ReverseAsync(_admin, payment, "Error");
+        string receipt = await reversed.Content.ReadAsStringAsync();
+        Assert.True(reversed.StatusCode == HttpStatusCode.OK, receipt);
+        using HttpResponseMessage removed = await SendAsync(_admin, HttpMethod.Post, $"{charges}/void", new JsonObject { ["reason"] = "Error" });
+
+        Assert.True(removed.StatusCode == HttpStatusCode.OK, await removed.Content.ReadAsStringAsync());
+        Assert.Equal(1, await CountAsync($"charges where id = '{charge}' and status = 'VOID'"));
+        JsonElement saved = await ReadAsync(_staff, payment);
+        Assert.Equal(("RC-000001", "REVERSED"), (saved.GetProperty("receiptCode").GetString(), saved.GetProperty("status").GetString()));
+        Assert.Equal(receipt, saved.GetRawText());
+    }
+
     // [Int] HU-05.04, criterion 3: reversed twice, also at once, only the first passes; without a valid reason nothing changes.
     [Fact]
     public async Task A_payment_is_reversed_once_and_with_a_reason()
