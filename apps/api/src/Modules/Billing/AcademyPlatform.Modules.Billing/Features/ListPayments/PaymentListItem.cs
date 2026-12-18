@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.Billing.Persistence;
 
 namespace AcademyPlatform.Modules.Billing.Features.ListPayments;
 
-/// <summary>Filtered by player, <c>Amount</c> and <c>Concepts</c> are only what was applied to that player.</summary>
+/// <summary>A payment in a list. Filtered by player, <c>Amount</c> and <c>Concepts</c> are only what was applied to that player.</summary>
 public sealed record PaymentListItem(
     Guid Id,
     string ReceiptCode,

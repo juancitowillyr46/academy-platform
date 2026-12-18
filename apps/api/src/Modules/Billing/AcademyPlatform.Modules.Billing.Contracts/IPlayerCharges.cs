@@ -20,4 +20,5 @@ public interface IPlayerCharges
     public Task EndEnrollmentsAsync(Guid playerId, CancellationToken ct);
 }
 
+/// <summary>What a player owes and how much of it is overdue, with the number of charges of each.</summary>
 public sealed record PlayerBalance(decimal Pending, int PendingCount, decimal Overdue, int OverdueCount);

@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary>What was saved when it was registered, never recalculated.</summary>
+/// <summary>A payment as its receipt shows it: what was saved when it was registered, never recalculated.</summary>
 public sealed record PaymentResponse(
     Guid Id, string ReceiptCode, decimal Amount, PaymentMethod Method, string? Reference, DateOnly PaidOn, DateTimeOffset RegisteredAt,
     PaymentStatus Status, PaymentPayerResponse Payer, string? RegisteredByName, decimal PendingAfter, IReadOnlyList<PaymentAllocationResponse> Allocations)

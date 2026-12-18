@@ -5025,7 +5025,8 @@
               "$ref": "#/components/schemas/StatementPayment"
             }
           }
-        }
+        },
+        "description": "What a guardian owes as responsible, by player, and the last payments they made."
       },
       "AllocationRequest": {
         "required": [
@@ -5063,29 +5064,36 @@
         "type": "object",
         "properties": {
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "Error type URI."
           },
           "title": {
-            "type": "string"
+            "type": "string",
+            "description": "Short title."
           },
           "status": {
             "type": "integer",
+            "description": "HTTP status code.",
             "format": "int32"
           },
           "detail": {
-            "type": "string"
+            "type": "string",
+            "description": "Detail, in Spanish."
           },
           "instance": {
             "type": [
               "null",
               "string"
-            ]
+            ],
+            "description": "Request path."
           },
           "code": {
-            "type": "string"
+            "type": "string",
+            "description": "Error code in UPPER_SNAKE."
           },
           "traceId": {
-            "type": "string"
+            "type": "string",
+            "description": "Trace identifier."
           },
           "errors": {
             "type": [
@@ -5097,10 +5105,11 @@
               "items": {
                 "type": "string"
               }
-            }
+            },
+            "description": "Validation errors by field (camelCase path), only with VALIDATION_ERROR."
           }
         },
-        "description": "Problem Details (RFC 9457). `Errors`: by field, only with VALIDATION_ERROR."
+        "description": "Error body (Problem Details, RFC 9457) as documented by the contract."
       },
       "AssignChargesRequest": {
         "required": [
@@ -5142,7 +5151,7 @@
             "format": "date"
           }
         },
-        "description": "Only for an enrollment without charges; the date and day replace the saved ones."
+        "description": "A package or loose concepts for an enrollment that has no charges; the date and day replace the saved ones."
       },
       "BillingPeriod": { },
       "BusinessType": { },
@@ -5426,7 +5435,7 @@
             "type": "boolean"
           }
         },
-        "description": "`PaidOn`: the day the balance reached zero. `IsOverdue`: still owed and past due on the academy's date."
+        "description": "A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone."
       },
       "ChargeResponse": {
         "required": [
@@ -5456,7 +5465,8 @@
           "status": {
             "$ref": "#/components/schemas/ChargeStatus"
           }
-        }
+        },
+        "description": "A charge of the enrollment."
       },
       "ChargesSummaryResponse": {
         "required": [
@@ -5473,7 +5483,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "What the academy has overdue today, and how many responsible guardians owe it."
       },
       "ChargeStatus": { },
       "CheckGuardianPhoneResponse": {
@@ -5523,9 +5534,11 @@
             "format": "uuid"
           }
         },
-        "description": "Its price is always the list price."
+        "description": "A concept chosen one by one; its price is always the list price."
       },
-      "ConceptCategory": { },
+      "ConceptCategory": {
+        "description": "What a concept charges for, used by the reports."
+      },
       "ConceptResponse": {
         "required": [
           "id",
@@ -5562,7 +5575,7 @@
             "type": "boolean"
           }
         },
-        "description": "The code is made by the API and never changes."
+        "description": "A billing concept; the code is made by the API and never changes."
       },
       "ConsentChannel": { },
       "ConsentPurpose": { },
@@ -5611,7 +5624,8 @@
             ],
             "format": "date-time"
           }
-        }
+        },
+        "description": "A consent, as registered and listed."
       },
       "CorrectPersonRequest": {
         "required": [
@@ -5796,7 +5810,7 @@
             ]
           }
         },
-        "description": "`IsActive` defaults to true."
+        "description": "A new concept; `IsActive` defaults to true."
       },
       "CreatePackageRequest": {
         "required": [
@@ -5851,7 +5865,7 @@
             }
           }
         },
-        "description": "`IsActive` defaults to true; empty dates mean no limit."
+        "description": "A new package; `IsActive` defaults to true and empty dates mean no limit."
       },
       "CreateTenantRequest": {
         "required": [
@@ -5972,7 +5986,8 @@
             ],
             "format": "int64"
           }
-        }
+        },
+        "description": "Response of `GET /dev/me`: what the token says."
       },
       "DocumentType": { },
       "DominantFoot": { },
@@ -6031,7 +6046,8 @@
             ],
             "format": "uuid"
           }
-        }
+        },
+        "description": "A concept chosen one by one."
       },
       "EnrollmentResponse": {
         "required": [
@@ -6099,7 +6115,7 @@
             }
           }
         },
-        "description": "What was voided is left out."
+        "description": "The enrollment of a player, without what was voided. IReadOnlyList&lt;string&gt; EnrollmentResponse.Concepts: the names of what is charged."
       },
       "EnrollmentStatus": { },
       "EnrollPlayerRequest": {
@@ -6204,7 +6220,7 @@
             }
           }
         },
-        "description": "IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first."
+        "description": "An adult of the academy. IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first."
       },
       "FoundPersonPlayer": {
         "required": [
@@ -6219,7 +6235,8 @@
           "relationship": {
             "$ref": "#/components/schemas/Relationship"
           }
-        }
+        },
+        "description": "Only what the card says about each player."
       },
       "Gender": { },
       "GetGuardianResponse": {
@@ -6464,7 +6481,7 @@
             "type": "string"
           }
         },
-        "description": "string GetTenantResponse.Slug is its web address."
+        "description": "The academy as its owner or admin sees it: string GetTenantResponse.Slug is its web address."
       },
       "GuardianData": {
         "required": [
@@ -6603,7 +6620,8 @@
           "relationship": {
             "$ref": "#/components/schemas/Relationship"
           }
-        }
+        },
+        "description": "Only what the row says about each player."
       },
       "GuardianPlayer": {
         "required": [
@@ -6804,7 +6822,7 @@
             "format": "date-time"
           }
         },
-        "description": "Without the invoicing data."
+        "description": "Answer of both legal profile slices. Without the invoicing data."
       },
       "LinkGuardianRequest": {
         "required": [
@@ -7045,7 +7063,8 @@
               "$ref": "#/components/schemas/OverduePlayer"
             }
           }
-        }
+        },
+        "description": "A responsible guardian with something overdue, and the players it is owed for."
       },
       "OverduePlayer": {
         "required": [
@@ -7069,7 +7088,7 @@
             "type": "array"
           }
         },
-        "description": "`Categories`: one per overdue charge, so a category may repeat; oldest due date first."
+        "description": "`Categories`: one per overdue charge, repeated when two charges share it, oldest due date first."
       },
       "PackageItemRequest": {
         "required": [
@@ -7109,7 +7128,7 @@
             "format": "int32"
           }
         },
-        "description": "Empty price = list price; `Quantity` defaults to 1."
+        "description": "A concept of a package. Empty price = list price; `Quantity` defaults to 1."
       },
       "PackageItemResponse": {
         "required": [
@@ -7156,7 +7175,7 @@
             "format": "int32"
           }
         },
-        "description": "`Price` empty means the `ListPrice` of the concept."
+        "description": "A concept inside a package; `Price` empty means the `ListPrice` of the concept."
       },
       "PackageResponse": {
         "required": [
@@ -7206,7 +7225,8 @@
               "$ref": "#/components/schemas/PackageItemResponse"
             }
           }
-        }
+        },
+        "description": "An enrollment package with its items, ordered by concept name."
       },
       "PagedResultOfChargeListItem": {
         "required": [
@@ -7240,7 +7260,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfConceptResponse": {
         "required": [
@@ -7274,7 +7295,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfConsentResponse": {
         "required": [
@@ -7308,7 +7330,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfGuardianListItem": {
         "required": [
@@ -7342,7 +7365,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfInvitationListItem": {
         "required": [
@@ -7376,7 +7400,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfMemberListItem": {
         "required": [
@@ -7410,7 +7435,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfOverdueGuardianListItem": {
         "required": [
@@ -7444,7 +7470,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfPackageResponse": {
         "required": [
@@ -7478,7 +7505,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfPaymentListItem": {
         "required": [
@@ -7512,7 +7540,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PagedResultOfPlayerListItem": {
         "required": [
@@ -7546,7 +7575,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "Common list format: `{ items, page, pageSize, totalCount, totalPages }`."
       },
       "PaymentAllocationResponse": {
         "required": [
@@ -7633,7 +7663,7 @@
             }
           }
         },
-        "description": "Filtered by player, `Amount` and `Concepts` are only what was applied to that player."
+        "description": "A payment in a list. Filtered by player, `Amount` and `Concepts` are only what was applied to that player."
       },
       "PaymentMethod": { },
       "PaymentPayerResponse": {
@@ -7723,7 +7753,7 @@
             }
           }
         },
-        "description": "What was saved when it was registered, never recalculated."
+        "description": "A payment as its receipt shows it: what was saved when it was registered, never recalculated."
       },
       "PaymentsSummaryResponse": {
         "required": [
@@ -7741,7 +7771,7 @@
             "format": "int32"
           }
         },
-        "description": "Reversed payments do not count."
+        "description": "What the academy received in a day and in how many payments, without the reversed ones."
       },
       "PaymentStatus": { },
       "PersonByDocumentResponse": {
@@ -7795,7 +7825,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "What a player owes and how much of it is overdue, with the number of charges of each."
       },
       "PlayerData": {
         "required": [
@@ -8035,7 +8066,8 @@
               "string"
             ]
           }
-        }
+        },
+        "description": "A monthly concept of the enrollment with the prices agreed."
       },
       "RegisterConsentRequest": {
         "required": [
@@ -8151,7 +8183,7 @@
             }
           }
         },
-        "description": "The allocations add up to the amount (no credit)."
+        "description": "A payment and how it is split among charges; the allocations add up to the amount (no credit)."
       },
       "RegisterPlayerRequest": {
         "required": [
@@ -8240,7 +8272,8 @@
               "string"
             ]
           }
-        }
+        },
+        "description": "Why the charges of the enrollment are voided."
       },
       "RenameTenantRequest": {
         "required": [
@@ -8511,7 +8544,7 @@
             }
           }
         },
-        "description": "`PlayerId` is null for the charges that belong to no player."
+        "description": "The player is empty for the charges of the guardian that belong to no player."
       },
       "StatementTotals": {
         "required": [
@@ -8594,7 +8627,7 @@
             ]
           }
         },
-        "description": "A `null` field does not change. `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them. `LeagueCardNumber`: saved in capitals."
+        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined. `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them. `LeagueCardNumber`: saved in capitals."
       },
       "UpdatePlayerResponse": {
         "required": [

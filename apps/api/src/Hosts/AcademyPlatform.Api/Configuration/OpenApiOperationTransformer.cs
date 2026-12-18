@@ -4,7 +4,15 @@ using Microsoft.OpenApi;
 
 namespace AcademyPlatform.Api.Configuration;
 
-/// <summary>Problem Details (RFC 9457). <c>Errors</c>: by field, only with VALIDATION_ERROR.</summary>
+/// <summary>Error body (Problem Details, RFC 9457) as documented by the contract.</summary>
+/// <param name="Type">Error type URI.</param>
+/// <param name="Title">Short title.</param>
+/// <param name="Status">HTTP status code.</param>
+/// <param name="Detail">Detail, in Spanish.</param>
+/// <param name="Instance">Request path.</param>
+/// <param name="Code">Error code in UPPER_SNAKE.</param>
+/// <param name="TraceId">Trace identifier.</param>
+/// <param name="Errors">Validation errors by field (camelCase path), only with VALIDATION_ERROR.</param>
 public sealed record ApiProblem(
     string Type,
     string Title,

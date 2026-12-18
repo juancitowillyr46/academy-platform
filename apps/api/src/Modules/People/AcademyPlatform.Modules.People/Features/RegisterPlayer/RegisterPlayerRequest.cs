@@ -8,6 +8,7 @@ public sealed record RegisterPlayerRequest(PlayerData Player, GuardianData? Guar
 /// <summary>A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5.</summary>
 public sealed record EnrollmentData(Guid? PackageId, IReadOnlyList<EnrollmentItemData>? Items, int? BillingDay, DateOnly? StartDate);
 
+/// <summary>A concept chosen one by one.</summary>
 public sealed record EnrollmentItemData(Guid? ConceptId);
 
 /// <summary>Everything after the document number is optional. <c>Phone</c> is required when the player is their own guardian and has none saved.</summary>

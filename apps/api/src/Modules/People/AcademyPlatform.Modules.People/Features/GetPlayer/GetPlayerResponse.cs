@@ -4,7 +4,7 @@ using AcademyPlatform.Modules.People.Persistence;
 namespace AcademyPlatform.Modules.People.Features.GetPlayer;
 
 /// <summary>Documents, phones, emails, gender and league card are <c>null</c> for VIEWER. <c>Age</c>: completed years today in the academy's time zone.</summary>
-/// <remarks><c>OtherPositions</c> go in the order of the list. <c>HasActiveConsent</c>: an unrevoked GENERAL consent. It and <c>Balance</c> are <c>null</c> for VIEWER.</remarks>
+/// <remarks><c>FirstName</c> and <c>LastName</c> fill the correction form; <c>JoinedAt</c> is the date the player joined. <c>OtherPositions</c> go in the order of the list. <c>HasActiveConsent</c>: an unrevoked GENERAL consent, <c>null</c> for VIEWER. <c>Balance</c>: what the player owes, <c>null</c> for VIEWER.</remarks>
 public sealed record GetPlayerResponse(
     Guid Id,
     string FullName,

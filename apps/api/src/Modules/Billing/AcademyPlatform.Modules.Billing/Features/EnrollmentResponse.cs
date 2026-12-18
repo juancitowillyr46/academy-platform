@@ -4,11 +4,13 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
+/// <summary>A monthly concept of the enrollment with the prices agreed.</summary>
 public sealed record RecurringItemResponse(Guid Id, Guid ConceptId, string Name, decimal Price, decimal? RegularPrice, string? PromoUntilPeriod);
 
+/// <summary>A charge of the enrollment.</summary>
 public sealed record ChargeResponse(Guid Id, string Description, decimal Amount, DateOnly DueDate, ChargeStatus Status);
 
-/// <summary>What was voided is left out.</summary>
+/// <summary>The enrollment of a player, without what was voided. <see cref="Concepts"/>: the names of what is charged.</summary>
 public sealed record EnrollmentResponse(
     Guid Id, Guid PlayerId, EnrollmentStatus Status, DateOnly StartDate, int BillingDay, Guid? PackageId, string? PackageName,
     IReadOnlyList<RecurringItemResponse> RecurringItems, IReadOnlyList<ChargeResponse> Charges, IReadOnlyList<string> Concepts)

@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.Tenancy.Persistence;
 
 namespace AcademyPlatform.Modules.Tenancy.Features;
 
-/// <summary>Without the invoicing data.</summary>
+/// <summary>Answer of both legal profile slices. Without the invoicing data.</summary>
 public sealed record LegalProfileResponse(
     string LegalName,
     TaxIdType TaxIdType,

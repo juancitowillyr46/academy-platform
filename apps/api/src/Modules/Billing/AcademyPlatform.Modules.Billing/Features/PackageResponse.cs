@@ -4,9 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary><c>Price</c> empty means the <c>ListPrice</c> of the concept.</summary>
+/// <summary>A concept inside a package; <c>Price</c> empty means the <c>ListPrice</c> of the concept.</summary>
 public sealed record PackageItemResponse(Guid ConceptId, string ConceptName, BillingPeriod BillingPeriod, decimal? Price, decimal ListPrice, int? PromoMonths, int Quantity);
 
+/// <summary>An enrollment package with its items, ordered by concept name.</summary>
 public sealed record PackageResponse(Guid Id, string Name, string? Description, DateOnly? ValidFrom, DateOnly? ValidTo, bool IsActive, IReadOnlyList<PackageItemResponse> Items)
 {
     internal static async Task<List<PackageResponse>> ForAsync(AppDbContext db, IReadOnlyList<EnrollmentPackage> packages, CancellationToken ct)

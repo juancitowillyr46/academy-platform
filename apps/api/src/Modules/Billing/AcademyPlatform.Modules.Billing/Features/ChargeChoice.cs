@@ -2,7 +2,7 @@ using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary>Its price is always the list price.</summary>
+/// <summary>A concept chosen one by one; its price is always the list price.</summary>
 public sealed record ChosenConceptRequest(Guid? ConceptId);
 
 public interface IChargeChoice
