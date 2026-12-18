@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
+Estado: 880 pruebas al 2026-12-17 (rama de HU-05.01, con main).
 
 ## Resumen
 
@@ -14,10 +14,10 @@ Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
 |---|---|---|---:|
 | Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 91 |
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
-| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 683 |
+| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 693 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
 | Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
-| **Total** | | | **870** |
+| **Total** | | | **880** |
 
 ## Unitarias
 
@@ -233,13 +233,14 @@ Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
 | OpenApi | OpenApiDocsTests | HU-00.03, HU-00.07 | 4 |
 | People | ChangeGuardianLinkTests | HU-02.04, HU-02.13 | 19 |
 | People | CheckGuardianPhoneTests | HU-02.24 | 9 |
+| People | CheckPlayerDocumentTests | HU-02.25 | 10 |
 | People | ConsentTests | HU-02.02 | 26 |
 | People | CorrectPersonTests | HU-02.10, HU-02.13, HU-02.24 | 22 |
 | People | DeletePersonTests | HU-02.03, HU-02.11 | 20 |
 | People | FindPersonByDocumentTests | HU-04.12, HU-02.24 | 10 |
 | People | GenderAndLeagueCardTests | HU-02.20 | 5 |
 | People | LinkGuardianTests | HU-02.03, HU-02.13, HU-04.12, HU-02.24 | 35 |
-| People | RegisterPlayerTests | HU-02.01, HU-02.18, HU-02.23, HU-02.24 | 48 |
+| People | RegisterPlayerTests | HU-02.01, HU-02.18, HU-02.23, HU-02.24, HU-02.25 | 48 |
 | People | PlayerPositionsTests | HU-02.05 | 14 |
 | People | SearchGuardiansTests | HU-02.14 | 20 |
 | People | SearchPlayersTests | HU-02.08, HU-02.13, HU-02.14, HU-02.15, HU-02.16, HU-02.19, HU-02.21 | 33 |
@@ -507,7 +508,7 @@ Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
 | 235 | People | PlayerPositionsTests | HU-02.05 | 4 | `The_file_has_the_positions_and_the_foot(role: "VIEWER")` |
 | 236 | People | RegisterPlayerTests | HU-02.18 | 4 | `A_deadlock_is_retried` |
 | 237 | People | RegisterPlayerTests | HU-02.01 | — | `A_failure_leaves_nothing` |
-| 238 | People | RegisterPlayerTests | HU-02.01 | — | `A_player_is_registered_once` |
+| 238 | People | RegisterPlayerTests | HU-02.01, HU-02.25 | 8; 4 | `A_player_is_registered_once` |
 | 239 | People | RegisterPlayerTests | HU-02.23 | 4 | `A_registered_guardian_needs_a_phone(byId: False)` |
 | 240 | People | RegisterPlayerTests | HU-02.23 | 4 | `A_registered_guardian_needs_a_phone(byId: True)` |
 | 241 | People | RegisterPlayerTests | HU-02.18 | 4 | `A_repeated_deadlock_saves_nothing` |
@@ -953,6 +954,17 @@ Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
 | 681 | People | FindPersonByDocumentTests | HU-02.24 | 12 | `Lookup_returns_only_phone_endings_in_exact_and_other_types` |
 | 682 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: True)` |
 | 683 | People | LinkGuardianTests | HU-02.24 | 7 | `Existing_people_use_the_saved_phone_or_report_it_missing(hasPhone: False)` |
+
+| 684 | People | CheckPlayerDocumentTests | HU-02.25 | 1 | `Authorized_roles_check_normalized_documents_and_exclude_the_player(role: "OWNER")` |
+| 685 | People | CheckPlayerDocumentTests | HU-02.25 | 1 | `Authorized_roles_check_normalized_documents_and_exclude_the_player(role: "ADMIN")` |
+| 686 | People | CheckPlayerDocumentTests | HU-02.25 | 1 | `Authorized_roles_check_normalized_documents_and_exclude_the_player(role: "STAFF")` |
+| 687 | People | CheckPlayerDocumentTests | HU-02.25 | 1 | `Guardian_only_and_deleted_people_or_players_do_not_reserve_documents` |
+| 688 | People | CheckPlayerDocumentTests | HU-02.25 | 2 | `Other_types_are_advisory_and_exact_matches_take_priority` |
+| 689 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Another_academy_is_isolated` |
+| 690 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Viewer_cannot_check_a_document` |
+| 691 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "XX", number: "30001")` |
+| 692 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "TI", number: null)` |
+| 693 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "TI", number: "\0")` |
 
 ## Punta a punta
 

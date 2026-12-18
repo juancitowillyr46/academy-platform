@@ -226,7 +226,11 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
             b["guardian"]!["documentNumber"] = "555";
         }));
 
-        await AssertProblemAsync(response, HttpStatusCode.Conflict, "DOCUMENT_ALREADY_EXISTS");
+        // [Int] HU-02.25 criterion 4: registration names the player, not any person.
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        JsonElement problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("DOCUMENT_ALREADY_EXISTS", problem.GetProperty("code").GetString());
+        Assert.Equal("Existe un jugador con ese documento.", problem.GetProperty("detail").GetString());
         await AssertCountsAsync(people: 2, players: 1, guardians: 1, links: 1);
         Assert.Equal(logs, await CountAsync($"audit_logs where tenant_id = '{_tenant}'"));
     }

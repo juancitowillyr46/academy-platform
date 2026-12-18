@@ -23,6 +23,8 @@ import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, toPhone } fr
 import { ADULT_DOCUMENT_OPTIONS, GUARDIAN_RELATIONSHIP_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 import { usePhoneInUse } from "../phone-lookup";
+import { DuplicateNotice, isDuplicatePhone } from "../components/duplicate-notice";
+import { PhoneField } from "../components/phone-field";
 
 const FIELDS = ["documentType", "documentNumber", "firstName", "lastName", "phone", "email", "relationship"] as const;
 
@@ -158,7 +160,8 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
       submitLabel={firstName ? `Agregar a ${firstName}` : "Agregar acudiente"}
       submitting={isSubmitting}
       submitDisabled={isOwnDocument || phoneCheck.checking || phoneCheck.inUse}
-      formError={formError}
+      formError={isDuplicatePhone(formError) ? null : formError}
+      formNotice={isDuplicatePhone(formError) ? <DuplicateNotice kind="phone" /> : undefined}
       requiredNote
       onSubmit={() => void onSubmit()}
     >
@@ -203,7 +206,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
             control={control}
             name="phone"
             render={({ field: { onChange, onBlur, value } }) => (
-              <Input
+              <PhoneField
                 label={`Celular de ${firstName}`}
                 colombianPhone
                 required
@@ -241,7 +244,7 @@ function AddGuardianForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="phone"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <PhoneField
             label="Celular"
             colombianPhone
             required
