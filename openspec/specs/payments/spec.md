@@ -236,3 +236,10 @@ Los valores SHALL escribirse «$ 100.000», las fechas «05/12/2026, 7:10 p. m.�
 #### Scenario: [Unit] Formato
 - **WHEN** se formatean 100000, una hora UTC, el número 124, el valor 1250500 en letras y el código 66001, y se validan los datos legales con el código 99999
 - **THEN** dan «$ 100.000», la hora local de la academia, «RC-000124», «UN MILLÓN DOSCIENTOS CINCUENTA MIL QUINIENTOS PESOS M/CTE» y «Pereira», y el código 99999 no es válido
+
+### Requirement: Payments are in whole pesos
+El valor de un pago y el de cada abono SHALL ir en pesos enteros; con centavos SHALL responder 400 `VALIDATION_ERROR` y no guardar nada.
+
+#### Scenario: [Int] Pago o abono con centavos
+- **WHEN** se registra un pago de $80.000,50, o un pago de $80.000 repartido en abonos de $40.000,50 y $39.999,50
+- **THEN** responden 400 `VALIDATION_ERROR`, nombran el campo y no se guarda ningún pago

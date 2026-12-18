@@ -18,7 +18,6 @@
 | Licencia de PrimeNG | Renovar la licencia Community cada año y confirmar elegibilidad (menos de 5 desarrolladores, menos de 10 empleados, menos de USD 1 M de ingresos); si se deja de calificar, pasar a la comercial | Cada año desde la emisión (al empezar la web) |
 | Licencia de QuestPDF | **Resuelto para hoy:** Community 2026.9.2 (HU-05.08, [3.1](architecture.md#questpdf-versión-uso-y-licencia)). Confirmar cada año que los ingresos brutos siguen por debajo de USD 1 M. La licencia no nombra el caso de un SaaS con varias academias: se asume que cuentan los ingresos de quien opera la plataforma | Cada año y antes de cada actualización |
 | Revisión del recibo | El recibo de caja (HU-05.08) no tiene valor fiscal y dice «Este documento no es factura de venta.». Falta que lo revise un contador | Antes del piloto con datos reales |
-| Centavos en los pagos | La API acepta valores con 2 decimales, pero el valor en letras del recibo se escribe sin centavos. ¿Se rechazan los centavos al registrar el pago? | Antes del piloto con datos reales |
 | Migración a Angular 23 | Angular 23 se espera hacia junio de 2027; Angular 22 tiene LTS hasta junio de 2028 | Planificar en 2027 |
 | Proveedor de facturación | Factus, Alegra o Dataico: sandbox, modelo aliado y precio | Antes de HU-06.02 |
 | Cambio de slug | El slug se genera a partir del nombre (HU-01.01). Cuando el subdominio sea visible, ¿el owner puede cambiarlo? ¿Se redirige el anterior o se bloquea? | EP-08 |
