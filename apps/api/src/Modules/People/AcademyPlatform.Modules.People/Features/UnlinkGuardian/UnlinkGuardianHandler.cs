@@ -28,13 +28,11 @@ public sealed class UnlinkGuardianHandler(AppDbContext db)
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // Another request changed this link or registered a consent in between: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // Serializable: a consent registered at the same time (also serializable) or a change of primary makes one of them retry.
     private async Task<Result> UnlinkAsync(Guid playerId, Guid guardianId, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -54,7 +52,6 @@ public sealed class UnlinkGuardianHandler(AppDbContext db)
             return HasConsents;
         }
 
-        // A pure relation: deleted for real; the audit log keeps the whole row.
         db.Remove(link);
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);

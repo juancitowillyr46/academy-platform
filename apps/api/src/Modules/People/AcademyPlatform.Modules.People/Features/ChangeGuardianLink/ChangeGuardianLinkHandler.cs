@@ -34,7 +34,6 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure })
             {
-                // Another request changed these links in between: read again and save over it. The last save wins.
                 db.ChangeTracker.Clear();
             }
         }
@@ -55,9 +54,8 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
             return SelfLink;
         }
 
-        // The payment notices go to the phone.
-        if (request.ReceivesNotifications is true && !link.ReceivesNotifications
-            && string.IsNullOrEmpty(await db.Set<Person>().Where(p => p.Id == guardianId).Select(p => p.Phone).SingleAsync(ct)))
+        bool startsReceivingNoticesByPhone = request.ReceivesNotifications is true && !link.ReceivesNotifications;
+        if (startsReceivingNoticesByPhone && !await HasPhoneAsync(guardianId, ct))
         {
             return PhoneRequired;
         }
@@ -70,13 +68,7 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
                 return MinorGuardian;
             }
 
-            // Saved first: the unique index allows one primary, and EF may send the new one before removing the old one.
-            foreach (GuardianLink previous in links.Where(l => l.IsPrimary))
-            {
-                previous.IsPrimary = false;
-            }
-
-            await db.SaveChangesAsync(ct);
+            await SaveWithoutPrimaryAsync(links, ct);
             link.IsPrimary = true;
         }
 
@@ -85,5 +77,18 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return new ChangeGuardianLinkResponse(playerId, guardianId, link.Relationship, link.IsPrimary, link.ReceivesNotifications);
+    }
+
+    private async Task<bool> HasPhoneAsync(Guid personId, CancellationToken ct) =>
+        !string.IsNullOrEmpty(await db.Set<Person>().Where(p => p.Id == personId).Select(p => p.Phone).SingleAsync(ct));
+
+    private async Task SaveWithoutPrimaryAsync(List<GuardianLink> links, CancellationToken ct)
+    {
+        foreach (GuardianLink previous in links.Where(l => l.IsPrimary))
+        {
+            previous.IsPrimary = false;
+        }
+
+        await db.SaveChangesAsync(ct);
     }
 }

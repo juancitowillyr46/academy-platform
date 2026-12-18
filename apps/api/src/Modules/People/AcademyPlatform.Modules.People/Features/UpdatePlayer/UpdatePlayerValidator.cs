@@ -7,7 +7,6 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
 {
     public UpdatePlayerValidator(IAcademyClock clock)
     {
-        // At least one field; without any, the error names the status.
         RuleFor(x => x.Status).Cascade(CascadeMode.Stop)
             .NotNull().When(x => x is { JoinedAt: null, PrimaryPosition: null, OtherPositions: null, DominantFoot: null, LeagueCardNumber: null })
             .WithMessage("Envía al menos un dato del jugador.")
@@ -16,7 +15,14 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
             .MustAsync(async (date, ct) => date <= await clock.TodayAsync(ct)).WithMessage("La fecha de ingreso no puede ser futura.")
             .When(x => x.JoinedAt is not null);
 
-        // Positions: the two go together; one primary, the others without repeats and without the primary.
+        PositionRules();
+        RuleFor(x => x.DominantFoot).IsInEnum();
+        RuleFor(x => x.LeagueCardNumber).Matches("^[A-Za-z0-9]{1,20}\\z").WithMessage("El carné tiene de 1 a 20 letras o números, sin espacios.")
+            .When(x => x.LeagueCardNumber is not null);
+    }
+
+    private void PositionRules()
+    {
         RuleFor(x => x.PrimaryPosition).IsInEnum();
         RuleFor(x => x.PrimaryPosition).NotNull().When(x => x.OtherPositions is { Count: > 0 })
             .WithMessage("Elige la posición principal antes de las otras.");
@@ -27,9 +33,5 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
             .Must(others => others!.Distinct().Count() == others!.Count).WithMessage("Una posición está repetida.")
             .Must((x, others) => x.PrimaryPosition is null || !others!.Contains(x.PrimaryPosition.Value)).WithMessage("La posición principal no va entre las otras.")
             .When(x => x.OtherPositions is not null);
-
-        RuleFor(x => x.DominantFoot).IsInEnum();
-        RuleFor(x => x.LeagueCardNumber).Matches("^[A-Za-z0-9]{1,20}\\z").WithMessage("El carné tiene de 1 a 20 letras o números, sin espacios.")
-            .When(x => x.LeagueCardNumber is not null);
     }
 }

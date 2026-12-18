@@ -27,19 +27,16 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
         {
             try
             {
-                return await DeleteAsync(playerId, ct);
+                return await DeleteWholePersonAsync(playerId, ct);
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // Another request linked, unlinked or consented in between: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // Serializable: linking a guardian or registering a consent at the same time (both serializable) makes one of them retry.
-    // Deletes the whole person, never a single role: each role row is keyed by the person, so a deleted one would block giving it again.
-    private async Task<Result> DeleteAsync(Guid playerId, CancellationToken ct)
+    private async Task<Result> DeleteWholePersonAsync(Guid playerId, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         Player? player = await db.Set<Player>().SingleOrDefaultAsync(p => p.PersonId == playerId, ct);
@@ -58,36 +55,40 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
             return OtherRole;
         }
 
-        // A former guardian who is now deleted as a player may still answer for another player's charges.
-        if (await charges.HasChargesAsync(playerId, ct) || (await charges.ResponsibleAmongAsync([playerId], ct)).Count > 0)
+        if (await charges.HasChargesAsync(playerId, ct) || await AnswersForChargesOfOtherPlayersAsync(playerId, ct))
         {
             return InUse;
         }
 
         await charges.EndEnrollmentsAsync(playerId, ct);
         List<GuardianLink> links = await db.Set<GuardianLink>().Where(l => l.PlayerId == playerId).ToListAsync(ct);
-        db.RemoveRange(links); // pure relations: deleted for real, kept in the audit log
+        db.RemoveRange(links);
         db.Remove(player);
-        await RemovePersonAsync(playerId, ct);
+        await RemovePersonAndGuardianRoleAsync(playerId, ct);
 
-        // Guardians left without players go too, unless they are players or have active consents.
         List<Guid> others = [.. links.Select(l => l.GuardianId).Where(id => id != playerId)];
-        List<Guid> orphans = await db.Set<Guardian>()
-            .Where(g => others.Contains(g.PersonId)
-                && !db.Set<GuardianLink>().Any(l => l.GuardianId == g.PersonId && l.PlayerId != playerId)
-                && !db.Set<Player>().Any(p => p.PersonId == g.PersonId)
-                && !db.Set<DataConsent>().Any(c => (c.SubjectPersonId == g.PersonId || c.GrantedByPersonId == g.PersonId) && c.RevokedAt == null))
-            .Select(g => g.PersonId)
-            .ToListAsync(ct);
-        foreach (Guid orphan in await WithoutChargesOrPaymentsAsync(orphans, ct))
+        List<Guid> withoutPlayers = await GuardiansWithoutOtherPlayersRolesOrConsentsAsync(others, playerId, ct);
+        foreach (Guid guardianId in await WithoutChargesOrPaymentsAsync(withoutPlayers, ct))
         {
-            await RemovePersonAsync(orphan, ct);
+            await RemovePersonAndGuardianRoleAsync(guardianId, ct);
         }
 
         await db.SaveChangesAsync(ct);
         await transaction.CommitAsync(ct);
         return Result.Success();
     }
+
+    private async Task<bool> AnswersForChargesOfOtherPlayersAsync(Guid personId, CancellationToken ct) =>
+        (await charges.ResponsibleAmongAsync([personId], ct)).Count > 0;
+
+    private Task<List<Guid>> GuardiansWithoutOtherPlayersRolesOrConsentsAsync(List<Guid> guardians, Guid deletedPlayerId, CancellationToken ct) =>
+        db.Set<Guardian>()
+            .Where(g => guardians.Contains(g.PersonId)
+                && !db.Set<GuardianLink>().Any(l => l.GuardianId == g.PersonId && l.PlayerId != deletedPlayerId)
+                && !db.Set<Player>().Any(p => p.PersonId == g.PersonId)
+                && !db.Set<DataConsent>().Any(c => (c.SubjectPersonId == g.PersonId || c.GrantedByPersonId == g.PersonId) && c.RevokedAt == null))
+            .Select(g => g.PersonId)
+            .ToListAsync(ct);
 
     private async Task<IEnumerable<Guid>> WithoutChargesOrPaymentsAsync(List<Guid> guardians, CancellationToken ct)
     {
@@ -96,8 +97,7 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
         return guardians.Except(responsible).Except(payers);
     }
 
-    // The person and their guardian role, if any (the player role is removed by the caller).
-    private async Task RemovePersonAsync(Guid personId, CancellationToken ct)
+    private async Task RemovePersonAndGuardianRoleAsync(Guid personId, CancellationToken ct)
     {
         if (await db.Set<Guardian>().SingleOrDefaultAsync(g => g.PersonId == personId, ct) is { } guardian)
         {

@@ -13,18 +13,17 @@ public sealed class GetGuardianHandler(AppDbContext db, ITenantContext tenant)
 
     public async Task<Result<GetGuardianResponse>> Handle(Guid guardianId, CancellationToken ct)
     {
-        // The Tenant and SoftDelete filters leave out another academy's guardian and a deleted one (404).
-        bool showPrivate = PrivateData.IsVisible(tenant);
+        bool canSeePrivateData = PrivateData.IsVisible(tenant);
         var guardian = await db.Set<Guardian>().Where(g => g.PersonId == guardianId)
             .Join(db.Set<Person>(), g => g.PersonId, n => n.Id, (g, n) => new
             {
                 FullName = n.FirstName + " " + n.LastName,
                 n.FirstName,
                 n.LastName,
-                DocumentType = showPrivate ? n.DocumentType : null,
-                DocumentNumber = showPrivate ? n.DocumentNumber : null,
-                Phone = showPrivate ? n.Phone : null,
-                Email = showPrivate ? n.Email : null,
+                DocumentType = canSeePrivateData ? n.DocumentType : null,
+                DocumentNumber = canSeePrivateData ? n.DocumentNumber : null,
+                Phone = canSeePrivateData ? n.Phone : null,
+                Email = canSeePrivateData ? n.Email : null,
             })
             .SingleOrDefaultAsync(ct);
         if (guardian is null)

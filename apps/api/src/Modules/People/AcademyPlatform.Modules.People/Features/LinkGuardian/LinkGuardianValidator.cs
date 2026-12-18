@@ -26,7 +26,6 @@ public sealed class LinkGuardianValidator : AbstractValidator<LinkGuardianReques
         RuleFor(x => x.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty()
             .Matches("^[A-Za-z0-9]{3,20}\\z").WithMessage("El documento tiene de 3 a 20 letras o números, sin puntos ni espacios.");
-        // The handler checks the effective phone; a saved phone is never sent back by document lookup.
         RuleFor(x => x.Phone).Matches("^\\+[0-9]{8,15}\\z").WithMessage("El celular empieza con + y tiene de 8 a 15 dígitos.").When(x => x.Phone is not null);
         RuleFor(x => x.Email).Cascade(CascadeMode.Stop).MaximumLength(254).EmailAddress()
             .Matches("^[!-~]+\\z").WithMessage("El correo no es válido.");

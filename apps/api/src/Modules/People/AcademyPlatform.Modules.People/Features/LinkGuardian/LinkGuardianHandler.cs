@@ -38,13 +38,11 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure })
             {
-                // Another request just saved this person or this link, or deleted the player or the guardian: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // One SaveChanges: everything or nothing. Serializable: deleting the player or the guardian at the same time makes one of them retry.
     private async Task<Result<LinkGuardianResponse>> LinkAsync(Guid playerId, LinkGuardianRequest request, DateOnly today, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -77,13 +75,10 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == person.Id, ct);
         if (!isGuardian)
         {
-            // Saved data is never replaced; an empty phone of who was not a guardian yet gets completed.
-            // Nothing is saved if a check below fails.
-            person.Phone ??= request.Phone;
+            CompletePhoneIfEmpty(person, request.Phone);
             db.Add(new Guardian { PersonId = person.Id });
         }
 
-        // Legacy guardians without a phone must complete it before being linked.
         if (string.IsNullOrEmpty(person.Phone))
         {
             return isGuardian ? PhoneRequired : MissingPhone;
@@ -107,6 +102,8 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         await transaction.CommitAsync(ct);
         return new LinkGuardianResponse(playerId, person.Id, link.Relationship, link.IsPrimary, link.ReceivesNotifications);
     }
+
+    private static void CompletePhoneIfEmpty(Person person, string? phone) => person.Phone ??= phone;
 
     private async Task<Person?> GuardianAsync(LinkGuardianRequest request, CancellationToken ct)
     {

@@ -8,7 +8,6 @@ namespace AcademyPlatform.Modules.People.Features.FindPersonByDocument;
 
 internal static class FindPersonByDocumentEndpoint
 {
-    // Only for the roles that register people: the document tells whether someone exists.
     public static void Map(RouteGroupBuilder tenant) =>
         tenant.MapGet("/people/by-document", async (Guid tenantId, string? documentType, string? documentNumber, FindPersonByDocumentHandler handler, CancellationToken ct) =>
                 (await handler.Handle(documentType, documentNumber, ct)).ToOk())

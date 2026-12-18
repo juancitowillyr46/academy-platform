@@ -17,9 +17,8 @@ public sealed class FindPersonByDocumentHandler(AppDbContext db, IAcademyClock c
             return PersonQueries.InvalidDocument;
         }
 
-        // One row per document type at most: the age is decided in memory, as everywhere else (29 February included).
         string number = PersonQueries.NormalizeDocument(documentNumber.Trim());
-        var sameNumber = await db.Set<Person>().AsNoTracking()
+        var oneByDocumentType = await db.Set<Person>().AsNoTracking()
             .Where(p => p.DocumentNumber == number)
             .OrderBy(p => p.DocumentType)
             .Select(p => new
@@ -34,14 +33,13 @@ public sealed class FindPersonByDocumentHandler(AppDbContext db, IAcademyClock c
                 IsGuardian = db.Set<Guardian>().Any(x => x.PersonId == p.Id),
             })
             .ToListAsync(ct);
-        // The usual case while the document is being typed: nothing else to read.
-        if (sameNumber.Count == 0)
+        if (oneByDocumentType.Count == 0)
         {
             return new PersonByDocumentResponse(null, []);
         }
 
         DateOnly today = await clock.TodayAsync(ct);
-        var adults = sameNumber.Where(p => p.BirthDate is not { } birthDate || Age.IsAdult(birthDate, today)).ToList();
+        var adults = oneByDocumentType.Where(p => p.BirthDate is not { } birthDate || Age.IsAdult(birthDate, today)).ToList();
 
         Guid[] guardianIds = [.. adults.Where(p => p.IsGuardian).Select(p => p.Id)];
         List<PlayerInCharge> links = guardianIds.Length == 0
