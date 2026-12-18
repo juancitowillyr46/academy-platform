@@ -665,6 +665,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/guardians/{guardianId}/account-statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAccountStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -674,6 +690,13 @@ export interface components {
             tenantId: string;
             name: string;
             role: components["schemas"]["MemberRole"];
+        };
+        /** @description What a guardian owes as responsible, by player, and the last payments they made (HU-05.03). */
+        AccountStatementResponse: {
+            guardian: components["schemas"]["StatementGuardian"];
+            totals: components["schemas"]["StatementTotals"];
+            players: components["schemas"]["StatementPlayer"][];
+            recentPayments: components["schemas"]["StatementPayment"][];
         };
         AllocationRequest: {
             /** Format: uuid */
@@ -1564,6 +1587,49 @@ export interface components {
             email: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        StatementCharge: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            balance: number;
+            /** Format: date */
+            dueDate: string;
+            isOverdue: boolean;
+        };
+        StatementGuardian: {
+            /** Format: uuid */
+            id: string;
+            fullName: null | string;
+        };
+        StatementPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            paidOn: string;
+            method: components["schemas"]["PaymentMethod"];
+            concepts: string[];
+            /** Format: double */
+            amount: number;
+            status: components["schemas"]["PaymentStatus"];
+        };
+        /** @description The player is empty for the charges of the guardian that belong to no player. */
+        StatementPlayer: {
+            /** Format: uuid */
+            playerId: null | string;
+            fullName: null | string;
+            charges: components["schemas"]["StatementCharge"][];
+        };
+        StatementTotals: {
+            /** Format: double */
+            pending: number;
+            /** Format: double */
+            overdue: number;
         };
         TaxIdType: unknown;
         TaxRegime: unknown;
@@ -5098,6 +5164,64 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetAccountStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountStatementResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -4898,6 +4898,82 @@
           }
         ]
       }
+    },
+    "/api/v1/tenants/{tenantId}/guardians/{guardianId}/account-statement": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "GetAccountStatement",
+        "parameters": [
+          {
+            "name": "guardianId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountStatementResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
     }
   },
   "components": {
@@ -4921,6 +4997,36 @@
             "$ref": "#/components/schemas/MemberRole"
           }
         }
+      },
+      "AccountStatementResponse": {
+        "required": [
+          "guardian",
+          "totals",
+          "players",
+          "recentPayments"
+        ],
+        "type": "object",
+        "properties": {
+          "guardian": {
+            "$ref": "#/components/schemas/StatementGuardian"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/StatementTotals"
+          },
+          "players": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPlayer"
+            }
+          },
+          "recentPayments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementPayment"
+            }
+          }
+        },
+        "description": "What a guardian owes as responsible, by player, and the last payments they made (HU-05.03)."
       },
       "AllocationRequest": {
         "required": [
@@ -8311,6 +8417,149 @@
           "expiresAt": {
             "type": "string",
             "format": "date-time"
+          }
+        }
+      },
+      "StatementCharge": {
+        "required": [
+          "id",
+          "description",
+          "amount",
+          "paid",
+          "balance",
+          "dueDate",
+          "isOverdue"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "description": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "paid": {
+            "type": "number",
+            "format": "double"
+          },
+          "balance": {
+            "type": "number",
+            "format": "double"
+          },
+          "dueDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "isOverdue": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StatementGuardian": {
+        "required": [
+          "id",
+          "fullName"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "StatementPayment": {
+        "required": [
+          "id",
+          "paidOn",
+          "method",
+          "concepts",
+          "amount",
+          "status"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "paidOn": {
+            "type": "string",
+            "format": "date"
+          },
+          "method": {
+            "$ref": "#/components/schemas/PaymentMethod"
+          },
+          "concepts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "amount": {
+            "type": "number",
+            "format": "double"
+          },
+          "status": {
+            "$ref": "#/components/schemas/PaymentStatus"
+          }
+        }
+      },
+      "StatementPlayer": {
+        "required": [
+          "playerId",
+          "fullName",
+          "charges"
+        ],
+        "type": "object",
+        "properties": {
+          "playerId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "charges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatementCharge"
+            }
+          }
+        },
+        "description": "The player is empty for the charges of the guardian that belong to no player."
+      },
+      "StatementTotals": {
+        "required": [
+          "pending",
+          "overdue"
+        ],
+        "type": "object",
+        "properties": {
+          "pending": {
+            "type": "number",
+            "format": "double"
+          },
+          "overdue": {
+            "type": "number",
+            "format": "double"
           }
         }
       },

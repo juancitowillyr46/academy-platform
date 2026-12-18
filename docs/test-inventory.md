@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 891 pruebas al 2026-12-17 (rama de HU-05.02).
+Estado: 895 pruebas al 2026-12-17 (rama de HU-05.03).
 
 ## Resumen
 
@@ -14,10 +14,10 @@ Estado: 891 pruebas al 2026-12-17 (rama de HU-05.02).
 |---|---|---|---:|
 | Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 91 |
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
-| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 704 |
+| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 708 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
 | Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
-| **Total** | | | **891** |
+| **Total** | | | **895** |
 
 ## Unitarias
 
@@ -222,7 +222,7 @@ Estado: 891 pruebas al 2026-12-17 (rama de HU-05.02).
 | Área | Clase | Historias | Pruebas |
 |---|---|---|---:|
 | Billing | BillingConceptTests | HU-04.01 | 12 |
-| Billing | ChargeQueriesTests | HU-05.02 | 11 |
+| Billing | ChargeQueriesTests | HU-05.02, HU-05.03 | 15 |
 | Billing | EnrollmentPackageTests | HU-04.01, HU-04.02 | 22 |
 | Billing | EnrollmentTests | HU-04.03, HU-04.09, HU-04.10, HU-04.11, HU-04.12 | 31 |
 | Billing | PaymentTests | HU-05.01 | 10 |
@@ -977,6 +977,10 @@ Estado: 891 pruebas al 2026-12-17 (rama de HU-05.02).
 | 702 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "XX", number: "30001")` |
 | 703 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "TI", number: null)` |
 | 704 | People | CheckPlayerDocumentTests | HU-02.25 | 3 | `Invalid_documents_are_rejected(type: "TI", number: "\0")` |
+| 705 | Billing | ChargeQueriesTests | HU-05.03 | 1 | `The_statement_groups_what_is_owed_by_player` |
+| 706 | Billing | ChargeQueriesTests | HU-05.03 | 2 | `The_statement_has_totals_and_the_last_five_payments` |
+| 707 | Billing | ChargeQueriesTests | HU-05.03 | 3 | `A_guardian_without_debt_gets_an_empty_statement` |
+| 708 | Billing | ChargeQueriesTests | HU-05.03 | 4 | `The_statement_is_protected` |
 
 ## Punta a punta
 
