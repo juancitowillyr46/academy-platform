@@ -9,7 +9,7 @@ using Npgsql;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-05.01: registering a payment split among charges, through the API and directly in the database as <c>app_api</c>.</summary>
+/// <summary>HU-05.01 and HU-05.04: registering a payment split among charges and reversing it, through the API and directly in the database as <c>app_api</c>.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class PaymentTests : IAsyncLifetime, IDisposable
@@ -275,6 +275,119 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await CountAsync($"charges where id = '{chargeB}' and status = 'PAID'"));
     }
 
+    // [Int] HU-05.04, criteria 1 and 2: the charges get their balance and status back, and the payment keeps its receipt number, which is not reused.
+    [Fact]
+    public async Task Reversing_a_payment_restores_its_charges()
+    {
+        Guid owner = await CreateMemberAsync(_tenant, "OWNER", "Ana Gómez");
+        Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme");
+        Guid monthly = await InsertChargeAsync(_sibling, 100000, "Mensualidad");
+        await PaidAsync(_staff, Payment(30000, (uniform, 30000)));
+        Guid mistaken = (await PaidAsync(_staff, Payment(160000, (uniform, 60000), (monthly, 100000)))).GetProperty("id").GetGuid();
+
+        using HttpResponseMessage response = await ReverseAsync(owner, mistaken, " Se registró dos veces. ");
+
+        string text = await response.Content.ReadAsStringAsync();
+        Assert.True(response.StatusCode == HttpStatusCode.OK, text);
+        JsonElement body = JsonSerializer.Deserialize<JsonElement>(text);
+        JsonElement reversal = body.GetProperty("reversal");
+        Assert.Equal(("REVERSED", "RC-000002", "Ana Gómez", "Se registró dos veces."), (body.GetProperty("status").GetString(), body.GetProperty("receiptCode").GetString(),
+            reversal.GetProperty("reversedByName").GetString(), reversal.GetProperty("reason").GetString()));
+        Assert.InRange(reversal.GetProperty("reversedAt").GetDateTimeOffset(), body.GetProperty("registeredAt").GetDateTimeOffset(), DateTimeOffset.UtcNow.AddMinutes(1));
+        Assert.Equal(text, (await ReadAsync(_staff, mistaken)).GetRawText());
+        Assert.Equal("PARTIAL|90000", await StatusAndBalanceAsync(uniform));
+        Assert.Equal("PENDING|100000", await StatusAndBalanceAsync(monthly));
+
+        JsonElement next = await PaidAsync(_staff, Payment(100000, (monthly, 100000)));
+        Assert.Equal(("RC-000003", JsonValueKind.Null), (next.GetProperty("receiptCode").GetString(), next.GetProperty("reversal").ValueKind));
+    }
+
+    // [Int] HU-05.04, criterion 3: reversed twice, also at once, only the first passes; without a valid reason nothing changes.
+    [Fact]
+    public async Task A_payment_is_reversed_once_and_with_a_reason()
+    {
+        Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme");
+        Guid payment = (await PaidAsync(_staff, Payment(40000, (uniform, 40000)))).GetProperty("id").GetGuid();
+        foreach (string reason in (string[])["", "   ", new string('x', 501)])
+        {
+            using HttpResponseMessage invalid = await ReverseAsync(_admin, payment, reason);
+            await AssertFieldAsync(invalid, "reason");
+        }
+
+        Assert.Equal("PARTIAL|80000", await StatusAndBalanceAsync(uniform));
+
+        HttpResponseMessage[] responses = await Task.WhenAll(ReverseAsync(_admin, payment, "Primera"), ReverseAsync(_admin, payment, "Segunda"));
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        await AssertProblemAsync(Assert.Single(responses, r => r.StatusCode != HttpStatusCode.OK), HttpStatusCode.Conflict, "PAYMENT_ALREADY_REVERSED");
+        string saved = (await ReadAsync(_admin, payment)).GetRawText();
+
+        using HttpResponseMessage later = await ReverseAsync(_admin, payment, "Tercera");
+        await AssertProblemAsync(later, HttpStatusCode.Conflict, "PAYMENT_ALREADY_REVERSED");
+        Assert.Equal(saved, (await ReadAsync(_admin, payment)).GetRawText());
+        Assert.Equal("PENDING|120000", await StatusAndBalanceAsync(uniform));
+        foreach (HttpResponseMessage response in responses)
+        {
+            response.Dispose();
+        }
+    }
+
+    // [Int] HU-05.04, criterion 4: a reversal and a payment at once on the same charge leave the right balance, never 500.
+    [Fact]
+    public async Task A_reversal_and_a_payment_at_once_keep_the_balance()
+    {
+        Guid monthly = await InsertChargeAsync(_player, 100000, "Mensualidad");
+        Guid mistaken = (await PaidAsync(_staff, Payment(60000, (monthly, 60000)))).GetProperty("id").GetGuid();
+
+        HttpResponseMessage[] responses = await Task.WhenAll(
+            ReverseAsync(_admin, mistaken, "Monto equivocado"),
+            SendAsync(_staff, HttpMethod.Post, Url(_tenant), Payment(40000, (monthly, 40000))));
+
+        Assert.Equal([HttpStatusCode.OK, HttpStatusCode.Created], responses.Select(r => r.StatusCode));
+        Assert.Equal("PARTIAL|60000", await StatusAndBalanceAsync(monthly));
+        foreach (HttpResponseMessage response in responses)
+        {
+            response.Dispose();
+        }
+    }
+
+    // [Int] HU-05.04, criterion 5: STAFF and VIEWER never reverse, nor does another academy; the database demands who, when and why,
+    // and never confirms a reversed payment again.
+    [Fact]
+    public async Task Only_owners_and_admins_of_the_academy_reverse()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        Guid adminB = await CreateMemberAsync(await CreateTenantAsync(), "ADMIN");
+        Guid tenantB = await _db.ScalarAsync<Guid>($"select tenant_id from public.tenant_members where user_id = '{adminB}'");
+        Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme");
+        Guid payment = (await PaidAsync(_staff, Payment(40000, (uniform, 40000)))).GetProperty("id").GetGuid();
+
+        foreach (Guid user in (Guid[])[_staff, viewer])
+        {
+            using HttpResponseMessage forbidden = await ReverseAsync(user, payment, "Error");
+            await AssertProblemAsync(forbidden, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+        }
+
+        foreach (Guid tenant in (Guid[])[tenantB, _tenant])
+        {
+            using HttpResponseMessage foreign = await ReverseAsync(adminB, payment, "Error", tenant);
+            await AssertProblemAsync(foreign, HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        }
+
+        string reversal = $"update public.payments set status = 'REVERSED', reversed_at = now(), reversed_by_member_id = registered_by_member_id, reversal_reason = 'Error' where id = '{payment}'";
+        Assert.Equal(0, await SqlAsync(_staff, _tenant, $"with u as ({reversal} returning 1) select count(*) from u"));
+        Assert.Equal("AP007", await SqlStateAsync(_admin, $"update public.payments set reversal_reason = 'Error' where id = '{payment}'"));
+        foreach (string missing in (string[])["reversed_at = now(), reversed_by_member_id = registered_by_member_id", "reversed_at = now(), reversal_reason = 'Error'",
+            "reversed_by_member_id = registered_by_member_id, reversal_reason = 'Error'"])
+        {
+            Assert.Equal("AP007", await SqlStateAsync(_admin, $"update public.payments set status = 'REVERSED', {missing} where id = '{payment}'"));
+        }
+
+        Assert.Equal("PARTIAL|80000", await StatusAndBalanceAsync(uniform));
+        Assert.Equal(1, await SqlAsync(_admin, _tenant, $"with u as ({reversal} returning 1) select count(*) from u"));
+        Assert.Equal("AP007", await SqlStateAsync(_admin, $"update public.payments set status = 'CONFIRMED' where id = '{payment}'"));
+        Assert.Equal("AP007", await SqlStateAsync(_admin, $"update public.payments set reversal_reason = 'Otro' where id = '{payment}'"));
+    }
+
     private static string Url(Guid tenant) => $"/api/v1/tenants/{tenant}/payments";
 
     private static string Date(DateOnly date) => date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
@@ -318,6 +431,12 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
 
         return await client.SendAsync(request);
     }
+
+    private Task<HttpResponseMessage> ReverseAsync(Guid user, Guid payment, string reason, Guid? tenant = null) =>
+        SendAsync(user, HttpMethod.Post, $"{Url(tenant ?? _tenant)}/{payment}/reverse", new JsonObject { ["reason"] = reason });
+
+    private Task<string?> StatusAndBalanceAsync(Guid charge) => _db.ScalarAsync<string>(
+        $"select status || '|' || trunc(balance) from public.v_charge_balances where id = '{charge}'");
 
     private async Task<JsonElement> PaidAsync(Guid user, JsonObject request, Guid? tenant = null)
     {

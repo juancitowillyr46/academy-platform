@@ -677,6 +677,22 @@ namespace AcademyPlatform.Api.Migrations
                         .HasColumnType("text")
                         .HasColumnName("request_hash");
 
+                    b.Property<string>("ReversalReason")
+                        .HasColumnType("text")
+                        .HasColumnName("reversal_reason");
+
+                    b.Property<DateTimeOffset?>("ReversedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("reversed_at");
+
+                    b.Property<Guid?>("ReversedByMemberId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("reversed_by_member_id");
+
+                    b.Property<string>("ReversedByName")
+                        .HasColumnType("text")
+                        .HasColumnName("reversed_by_name");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasColumnType("text")

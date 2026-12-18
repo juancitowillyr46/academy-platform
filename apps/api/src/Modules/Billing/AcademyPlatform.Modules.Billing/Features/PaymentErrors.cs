@@ -16,6 +16,8 @@ internal static class PaymentErrors
         new("ALLOCATION_EXCEEDS_BALANCE", "Abono mayor al saldo", "Algún abono es mayor a lo que falta por pagar de su cobro.", StatusCodes.Status409Conflict);
     public static readonly Error IdempotencyKeyReused =
         new("IDEMPOTENCY_KEY_REUSED", "Llave ya usada", "Esta llave ya se usó con otro pago.", StatusCodes.Status409Conflict);
+    public static readonly Error PaymentAlreadyReversed =
+        new("PAYMENT_ALREADY_REVERSED", "Pago ya revertido", "Este pago ya fue revertido.", StatusCodes.Status409Conflict);
     public static readonly Error FuturePaidOn =
         new("VALIDATION_ERROR", "Datos inválidos", "La fecha del pago no puede ser posterior a hoy.", StatusCodes.Status400BadRequest, "paidOn");
 

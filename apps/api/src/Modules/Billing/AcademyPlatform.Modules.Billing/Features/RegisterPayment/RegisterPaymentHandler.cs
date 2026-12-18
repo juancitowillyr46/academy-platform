@@ -16,8 +16,6 @@ namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 public sealed class RegisterPaymentHandler(
     AppDbContext db, IPlayerDirectory people, IAcademyClock clock, IOwnProfile profile, ITenantContext tenant)
 {
-    private const int AttemptsForTenSimultaneousPayments = 12;
-
     public async Task<Result<PaymentResponse>> Handle(string? idempotencyKey, RegisterPaymentRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -33,7 +31,7 @@ public sealed class RegisterPaymentHandler(
 
         string? registeredBy = await profile.FullNameAsync(ct);
         string fingerprint = RequestFingerprint(request);
-        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, AttemptsForTenSimultaneousPayments);
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, SerializableTransaction.AttemptsForTenSimultaneousPayments);
     }
 
     private async Task<Result<PaymentResponse>> RegisterAsync(string key, string fingerprint, RegisterPaymentRequest request, string? registeredBy, CancellationToken ct)
@@ -56,10 +54,7 @@ public sealed class RegisterPaymentHandler(
             return reason;
         }
 
-        Dictionary<Guid, decimal> paidBefore = await AllocationsOfConfirmedPayments()
-            .Where(a => amountByCharge.Keys.Contains(a.ChargeId))
-            .GroupBy(a => a.ChargeId)
-            .ToDictionaryAsync(g => g.Key, g => g.Sum(a => a.Amount), ct);
+        Dictionary<Guid, decimal> paidBefore = await ConfirmedAllocations.Of(db).PaidByChargeAsync(amountByCharge.Keys, ct);
         if (charges.Any(c => amountByCharge[c.Id] > c.Amount - paidBefore.GetValueOrDefault(c.Id)))
         {
             return PaymentErrors.AllocationExceedsBalance;
@@ -91,7 +86,7 @@ public sealed class RegisterPaymentHandler(
         }
 
         await db.SaveChangesAsync(ct);
-        return await ResponseFromSavedRowAsync(payment.Id, ct);
+        return await PaymentResponse.FromSavedRowAsync(db, people, payment.Id, ct);
     }
 
     private static Error? WhyChargesCannotBePaid(List<Charge> charges, int requestedCount, IReadOnlyCollection<Guid> playersOfPayer)
@@ -123,21 +118,12 @@ public sealed class RegisterPaymentHandler(
         });
     }
 
-    private async Task<PaymentResponse> ResponseFromSavedRowAsync(Guid paymentId, CancellationToken ct)
-    {
-        Payment stored = await db.Set<Payment>().AsNoTracking().SingleAsync(p => p.Id == paymentId, ct);
-        return await PaymentResponse.ForAsync(db, people, stored, ct);
-    }
-
-    private IQueryable<PaymentAllocation> AllocationsOfConfirmedPayments() =>
-        db.Set<PaymentAllocation>().Where(a => db.Set<Payment>().Any(p => p.Id == a.PaymentId && p.Status == PaymentStatus.Confirmed));
-
     private async Task<decimal> ResponsibleDebtBeforeAsync(List<Charge> charges, CancellationToken ct)
     {
         List<Guid> responsible = [.. charges.Select(c => c.ResponsibleGuardianId).Distinct()];
         IQueryable<Charge> owed = db.Set<Charge>().Where(c => responsible.Contains(c.ResponsibleGuardianId) && c.Status != ChargeStatus.Void);
         decimal charged = await owed.SumAsync(c => c.Amount, ct);
-        decimal paid = await AllocationsOfConfirmedPayments().Where(a => owed.Any(c => c.Id == a.ChargeId)).SumAsync(a => a.Amount, ct);
+        decimal paid = await ConfirmedAllocations.Of(db).Where(a => owed.Any(c => c.Id == a.ChargeId)).SumAsync(a => a.Amount, ct);
         return charged - paid;
     }
 

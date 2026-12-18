@@ -9,10 +9,16 @@ namespace AcademyPlatform.Modules.Billing.Features;
 /// <summary>A payment as its receipt shows it: what was saved when it was registered, never recalculated.</summary>
 public sealed record PaymentResponse(
     Guid Id, string ReceiptCode, decimal Amount, PaymentMethod Method, string? Reference, DateOnly PaidOn, DateTimeOffset RegisteredAt,
-    PaymentStatus Status, PaymentPayerResponse Payer, string? RegisteredByName, decimal PendingAfter, IReadOnlyList<PaymentAllocationResponse> Allocations)
+    PaymentStatus Status, PaymentPayerResponse Payer, string? RegisteredByName, decimal PendingAfter, IReadOnlyList<PaymentAllocationResponse> Allocations, PaymentReversalResponse? Reversal)
 {
     /// <summary>The only place that writes a receipt number: fixed prefix «RC» and 6 digits, more past 999.999.</summary>
     public static string ReceiptCodeOf(int number) => "RC-" + number.ToString("D6", CultureInfo.InvariantCulture);
+
+    internal static async Task<PaymentResponse> FromSavedRowAsync(AppDbContext db, IPlayerDirectory people, Guid paymentId, CancellationToken ct)
+    {
+        Payment saved = await db.Set<Payment>().AsNoTracking().SingleAsync(p => p.Id == paymentId, ct);
+        return await ForAsync(db, people, saved, ct);
+    }
 
     internal static async Task<PaymentResponse> ForAsync(AppDbContext db, IPlayerDirectory people, Payment payment, CancellationToken ct)
     {
@@ -40,10 +46,20 @@ public sealed record PaymentResponse(
                 Description: a.Description,
                 PlayerName: a.PlayerId is { } player ? names.GetValueOrDefault(player)?.FullName : null,
                 Amount: a.Amount,
-                BalanceAfter: a.BalanceAfter))]);
+                BalanceAfter: a.BalanceAfter))],
+            Reversal: PaymentReversalResponse.Of(payment));
     }
 }
 
 public sealed record PaymentPayerResponse(Guid Id, string? FullName);
 
 public sealed record PaymentAllocationResponse(Guid ChargeId, string Description, string? PlayerName, decimal Amount, decimal BalanceAfter);
+
+/// <summary>Present only when the payment was reversed: its receipt is void.</summary>
+public sealed record PaymentReversalResponse(DateTimeOffset ReversedAt, string? ReversedByName, string Reason)
+{
+    internal static PaymentReversalResponse? Of(Payment payment) =>
+        payment is { ReversedAt: { } reversedAt, ReversalReason: { } reason }
+            ? new PaymentReversalResponse(reversedAt, payment.ReversedByName, reason)
+            : null;
+}

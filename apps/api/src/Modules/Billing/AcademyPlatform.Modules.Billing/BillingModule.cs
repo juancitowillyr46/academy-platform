@@ -19,6 +19,7 @@ using AcademyPlatform.Modules.Billing.Features.ListPackages;
 using AcademyPlatform.Modules.Billing.Features.ListPayments;
 using AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 using AcademyPlatform.Modules.Billing.Features.RemoveCharges;
+using AcademyPlatform.Modules.Billing.Features.ReversePayment;
 using AcademyPlatform.Modules.Billing.Infrastructure;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Tenancy;
@@ -48,6 +49,7 @@ public static class BillingModule
             .AddScoped<RemoveChargesHandler>()
             .AddScoped<RegisterPaymentHandler>()
             .AddScoped<GetPaymentHandler>()
+            .AddScoped<ReversePaymentHandler>()
             .AddScoped<ListChargesHandler>()
             .AddScoped<GetChargesSummaryHandler>()
             .AddScoped<ListOverdueGuardiansHandler>()
@@ -74,6 +76,7 @@ public static class BillingModule
         RemoveChargesEndpoint.Map(tenant);
         RegisterPaymentEndpoint.Map(tenant);
         GetPaymentEndpoint.Map(tenant);
+        ReversePaymentEndpoint.Map(tenant);
         ListChargesEndpoint.Map(tenant);
         GetChargesSummaryEndpoint.Map(tenant);
         ListOverdueGuardiansEndpoint.Map(tenant);
