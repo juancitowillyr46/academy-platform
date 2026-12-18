@@ -4,7 +4,6 @@ using Microsoft.AspNetCore.Http;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary>The player or the guardian a list of charges or payments is filtered by: at most one, and of the academy.</summary>
 internal static class PersonFilter
 {
     private static readonly Error OnlyOne =

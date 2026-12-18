@@ -1,6 +1,5 @@
 namespace AcademyPlatform.Shared.Kernel.Paging;
 
-/// <summary>The page a list was asked for, inside the limits of the API: 20 items by default, 100 at most.</summary>
 public readonly record struct PageWindow(int Number, int Size)
 {
     private const int DefaultSize = 20;

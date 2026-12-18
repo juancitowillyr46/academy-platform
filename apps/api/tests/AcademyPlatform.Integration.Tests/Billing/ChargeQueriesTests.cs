@@ -8,7 +8,7 @@ using AcademyPlatform.Integration.Tests.Tenancy;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-05.02: what is owed and what was paid, by player, by guardian and for the whole academy.</summary>
+/// <summary>HU-05.02 and HU-05.03: what is owed and what was paid, by player, by guardian and for the whole academy.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
@@ -209,6 +209,79 @@ public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
         Assert.Equal((1L, 0L, 0L), (await CountBalancesAsync(_admin, _tenant), await CountBalancesAsync(viewer, _tenant), await CountBalancesAsync(adminB, tenantB)));
     }
 
+    // [Int] HU-05.03, criterion 1: what the guardian answers for, by player; not the paid, the void or the charges of another guardian.
+    [Fact]
+    public async Task The_statement_groups_what_is_owed_by_player()
+    {
+        Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme", -3, "PARTIAL", _uniform);
+        await InsertPaymentAsync(_today, "CONFIRMED", (uniform, 80000));
+        await InsertChargeAsync(_player, 80000, "Mensualidad", 5);
+        await InsertChargeAsync(_player, 50000, "Matrícula", -20, "PAID");
+        await InsertChargeAsync(_player, 30000, "Torneo", -10, "VOID");
+        await InsertChargeAsync(_sibling, 70000, "Mensualidad Tomás", 0);
+        (_, Guid otherGuardian) = await CreatePlayerAsync(_admin, _tenant, "Ana", "Luisa", 2);
+        await InsertChargeAsync(_player, 10000, "De otra acudiente", 1, guardian: otherGuardian);
+
+        JsonElement statement = await ReadAsync($"guardians/{_guardian}/account-statement");
+
+        Assert.Equal((_guardian, "María Gómez"), (statement.GetProperty("guardian").GetProperty("id").GetGuid(), statement.GetProperty("guardian").GetProperty("fullName").GetString()));
+        Assert.Equal(
+            [$"{_player}|Juan Pérez|Uniforme:120000:80000:40000:{Date(_today.AddDays(-3))}:True,Mensualidad:80000:0:80000:{Date(_today.AddDays(5))}:False",
+             $"{_sibling}|Tomás Pérez|Mensualidad Tomás:70000:0:70000:{Date(_today)}:False"],
+            StatementPlayers(statement));
+    }
+
+    // [Int] HU-05.03, criterion 2: the totals and the last five payments the guardian made, the reversed ones marked.
+    [Fact]
+    public async Task The_statement_has_totals_and_the_last_five_payments()
+    {
+        Guid overdue = await InsertChargeAsync(_player, 200000, "Octubre", -10, "PARTIAL");
+        Guid pending = await InsertChargeAsync(_sibling, 170000, "Noviembre", 5, "PARTIAL");
+        await InsertPaymentAsync(_today.AddDays(-6), "CONFIRMED", (overdue, 50000));
+        await InsertPaymentAsync(_today.AddDays(-5), "REVERSED", (overdue, 99000));
+        await InsertPaymentAsync(_today.AddDays(-4), "CONFIRMED", (overdue, 20000), (pending, 5000));
+        await InsertPaymentAsync(_today.AddDays(-3), "CONFIRMED", (overdue, 10000));
+        await InsertPaymentAsync(_today.AddDays(-2), "CONFIRMED", (pending, 3000));
+        await InsertPaymentAsync(_today.AddDays(-1), "CONFIRMED", (pending, 2000));
+
+        JsonElement statement = await ReadAsync($"guardians/{_guardian}/account-statement");
+
+        JsonElement totals = statement.GetProperty("totals");
+        Assert.Equal((280000m, 120000m), (totals.GetProperty("pending").GetDecimal(), totals.GetProperty("overdue").GetDecimal()));
+        Assert.Equal(
+            [$"{Date(_today.AddDays(-1))}|CASH|Noviembre|2000|CONFIRMED", $"{Date(_today.AddDays(-2))}|CASH|Noviembre|3000|CONFIRMED",
+             $"{Date(_today.AddDays(-3))}|CASH|Octubre|10000|CONFIRMED", $"{Date(_today.AddDays(-4))}|CASH|Octubre,Noviembre|25000|CONFIRMED",
+             $"{Date(_today.AddDays(-5))}|CASH|Octubre|99000|REVERSED"],
+            statement.GetProperty("recentPayments").EnumerateArray().Select(StatementPayment));
+    }
+
+    // [Int] HU-05.03, criterion 3: nothing owed is an empty statement, not an error.
+    [Fact]
+    public async Task A_guardian_without_debt_gets_an_empty_statement()
+    {
+        JsonElement statement = await ReadAsync($"guardians/{_guardian}/account-statement");
+
+        Assert.Equal("""{"pending":0,"overdue":0}""", statement.GetProperty("totals").GetRawText());
+        Assert.Equal((0, 0), (statement.GetProperty("players").GetArrayLength(), statement.GetProperty("recentPayments").GetArrayLength()));
+    }
+
+    // [Int] HU-05.03, criterion 4: VIEWER gets 403; a guardian of another academy or a deleted one is 404.
+    [Fact]
+    public async Task The_statement_is_protected()
+    {
+        Guid viewer = await CreateMemberAsync(_tenant, "VIEWER");
+        Guid tenantB = await CreateTenantAsync();
+        Guid adminB = await CreateMemberAsync(tenantB, "ADMIN");
+        (_, Guid guardianB) = await CreatePlayerAsync(adminB, tenantB, "Ana", "Luisa", 1);
+        (_, Guid deleted) = await CreatePlayerAsync(_admin, _tenant, "Leo", "Pedro", 2);
+        await _db.ExecuteAsync($"update public.guardians set deleted_at = now() where person_id = '{deleted}'");
+
+        await AssertProblemAsync(viewer, _tenant, $"guardians/{_guardian}/account-statement", HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
+        await AssertProblemAsync(_admin, _tenant, $"guardians/{guardianB}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        await AssertProblemAsync(_admin, tenantB, $"guardians/{guardianB}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+        await AssertProblemAsync(_admin, _tenant, $"guardians/{deleted}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
     // [Int] Contract: one person per list, known statuses and a day for the summary.
     [Theory]
     [InlineData("charges?playerId={0}&guardianId={0}")]
@@ -231,6 +304,15 @@ public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
     private static string Guardian(JsonElement g) =>
         $"{g.GetProperty("fullName").GetString()}|{g.GetProperty("overdue").GetDecimal():0}|{g.GetProperty("oldestDueDate").GetString()}|"
         + string.Join(';', g.GetProperty("players").EnumerateArray().Select(p => $"{p.GetProperty("firstName").GetString()}:{Joined(p.GetProperty("categories"))}"));
+
+    private static string[] StatementPlayers(JsonElement statement) => [.. statement.GetProperty("players").EnumerateArray().Select(p =>
+        $"{p.GetProperty("playerId").GetGuid()}|{p.GetProperty("fullName").GetString()}|{string.Join(',', p.GetProperty("charges").EnumerateArray().Select(StatementCharge))}")];
+
+    private static string StatementCharge(JsonElement c) =>
+        $"{c.GetProperty("description").GetString()}:{c.GetProperty("amount").GetDecimal():0}:{c.GetProperty("paid").GetDecimal():0}:{c.GetProperty("balance").GetDecimal():0}:{c.GetProperty("dueDate").GetString()}:{c.GetProperty("isOverdue").GetBoolean()}";
+
+    private static string StatementPayment(JsonElement p) =>
+        $"{p.GetProperty("paidOn").GetString()}|{p.GetProperty("method").GetString()}|{Joined(p.GetProperty("concepts"))}|{p.GetProperty("amount").GetDecimal():0}|{p.GetProperty("status").GetString()}";
 
     private static string Joined(JsonElement texts) => string.Join(',', texts.EnumerateArray().Select(t => t.GetString()));
 

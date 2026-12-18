@@ -665,6 +665,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/guardians/{guardianId}/account-statement": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetAccountStatement"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -674,6 +690,12 @@ export interface components {
             tenantId: string;
             name: string;
             role: components["schemas"]["MemberRole"];
+        };
+        AccountStatementResponse: {
+            guardian: components["schemas"]["StatementGuardian"];
+            totals: components["schemas"]["StatementTotals"];
+            players: components["schemas"]["StatementPlayer"][];
+            recentPayments: components["schemas"]["StatementPayment"][];
         };
         AllocationRequest: {
             /** Format: uuid */
@@ -760,7 +782,7 @@ export interface components {
             isActive: null | boolean;
             items: null | components["schemas"]["PackageItemRequest"][];
         };
-        /** @description A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone (HU-05.02). */
+        /** @description `PaidOn`: the day the balance reached zero. `IsOverdue`: still owed and past due on the academy's date. */
         ChargeListItem: {
             /** Format: uuid */
             id: string;
@@ -794,7 +816,6 @@ export interface components {
             dueDate: string;
             status: components["schemas"]["ChargeStatus"];
         };
-        /** @description What the academy has overdue today, and how many responsible guardians owe it (HU-05.02). */
         ChargesSummaryResponse: {
             /** Format: double */
             overdue: number;
@@ -1166,7 +1187,6 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
         };
-        /** @description A responsible guardian with something overdue, and the players it is owed for (HU-05.02). */
         OverdueGuardianListItem: {
             /** Format: uuid */
             guardianId: string;
@@ -1177,7 +1197,7 @@ export interface components {
             oldestDueDate: string;
             players: components["schemas"]["OverduePlayer"][];
         };
-        /** @description `Categories`: one per overdue charge, repeated when two charges share it, oldest due date first. */
+        /** @description `Categories`: one per overdue charge, so a category may repeat; oldest due date first. */
         OverduePlayer: {
             /** Format: uuid */
             playerId: string;
@@ -1353,7 +1373,7 @@ export interface components {
             /** Format: double */
             balanceAfter: number;
         };
-        /** @description A payment in a list (HU-05.02). Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
+        /** @description Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
         PaymentListItem: {
             /** Format: uuid */
             id: string;
@@ -1395,7 +1415,7 @@ export interface components {
             pendingAfter: number;
             allocations: components["schemas"]["PaymentAllocationResponse"][];
         };
-        /** @description What the academy received in a day and in how many payments, without the reversed ones (HU-05.02). */
+        /** @description Reversed payments do not count. */
         PaymentsSummaryResponse: {
             /** Format: double */
             total: number;
@@ -1408,7 +1428,6 @@ export interface components {
             exact: null | components["schemas"]["FoundPerson"];
             otherTypes: components["schemas"]["FoundPerson"][];
         };
-        /** @description What a player owes and how much of it is overdue, with the number of charges of each (HU-05.02). */
         PlayerBalance: {
             /** Format: double */
             pending: number;
@@ -1564,6 +1583,49 @@ export interface components {
             email: string;
             /** Format: date-time */
             expiresAt: string;
+        };
+        StatementCharge: {
+            /** Format: uuid */
+            id: string;
+            description: string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            balance: number;
+            /** Format: date */
+            dueDate: string;
+            isOverdue: boolean;
+        };
+        StatementGuardian: {
+            /** Format: uuid */
+            id: string;
+            fullName: null | string;
+        };
+        StatementPayment: {
+            /** Format: uuid */
+            id: string;
+            /** Format: date */
+            paidOn: string;
+            method: components["schemas"]["PaymentMethod"];
+            concepts: string[];
+            /** Format: double */
+            amount: number;
+            status: components["schemas"]["PaymentStatus"];
+        };
+        /** @description `PlayerId` is null for the charges that belong to no player. */
+        StatementPlayer: {
+            /** Format: uuid */
+            playerId: null | string;
+            fullName: null | string;
+            charges: components["schemas"]["StatementCharge"][];
+        };
+        StatementTotals: {
+            /** Format: double */
+            pending: number;
+            /** Format: double */
+            overdue: number;
         };
         TaxIdType: unknown;
         TaxRegime: unknown;
@@ -5098,6 +5160,64 @@ export interface operations {
             };
             /** @description Forbidden */
             403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetAccountStatement: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                guardianId: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountStatementResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
