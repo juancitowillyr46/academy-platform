@@ -22,7 +22,7 @@ Errores de las dos: 401 · 403 `INSUFFICIENT_ROLE` / `TENANT_SUSPENDED` · 404 `
 - **Municipios:** `Tenancy` tiene la lista DIVIPOLA (código → nombre) generada de la misma fuente que `packages/domain/src/municipalities/divipola.ts`; una prueba unitaria compara las dos listas para que no se separen. El nombre sale en `Tenancy.Contracts`, no se agrega una tabla. `SaveLegalProfileValidator` usa la misma lista: un código que no existe responde 400 (hoy solo exige 5 dígitos). Alternativa descartada: guardar el nombre que manda el celular, sin verificar.
 - **Valor en letras:** clase pura de Billing, en mayúsculas y sin centavos («CIEN MIL PESOS M/CTE», moneda corriente), hasta 999.999.999.
 - **Formato:** cultura `es-CO` y zona horaria de la academia (`tenants.timezone`, la misma que usa `IAcademyClock`), en una clase pura de Billing con su prueba unitaria. NIT como `901.234.567-7`.
-- **Licencia de QuestPDF:** la Community es gratuita por debajo de un límite de ingresos anuales; se confirma antes de agregar el paquete y se anota en open-questions.md. Si no sirve, se cambia solo el adaptador.
+- **Licencia de QuestPDF:** Community, confirmada el 2026-12-18 y aprobada por el Product Owner (ADR 0037, 3.1). Versión exacta 2026.9.2. PDFsharp + MigraDoc se descartó: AGPL desde la 6.5.0.
 - **Prueba del PDF:** las pruebas de integración extraen el texto del PDF para verificar los datos; no se compara la imagen.
 
 ## Risks / Trade-offs
