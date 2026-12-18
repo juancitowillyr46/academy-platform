@@ -11,7 +11,7 @@ Spec: openspec/specs/players
 1. `[Int]` Dados dos registros del mismo jugador a la vez, repetidos al menos 20 veces seguidas, entonces en cada repetición uno responde 201, el otro 409 `DOCUMENT_ALREADY_EXISTS`, y queda un solo jugador, una persona por documento y un vínculo. Nunca 500.
 2. `[Int]` Dados dos jugadores distintos con el mismo acudiente nuevo a la vez, repetidos al menos 20 veces seguidas, entonces ambos responden 201 y queda un solo acudiente. Nunca 500.
 3. `[Int]` Dado un error de la base que no sea un registro duplicado, entonces sigue respondiendo 500 sin datos internos (no se oculta como 409).
-4. `[Int]` Dado un registro que la base cancela por un bloqueo mutuo (`40P01`), entonces se reintenta y responde como si no hubiera pasado (201, o 409 si el jugador ya quedó registrado), sin registros a medias. Si el bloqueo se repite en los cinco intentos, responde 500 sin datos internos y no se guarda nada.
+4. `[Int]` Dado un registro que la base cancela por un bloqueo mutuo (`40P01`), entonces se reintenta y responde como si no hubiera pasado (201, o 409 si el jugador ya quedó registrado), sin registros a medias. Si el bloqueo se repite en todos los intentos (cinco; doce desde HU-00.13), responde 500 sin datos internos y no se guarda nada.
 
 **Contrato:** sin cambios. `POST /api/v1/tenants/{tenantId}/players` (HU-02.01).
 
