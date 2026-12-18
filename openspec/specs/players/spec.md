@@ -1156,3 +1156,10 @@ Inscribir un jugador existente SHALL conservar 409 `DOCUMENT_ALREADY_EXISTS` y d
 #### Scenario: [Int] Inscripción repetida
 - **WHEN** se inscribe con el documento de un jugador existente
 - **THEN** responde 409 `DOCUMENT_ALREADY_EXISTS` con «Existe un jugador con ese documento.»
+
+### Requirement: Player balance comes from charges
+El `balance` de `GET /players/{playerId}` SHALL salir de los cobros del jugador (`{ pending, pendingCount, overdue, overdueCount }`) y SHALL venir vacío para VIEWER.
+
+#### Scenario: [Int] Saldo real
+- **WHEN** se abre la ficha de un jugador con cobros pendientes, como ADMIN y como VIEWER
+- **THEN** ADMIN recibe los valores reales y VIEWER recibe `balance` vacío
