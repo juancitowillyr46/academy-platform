@@ -319,10 +319,10 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
             Assert.Equal(0, await SqlAsync(viewer, _tenant, Touch(table, _tenant)));
         }
 
-        // STAFF assigns charges but does not change what is already charged.
+        // STAFF assigns charges but does not change the items; it updates charges when paying (HU-05.01), never voids them.
         Assert.Equal(1, await SqlAsync(_staff, _tenant, Touch("enrollments", _tenant)));
         Assert.Equal(0, await SqlAsync(_staff, _tenant, Touch("enrollment_items", _tenant)));
-        Assert.Equal(0, await SqlAsync(_staff, _tenant, Touch("charges", _tenant)));
+        Assert.Equal(1, await SqlAsync(_staff, _tenant, Touch("charges", _tenant)));
     }
 
     // [Int] Criterion 14: A cannot read or write B's enrollments nor use its players, packages or concepts, through the API or the database.
@@ -490,11 +490,10 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         {
             using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));
             await AssertProblemAsync(response, HttpStatusCode.Forbidden, "INSUFFICIENT_ROLE");
-            foreach (string table in (string[])["charges", "enrollment_items"])
-            {
-                Assert.Equal(0, await SqlAsync(user, _tenant, Touch(table, _tenant)));
-            }
+            Assert.Equal(0, await SqlAsync(user, _tenant, Touch("enrollment_items", _tenant)));
         }
+
+        Assert.Equal(0, await SqlAsync(viewer, _tenant, Touch("charges", _tenant)));
 
         foreach ((Guid user, Guid tenant) in ((Guid, Guid)[])[(_admin, tenantB), (adminB, _tenant), (adminB, tenantB)])
         {

@@ -95,7 +95,7 @@ Todas las tablas de Personas, Grupos y Cobros tienen además `tenant_id` → `te
 
 **Grupos:** `groups`, `group_assignments`, `venues`, `schedule_templates`, `schedule_template_slots`.
 
-**Cobros:** `billing_concepts`, `enrollment_packages`, `package_items`, `enrollments`, `enrollment_items`, `charges`, `payments`, `payment_allocations`, `invoices`.
+**Cobros:** `billing_concepts`, `enrollment_packages`, `package_items`, `enrollments`, `enrollment_items`, `charges`, `payments`, `payment_allocations`, `receipt_counters`, `invoices`.
 
 ## 5.4 Diccionario de datos
 
@@ -515,7 +515,7 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 | end_period | text | Sí | `YYYY-MM` | Último periodo | `null` |
 | voided_at | timestamptz | Sí | El ítem no se borra: anulado no genera cobros | Anulado | `null` |
 
-**`charges`** — lo que se debe. RLS: leen y crean OWNER, ADMIN y STAFF; modifican OWNER y ADMIN. El trigger `guard_charge` solo deja cambiar `status` y `void_reason`
+**`charges`** — lo que se debe. RLS: leen, crean y modifican OWNER, ADMIN y STAFF (STAFF cambia el estado al registrar un pago, HU-05.01). El trigger `guard_charge` solo deja cambiar `status` y `void_reason`, y no deja que STAFF anule un cobro
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -533,27 +533,41 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 
 Ejemplo de cobro suelto: Uniforme completo de Juan, sin `enrollment_item_id`, $120.000, vence `2027-02-15`, `PENDING`.
 
-**`payments`** — lo que se pagó
+**`payments`** — lo que se pagó. RLS: leen y registran OWNER, ADMIN y STAFF; modifican OWNER y ADMIN, solo para revertir (HU-05.04). El trigger `guard_payment` solo deja pasar de CONFIRMED a REVERSED: lo demás es histórico
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
 | payer_guardian_id | uuid | No | FK compuesta → guardians; vinculado a los jugadores de los cobros | Quién paga | `9000…0004` (Andrés) |
-| amount | numeric(12,2) | No | > 0 | Monto | `100000.00` |
+| amount | numeric(12,2) | No | > 0; igual a la suma de sus abonos (sin saldo a favor) | Monto | `100000.00` |
 | method | text | No | CASH, TRANSFER, NEQUI, DAVIPLATA, CARD | Medio | `NEQUI` |
 | reference | text | Sí | — | Referencia | `M98765432` |
-| receipt_path | text | Sí | Ruta en Storage | Comprobante | `receipts/2000…0001/c000…0015.jpg` |
-| paid_at | timestamptz | No | — | Fecha | `2027-01-12 19:10-05` |
-| registered_by_member_id | uuid | No | FK compuesta → tenant_members | Quién registró | `3000…0003` (Diego) |
-| status | text | No | CONFIRMED, REVERSED | Estado | `CONFIRMED` |
+| paid_on | date | No | No posterior a hoy en la zona de la academia; la hora del registro es `created_at` | Fecha del pago | `2027-01-12` |
 | notes | text | Sí | — | Notas | `Lo entregó la abuela en efectivo` |
+| status | text | No | CONFIRMED, REVERSED | Estado | `CONFIRMED` |
+| receipt_number | integer | No | > 0; único `(tenant_id, receipt_number)`; se muestra «RC-000124» | Número de recibo | `124` |
+| registered_by_member_id | uuid | No | FK compuesta → tenant_members | Quién registró | `3000…0003` (Diego) |
+| registered_by_name | text | Sí | Copiado del perfil al registrar; vacío sin perfil | Nombre de quien registró | `Diego Pérez` |
+| pending_after | numeric(12,2) | No | ≥ 0; lo que deben los responsables de los cobros pagados justo después del pago | Total pendiente | `180000.00` |
+| idempotency_key | text | No | Único `(tenant_id, idempotency_key)`; encabezado `Idempotency-Key` | Llave del reintento | `8d0f6c1e-…` |
+| request_hash | text | No | SHA-256 de la petición | Huella de la petición | `3f9a…` |
 
-**`payment_allocations`** — reparto del pago
+Sin foto del comprobante por ahora: `receipt_path` no se creó (HU-05.01).
+
+**`payment_allocations`** — reparto del pago. RLS: leen y crean OWNER, ADMIN y STAFF; nadie modifica (sin `update` para `app_api`) ni borra
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
-| payment_id | uuid | No | FK compuesta → payments | Pago | `c000…0015` |
+| payment_id | uuid | No | FK compuesta → payments; único `(payment_id, charge_id)` | Pago | `c000…0015` |
 | charge_id | uuid | No | FK compuesta → charges | Cobro | `f000…0040` |
-| amount | numeric(12,2) | No | > 0; Σ ≤ pago; Σ ≤ saldo del cobro | Monto aplicado | `60000.00` |
+| amount | numeric(12,2) | No | > 0; Σ = pago; Σ ≤ saldo del cobro | Monto aplicado | `60000.00` |
+| balance_after | numeric(12,2) | No | ≥ 0; saldo del cobro justo después del abono | Saldo después | `0.00` |
+
+**`receipt_counters`** — último número de recibo de cada academia. RLS: leen, crean y modifican OWNER, ADMIN y STAFF
+
+| Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
+|---|---|---|---|---|---|
+| tenant_id | uuid | No | Llave primaria; FK → tenants | Academia | `2000…0001` |
+| last_number | integer | No | > 0; se toma en la transacción del pago | Último número | `124` |
 
 El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda PAID) y $40.000 al uniforme (queda PARTIAL, saldo $80.000).
 
@@ -597,7 +611,9 @@ El pago de $100.000 de Andrés: $60.000 a la mensualidad de enero de Juan (queda
 | Datos de salud con autorización | `person_health.consent_id` obligatorio |
 | Factura única por pago | Único `invoices.payment_id` |
 | Cambio de pagador bloqueado con factura vigente | Trigger en `payments` (factura `PENDING` o `ISSUED`) |
-| Asignaciones ≤ pago y ≤ saldo del cobro | API o trigger |
+| Abonos = pago (sin saldo a favor) y ≤ saldo del cobro | API: 400 `VALIDATION_ERROR` si no suman el pago, 409 `ALLOCATION_EXCEEDS_BALANCE`; transacción serializable con reintento para pagos a la vez (HU-05.01) |
+| Número de recibo consecutivo por academia, sin saltos | `receipt_counters` se incrementa en la misma transacción del pago; único `(tenant_id, receipt_number)` (HU-05.01) |
+| Un pago por llave de idempotencia | Único `(tenant_id, idempotency_key)`; otra petición con la misma llave → 409 `IDEMPOTENCY_KEY_REUSED` (HU-05.01) |
 
 ## 5.6 Valores de listas cerradas
 

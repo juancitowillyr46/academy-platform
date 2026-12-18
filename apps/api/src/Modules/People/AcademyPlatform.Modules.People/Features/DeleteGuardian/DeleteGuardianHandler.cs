@@ -21,6 +21,7 @@ public sealed class DeleteGuardianHandler(AppDbContext db, IPlayerCharges charge
     private static readonly Error OtherRole = new("PERSON_HAS_OTHER_ROLE", "Tiene otro rol", "Esta persona también es jugador: bórrala como jugador.", StatusCodes.Status409Conflict);
 
     private static readonly Error HasCharges = new("GUARDIAN_IN_USE", "Acudiente en uso", "El acudiente responde por cobros sin anular.", StatusCodes.Status409Conflict);
+    private static readonly Error HasPayments = new("GUARDIAN_IN_USE", "Acudiente en uso", "El acudiente tiene pagos registrados.", StatusCodes.Status409Conflict);
 
     public async Task<Result> Handle(Guid guardianId, CancellationToken ct)
     {
@@ -57,6 +58,11 @@ public sealed class DeleteGuardianHandler(AppDbContext db, IPlayerCharges charge
         if ((await charges.ResponsibleAmongAsync([guardianId], ct)).Count > 0)
         {
             return HasCharges;
+        }
+
+        if (await charges.PayersAmongAsync([guardianId], ct) is not [])
+        {
+            return HasPayments;
         }
 
         if (await db.Set<DataConsent>().AnyAsync(c => (c.SubjectPersonId == guardianId || c.GrantedByPersonId == guardianId) && c.RevokedAt == null, ct))

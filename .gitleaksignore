@@ -1,3 +1,5 @@
 # Falsos positivos revisados a mano. Una huella por línea: commit:archivo:regla:línea.
 # 0aaf718 (propuesta de HU-00.03): la frase "Secretos: URL/emisor/audiencia..." es texto, no una clave; ya reformulada.
 0aaf718050473130fc734166d1f54cafaa434f87:openspec/changes/hu-00-03-supabase-authentication/proposal.md:generic-api-key:29
+# c9d5260 (HU-05.01): the inventory row showed a fictitious UUID used as a test Idempotency-Key, not a secret; the test now uses a low-entropy UUID.
+c9d52606ecdeb55512c1a44b580a29e430e913a2:docs/test-inventory.md:generic-api-key:68

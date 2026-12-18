@@ -33,6 +33,7 @@ public sealed class TenantMemberConfiguration : IEntityTypeConfiguration<TenantM
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
+        builder.HasAlternateKey(x => new { x.TenantId, x.Id }); // target of the composite foreign key of payments (HU-05.01)
         builder.Property(x => x.JoinedAt).HasDefaultValueSql("now()");
         builder.HasOne<Tenant>().WithMany().HasForeignKey(x => x.TenantId).OnDelete(DeleteBehavior.Restrict);
         builder.HasIndex(x => new { x.TenantId, x.UserId }).IsUnique();

@@ -31,7 +31,7 @@ public sealed class Charge : ITenantEntity, IAuditable
     public Guid? CreatedBy { get; set; }
     public Guid? UpdatedBy { get; set; }
 
-    /// <summary>Money was received: a free charge is born paid and does not count.</summary>
+    /// <summary>Money was received: a payment leaves it PARTIAL or PAID (HU-05.01); a free charge is born paid and does not count.</summary>
     public bool HasPayments => Status == ChargeStatus.Partial || (Status == ChargeStatus.Paid && Amount > 0);
 
     public void Void(string reason)

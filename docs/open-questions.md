@@ -30,7 +30,7 @@
 | Registro del contrato firmado | El operador lo escribe a mano en la base y ese cambio no queda en `audit_logs` (HU-01.07). ¿Hacer una operación de plataforma? | Antes de crear la primera academia real |
 | Lista de municipios | HU-01.07 solo revisa que el código DANE tenga 5 dígitos. ¿Validar contra la lista oficial? | HU-06.01 |
 | Estado de cuenta | Definir la vista `v_account_statements` | HU-05.03 |
-| Distribución automática de pagos | ¿Proponer por antigüedad por defecto? | HU-05.01 |
+| Distribución automática de pagos | **Resuelto:** el celular propone el reparto de la deuda más vieja a la más nueva y la API solo valida los abonos | HU-05.01 |
 | Política de privacidad de la plataforma | Owner y staff crean su cuenta desde la invitación (HU-01.12) y hoy no queda constancia de que aceptaron la política de privacidad de la plataforma. ¿Basta un aviso en el registro o hay que registrar la aceptación (`agreement_acceptances` + `POST /api/v1/me/agreements`)? | Con la validación legal, antes del piloto con datos reales |
 | SMTP de Supabase Auth | Pendiente: el proyecto en la nube (us-east-1) todavía no existe. Al crearlo, configurar un SMTP propio y revisar el límite de correos por hora de Auth (*Rate Limits*). En local, Mailpit captura los correos | Al crear el proyecto en la nube, antes de HU-00.08 |
 | Proveedor de correo | Resend es el candidato. Confirmar precio, dominio verificado y envío por SMTP o por su API | Antes de HU-00.08 |

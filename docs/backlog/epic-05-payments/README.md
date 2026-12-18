@@ -31,7 +31,7 @@ Registrar los pagos tal como ocurren (parciales, por cualquier acudiente vincula
 
 | HU | Título | Prioridad | Tamaño | Depende de | Estado |
 |---|---|---|---|---|---|
-| [HU-05.01](hu-05-01-register-payment.md) | Registrar pago con abonos a uno o varios cobros | MVP | M | HU-04.03, HU-04.09 | Pendiente |
+| [HU-05.01](hu-05-01-register-payment.md) | Registrar pago con abonos a uno o varios cobros | MVP | M | HU-04.03, HU-04.09 | Hecha |
 | [HU-05.02](hu-05-02-list-pending-charges.md) | Consultar cobros y pagos | MVP | M | HU-05.01 | Pendiente |
 | [HU-05.03](hu-05-03-guardian-account-statement.md) | Estado de cuenta del acudiente | MVP | M | HU-05.02 | Pendiente |
 | [HU-05.04](hu-05-04-reverse-payment.md) | Revertir un pago | MVP | S | HU-05.01 | Pendiente |
