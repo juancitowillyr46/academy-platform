@@ -31,7 +31,7 @@ public sealed class RegisterPaymentHandler(
 
         string? registeredBy = await profile.FullNameAsync(ct);
         string fingerprint = RequestFingerprint(request);
-        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, SerializableTransaction.AttemptsForTenSimultaneousPayments);
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct);
     }
 
     private async Task<Result<PaymentResponse>> RegisterAsync(string key, string fingerprint, RegisterPaymentRequest request, string? registeredBy, CancellationToken ct)

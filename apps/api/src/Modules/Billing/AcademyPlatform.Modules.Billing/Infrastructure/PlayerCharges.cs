@@ -11,6 +11,12 @@ internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPla
     public Task<bool> HasChargesAsync(Guid playerId, CancellationToken ct) =>
         db.Set<Charge>().AnyAsync(c => c.PlayerId == playerId && c.Status != ChargeStatus.Void, ct);
 
+    public Task<bool> HasPaymentsAsync(Guid playerId, CancellationToken ct) =>
+        db.Set<Payment>().AnyAsync(
+            p => p.PayerGuardianId == playerId
+                || db.Set<PaymentAllocation>().Any(a => a.PaymentId == p.Id && db.Set<Charge>().Any(c => c.Id == a.ChargeId && c.PlayerId == playerId)),
+            ct);
+
     public async Task<IReadOnlyList<Guid>> PlayersWithChargesAsync(CancellationToken ct)
     {
         IQueryable<Guid> charged = db.Set<Charge>()

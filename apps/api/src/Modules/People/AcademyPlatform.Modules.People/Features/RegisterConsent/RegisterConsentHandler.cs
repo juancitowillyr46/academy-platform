@@ -1,4 +1,3 @@
-using System.Data;
 using System.Data.Common;
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
@@ -7,39 +6,25 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.RegisterConsent;
 
 public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
 {
     private const string UniqueViolation = "23505";
-    private const string SerializationFailure = "40001";
-    private const int MaxAttempts = 5;
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "La persona no existe.", StatusCodes.Status404NotFound);
     private static readonly Error NotLinked = new("GUARDIAN_NOT_LINKED", "No puede autorizar", "Por un menor autoriza su acudiente vinculado; un adulto autoriza por sí mismo.", StatusCodes.Status409Conflict);
     private static readonly Error AlreadyExists = new("CONSENT_ALREADY_EXISTS", "Autorización vigente", "Esa autorización ya está registrada y vigente.", StatusCodes.Status409Conflict);
 
-    public async Task<Result<ConsentResponse>> Handle(RegisterConsentRequest request, CancellationToken ct)
+    public Task<Result<ConsentResponse>> Handle(RegisterConsentRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                return await RegisterAsync(request, ct);
-            }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
-            {
-                db.ChangeTracker.Clear();
-            }
-        }
+        return SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(request, ct), ct);
     }
 
     private async Task<Result<ConsentResponse>> RegisterAsync(RegisterConsentRequest request, CancellationToken ct)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         Person? subject = await FindAsync(request.SubjectPersonId, ct);
         Person? grantor = await FindAsync(request.GrantedByPersonId, ct);
         if (subject is null || grantor is null)
@@ -71,8 +56,6 @@ public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
         {
             return AlreadyExists;
         }
-
-        await transaction.CommitAsync(ct);
 
         return new ConsentResponse(
             consent.Id, consent.SubjectPersonId, consent.GrantedByPersonId, consent.Purpose, consent.PolicyVersion, consent.Channel, consent.GrantedAt, consent.RevokedAt);

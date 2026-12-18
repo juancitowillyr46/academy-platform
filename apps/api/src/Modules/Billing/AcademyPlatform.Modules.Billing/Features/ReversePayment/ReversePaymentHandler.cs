@@ -17,8 +17,7 @@ public sealed class ReversePaymentHandler(
         ArgumentNullException.ThrowIfNull(request);
         string reason = request.Reason!.Trim();
         string? reversedBy = await profile.FullNameAsync(ct);
-        return await SerializableTransaction.RunRetryingConflictsAsync(
-            db, () => ReverseAsync(paymentId, reason, reversedBy, ct), ct, SerializableTransaction.AttemptsForTenSimultaneousPayments);
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => ReverseAsync(paymentId, reason, reversedBy, ct), ct);
     }
 
     private async Task<Result<PaymentResponse>> ReverseAsync(Guid paymentId, string reason, string? reversedBy, CancellationToken ct)

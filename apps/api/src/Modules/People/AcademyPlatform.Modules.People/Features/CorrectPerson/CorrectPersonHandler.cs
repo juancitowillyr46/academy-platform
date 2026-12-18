@@ -1,4 +1,3 @@
-using System.Data;
 using System.Data.Common;
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
@@ -13,48 +12,31 @@ namespace AcademyPlatform.Modules.People.Features.CorrectPerson;
 public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
 {
     private const string UniqueViolation = "23505";
-    private const string SerializationFailure = "40001";
-    private const int MaxAttempts = 5;
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador o acudiente no existe.", StatusCodes.Status404NotFound);
     private static readonly Error DocumentTaken = new("DOCUMENT_ALREADY_EXISTS", "Documento ya registrado", "Ya hay otra persona con ese documento.", StatusCodes.Status409Conflict);
+    private static readonly Error BornAfterJoining = new("VALIDATION_ERROR", "Datos inválidos", "La fecha de nacimiento no puede ser posterior a la fecha de ingreso.", StatusCodes.Status400BadRequest, "birthDate");
     private static readonly Error MustBeAdult = new("PERSON_MUST_BE_ADULT", "Debe ser mayor de edad", "Es acudiente o dio autorizaciones: su fecha de nacimiento no puede volverlo menor de edad.", StatusCodes.Status409Conflict);
 
-    public async Task<Result<CorrectPersonResponse>> Handle(Guid personId, CorrectPersonRequest request, CancellationToken ct)
+    public Task<Result<CorrectPersonResponse>> Handle(Guid personId, CorrectPersonRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                await using var transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-                Result<CorrectPersonResponse> result = await CorrectAsync(personId, request, ct);
-                if (result.IsSuccess)
-                {
-                    await transaction.CommitAsync(ct);
-                }
-
-                return result;
-            }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
-            {
-                db.ChangeTracker.Clear();
-            }
-            catch (Exception ex) when (ex.GetBaseException() is DbException { SqlState: UniqueViolation })
-            {
-                return DocumentTaken;
-            }
-        }
+        return SerializableTransaction.RunRetryingConflictsAsync(db, () => CorrectAsync(personId, request, ct), ct);
     }
 
     private async Task<Result<CorrectPersonResponse>> CorrectAsync(Guid personId, CorrectPersonRequest request, CancellationToken ct)
     {
         bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == personId, ct);
-        bool hasRole = isGuardian || await db.Set<Player>().AnyAsync(p => p.PersonId == personId, ct);
-        Person? person = hasRole ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == personId, ct) : null;
+        DateOnly? joinedAt = await db.Set<Player>().Where(p => p.PersonId == personId).Select(p => (DateOnly?)p.JoinedAt).SingleOrDefaultAsync(ct);
+        Person? person = isGuardian || joinedAt is not null ? await db.Set<Person>().SingleOrDefaultAsync(p => p.Id == personId, ct) : null;
         if (person is null)
         {
             return NotFound;
+        }
+
+        if (request.BirthDate > joinedAt)
+        {
+            return BornAfterJoining;
         }
 
         if (request.BirthDate is { } birthDate && birthDate != person.BirthDate && !Age.IsAdult(birthDate, await clock.TodayAsync(ct))
@@ -77,7 +59,14 @@ public sealed class CorrectPersonHandler(AppDbContext db, IAcademyClock clock)
         person.Phone = request.Phone ?? person.Phone;
         person.Email = request.Email ?? person.Email;
         person.Gender = request.Gender ?? person.Gender;
-        await db.SaveChangesAsync(ct);
+        try
+        {
+            await db.SaveChangesAsync(ct);
+        }
+        catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: UniqueViolation })
+        {
+            return DocumentTaken;
+        }
 
         return new CorrectPersonResponse(person.Id, person.FirstName, person.LastName, person.DocumentType, person.DocumentNumber, person.BirthDate, person.Phone, person.Email);
     }

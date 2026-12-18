@@ -1,17 +1,16 @@
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Modules.Tenancy.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.People.Features.RegisterPlayer;
 
 public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRequest>
 {
-    private const string NoControlCharacters = "^\\P{Cc}*\\z";
     private const string DocumentFormat = "^[A-Za-z0-9]{3,20}\\z";
     private const string PhoneFormat = "^\\+[0-9]{8,15}\\z";
     private const string EmailFormat = "^[!-~]+\\z";
-    private const string InvalidText = "El texto no es válido.";
     private const string InvalidPhone = "El celular empieza con + y tiene de 8 a 15 dígitos.";
     private const string InvalidEmail = "El correo no es válido.";
     private const string InvalidDocument = "El documento tiene de 3 a 20 letras o números, sin puntos ni espacios.";
@@ -39,8 +38,8 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
 
     private void PlayerRules(IAcademyClock clock)
     {
-        RuleFor(x => x.Player.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
-        RuleFor(x => x.Player.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
+        RuleFor(x => x.Player.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
+        RuleFor(x => x.Player.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
         RuleFor(x => x.Player.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.Player.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty().Matches(DocumentFormat).WithMessage(InvalidDocument);
         RuleFor(x => x.Player.BirthDate).Cascade(CascadeMode.Stop).NotNull().GreaterThanOrEqualTo(Oldest)
@@ -77,8 +76,8 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
 
     private void NewGuardianRules()
     {
-        RuleFor(x => x.Guardian!.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
-        RuleFor(x => x.Guardian!.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
+        RuleFor(x => x.Guardian!.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
+        RuleFor(x => x.Guardian!.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
         RuleFor(x => x.Guardian!.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.Guardian!.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty().Matches(DocumentFormat).WithMessage(InvalidDocument)
             .Must((x, number) => !IsPlayer(x, number)).WithMessage("El jugador y el acudiente no pueden ser la misma persona.");

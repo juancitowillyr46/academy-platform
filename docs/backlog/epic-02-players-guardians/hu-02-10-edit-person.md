@@ -18,6 +18,7 @@ Spec: openspec/specs/players
 8. `[Int]` Dadas dos correcciones a la vez de campos distintos, entonces se guardan las dos; si es el mismo campo, gana la última.
 9. `[Int]` Dado un fallo al guardar, entonces nada cambia.
 10. `[Int]` Dada una corrección, entonces `audit_logs` guarda el autor, la fecha y los nombres de los campos cambiados, sin sus valores.
+11. `[Int]` Dado un jugador, cuando corrijo su fecha de nacimiento con una posterior a su fecha de ingreso, entonces responde 400 `VALIDATION_ERROR` en `birthDate` y nada cambia (HU-00.13).
 
 **Contrato**
 - `PATCH /api/v1/tenants/{tenantId}/people/{personId}` (OWNER, ADMIN) → 200

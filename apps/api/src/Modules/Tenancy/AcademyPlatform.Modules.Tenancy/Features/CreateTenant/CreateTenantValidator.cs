@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.Tenancy.Domain;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 using Microsoft.Extensions.Options;
 
@@ -10,7 +11,7 @@ public sealed class CreateTenantValidator : AbstractValidator<CreateTenantReques
     {
         ArgumentNullException.ThrowIfNull(slugs);
         string[] reserved = slugs.Value.Reserved;
-        RuleFor(x => x.Name).NotEmpty().MaximumLength(100);
+        RuleFor(x => x.Name).NotEmpty().MaximumLength(100).WithoutControlCharacters();
         RuleFor(x => x.Name)
             .Must(name => SlugGenerator.Candidates(name, reserved).Any())
             .WithMessage("El nombre debe tener al menos una letra o un número.")

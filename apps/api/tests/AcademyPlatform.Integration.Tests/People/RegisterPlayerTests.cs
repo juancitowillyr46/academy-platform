@@ -399,7 +399,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
         });
     }
 
-    // HU-02.18 criterion 4: five deadlocks in a row end in 500, with nothing saved and nothing internal shown.
+    // HU-02.18 criterion 4 and HU-00.13 criterion 4: twelve deadlocks in a row end in 500, with nothing saved and nothing internal shown.
     [Fact]
     public async Task A_repeated_deadlock_saves_nothing()
     {
@@ -415,7 +415,7 @@ public sealed class RegisterPlayerTests : IAsyncLifetime, IDisposable
             }
 
             await AssertCountsAsync(0, 0, 0, 0);
-            Assert.Equal(5, await attempts());
+            Assert.Equal(12, await attempts());
         });
     }
 

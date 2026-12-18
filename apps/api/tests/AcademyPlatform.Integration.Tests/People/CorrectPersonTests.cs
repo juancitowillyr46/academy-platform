@@ -142,6 +142,24 @@ public sealed class CorrectPersonTests : IAsyncLifetime, IDisposable
         Assert.Equal(before, await RowAsync(_player));
     }
 
+    // [Int] Criterion 11: the same day the player joined is the last one accepted.
+    [Fact]
+    public async Task A_birth_date_is_not_after_the_joined_date()
+    {
+        await _db.ExecuteAsync($"update public.players set joined_at = '2020-03-10' where person_id = '{_player}'");
+        string before = await RowAsync(_player);
+
+        using HttpResponseMessage after = await CorrectAsync(_admin, _tenant, _player, new() { ["birthDate"] = "2020-03-11" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, after.StatusCode);
+        JsonElement problem = await after.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("VALIDATION_ERROR", problem.GetProperty("code").GetString());
+        Assert.Equal("La fecha de nacimiento no puede ser posterior a la fecha de ingreso.", problem.GetProperty("errors").GetProperty("birthDate")[0].GetString());
+        Assert.Equal(before, await RowAsync(_player));
+        using HttpResponseMessage sameDay = await CorrectAsync(_admin, _tenant, _player, new() { ["birthDate"] = "2020-03-10" });
+        Assert.Equal(HttpStatusCode.OK, sameDay.StatusCode);
+    }
+
     // Criterion 5.
     [Theory]
     [InlineData("STAFF")]

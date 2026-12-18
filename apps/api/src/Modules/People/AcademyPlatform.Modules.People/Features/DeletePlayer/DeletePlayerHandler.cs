@@ -1,44 +1,26 @@
-using System.Data;
-using System.Data.Common;
 using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Persistence;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.DeletePlayer;
 
 public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
 {
-    private const string SerializationFailure = "40001";
-    private const int MaxAttempts = 5;
-
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
     private static readonly Error HasConsents = new("PLAYER_HAS_CONSENTS", "Autorizaciones vigentes", "Primero revoca las autorizaciones sobre este jugador.", StatusCodes.Status409Conflict);
     private static readonly Error OtherRole = new("PERSON_HAS_OTHER_ROLE", "Tiene otro rol", "Primero quita a esta persona como acudiente de los otros jugadores.", StatusCodes.Status409Conflict);
 
-    private static readonly Error InUse = new("PLAYER_IN_USE", "Jugador con cobros", "Primero quita sus cobros.", StatusCodes.Status409Conflict);
+    private static readonly Error HasCharges = new("PLAYER_IN_USE", "Jugador con cobros", "Primero quita sus cobros.", StatusCodes.Status409Conflict);
+    private static readonly Error HasPayments = new("PLAYER_IN_USE", "Jugador con pagos", "El jugador tiene pagos registrados.", StatusCodes.Status409Conflict);
 
-    public async Task<Result> Handle(Guid playerId, CancellationToken ct)
-    {
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                return await DeleteWholePersonAsync(playerId, ct);
-            }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
-            {
-                db.ChangeTracker.Clear();
-            }
-        }
-    }
+    public Task<Result> Handle(Guid playerId, CancellationToken ct) =>
+        SerializableTransaction.RunRetryingConflictsAsync(db, () => DeleteWholePersonAsync(playerId, ct), ct);
 
     private async Task<Result> DeleteWholePersonAsync(Guid playerId, CancellationToken ct)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         Player? player = await db.Set<Player>().SingleOrDefaultAsync(p => p.PersonId == playerId, ct);
         if (player is null)
         {
@@ -57,7 +39,12 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
 
         if (await charges.HasChargesAsync(playerId, ct) || await AnswersForChargesOfOtherPlayersAsync(playerId, ct))
         {
-            return InUse;
+            return HasCharges;
+        }
+
+        if (await charges.HasPaymentsAsync(playerId, ct))
+        {
+            return HasPayments;
         }
 
         await charges.EndEnrollmentsAsync(playerId, ct);
@@ -74,7 +61,6 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
         }
 
         await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
         return Result.Success();
     }
 

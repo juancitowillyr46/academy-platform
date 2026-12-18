@@ -3,7 +3,6 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.UpdatePlayer;
 
@@ -12,10 +11,14 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
     private static readonly Error JoinedBeforeBirth = new("VALIDATION_ERROR", "Datos inválidos", "La fecha de ingreso no puede ser anterior a la fecha de nacimiento.", StatusCodes.Status400BadRequest, "joinedAt");
 
-    public async Task<Result<UpdatePlayerResponse>> Handle(Guid playerId, UpdatePlayerRequest request, CancellationToken ct)
+    public Task<Result<UpdatePlayerResponse>> Handle(Guid playerId, UpdatePlayerRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
+        return SerializableTransaction.RunRetryingConflictsAsync(db, () => UpdateAsync(playerId, request, ct), ct);
+    }
+
+    private async Task<Result<UpdatePlayerResponse>> UpdateAsync(Guid playerId, UpdatePlayerRequest request, CancellationToken ct)
+    {
         Player? player = await db.Set<Player>().SingleOrDefaultAsync(p => p.PersonId == playerId, ct);
         if (player is null)
         {
@@ -42,7 +45,6 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
         }
 
         await db.SaveChangesAsync(ct);
-        await transaction.CommitAsync(ct);
         return new UpdatePlayerResponse(player.PersonId, player.Status);
     }
 

@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.Billing.Domain;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
@@ -10,9 +11,9 @@ public sealed class RegisterPaymentValidator : AbstractValidator<RegisterPayment
         RuleFor(x => x.PayerGuardianId).NotNull();
         RuleFor(x => x.Amount).Money();
         RuleFor(x => x.Method).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
-        RuleFor(x => x.Reference).MaximumLength(100).Matches("^\\P{Cc}*\\z").WithMessage("El texto no es válido.");
+        RuleFor(x => x.Reference).MaximumLength(100).WithoutControlCharacters();
         RuleFor(x => x.PaidOn).NotNull();
-        RuleFor(x => x.Notes).MaximumLength(500);
+        RuleFor(x => x.Notes).MaximumLength(500).WithoutControlCharacters();
         RuleFor(x => x.Allocations).Cascade(CascadeMode.Stop)
             .NotEmpty().WithMessage("Aplica el pago al menos a un cobro.")
             .Must(a => a!.Select(x => x.ChargeId).Distinct().Count() == a!.Count).WithMessage("Cada cobro va una sola vez.");

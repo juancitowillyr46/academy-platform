@@ -25,6 +25,7 @@
 | Options | Configuración | Una clase por sección, validada al arrancar (`ValidateOnStart`) |
 | Repositorio por agregado | `Persistence/` del módulo | Solo cuando cargar el agregado completo tiene reglas; si basta con el `DbContext`, no se crea (revertir un pago no lo usa, ver el contraste abajo). Se justifica en el plan de la HU |
 | Consulta reutilizable | `Persistence/` del módulo | Si varios slices repiten una consulta, se extrae como extensión de `IQueryable` (`ChargesWithBalance()`), no como repositorio |
+| Transacción con reintento | `SerializableTransaction` en `Shared.Infrastructure` | Toda escritura que pueda chocar con otra petición. Reintenta hasta 12 veces y confirma solo si el `Result` es un éxito. Un `23505` con significado propio (documento repetido) se traduce a su error al guardar, dentro del trabajo |
 
 **Lo que no usamos:** repositorios genéricos (`IRepository<T>`) ni un repositorio por tabla (el `DbContext` ya es la unidad de trabajo y cada slice hace su propia consulta) · mediador obligatorio (el endpoint llama al handler) · AutoMapper (mapeos manuales o Mapperly) · proyectos Application/Domain/Infrastructure por módulo (Clean estricta) · herencia de más de un nivel en el dominio · clases genéricas `Helper` o `Utils`.
 
@@ -44,6 +45,7 @@ Cada módulo expone `Map<Módulo>Endpoints()`; el host de la API solo los regist
 **Validación (FluentValidation)**
 - **Forma** (obligatorio, longitud, formato, rangos): en el validador del slice. Un filtro de endpoint común la ejecuta antes del handler y responde 400 `VALIDATION_ERROR` con `errors` por campo (camelCase).
 - **Reglas que necesitan la base o el estado** (ya existe, límite alcanzado, en uso): en el handler, con `Result` y su `code` (409, 422…).
+- Todo texto libre lleva `WithoutControlCharacters()` (`Shared.Infrastructure`): rechaza el nulo, que PostgreSQL no guarda, y los saltos de línea.
 - Validadores registrados por módulo (escaneo del ensamblado); mensajes en español.
 
 **Ejemplo de referencia** (HU-03.05, crear un lugar; esbozo: los nombres de la infraestructura se fijan en EP-00)

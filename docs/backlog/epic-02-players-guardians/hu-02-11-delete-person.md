@@ -22,12 +22,13 @@ Spec: openspec/specs/players
 12. `[Int]` Dados borrar un jugador y registrar una autorización sobre él a la vez, entonces no queda una autorización vigente de un jugador borrado.
 13. `[Int]` Dado un fallo al guardar, entonces nada cambia.
 14. `[Int]` Dado un borrado, entonces `audit_logs` guarda quién y cuándo, sin datos personales.
+15. `[Int]` Dado un jugador con algún pago, aunque esté revertido, entonces responde 409 `PLAYER_IN_USE` y nada cambia. Cuenta el pago que hizo (es su propio acudiente) y el que se aplicó a sus cobros (HU-00.13).
 
 **Contrato**
 - `DELETE /api/v1/tenants/{tenantId}/players/{playerId}` (OWNER, ADMIN) → 204
 - `DELETE /api/v1/tenants/{tenantId}/guardians/{guardianId}` (OWNER, ADMIN) → 204
-- Errores: 401 `UNAUTHENTICATED` · 403 `INSUFFICIENT_ROLE` · 403 `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND` · 409 `PLAYER_HAS_CONSENTS` · 409 `GUARDIAN_IN_USE` · 409 `GUARDIAN_HAS_CONSENTS` · 409 `PERSON_HAS_OTHER_ROLE`
+- Errores: 401 `UNAUTHENTICATED` · 403 `INSUFFICIENT_ROLE` · 403 `TENANT_SUSPENDED` · 404 `RESOURCE_NOT_FOUND` · 409 `PLAYER_HAS_CONSENTS` · 409 `PLAYER_IN_USE` · 409 `GUARDIAN_IN_USE` · 409 `GUARDIAN_HAS_CONSENTS` · 409 `PERSON_HAS_OTHER_ROLE`
 
-**Notas técnicas:** un borrado siempre borra a la persona completa, nunca un solo rol (cada persona tiene un solo registro por rol, y uno borrado impediría volver a darle ese rol). un jugador que deja la academia no se borra: se cambia su estado (HU-02.12). Lo borrado no se recupera en el MVP; los datos quedan guardados. Con cobros no anulados no se borra (`PLAYER_IN_USE`, `GUARDIAN_IN_USE`, HU-04.03); los pagos se revisan en HU-05.01. Para revocar una autorización, HU-02.02; para quitar un acudiente, HU-02.09.
+**Notas técnicas:** un borrado siempre borra a la persona completa, nunca un solo rol (cada persona tiene un solo registro por rol, y uno borrado impediría volver a darle ese rol). un jugador que deja la academia no se borra: se cambia su estado (HU-02.12). Lo borrado no se recupera en el MVP; los datos quedan guardados. Con cobros no anulados no se borra (`PLAYER_IN_USE`, `GUARDIAN_IN_USE`, HU-04.03); con pagos, tampoco, aunque estén revertidos: el acudiente desde HU-05.01 y el jugador desde HU-00.13, porque el recibo muestra sus datos. Para revocar una autorización, HU-02.02; para quitar un acudiente, HU-02.09.
 **Impacto en arquitectura:** OWNER y ADMIN pueden modificar `guardians` en la base (para el borrado lógico). Vincular un acudiente (HU-02.03) se protege contra el borrado simultáneo.
 **Impacto en documentación:** [6.2](../../conventions.md#62-api-rest): los códigos `PLAYER_HAS_CONSENTS`, `GUARDIAN_IN_USE` y `PERSON_HAS_OTHER_ROLE`; [5.4](../../data-model.md), `guardians`: modifican OWNER y ADMIN.
