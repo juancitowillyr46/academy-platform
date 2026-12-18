@@ -5,6 +5,7 @@ namespace AcademyPlatform.Modules.Tenancy.Features.JoinWithInvitation;
 public sealed class JoinWithInvitationValidator : AbstractValidator<JoinWithInvitationRequest>
 {
     private const string NoControlCharacters = "^\\P{Cc}*\\z";
+    private const int SupabaseBcryptMaxLength = 72;
 
     public JoinWithInvitationValidator()
     {
@@ -13,8 +14,7 @@ public sealed class JoinWithInvitationValidator : AbstractValidator<JoinWithInvi
         RuleFor(x => x.Phone).Matches("^\\+[0-9]{8,15}\\z").WithMessage("El celular empieza con + y tiene de 8 a 15 dígitos.")
             .When(x => x.Phone is not null);
 
-        // 72 is the bcrypt limit of Supabase Auth.
         RuleFor(x => x.Password).Cascade(CascadeMode.Stop).NotEmpty()
-            .Length(8, 72).WithMessage("La contraseña tiene de 8 a 72 caracteres.");
+            .Length(8, SupabaseBcryptMaxLength).WithMessage("La contraseña tiene de 8 a 72 caracteres.");
     }
 }

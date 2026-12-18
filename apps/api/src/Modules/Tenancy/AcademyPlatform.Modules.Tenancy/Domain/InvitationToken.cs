@@ -15,6 +15,7 @@ internal sealed record InvitationToken(string Value, string Hash)
 
     public static string HashOf(string value) => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(value)));
 
-    // A record prints its members: keep the secret out of logs.
-    public override string ToString() => nameof(InvitationToken);
+    public override string ToString() => TextWithoutSecret();
+
+    private static string TextWithoutSecret() => nameof(InvitationToken);
 }

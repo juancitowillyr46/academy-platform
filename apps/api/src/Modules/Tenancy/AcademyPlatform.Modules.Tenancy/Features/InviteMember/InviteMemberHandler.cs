@@ -26,11 +26,7 @@ public sealed class InviteMemberHandler(
         string email = request.Email.ToLowerInvariant();
         InvitationRole role = request.Role!.Value;
 
-        // app_api cannot read auth.users: the function answers only about the academy of the session.
-        string? status = (await db.Database
-            .SqlQuery<string?>($"""select public.member_status_by_email({email}) as "Value" """)
-            .ToListAsync(ct))[0];
-        switch (status)
+        switch (await MemberStatusInThisAcademyAsync(email, ct))
         {
             case "ACTIVE":
                 return AlreadyMember;
@@ -43,13 +39,17 @@ public sealed class InviteMemberHandler(
         {
             return await SaveOnlyIfEmailIsSentAsync(email, role, tenantName, ct);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: UniqueViolation })
+        catch (DbUpdateException ex) when (AnotherRequestInvitedTheSameEmail(ex))
         {
-            // Another request just invited the same email: renew that invitation.
             db.ChangeTracker.Clear();
             return await SaveOnlyIfEmailIsSentAsync(email, role, tenantName, ct);
         }
     }
+
+    private async Task<string?> MemberStatusInThisAcademyAsync(string email, CancellationToken ct) =>
+        (await db.Database.SqlQuery<string?>($"""select public.member_status_by_email({email}) as "Value" """).ToListAsync(ct))[0];
+
+    private static bool AnotherRequestInvitedTheSameEmail(DbUpdateException ex) => ex.InnerException is DbException { SqlState: UniqueViolation };
 
     private async Task<Result<InviteMemberResponse>> SaveOnlyIfEmailIsSentAsync(string email, InvitationRole role, string tenantName, CancellationToken ct)
     {

@@ -13,6 +13,7 @@ public sealed class RevokeInvitationHandler(AppDbContext db)
 {
     private const string SerializationFailure = "40001";
     private const int MaxAttempts = 5;
+    private const IsolationLevel RejectStaleWrites = IsolationLevel.RepeatableRead;
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe.", StatusCodes.Status404NotFound);
     private static readonly Error OwnerInvitation = new("INSUFFICIENT_ROLE", "Sin permiso", "La invitación del administrador(a) principal solo la cancela la plataforma.", StatusCodes.Status403Forbidden);
@@ -28,16 +29,14 @@ public sealed class RevokeInvitationHandler(AppDbContext db)
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // accept_invitation (or another revoke) changed the row in between: read it again; it is no longer pending.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // Repeatable read rejects a stale write, as in SaveLegalProfile: revoking and accepting at once never leave the invitation both accepted and revoked.
     private async Task<Result<RevokeInvitationResponse>> RevokeAsync(Guid invitationId, CancellationToken ct)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(RejectStaleWrites, ct);
         TenantInvitation? invitation = await db.Set<TenantInvitation>().SingleOrDefaultAsync(i => i.Id == invitationId, ct);
         if (invitation is null)
         {
