@@ -12,6 +12,7 @@ public sealed class SaveLegalProfileHandler(AppDbContext db)
     private const string UniqueViolation = "23505";
     private const string SerializationFailure = "40001";
     private const int MaxAttempts = 5;
+    private const IsolationLevel RejectStaleWrites = IsolationLevel.RepeatableRead;
 
     public async Task<LegalProfileResponse> Handle(SaveLegalProfileRequest request, CancellationToken ct)
     {
@@ -20,21 +21,21 @@ public sealed class SaveLegalProfileHandler(AppDbContext db)
         {
             try
             {
-                return await SaveAsync(request, ct);
+                return await ReplaceWholeProfileAsync(request, ct);
             }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure })
+            catch (Exception ex) when (attempt < MaxAttempts && AnotherRequestSavedFirst(ex))
             {
-                // GetBaseException: EF wraps 40001 as a transient failure, not only as a DbUpdateException.
-                // Another request saved in between: read its row and save over it. The last save wins as a whole.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // EF only writes the changed columns. Repeatable read rejects a stale write, so two saves never mix their fields.
-    private async Task<LegalProfileResponse> SaveAsync(SaveLegalProfileRequest request, CancellationToken ct)
+    private static bool AnotherRequestSavedFirst(Exception ex) =>
+        ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure };
+
+    private async Task<LegalProfileResponse> ReplaceWholeProfileAsync(SaveLegalProfileRequest request, CancellationToken ct)
     {
-        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.RepeatableRead, ct);
+        await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(RejectStaleWrites, ct);
         TenantLegalProfile? profile = await db.Set<TenantLegalProfile>().SingleOrDefaultAsync(ct);
         if (profile is null)
         {

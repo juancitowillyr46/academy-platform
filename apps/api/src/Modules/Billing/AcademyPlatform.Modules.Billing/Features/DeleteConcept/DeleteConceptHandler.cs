@@ -7,7 +7,7 @@ namespace AcademyPlatform.Modules.Billing.Features.DeleteConcept;
 
 public sealed class DeleteConceptHandler(AppDbContext db)
 {
-    public Task<Result> Handle(Guid conceptId, CancellationToken ct) => SerializableTransaction.RunAsync(db, () => DeleteAsync(conceptId, ct), ct);
+    public Task<Result> Handle(Guid conceptId, CancellationToken ct) => SerializableTransaction.RunRetryingConflictsAsync(db, () => DeleteAsync(conceptId, ct), ct);
 
     private async Task<Result> DeleteAsync(Guid conceptId, CancellationToken ct)
     {

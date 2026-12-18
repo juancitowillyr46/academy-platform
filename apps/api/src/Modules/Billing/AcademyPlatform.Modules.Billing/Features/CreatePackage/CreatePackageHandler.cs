@@ -9,7 +9,7 @@ public sealed class CreatePackageHandler(AppDbContext db)
     public Task<Result<PackageResponse>> Handle(CreatePackageRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return SerializableTransaction.RunAsync<Result<PackageResponse>>(db, async () =>
+        return SerializableTransaction.RunRetryingConflictsAsync<Result<PackageResponse>>(db, async () =>
         {
             var package = new EnrollmentPackage
             {

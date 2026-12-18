@@ -10,7 +10,7 @@ public sealed class ChangePackageHandler(AppDbContext db)
     public Task<Result<PackageResponse>> Handle(Guid packageId, ChangePackageRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return SerializableTransaction.RunAsync<Result<PackageResponse>>(db, async () =>
+        return SerializableTransaction.RunRetryingConflictsAsync<Result<PackageResponse>>(db, async () =>
         {
             EnrollmentPackage? package = await db.Set<EnrollmentPackage>().SingleOrDefaultAsync(p => p.Id == packageId, ct);
             if (package is null)

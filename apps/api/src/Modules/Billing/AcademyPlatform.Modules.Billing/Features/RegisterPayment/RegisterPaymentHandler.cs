@@ -16,8 +16,7 @@ namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 public sealed class RegisterPaymentHandler(
     AppDbContext db, IPlayerDirectory people, IAcademyClock clock, IOwnProfile profile, ITenantContext tenant)
 {
-    // Payments at once all take the academy's next receipt number and retry in turn: 12 covers ten at once, 5 did not.
-    private const int MaxAttempts = 12;
+    private const int AttemptsForTenSimultaneousPayments = 12;
 
     public async Task<Result<PaymentResponse>> Handle(string? idempotencyKey, RegisterPaymentRequest request, CancellationToken ct)
     {
@@ -34,8 +33,7 @@ public sealed class RegisterPaymentHandler(
 
         string? registeredBy = await profile.FullNameAsync(ct);
         string fingerprint = RequestFingerprint(request);
-        // Serializable: of two payments on the same charge, key or receipt number, one reads again and sees the other's result.
-        return await SerializableTransaction.RunAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, MaxAttempts);
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(idempotencyKey!, fingerprint, request, registeredBy, ct), ct, AttemptsForTenSimultaneousPayments);
     }
 
     private async Task<Result<PaymentResponse>> RegisterAsync(string key, string fingerprint, RegisterPaymentRequest request, string? registeredBy, CancellationToken ct)

@@ -35,22 +35,29 @@ public sealed class TenantSaveChangesInterceptor(ITenantContext tenantContext) :
             switch (entry.State)
             {
                 case EntityState.Added:
-                    entry.Entity.TenantId = tenantContext.TenantId
-                        ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be created.");
+                    AssignRequestTenant(entry);
                     break;
                 case EntityState.Modified or EntityState.Deleted:
-                    // Update/Attach/Remove of an entity that was not loaded emit UPDATE/DELETE without going through the global filter:
-                    // only a row of the request's academy is allowed, and its TenantId cannot change.
-                    PropertyEntry<ITenantEntity, Guid> tenant = entry.Property(e => e.TenantId);
-                    Guid current = tenantContext.TenantId
-                        ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be changed.");
-                    if (tenant.OriginalValue != current || tenant.CurrentValue != tenant.OriginalValue)
-                    {
-                        throw new InvalidOperationException("The record does not belong to the academy of the request, or its TenantId changed.");
-                    }
-
+                    RejectRowOfAnotherTenantOrMovedToAnother(entry);
                     break;
             }
+        }
+    }
+
+    private void AssignRequestTenant(EntityEntry<ITenantEntity> entry) =>
+        entry.Entity.TenantId = tenantContext.TenantId
+            ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be created.");
+
+    private void RejectRowOfAnotherTenantOrMovedToAnother(EntityEntry<ITenantEntity> entry)
+    {
+        Guid requestTenant = tenantContext.TenantId
+            ?? throw new InvalidOperationException("There is no academy in the context: an academy record cannot be changed.");
+        PropertyEntry<ITenantEntity, Guid> rowTenant = entry.Property(e => e.TenantId);
+        bool belongsToAnother = rowTenant.OriginalValue != requestTenant;
+        bool movedToAnother = rowTenant.CurrentValue != rowTenant.OriginalValue;
+        if (belongsToAnother || movedToAnother)
+        {
+            throw new InvalidOperationException("The record does not belong to the academy of the request, or its TenantId changed.");
         }
     }
 }

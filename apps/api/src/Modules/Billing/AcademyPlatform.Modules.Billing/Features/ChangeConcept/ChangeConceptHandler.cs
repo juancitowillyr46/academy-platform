@@ -10,7 +10,7 @@ public sealed class ChangeConceptHandler(AppDbContext db)
     public Task<Result<ConceptResponse>> Handle(Guid conceptId, ChangeConceptRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return SerializableTransaction.RunAsync(db, () => ChangeAsync(conceptId, request, ct), ct);
+        return SerializableTransaction.RunRetryingConflictsAsync(db, () => ChangeAsync(conceptId, request, ct), ct);
     }
 
     private async Task<Result<ConceptResponse>> ChangeAsync(Guid conceptId, ChangeConceptRequest request, CancellationToken ct)
