@@ -1,3 +1,4 @@
+using Microsoft.OpenApi;
 using Scalar.AspNetCore;
 
 namespace AcademyPlatform.Api.Configuration;
@@ -13,15 +14,15 @@ public static class OpenApiConfiguration
         {
             options.AddDocumentTransformer<OpenApiBearerDocumentTransformer>();
             options.AddOperationTransformer<OpenApiOperationTransformer>();
-
-            // Every error response now points to ApiProblem; the framework ProblemDetails (no code) is left unused.
-            options.AddDocumentTransformer((document, _, _) =>
-            {
-                document.Components?.Schemas?.Remove("ProblemDetails");
-                return Task.CompletedTask;
-            });
+            options.AddDocumentTransformer((document, _, _) => RemoveProblemDetailsReplacedByApiProblem(document));
         });
         return services;
+    }
+
+    private static Task RemoveProblemDetailsReplacedByApiProblem(OpenApiDocument document)
+    {
+        document.Components?.Schemas?.Remove("ProblemDetails");
+        return Task.CompletedTask;
     }
 
     public static IEndpointRouteBuilder MapApiDocumentation(this IEndpointRouteBuilder app)

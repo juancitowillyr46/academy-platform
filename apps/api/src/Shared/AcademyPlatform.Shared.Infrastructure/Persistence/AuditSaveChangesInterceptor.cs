@@ -18,8 +18,6 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 {
     private const string Redacted = "[REDACTED]";
 
-    // The academy's own row: its audit_logs row belongs to the academy it describes. Named by table because
-    // Shared.Infrastructure does not see the Tenancy module; it cannot be an ITenantEntity (no TenantId, no tenant filter).
     private const string TenantsTable = "tenants";
 
     private static readonly HashSet<string> AuditColumns = new(StringComparer.Ordinal)
@@ -92,9 +90,11 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
     private static Guid? TenantOf(EntityEntry entry) => entry.Entity switch
     {
         ITenantEntity tenantEntity => tenantEntity.TenantId,
-        _ when entry.Metadata.GetTableName() == TenantsTable => EntityIdOf(entry),
+        _ when IsTheAcademyItself(entry) => EntityIdOf(entry),
         _ => null,
     };
+
+    private static bool IsTheAcademyItself(EntityEntry entry) => entry.Metadata.GetTableName() == TenantsTable;
 
     private static AuditAction? ActionOf(EntityEntry entry)
     {
@@ -153,13 +153,8 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 
         if (action == AuditAction.Delete && entry.State == EntityState.Modified)
         {
-            // Soft delete: "before" is the row as it was; there is no "after".
-            before.Clear();
             after.Clear();
-            foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
-            {
-                before[property.Metadata.GetColumnName()] = Value(property, original: true);
-            }
+            SetWholeRowAsItWas(before, entry);
         }
 
         if (before.Count == 0 && after.Count == 0)
@@ -169,14 +164,28 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 
         if (action == AuditAction.Update && entry.Metadata.FindPrimaryKey() is { Properties: { Count: > 1 } keys })
         {
-            // A composite key does not fit in entity_id: without it the log does not say which row changed.
-            foreach (IProperty key in keys)
-            {
-                before[key.GetColumnName()] = after[key.GetColumnName()] = Provider(key, entry.Property(key).CurrentValue);
-            }
+            AddKeyThatDoesNotFitInEntityId(keys, entry, before, after);
         }
 
         return JsonSerializer.Serialize(new { before = before.Count == 0 ? null : before, after = after.Count == 0 ? null : after });
+    }
+
+    private static void SetWholeRowAsItWas(SortedDictionary<string, object?> before, EntityEntry entry)
+    {
+        before.Clear();
+        foreach (PropertyEntry property in entry.Properties.Where(p => !AuditColumns.Contains(p.Metadata.Name)))
+        {
+            before[property.Metadata.GetColumnName()] = Value(property, original: true);
+        }
+    }
+
+    private static void AddKeyThatDoesNotFitInEntityId(
+        IReadOnlyList<IProperty> compositeKey, EntityEntry entry, SortedDictionary<string, object?> before, SortedDictionary<string, object?> after)
+    {
+        foreach (IProperty key in compositeKey)
+        {
+            before[key.GetColumnName()] = after[key.GetColumnName()] = Provider(key, entry.Property(key).CurrentValue);
+        }
     }
 
     /// <summary>Value for the before/after; columns marked with <see cref="AuditIgnoreAttribute"/> appear by name, never with their value.</summary>
@@ -200,10 +209,7 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
     {
         if (entry.Entity is ISoftDeletable && entry.State == EntityState.Deleted)
         {
-            // Remove() → UPDATE of deleted_at/deleted_by; the rest of the row is untouched.
-            entry.State = EntityState.Unchanged;
-            entry.Property(nameof(ISoftDeletable.DeletedAt)).CurrentValue = now;
-            entry.Property(nameof(ISoftDeletable.DeletedBy)).CurrentValue = user;
+            TurnDeleteIntoSoftDelete(entry, now, user);
         }
 
         if (entry.Entity is not IAuditable || entry.State is EntityState.Deleted or EntityState.Unchanged)
@@ -219,5 +225,12 @@ public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : Save
 
         entry.Property("UpdatedAt").CurrentValue = now;
         entry.Property("UpdatedBy").CurrentValue = user;
+    }
+
+    private static void TurnDeleteIntoSoftDelete(EntityEntry entry, DateTimeOffset now, Guid? user)
+    {
+        entry.State = EntityState.Unchanged;
+        entry.Property(nameof(ISoftDeletable.DeletedAt)).CurrentValue = now;
+        entry.Property(nameof(ISoftDeletable.DeletedBy)).CurrentValue = user;
     }
 }

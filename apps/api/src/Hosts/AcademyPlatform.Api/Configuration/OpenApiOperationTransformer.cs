@@ -55,10 +55,12 @@ internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
         }
 
         AddProblem(operation, "500", "Error interno (INTERNAL_ERROR).", schema);
+        DocumentTheErrorBodyTheApiReallySends(operation.Responses, schema);
+    }
 
-        // Endpoints declare their errors with .ProducesProblem(), whose framework schema has no code,
-        // traceId or errors: every Problem Details response documents the body the API really sends.
-        foreach (IOpenApiResponse response in operation.Responses.Values)
+    private static void DocumentTheErrorBodyTheApiReallySends(OpenApiResponses responses, IOpenApiSchema schema)
+    {
+        foreach (IOpenApiResponse response in responses.Values)
         {
             if (response.Content?.TryGetValue("application/problem+json", out OpenApiMediaType? media) == true)
             {

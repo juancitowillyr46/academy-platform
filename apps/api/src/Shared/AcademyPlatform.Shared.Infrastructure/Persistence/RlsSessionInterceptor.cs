@@ -28,7 +28,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         }
         catch
         {
-            TryReset(connection);
+            ResetOrLeaveItToTheNpgsqlPool(connection);
             throw;
         }
     }
@@ -43,7 +43,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         }
         catch
         {
-            TryReset(connection);
+            ResetOrLeaveItToTheNpgsqlPool(connection);
             throw;
         }
     }
@@ -51,14 +51,14 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
     public override InterceptionResult ConnectionClosing(DbConnection connection, ConnectionEventData eventData, InterceptionResult result)
     {
         ArgumentNullException.ThrowIfNull(connection);
-        TryReset(connection);
+        ResetOrLeaveItToTheNpgsqlPool(connection);
         return result;
     }
 
     public override async ValueTask<InterceptionResult> ConnectionClosingAsync(DbConnection connection, ConnectionEventData eventData, InterceptionResult result)
     {
         ArgumentNullException.ThrowIfNull(connection);
-        await TryResetAsync(connection).ConfigureAwait(false);
+        await ResetOrLeaveItToTheNpgsqlPoolAsync(connection).ConfigureAwait(false);
         return result;
     }
 
@@ -68,7 +68,8 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         command.CommandText = SetSql;
         Guid? userId = currentUser.UserId;
         AddParameter(command, "claims", userId is null ? string.Empty : JsonSerializer.Serialize(new { sub = userId, role = "authenticated" }));
-        AddParameter(command, "sub", userId?.ToString() ?? string.Empty); // auth.uid() in some Supabase versions only reads request.jwt.claim.sub
+        string subForOlderSupabaseVersions = userId?.ToString() ?? string.Empty;
+        AddParameter(command, "sub", subForOlderSupabaseVersions);
         AddParameter(command, "tenant", tenantContext.TenantId?.ToString() ?? string.Empty);
         return command;
     }
@@ -82,8 +83,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         command.Parameters.Add(parameter);
     }
 
-    // If the connection is broken or in an aborted transaction the reset fails; Npgsql's reset when returning it to the pool covers it.
-    private static void TryReset(DbConnection connection)
+    private static void ResetOrLeaveItToTheNpgsqlPool(DbConnection connection)
     {
         if (connection.State != System.Data.ConnectionState.Open)
         {
@@ -104,7 +104,7 @@ public sealed class RlsSessionInterceptor(ICurrentUser currentUser, ITenantConte
         }
     }
 
-    private static async Task TryResetAsync(DbConnection connection)
+    private static async Task ResetOrLeaveItToTheNpgsqlPoolAsync(DbConnection connection)
     {
         if (connection.State != System.Data.ConnectionState.Open)
         {
