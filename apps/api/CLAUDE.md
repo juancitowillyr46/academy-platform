@@ -6,7 +6,7 @@ Reglas propias de la API. Las reglas generales están en el `CLAUDE.md` de la ra
 
 - Solución: `AcademyPlatform.slnx`. .NET 10, `Nullable` activado, `TreatWarningsAsErrors` y `EnforceCodeStyleInBuild`.
 - `src/Hosts/AcademyPlatform.Api`: arranque. `Program.cs` ya llama a `Add<Módulo>` y `Map<Módulo>Endpoints` de cada módulo; **no se edita** al agregar casos de uso.
-- `src/Shared/` (`Kernel`, `Contracts`, `Infrastructure`) y `src/Providers/` (`Supabase`, `Email`).
+- `src/Shared/` (`Kernel`, `Contracts`, `Infrastructure`) y `src/Providers/` (`Supabase`, `Email`, `Pdf`).
 - `src/Modules/<M>/AcademyPlatform.Modules.<M>` (núcleo: `Domain/`, `Features/`, `Infrastructure/`) y `AcademyPlatform.Modules.<M>.Contracts`.
 
 ## Módulos y dependencias

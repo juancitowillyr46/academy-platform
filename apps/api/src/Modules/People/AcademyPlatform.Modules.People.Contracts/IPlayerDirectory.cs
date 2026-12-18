@@ -10,6 +10,9 @@ public interface IPlayerDirectory
 
     /// <summary>The names of these people of the academy, also the deleted ones: what a record shows of them.</summary>
     public Task<IReadOnlyDictionary<Guid, PersonName>> NamesAsync(IReadOnlyCollection<Guid> personIds, CancellationToken ct);
+
+    /// <summary>Type and number («CC 52123456») of a person of the academy, also a deleted one; <c>null</c> without a document.</summary>
+    public Task<string?> DocumentAsync(Guid personId, CancellationToken ct);
 }
 
 public sealed record DirectoryPlayer(bool IsActive, Guid PrimaryGuardianId);

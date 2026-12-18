@@ -43,5 +43,7 @@ public class UpdatePlayerValidatorTests
     private sealed class FixedClock : IAcademyClock
     {
         public Task<DateOnly> TodayAsync(CancellationToken ct = default) => Task.FromResult(new DateOnly(2026, 12, 3));
+
+        public Task<TimeZoneInfo> TimeZoneAsync(CancellationToken ct) => Task.FromResult(TimeZoneInfo.Utc);
     }
 }

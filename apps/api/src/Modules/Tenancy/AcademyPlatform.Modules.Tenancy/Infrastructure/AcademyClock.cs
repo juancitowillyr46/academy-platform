@@ -8,9 +8,9 @@ namespace AcademyPlatform.Modules.Tenancy.Infrastructure;
 
 public sealed class AcademyClock(AppDbContext db, ITenantContext tenant) : IAcademyClock
 {
-    public async Task<DateOnly> TodayAsync(CancellationToken ct)
-    {
-        string timezone = await db.Set<Tenant>().Where(t => t.Id == tenant.TenantId).Select(t => t.Timezone).SingleAsync(ct);
-        return DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, TimeZoneInfo.FindSystemTimeZoneById(timezone)).DateTime);
-    }
+    public async Task<DateOnly> TodayAsync(CancellationToken ct) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.UtcNow, await TimeZoneAsync(ct)).DateTime);
+
+    public async Task<TimeZoneInfo> TimeZoneAsync(CancellationToken ct) =>
+        TimeZoneInfo.FindSystemTimeZoneById(await db.Set<Tenant>().Where(t => t.Id == tenant.TenantId).Select(t => t.Timezone).SingleAsync(ct));
 }

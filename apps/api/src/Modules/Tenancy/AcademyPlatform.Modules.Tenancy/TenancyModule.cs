@@ -3,6 +3,7 @@ using AcademyPlatform.Modules.Tenancy.Features.AcceptInvitation;
 using AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 using AcademyPlatform.Modules.Tenancy.Features.CreateTenant;
 using AcademyPlatform.Modules.Tenancy.Features.GetLegalProfile;
+using AcademyPlatform.Modules.Tenancy.Features.GetReceiptIssuer;
 using AcademyPlatform.Modules.Tenancy.Features.GetTenant;
 using AcademyPlatform.Modules.Tenancy.Features.InviteMember;
 using AcademyPlatform.Modules.Tenancy.Features.InvitePage;
@@ -36,6 +37,7 @@ public static class TenancyModule
             .AddValidatorsFromAssembly(typeof(TenancyModule).Assembly)
             .AddScoped<IAcademyClock, AcademyClock>()
             .AddScoped<IOwnProfile, OwnProfile>()
+            .AddScoped<IReceiptIssuers, ReceiptIssuers>()
             .AddScoped<CreateTenantHandler>()
             .AddScoped<ListMyTenantsHandler>()
             .AddScoped<InviteMemberHandler>()
@@ -48,6 +50,7 @@ public static class TenancyModule
             .AddScoped<ChangeMemberStatusHandler>()
             .AddScoped<GetLegalProfileHandler>()
             .AddScoped<SaveLegalProfileHandler>()
+            .AddScoped<GetReceiptIssuerHandler>()
             .AddScoped<GetTenantHandler>()
             .AddScoped<RenameTenantHandler>()
             .AddScoped<RevokeInvitationHandler>();
@@ -69,6 +72,7 @@ public static class TenancyModule
         ChangeMemberStatusEndpoint.Map(tenant);
         GetLegalProfileEndpoint.Map(tenant);
         SaveLegalProfileEndpoint.Map(tenant);
+        GetReceiptIssuerEndpoint.Map(tenant);
         GetTenantEndpoint.Map(tenant);
         RenameTenantEndpoint.Map(tenant);
         RevokeInvitationEndpoint.Map(tenant);
