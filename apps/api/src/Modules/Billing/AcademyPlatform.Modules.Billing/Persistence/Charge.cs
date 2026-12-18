@@ -70,6 +70,7 @@ public sealed class ChargeConfiguration : IEntityTypeConfiguration<Charge>
         builder.HasIndex(x => new { x.EnrollmentItemId, x.Period }).IsUnique();
         builder.HasIndex(x => new { x.TenantId, x.PlayerId });
         builder.HasIndex(x => new { x.TenantId, x.ResponsibleGuardianId });
+        builder.HasIndex(x => new { x.TenantId, x.DueDate });
         builder.ConfigureAudit();
     }
 }

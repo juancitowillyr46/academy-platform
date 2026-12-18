@@ -22,7 +22,7 @@ public sealed record PaymentResponse(
             .OrderBy(a => a.DueDate).ThenBy(a => a.Description).ThenBy(a => a.ChargeId) // oldest debt first, as the phone proposes it
             .ToListAsync(ct);
         Guid[] personIds = [payment.PayerGuardianId, .. allocations.Select(a => a.PlayerId).OfType<Guid>().Distinct()];
-        IReadOnlyDictionary<Guid, string> names = await people.FullNamesAsync(personIds, ct);
+        IReadOnlyDictionary<Guid, PersonName> names = await people.NamesAsync(personIds, ct);
         return new PaymentResponse(
             Id: payment.Id,
             ReceiptCode: ReceiptCodeOf(payment.ReceiptNumber),
@@ -32,13 +32,13 @@ public sealed record PaymentResponse(
             PaidOn: payment.PaidOn,
             RegisteredAt: payment.CreatedAt,
             Status: payment.Status,
-            Payer: new PaymentPayerResponse(payment.PayerGuardianId, names.GetValueOrDefault(payment.PayerGuardianId)),
+            Payer: new PaymentPayerResponse(payment.PayerGuardianId, names.GetValueOrDefault(payment.PayerGuardianId)?.FullName),
             RegisteredByName: payment.RegisteredByName,
             PendingAfter: payment.PendingAfter,
             Allocations: [.. allocations.Select(a => new PaymentAllocationResponse(
                 ChargeId: a.ChargeId,
                 Description: a.Description,
-                PlayerName: a.PlayerId is { } player ? names.GetValueOrDefault(player) : null,
+                PlayerName: a.PlayerId is { } player ? names.GetValueOrDefault(player)?.FullName : null,
                 Amount: a.Amount,
                 BalanceAfter: a.BalanceAfter))]);
     }

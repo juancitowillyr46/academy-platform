@@ -203,6 +203,9 @@ namespace AcademyPlatform.Api.Migrations
                     b.HasIndex("TenantId", "ConceptId")
                         .HasDatabaseName("ix_charges_tenant_id_concept_id");
 
+                    b.HasIndex("TenantId", "DueDate")
+                        .HasDatabaseName("ix_charges_tenant_id_due_date");
+
                     b.HasIndex("TenantId", "EnrollmentId")
                         .HasDatabaseName("ix_charges_tenant_id_enrollment_id");
 
@@ -225,6 +228,69 @@ namespace AcademyPlatform.Api.Migrations
 
                             t.HasCheckConstraint("ck_charges_void_reason", "status <> 'VOID' or void_reason is not null");
                         });
+                });
+
+            modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.ChargeWithBalance", b =>
+                {
+                    b.Property<decimal>("Amount")
+                        .HasColumnType("numeric")
+                        .HasColumnName("amount");
+
+                    b.Property<decimal>("Balance")
+                        .HasColumnType("numeric")
+                        .HasColumnName("balance");
+
+                    b.Property<string>("Category")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("category");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("description");
+
+                    b.Property<DateOnly>("DueDate")
+                        .HasColumnType("date")
+                        .HasColumnName("due_date");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<decimal>("Paid")
+                        .HasColumnType("numeric")
+                        .HasColumnName("paid");
+
+                    b.Property<DateOnly?>("PaidOn")
+                        .HasColumnType("date")
+                        .HasColumnName("paid_on");
+
+                    b.Property<string>("Period")
+                        .HasColumnType("text")
+                        .HasColumnName("period");
+
+                    b.Property<Guid?>("PlayerId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("player_id");
+
+                    b.Property<Guid>("ResponsibleGuardianId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("responsible_guardian_id");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("status");
+
+                    b.Property<Guid>("TenantId")
+                        .IsConcurrencyToken()
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("v_charge_balances", (string)null);
                 });
 
             modelBuilder.Entity("AcademyPlatform.Modules.Billing.Persistence.Enrollment", b =>

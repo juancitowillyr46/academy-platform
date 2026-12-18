@@ -30,3 +30,11 @@ Todas: OWNER, ADMIN, STAFF; VIEWER → 403 `INSUFFICIENT_ROLE`. Listas paginadas
 
 - [El total de vencidos por acudiente recorre todos los cobros con saldo de la academia] → Volumen de una academia; índice por vencimiento.
 - [Cambia el tipo de `PlayerBalance` en el contrato] → El móvil no lo usa todavía (HU-02.08 pedía no mostrarlo); se regenera el cliente.
+
+## Ajustes al implementar
+
+- **Nombres:** `IPlayerDirectory.FullNamesAsync` pasa a `NamesAsync`, que da nombre y apellido por separado: los vencidos por acudiente muestran solo el nombre del jugador.
+- **404 del acudiente:** usa `PlayersOfGuardianAsync` (HU-05.01); no hizo falta una búsqueda nueva.
+- **`guardianId` en los pagos** es quien pagó, como en HU-05.03; en los cobros, el responsable.
+- **Página de una lista:** el cálculo de página y tamaño, que cada lista repetía, vive en `PageWindow` (`Shared.Kernel`); lo usan las tres listas nuevas.
+- **Vistas:** `CoreSchemaTests` exige `security_invoker` en toda vista de `public`.

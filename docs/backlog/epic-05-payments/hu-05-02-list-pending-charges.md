@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-05.01
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-05-02-list-pending-charges
+Spec: openspec/specs/payments, openspec/specs/players
 
 **Descripción:** como owner, admin o staff, quiero ver qué se debe y qué se pagó, por jugador, por acudiente o de toda la academia, para saber a quién cobrar.
 

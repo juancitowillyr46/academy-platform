@@ -95,6 +95,7 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
     // HU-02.19 criterion 4: and the date the player joined, for every role.
     // HU-02.13 criterion 2: and the player's phone and email, null for VIEWER.
     // [Int] HU-02.14 criterion 4: and whether each guardian receives the notices.
+    // [Int] HU-05.02 criterion 3: and the balance, null for VIEWER.
     [Theory]
     [InlineData("OWNER", true)]
     [InlineData("ADMIN", true)]
@@ -122,12 +123,13 @@ public sealed class SearchPlayersTests : IAsyncLifetime, IDisposable
         string playerPhone = seesPrivateData ? "\"+573100000009\"" : "null";
         string email = seesPrivateData ? "\"juan@mail.test\"" : "null";
         string consent = seesPrivateData ? "false" : "null";
+        string balance = seesPrivateData ? """{"pending":0,"pendingCount":0,"overdue":0,"overdueCount":0}""" : "null";
         using var expected = JsonDocument.Parse($$$"""
             {"id":"{{{player}}}","fullName":"Juan Pérez","firstName":"Juan","lastName":"Pérez","birthDate":"2016-05-14","age":{{{age}}},"documentType":{{{type}}},"documentNumber":{{{number}}},"phone":{{{playerPhone}}},"email":{{{email}}},"gender":null,"status":"ACTIVE","joinedAt":"2026-01-01","leagueCardNumber":null,"dominantFoot":null,"primaryPosition":null,"otherPositions":[],"hasActiveConsent":{{{consent}}},
              "guardians":[
               {"id":"{{{primary}}}","fullName":"María Zapata","phone":{{{phone}}},"relationship":"MOTHER","isPrimary":true,"receivesNotifications":true},
               {"id":"{{{secondary}}}","fullName":"Andrés Abad","phone":{{{other}}},"relationship":"FATHER","isPrimary":false,"receivesNotifications":false}],
-             "balance":{"pending":0,"overdue":0}}
+             "balance":{{{balance}}}}
             """);
         JsonElement actual = await response.Content.ReadFromJsonAsync<JsonElement>();
         Assert.True(JsonElement.DeepEquals(expected.RootElement, actual), actual.ToString());

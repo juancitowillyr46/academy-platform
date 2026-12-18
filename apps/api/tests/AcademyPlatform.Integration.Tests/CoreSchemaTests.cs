@@ -16,7 +16,7 @@ public sealed class CoreSchemaTests(DatabaseFixture db)
     {
         string tables = await db.ScalarAsync<string>(
             "select string_agg(table_name, ',' order by table_name) from information_schema.tables " +
-            "where table_schema = 'public' and table_name <> '__EFMigrationsHistory'") ?? "";
+            "where table_schema = 'public' and table_type = 'BASE TABLE' and table_name <> '__EFMigrationsHistory'") ?? "";
         Assert.Equal(string.Join(',', CoreTables), tables);
 
         long badNames = await db.ScalarAsync<long>(
@@ -83,6 +83,12 @@ public sealed class CoreSchemaTests(DatabaseFixture db)
             "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' " +
             "and relname <> '__EFMigrationsHistory' and not relrowsecurity");
         Assert.Equal(0, withoutRls);
+
+        // A view without security_invoker reads as its owner and skips the RLS of its tables.
+        long viewsWithoutInvoker = await db.ScalarAsync<long>(
+            "select count(*) from pg_class where relnamespace = 'public'::regnamespace and relkind = 'v' " +
+            "and not coalesce('security_invoker=true' = any(reloptions), false)");
+        Assert.Equal(0, viewsWithoutInvoker);
     }
 
     private static string ColumnCount(string table, string column, string type) =>
