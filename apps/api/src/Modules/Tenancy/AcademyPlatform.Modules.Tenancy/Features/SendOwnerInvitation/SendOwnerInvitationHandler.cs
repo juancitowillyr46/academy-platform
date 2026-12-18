@@ -20,12 +20,13 @@ public sealed class SendOwnerInvitationHandler(AppDbContext db, IEmailSender ema
     private static readonly Error NoPending = new("NO_PENDING_INVITATION", "Sin invitación pendiente", "La academia no tiene una invitación de owner pendiente.", StatusCodes.Status409Conflict);
     private static readonly Error EmailNotSent = new("EMAIL_NOT_SENT", "Correo no enviado", "No se pudo enviar el correo. Intenta de nuevo más tarde.", StatusCodes.Status503ServiceUnavailable);
 
-    public async Task<Result<SendOwnerInvitationResponse>> Handle(Guid tenantId, CancellationToken ct)
+    public Task<Result<SendOwnerInvitationResponse>> Handle(Guid tenantId, CancellationToken ct) => RenewOnlyIfEmailIsSentAsync(tenantId, ct);
+
+    private async Task<Result<SendOwnerInvitationResponse>> RenewOnlyIfEmailIsSentAsync(Guid tenantId, CancellationToken ct)
     {
         var token = InvitationToken.Create();
         string? requestId = Activity.Current?.Id;
 
-        // The email goes out before the commit: if it fails, nothing is saved and the previous link still works.
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(ct);
         Renewal renewal = (await db.Database
             .SqlQuery<Renewal>($"""
@@ -54,7 +55,8 @@ public sealed class SendOwnerInvitationHandler(AppDbContext db, IEmailSender ema
             return EmailNotSent;
         }
 
-        await transaction.CommitAsync(CancellationToken.None); // the email is already out, even if the client leaves
+        CancellationToken evenIfTheClientLeaves = CancellationToken.None;
+        await transaction.CommitAsync(evenIfTheClientLeaves);
         return new SendOwnerInvitationResponse(renewal.InvitationId!.Value, renewal.Email!, renewal.ExpiresAt!.Value);
     }
 

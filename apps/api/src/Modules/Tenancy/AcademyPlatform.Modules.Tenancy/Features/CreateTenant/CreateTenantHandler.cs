@@ -25,8 +25,7 @@ public sealed class CreateTenantHandler(AppDbContext db, IOptions<SlugOptions> s
         var id = Guid.CreateVersion7();
         var ownerId = Guid.CreateVersion7();
 
-        // The token is discarded: a new one is issued when the invitation is sent.
-        string tokenHash = Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32)));
+        string tokenHash = HashOfTokenNobodyReceives();
         string businessCode = UpperSnake.ToCode(businessType.ToString());
         string? requestId = Activity.Current?.Id;
 
@@ -52,4 +51,6 @@ public sealed class CreateTenantHandler(AppDbContext db, IOptions<SlugOptions> s
 
         return SlugTaken;
     }
+
+    private static string HashOfTokenNobodyReceives() => Convert.ToHexStringLower(SHA256.HashData(RandomNumberGenerator.GetBytes(32)));
 }

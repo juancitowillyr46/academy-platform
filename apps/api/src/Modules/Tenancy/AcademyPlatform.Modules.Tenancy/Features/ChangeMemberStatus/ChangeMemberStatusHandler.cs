@@ -9,7 +9,7 @@ namespace AcademyPlatform.Modules.Tenancy.Features.ChangeMemberStatus;
 
 public sealed class ChangeMemberStatusHandler(AppDbContext db)
 {
-    private const string LastOwnerState = "AP001"; // raised by the trigger guard_tenant_member
+    private const string LastOwnerRejectedByGuardTenantMemberTrigger = "AP001";
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe.", StatusCodes.Status404NotFound);
     private static readonly Error LastOwner = new("LAST_OWNER", "Último owner", "La academia debe tener al menos un owner activo.", StatusCodes.Status409Conflict);
@@ -28,7 +28,7 @@ public sealed class ChangeMemberStatusHandler(AppDbContext db)
         {
             await db.SaveChangesAsync(ct);
         }
-        catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: LastOwnerState })
+        catch (DbUpdateException ex) when (ex.InnerException is DbException { SqlState: LastOwnerRejectedByGuardTenantMemberTrigger })
         {
             return LastOwner;
         }

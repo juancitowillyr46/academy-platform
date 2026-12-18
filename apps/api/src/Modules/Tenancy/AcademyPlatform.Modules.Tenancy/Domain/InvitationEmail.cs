@@ -8,7 +8,7 @@ internal static class InvitationEmail
 
     public static EmailMessage Build(string to, string tenantName, string acceptUrl, InvitationToken token)
     {
-        string name = string.Concat(tenantName.Select(c => char.IsControl(c) ? ' ' : c)); // it goes in a header
+        string name = SafeForEmailHeader(tenantName);
         string link = $"{acceptUrl.TrimEnd('/')}/{token.Value}";
         return new EmailMessage(to, $"Invitación a {name}", $"""
             Hola:
@@ -20,4 +20,6 @@ internal static class InvitationEmail
             El enlace vence en {ValidDays} días. Si no esperabas este correo, ignóralo.
             """);
     }
+
+    private static string SafeForEmailHeader(string text) => string.Concat(text.Select(c => char.IsControl(c) ? ' ' : c));
 }
