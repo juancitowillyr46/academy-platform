@@ -6,4 +6,7 @@ export const roleLabels: Record<string, string> = {
   VIEWER: "Solo consulta",
 };
 
+/** Who sees and collects charges and payments: every role but VIEWER (HU-05.02). */
+export const handlesMoney = (role: string | null | undefined) => role === "OWNER" || role === "ADMIN" || role === "STAFF";
+
 export const roleLabel = (role: string | null | undefined) => (role ? (roleLabels[role] ?? role) : "");

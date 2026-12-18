@@ -144,6 +144,14 @@ export const DownIcon = (props: IconProps) => (
   </Icon>
 );
 
+/** Charges and payments: tab Cobros and what a player owes (boards 5 and 14). */
+export const WalletIcon = (props: IconProps) => (
+  <Icon {...props}>
+    <Path d="M5 6h14a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V8a2 2 0 012-2z" />
+    <Path d="M3 10h18M16 15h2" />
+  </Icon>
+);
+
 export const InfoIcon = (props: IconProps) => (
   <Icon {...props}>
     <Circle cx={12} cy={12} r={9} />

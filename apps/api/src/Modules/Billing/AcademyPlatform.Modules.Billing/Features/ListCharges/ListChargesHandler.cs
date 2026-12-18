@@ -17,7 +17,7 @@ public sealed class ListChargesHandler(AppDbContext db, IPlayerDirectory people,
         Enum.GetValues<ChargeStatus>().ToDictionary(s => UpperSnake.ToCode(s.ToString()), StringComparer.Ordinal);
 
     public async Task<Result<PagedResult<ChargeListItem>>> Handle(
-        Guid? playerId, Guid? guardianId, string? status, bool? overdue, int? page, int? pageSize, CancellationToken ct)
+        Guid? playerId, Guid? guardianId, string? status, bool? overdue, bool? newestFirst, int? page, int? pageSize, CancellationToken ct)
     {
         string[] codes = string.IsNullOrWhiteSpace(status) ? [] : status.Split(',');
         if (!codes.All(StatusByCode.ContainsKey))
@@ -39,8 +39,9 @@ public sealed class ListChargesHandler(AppDbContext db, IPlayerDirectory people,
 
         var window = PageWindow.From(page, pageSize);
         int total = await charges.CountAsync(ct);
-        List<ChargeWithBalance> rows = await charges
-            .OrderBy(c => c.DueDate).ThenBy(c => c.Description).ThenBy(c => c.Id)
+        IOrderedQueryable<ChargeWithBalance> byDueDate = newestFirst == true ? charges.OrderByDescending(c => c.DueDate) : charges.OrderBy(c => c.DueDate);
+        List<ChargeWithBalance> rows = await byDueDate
+            .ThenBy(c => c.Description).ThenBy(c => c.Id)
             .Skip(window.Skip).Take(window.Size)
             .ToListAsync(ct);
 
@@ -64,6 +65,7 @@ public sealed class ListChargesHandler(AppDbContext db, IPlayerDirectory people,
         Id: charge.Id,
         PlayerId: charge.PlayerId,
         PlayerName: charge.PlayerId is { } player ? names.GetValueOrDefault(player)?.FullName : null,
+        ResponsibleGuardianId: charge.ResponsibleGuardianId,
         Description: charge.Description,
         Category: charge.Category,
         Period: charge.Period,

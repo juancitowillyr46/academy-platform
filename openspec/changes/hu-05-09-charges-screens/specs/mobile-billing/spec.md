@@ -8,32 +8,39 @@ La pestaña «Cobros» SHALL mostrar lo vencido de la academia con cuántos acud
 - **THEN** ve los totales y la lista en orden (boceto 14) y se abre la ficha de ese acudiente
 
 ### Requirement: The Cobros tab shows today's payments
-«Pagos de hoy» SHALL listar los pagos del día del más reciente al más antiguo, con acudiente, hora, medio y valor; tocar uno SHALL abrir su detalle.
+«Pagos de hoy» SHALL listar los pagos del día del más reciente al más antiguo, con acudiente, hora, medio y valor, y los revertidos marcados.
 
 #### Scenario: [M] Pagos de hoy
-- **WHEN** el admin cambia a «Pagos de hoy» y toca un pago
-- **THEN** ve la lista del boceto 14b y se abre el detalle del pago (HU-05.10)
+- **WHEN** el admin cambia a «Pagos de hoy» en un día con pagos y uno revertido
+- **THEN** ve la lista del boceto 14b, con el revertido marcado y sin sumar en lo recibido
 
 ### Requirement: The player file shows what is pending
-La sección «Inscripción» de la ficha del jugador SHALL mostrar lo pendiente por pagar, cuántos cobros y cuántos vencidos, «Ver movimientos» y «Registrar pago».
+La sección «Inscripción» de la ficha del jugador SHALL mostrar lo pendiente por pagar, cuántos cobros y cuántos vencidos, y «Ver movimientos», también para un jugador inactivo o sin inscripción que deba algo.
 
 #### Scenario: [M] Ficha del jugador
-- **WHEN** se abre la ficha de un jugador con 3 cobros, 2 vencidos
-- **THEN** se ve como el boceto 5 y los dos enlaces abren movimientos y registrar pago
+- **WHEN** se abre la ficha de un jugador con 3 cobros, 2 vencidos, y la de un jugador inactivo que debe uno
+- **THEN** las dos muestran lo pendiente como el boceto 5, sin «Registrar pago», y «Ver movimientos» abre la lista
 
 ### Requirement: Player movements list charges and payments
-Movimientos SHALL mostrar en «Cobros» los pendientes o todos, con vencimiento, valor, lo que falta en un abono y el estado; y en «Pagos» fecha, medio, quién pagó, valor y los revertidos marcados.
+Movimientos SHALL mostrar en «Cobros» los pendientes o todos, con vencimiento, valor, lo que falta en un abono y el estado, con «Todos» del vencimiento más nuevo al más viejo y sin anulados; y en «Pagos» fecha, medio, quién pagó, valor y los revertidos marcados.
 
 #### Scenario: [M] Movimientos
 - **WHEN** se abren los movimientos de un jugador con cobros pagados, abonados y vencidos, y un pago revertido
 - **THEN** las dos pestañas se ven como los bocetos 6 y 6b
 
 ### Requirement: The guardian file shows the account statement
-La ficha del acudiente SHALL mostrar «Lo que debe» con el total y lo vencido, «Registrar pago», los cobros pendientes por jugador y los últimos pagos.
+La ficha del acudiente SHALL mostrar «Lo que debe» con el total y lo vencido, los cobros pendientes por jugador y los últimos pagos.
 
 #### Scenario: [M] Ficha del acudiente
 - **WHEN** se abre la ficha de una acudiente con dos jugadores que deben
-- **THEN** se ve como el boceto 10
+- **THEN** se ve como el boceto 10, sin «Registrar pago»
+
+### Requirement: Overdue texts are short and exact
+La lista de vencidos SHALL decir cada jugador con lo que debe y los días desde el vencimiento más viejo, contados con la fecha de la academia; el resumen SHALL abreviar los valores desde un millón.
+
+#### Scenario: [Unit] Textos
+- **WHEN** Martín debe 2 mensualidades, Tomás una mensualidad y un uniforme, el vencimiento más viejo fue hace 35 días o hace 1, y lo vencido es $2.800.000 o $420.000
+- **THEN** dice «Martín, 2 mensualidades», «Tomás, mensualidad y uniforme», «35 días», «1 día», «$ 2,8 M» y «$ 420.000»
 
 ### Requirement: Viewers see no money
 VIEWER SHALL no ver la pestaña «Cobros» ni la información de cobros de las fichas.

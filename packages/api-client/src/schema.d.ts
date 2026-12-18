@@ -838,6 +838,8 @@ export interface components {
             /** Format: uuid */
             playerId: null | string;
             playerName: null | string;
+            /** Format: uuid */
+            responsibleGuardianId: string;
             description: string;
             category: components["schemas"]["ConceptCategory"];
             period: null | string;
@@ -865,12 +867,14 @@ export interface components {
             dueDate: string;
             status: components["schemas"]["ChargeStatus"];
         };
-        /** @description What the academy has overdue today, and how many responsible guardians owe it. */
+        /** @description What the academy has overdue, how many responsible guardians owe it, and the date of today in the academy's time zone. */
         ChargesSummaryResponse: {
             /** Format: double */
             overdue: number;
             /** Format: int32 */
             overdueGuardians: number;
+            /** Format: date */
+            today: string;
         };
         ChargeStatus: unknown;
         CheckGuardianPhoneResponse: {
@@ -5224,6 +5228,7 @@ export interface operations {
                 guardianId?: string;
                 status?: string;
                 overdue?: boolean;
+                newestFirst?: boolean;
                 page?: number;
                 pageSize?: number;
             };

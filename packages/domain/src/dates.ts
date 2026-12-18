@@ -19,3 +19,9 @@ export function birthDateText(value: string): string {
   const [year, month, day] = value.split("-");
   return `${day}-${MONTHS[Number(month) - 1]}-${year}`;
 }
+
+/** Time of a moment on the phone's clock: `7:10 p. m.`. */
+export function timeText(value: string): string {
+  const date = new Date(value);
+  return `${date.getHours() % 12 || 12}:${twoDigits(date.getMinutes())}\u00a0${date.getHours() < 12 ? "a." : "p."}\u00a0m.`;
+}
