@@ -657,7 +657,7 @@ Números, no texto: `schedule_template_slots.weekday` (1 = lunes … 7 = domingo
 
 ## 5.7 Vistas
 
-- `v_charge_balances` (`security_invoker = true`): monto, abonado, saldo, `is_overdue`.
+- `v_charge_balances` (`security_invoker = true`, HU-05.02): cada cobro con `category` (la del concepto), `amount`, `paid` (abonos de pagos `CONFIRMED`), `balance` y `paid_on` (la fecha del último pago, si está `PAID`). Lo vencido no es una columna: se calcula en la consulta con la fecha de la academia.
 - `v_account_statements`: estado de cuenta por acudiente (por definir).
 - "Quién entrena un día" no es vista: es una consulta parametrizada por fecha (día de la semana y vigencia en la zona horaria de la academia).
 - Reglas: siempre `security_invoker`; siempre con `tenant_id`; mapeadas en EF como entidades sin clave que implementan `ITenantEntity`; creadas en migraciones.

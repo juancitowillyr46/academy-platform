@@ -27,6 +27,6 @@ Spec: openspec/specs/players
 - `status` admite varios, separados por coma
 - Errores: 400 `VALIDATION_ERROR` · 401 `UNAUTHENTICATED` · 404 `RESOURCE_NOT_FOUND`
 
-**Notas técnicas:** `balance` usa `v_charge_balances`; hasta EP-05 devuelve 0 y la app no debe mostrarlo. La API oculta documento y celulares al VIEWER; la base todavía le deja leer esas filas. Función `normalize_search`.
+**Notas técnicas:** `balance` sale de `v_charge_balances` desde HU-05.02: `{ pending, pendingCount, overdue, overdueCount }`, `null` para VIEWER; antes devolvía 0. La API oculta documento y celulares al VIEWER; la base todavía le deja leer esas filas. Función `normalize_search`.
 **Impacto en arquitectura:** —
 **Impacto en documentación:** [4.4](../../security.md#44-protección-de-datos-colombia) (qué ve VIEWER); [5.4](../../data-model.md#54-diccionario-de-datos) (función `normalize_search`).
