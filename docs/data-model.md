@@ -533,7 +533,7 @@ Otros conceptos de Los Pumas: `MATRICULA_2027` (ENROLLMENT_FEE, ONCE, 50.000) y 
 
 Ejemplo de cobro suelto: Uniforme completo de Juan, sin `enrollment_item_id`, $120.000, vence `2027-02-15`, `PENDING`.
 
-**`payments`** — lo que se pagó. RLS: leen y registran OWNER, ADMIN y STAFF; modifican OWNER y ADMIN, solo para revertir (HU-05.04). El trigger `guard_payment` solo deja pasar de CONFIRMED a REVERSED: lo demás es histórico
+**`payments`** — lo que se pagó. RLS: leen y registran OWNER, ADMIN y STAFF; modifican OWNER y ADMIN, solo para revertir (HU-05.04). El trigger `guard_payment` solo deja pasar de CONFIRMED a REVERSED, una vez y con fecha, quién y motivo: lo demás es histórico
 
 | Campo | Tipo | Nulo | Reglas | Descripción | Ejemplo |
 |---|---|---|---|---|---|
@@ -550,6 +550,10 @@ Ejemplo de cobro suelto: Uniforme completo de Juan, sin `enrollment_item_id`, $1
 | pending_after | numeric(12,2) | No | ≥ 0; lo que deben los responsables de los cobros pagados justo después del pago | Total pendiente | `180000.00` |
 | idempotency_key | text | No | Único `(tenant_id, idempotency_key)`; encabezado `Idempotency-Key` | Llave del reintento | `8d0f6c1e-…` |
 | request_hash | text | No | SHA-256 de la petición | Huella de la petición | `3f9a…` |
+| reversed_at | timestamptz | Sí | Obligatorio si REVERSED | Cuándo se revirtió | `null` |
+| reversed_by_member_id | uuid | Sí | Obligatorio si REVERSED; FK compuesta → tenant_members | Quién revirtió | `null` |
+| reversed_by_name | text | Sí | Copiado del perfil al revertir; vacío sin perfil | Nombre de quien revirtió | `null` |
+| reversal_reason | text | Sí | Obligatorio si REVERSED; hasta 500 caracteres en la API | Motivo de la reversa | `null` |
 
 Sin foto del comprobante por ahora: `receipt_path` no se creó (HU-05.01).
 

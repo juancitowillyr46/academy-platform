@@ -421,7 +421,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | [HU-05.01](epic-05-payments/hu-05-01-register-payment.md) Registrar pago | M | 2 | — | Sí | Hecha |
 | [HU-05.02](epic-05-payments/hu-05-02-list-pending-charges.md) Consultar cobros y pagos | M | 2 | — | Sí | Hecha |
 | [HU-05.03](epic-05-payments/hu-05-03-guardian-account-statement.md) Estado de cuenta del acudiente | M | 1 | — | No | Hecha |
-| [HU-05.04](epic-05-payments/hu-05-04-reverse-payment.md) Revertir un pago | S | 1 | — | Sí | Pendiente |
+| [HU-05.04](epic-05-payments/hu-05-04-reverse-payment.md) Revertir un pago | S | 1 | — | Sí | Hecha |
 | [HU-05.08](epic-05-payments/hu-05-08-cash-receipt.md) Recibo de caja en PDF (nueva) | M | 2 | — | Sí | Pendiente |
 | [HU-05.09](epic-05-payments/hu-05-09-charges-screens.md) Pantallas de cobros y estado de cuenta (nueva) | M | 2 | — | No | Pendiente |
 | [HU-05.10](epic-05-payments/hu-05-10-payment-screens.md) Pantallas de registrar pago, recibo y reversa (nueva) | M | 2 | — | No | Pendiente |

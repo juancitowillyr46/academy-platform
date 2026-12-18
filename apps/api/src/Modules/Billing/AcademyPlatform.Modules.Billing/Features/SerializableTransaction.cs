@@ -8,6 +8,7 @@ namespace AcademyPlatform.Modules.Billing.Features;
 
 internal static class SerializableTransaction
 {
+    public const int AttemptsForTenSimultaneousPayments = 12;
     private const int DefaultAttempts = 5;
     private const string SerializationFailure = "40001";
     private const string Deadlock = "40P01";

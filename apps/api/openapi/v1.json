@@ -4563,6 +4563,112 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/payments/{paymentId}/reverse": {
+      "post": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "ReversePayment",
+        "parameters": [
+          {
+            "name": "paymentId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReversePaymentRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaymentResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not Found",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/charges": {
       "get": {
         "tags": [
@@ -7698,7 +7804,8 @@
           "payer",
           "registeredByName",
           "pendingAfter",
-          "allocations"
+          "allocations",
+          "reversal"
         ],
         "type": "object",
         "properties": {
@@ -7751,9 +7858,43 @@
             "items": {
               "$ref": "#/components/schemas/PaymentAllocationResponse"
             }
+          },
+          "reversal": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/PaymentReversalResponse"
+              }
+            ]
           }
         },
         "description": "A payment as its receipt shows it: what was saved when it was registered, never recalculated."
+      },
+      "PaymentReversalResponse": {
+        "required": [
+          "reversedAt",
+          "reversedByName",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reversedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reversedByName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        },
+        "description": "Present only when the payment was reversed: its receipt is void."
       },
       "PaymentsSummaryResponse": {
         "required": [
@@ -8299,6 +8440,20 @@
           },
           "name": {
             "type": "string"
+          }
+        }
+      },
+      "ReversePaymentRequest": {
+        "required": [
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

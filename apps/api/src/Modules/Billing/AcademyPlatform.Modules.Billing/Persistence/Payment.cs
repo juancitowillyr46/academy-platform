@@ -40,10 +40,27 @@ public sealed class Payment : ITenantEntity, IAuditable
 
     /// <summary>SHA-256 of the request: the same key with another request is rejected.</summary>
     public string RequestHash { get; set; } = "";
+    public DateTimeOffset? ReversedAt { get; private set; }
+    public Guid? ReversedByMemberId { get; private set; }
+
+    [AuditIgnore]
+    public string? ReversedByName { get; private set; }
+
+    [AuditIgnore]
+    public string? ReversalReason { get; private set; }
     public DateTimeOffset CreatedAt { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public Guid? CreatedBy { get; set; }
     public Guid? UpdatedBy { get; set; }
+
+    public void Reverse(Guid memberId, string? memberName, string reason, DateTimeOffset now)
+    {
+        Status = PaymentStatus.Reversed;
+        ReversedAt = now;
+        ReversedByMemberId = memberId;
+        ReversedByName = memberName;
+        ReversalReason = reason;
+    }
 }
 
 public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
