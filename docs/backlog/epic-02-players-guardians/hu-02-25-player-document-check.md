@@ -3,7 +3,8 @@ MVP · S · Depende de: HU-02.10, HU-02.17, HU-02.24
 
 Épica: [EP-02](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-02-25-player-document-check
+Spec: openspec/specs/players
+Spec: openspec/specs/mobile-players
 
 **Descripción:** como owner, admin o staff, quiero saber mientras escribo el documento de un jugador que ya hay un jugador con ese documento, para no llenar toda la inscripción y enterarme al final. Además, los avisos de dato repetido (documento y celular) se ven iguales.
 
