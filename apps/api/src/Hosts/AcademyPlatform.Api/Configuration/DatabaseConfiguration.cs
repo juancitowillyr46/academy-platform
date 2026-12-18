@@ -47,16 +47,15 @@ public static class DatabaseConfiguration
     {
         ArgumentNullException.ThrowIfNull(services);
 
-        // Lazy: the connection string is read when the context is created, so tests can replace it.
         services.AddTenantContext();
         services.AddDbContext<AppDbContext>((sp, options) => options
             .UseAppDatabase(
                 GetRequiredConnectionString(sp.GetRequiredService<IConfiguration>()))
             .AddInterceptors(
                 sp.GetRequiredService<TenantSaveChangesInterceptor>(),
-                sp.GetRequiredService<AuditSaveChangesInterceptor>(), // after the tenant one: audit_logs copies the row's already validated TenantId
+                sp.GetRequiredService<AuditSaveChangesInterceptor>(),
                 sp.GetRequiredService<RlsSessionInterceptor>()));
-        services.AddHostedService<ConnectionStringValidator>(); // fails at startup, not on the first query
+        services.AddHostedService<ConnectionStringValidator>();
         services.AddHealthChecks().AddDbContextCheck<AppDbContext>("db", tags: ["db"]);
         return services;
     }

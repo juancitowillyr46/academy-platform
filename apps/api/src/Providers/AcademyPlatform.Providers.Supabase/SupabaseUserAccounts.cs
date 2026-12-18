@@ -49,9 +49,11 @@ internal sealed class SupabaseUserAccounts(HttpClient http, IOptions<SupabaseAut
             }
         }
 
-        // Neither the password nor the email go in the message.
-        throw new HttpRequestException($"Supabase Auth did not create the account: {(int)response.StatusCode} {code}.", null, response.StatusCode);
+        throw ErrorWithoutPersonalData(response.StatusCode, code);
     }
+
+    private static HttpRequestException ErrorWithoutPersonalData(HttpStatusCode status, string? code) =>
+        new($"Supabase Auth did not create the account: {(int)status} {code}.", null, status);
 
     private sealed record AdminUser(
         [property: JsonPropertyName("email")] string Email,
