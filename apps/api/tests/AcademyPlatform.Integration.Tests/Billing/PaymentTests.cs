@@ -115,6 +115,21 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
         Assert.Equal(1, await CountAsync($"charges where id = '{uniform}' and status = 'PENDING'"));
     }
 
+    // [Int] Criterion 12: cents in the payment or in an allocation are refused and nothing is saved.
+    [Fact]
+    public async Task A_payment_has_no_cents()
+    {
+        Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme");
+        Guid tournament = await InsertChargeAsync(_player, 120000, "Torneo");
+
+        using HttpResponseMessage payment = await SendAsync(_admin, HttpMethod.Post, Url(_tenant), Payment(80000.50m, (uniform, 80000.50m)));
+        await AssertFieldAsync(payment, "amount");
+        using HttpResponseMessage allocations = await SendAsync(_admin, HttpMethod.Post, Url(_tenant), Payment(80000, (uniform, 40000.50m), (tournament, 39999.50m)));
+        await AssertFieldAsync(allocations, "allocations[0].amount");
+
+        Assert.Equal(0, await CountAsync($"payments where tenant_id = '{_tenant}'"));
+    }
+
     // [Int] Criterion 4: the same key with the same request registers one payment, also at once; with another request, 409; without it, 400.
     [Fact]
     public async Task The_same_key_registers_one_payment()

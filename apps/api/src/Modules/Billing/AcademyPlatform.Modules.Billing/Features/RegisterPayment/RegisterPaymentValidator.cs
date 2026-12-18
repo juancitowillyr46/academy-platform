@@ -32,6 +32,6 @@ public sealed class RegisterPaymentValidator : AbstractValidator<RegisterPayment
 internal static class MoneyRules
 {
     public static IRuleBuilderOptions<T, decimal?> Money<T>(this IRuleBuilderInitial<T, decimal?> rule) =>
-        rule.Cascade(CascadeMode.Stop).NotNull().GreaterThan(0).LessThanOrEqualTo(MoneyColumn.LargestValue)
-            .Must(value => decimal.Round(value!.Value, 2) == value).WithMessage("El valor admite hasta dos decimales.");
+        rule.Cascade(CascadeMode.Stop).NotNull().GreaterThan(0).LessThanOrEqualTo(MoneyColumn.LargestWholeValue)
+            .Must(value => value == decimal.Truncate(value!.Value)).WithMessage("El valor va en pesos, sin centavos.");
 }

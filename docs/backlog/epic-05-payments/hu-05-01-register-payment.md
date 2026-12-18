@@ -5,6 +5,8 @@ MVP · M · Depende de: HU-04.03, HU-04.09
 
 Spec: openspec/specs/payments, openspec/specs/database-rls, openspec/specs/players
 
+Cambio: openspec/changes/hu-05-01-whole-pesos
+
 **Descripción:** como owner, admin o staff, quiero registrar un pago y aplicarlo a uno o varios cobros, también de hermanos, para que la cuenta quede al día aunque paguen por partes.
 
 **Criterios de aceptación**
@@ -19,6 +21,7 @@ Spec: openspec/specs/payments, openspec/specs/database-rls, openspec/specs/playe
 9. `[Int]` Dado un STAFF, entonces puede registrar el pago aunque cambie el estado de los cobros; la base sigue sin dejarle anular un cobro (VOID). VIEWER recibe 403 `INSUFFICIENT_ROLE`.
 10. `[Int]` Dado un acudiente con pagos, entonces no se puede borrar: 409 `GUARDIAN_IN_USE` (HU-02.11).
 11. `[Int]` Dado un pago o un cobro de otra academia, entonces 404 y nada cambia.
+12. `[Int]` Dado un pago o un abono con centavos, entonces 400 `VALIDATION_ERROR` y no se guarda nada: los valores van en pesos enteros, como los precios (HU-04.01).
 
 **Contrato**
 - `POST /api/v1/tenants/{tenantId}/payments` → 201 · encabezado obligatorio `Idempotency-Key`
