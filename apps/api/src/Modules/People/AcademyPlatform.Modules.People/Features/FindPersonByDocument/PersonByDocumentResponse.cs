@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.People.Persistence;
 
 namespace AcademyPlatform.Modules.People.Features.FindPersonByDocument;
 
-/// <summary>The adult with the exact document, and the adults with the same number under another type (HU-04.12).</summary>
+/// <summary>The adult with the exact document, and the adults with the same number under another type.</summary>
 public sealed record PersonByDocumentResponse(FoundPerson? Exact, IReadOnlyList<FoundPerson> OtherTypes);
 
 /// <summary>An adult of the academy. <see cref="Players"/>: the players in their charge, oldest first.</summary>

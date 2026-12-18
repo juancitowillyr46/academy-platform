@@ -3,7 +3,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
-/// <summary>Columns from 5.2: <c>created_at</c>/<c>updated_at</c> with a database default. The interceptor fills them (HU-00.05).</summary>
+/// <summary>Columns from 5.2: <c>created_at</c>/<c>updated_at</c> with a database default. The interceptor fills them.</summary>
 public static class AuditColumns
 {
     public static void ConfigureAudit<T>(this EntityTypeBuilder<T> builder, bool withUpdate = true)

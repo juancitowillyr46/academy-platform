@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>Concepts grouped to enroll faster (HU-04.02). A catalog: soft deleted.</summary>
 public sealed class EnrollmentPackage : ITenantEntity, IAuditable, ISoftDeletable
 {
     public Guid Id { get; set; }

@@ -14,7 +14,7 @@ public sealed class CreatePackageHandler(AppDbContext db)
             var package = new EnrollmentPackage
             {
                 Id = Guid.CreateVersion7(),
-                Name = request.Name!.Trim(), // the validator requires the name and the items
+                Name = request.Name!.Trim(),
                 Description = PackageWriter.Optional(request.Description),
                 ValidFrom = request.ValidFrom,
                 ValidTo = request.ValidTo,

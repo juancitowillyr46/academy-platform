@@ -44,7 +44,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         }
     }
 
-    // One SaveChanges: everything or nothing. Serializable: deleting the player or the guardian at the same time (HU-02.11) makes one of them retry.
+    // One SaveChanges: everything or nothing. Serializable: deleting the player or the guardian at the same time makes one of them retry.
     private async Task<Result<LinkGuardianResponse>> LinkAsync(Guid playerId, LinkGuardianRequest request, DateOnly today, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -77,13 +77,13 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         bool isGuardian = await db.Set<Guardian>().AnyAsync(g => g.PersonId == person.Id, ct);
         if (!isGuardian)
         {
-            // Saved data is never replaced; an empty phone of who was not a guardian yet gets completed (HU-04.12).
+            // Saved data is never replaced; an empty phone of who was not a guardian yet gets completed.
             // Nothing is saved if a check below fails.
             person.Phone ??= request.Phone;
             db.Add(new Guardian { PersonId = person.Id });
         }
 
-        // Legacy guardians without a phone must complete it before being linked (HU-02.24).
+        // Legacy guardians without a phone must complete it before being linked.
         if (string.IsNullOrEmpty(person.Phone))
         {
             return isGuardian ? PhoneRequired : MissingPhone;
@@ -98,7 +98,7 @@ public sealed class LinkGuardianHandler(AppDbContext db, IAcademyClock clock)
         {
             GuardianId = person.Id,
             PlayerId = playerId,
-            Relationship = request.Relationship!.Value, // the validator requires it
+            Relationship = request.Relationship!.Value,
             IsPrimary = false,
             ReceivesNotifications = request.ReceivesNotifications ?? true,
         };

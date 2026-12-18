@@ -9,10 +9,10 @@ public sealed record PlanLine(Guid ConceptId, string Name, BillingPeriod Billing
 /// <summary>Terms of a monthly item, copied at enrollment: <c>RegularPrice</c> is what follows the promotion.</summary>
 public sealed record RecurringTerms(decimal Price, decimal? RegularPrice, string? PromoUntilPeriod, string? DiscountReason, string StartPeriod);
 
-/// <summary>A charge born with the enrollment; <c>Recurring</c> is set only for monthly concepts.</summary>
+/// <summary><c>Recurring</c> is set only for monthly concepts.</summary>
 public sealed record PlannedCharge(Guid ConceptId, string Description, string? Period, decimal Amount, DateOnly DueDate, RecurringTerms? Recurring);
 
-/// <summary>What enrolling charges (HU-04.03): the first month in full and every one-time concept.</summary>
+/// <summary>Enrolling charges the first month in full and every one-time concept.</summary>
 public static class EnrollmentPlan
 {
     private const decimal MaxAmount = 9_999_999_999.99m; // numeric(12,2)

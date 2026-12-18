@@ -47,7 +47,7 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
         return new UpdatePlayerResponse(player.PersonId, player.Status);
     }
 
-    // The positions sent replace the saved ones (HU-02.05). The old ones are deleted first, in their own SaveChanges,
+    // The positions sent replace the saved ones. The old ones are deleted first, in their own SaveChanges,
     // so the one-primary index never sees two primaries and EF never tracks the same key twice; the transaction keeps it all or nothing.
     private async Task ReplacePositionsAsync(Player player, Position? primary, IReadOnlyList<Position> others, CancellationToken ct)
     {

@@ -5025,7 +5025,8 @@
               "$ref": "#/components/schemas/StatementPayment"
             }
           }
-        }
+        },
+        "description": "What a guardian owes as responsible, by player, and the last payments they made."
       },
       "AllocationRequest": {
         "required": [
@@ -5434,7 +5435,7 @@
             "type": "boolean"
           }
         },
-        "description": "`PaidOn`: the day the balance reached zero. `IsOverdue`: still owed and past due on the academy's date."
+        "description": "A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone."
       },
       "ChargeResponse": {
         "required": [
@@ -5482,7 +5483,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "What the academy has overdue today, and how many responsible guardians owe it."
       },
       "ChargeStatus": { },
       "CheckGuardianPhoneResponse": {
@@ -5696,7 +5698,7 @@
             ]
           }
         },
-        "description": "Only what is sent changes; `null` means \"not sent\". Nothing can be emptied. `Gender`: HU-02.20."
+        "description": "Only what is sent changes; `null` means \"not sent\". Nothing can be emptied."
       },
       "CorrectPersonResponse": {
         "required": [
@@ -6029,7 +6031,7 @@
             "format": "date"
           }
         },
-        "description": "A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5 (HU-04.11)."
+        "description": "A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5."
       },
       "EnrollmentItemData": {
         "required": [
@@ -6299,7 +6301,7 @@
             }
           }
         },
-        "description": "Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14)."
+        "description": "Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name."
       },
       "GetPlayerResponse": {
         "required": [
@@ -6450,7 +6452,7 @@
             ]
           }
         },
-        "description": "Documents, phones, emails, gender and league card are `null` for VIEWER (HU-02.20). `Age`: completed years today in the academy's time zone (HU-02.15)."
+        "description": "Documents, phones, emails, gender and league card are `null` for VIEWER. `Age`: completed years today in the academy's time zone."
       },
       "GetTenantResponse": {
         "required": [
@@ -6479,7 +6481,7 @@
             "type": "string"
           }
         },
-        "description": "The academy as its owner or admin sees it (board 19, HU-01.10): string GetTenantResponse.Slug is its web address."
+        "description": "The academy as its owner or admin sees it: string GetTenantResponse.Slug is its web address."
       },
       "GuardianData": {
         "required": [
@@ -6541,7 +6543,7 @@
             ]
           }
         },
-        "description": "An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one (HU-02.23)."
+        "description": "An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one."
       },
       "GuardianListItem": {
         "required": [
@@ -6603,7 +6605,7 @@
             }
           }
         },
-        "description": "Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14)."
+        "description": "Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first."
       },
       "GuardianListPlayer": {
         "required": [
@@ -6675,7 +6677,7 @@
         }
       },
       "InvitationRole": {
-        "description": "Role granted when an invitation is accepted. Only academy creation makes OWNER (HU-01.01); the database rejects it for members."
+        "description": "Role granted when an invitation is accepted. Only academy creation makes OWNER; the database rejects it for members."
       },
       "InviteMemberRequest": {
         "required": [
@@ -7061,7 +7063,8 @@
               "$ref": "#/components/schemas/OverduePlayer"
             }
           }
-        }
+        },
+        "description": "A responsible guardian with something overdue, and the players it is owed for."
       },
       "OverduePlayer": {
         "required": [
@@ -7085,7 +7088,7 @@
             "type": "array"
           }
         },
-        "description": "`Categories`: one per overdue charge, so a category may repeat; oldest due date first."
+        "description": "`Categories`: one per overdue charge, repeated when two charges share it, oldest due date first."
       },
       "PackageItemRequest": {
         "required": [
@@ -7660,7 +7663,7 @@
             }
           }
         },
-        "description": "Filtered by player, `Amount` and `Concepts` are only what was applied to that player."
+        "description": "A payment in a list. Filtered by player, `Amount` and `Concepts` are only what was applied to that player."
       },
       "PaymentMethod": { },
       "PaymentPayerResponse": {
@@ -7750,7 +7753,7 @@
             }
           }
         },
-        "description": "A payment as its receipt shows it (HU-05.01): what was saved when it was registered, never recalculated."
+        "description": "A payment as its receipt shows it: what was saved when it was registered, never recalculated."
       },
       "PaymentsSummaryResponse": {
         "required": [
@@ -7768,7 +7771,7 @@
             "format": "int32"
           }
         },
-        "description": "Reversed payments do not count."
+        "description": "What the academy received in a day and in how many payments, without the reversed ones."
       },
       "PaymentStatus": { },
       "PersonByDocumentResponse": {
@@ -7795,7 +7798,7 @@
             }
           }
         },
-        "description": "The adult with the exact document, and the adults with the same number under another type (HU-04.12)."
+        "description": "The adult with the exact document, and the adults with the same number under another type."
       },
       "PlayerBalance": {
         "required": [
@@ -7822,7 +7825,8 @@
             "type": "integer",
             "format": "int32"
           }
-        }
+        },
+        "description": "What a player owes and how much of it is overdue, with the number of charges of each."
       },
       "PlayerData": {
         "required": [
@@ -7895,7 +7899,7 @@
             ]
           }
         },
-        "description": "Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23)."
+        "description": "Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved."
       },
       "PlayerGuardian": {
         "required": [
@@ -7989,7 +7993,7 @@
             ]
           }
         },
-        "description": "int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15)."
+        "description": "int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents."
       },
       "PlayerStatus": { },
       "Position": { },
@@ -8540,7 +8544,7 @@
             }
           }
         },
-        "description": "`PlayerId` is null for the charges that belong to no player."
+        "description": "The player is empty for the charges of the guardian that belong to no player."
       },
       "StatementTotals": {
         "required": [
@@ -8623,7 +8627,7 @@
             ]
           }
         },
-        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). `LeagueCardNumber`: saved in capitals (HU-02.20)."
+        "description": "Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined. `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them. `LeagueCardNumber`: saved in capitals."
       },
       "UpdatePlayerResponse": {
         "required": [

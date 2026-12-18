@@ -11,14 +11,14 @@ namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 /// <summary>
 /// Audit (ADR 0023): fills <c>created_*</c>/<c>updated_*</c> of <see cref="IAuditable"/> entities, turns <c>Remove()</c> into
 /// <c>deleted_at</c>/<c>deleted_by</c> for <see cref="ISoftDeletable"/> and writes to <c>audit_logs</c> every create, change and delete on the academy's
-/// tables (<see cref="ITenantEntity"/>) and of the academy itself (<c>tenants</c>, HU-01.10), in the same transaction. Without a user (worker) the <c>*_by</c> fields stay empty and the actor is <c>SYSTEM</c>.
+/// tables (<see cref="ITenantEntity"/>) and of the academy itself, in the same transaction. Without a user (worker) the <c>*_by</c> fields stay empty and the actor is <c>SYSTEM</c>.
 /// Must be registered AFTER the tenant interceptor: the <c>audit_logs</c> row takes the already validated <c>TenantId</c> of the audited row (never of the request).
 /// </summary>
 public sealed class AuditSaveChangesInterceptor(ICurrentUser currentUser) : SaveChangesInterceptor
 {
     private const string Redacted = "[REDACTED]";
 
-    // The academy's own row: its audit_logs row belongs to the academy it describes (HU-01.10). Named by table because
+    // The academy's own row: its audit_logs row belongs to the academy it describes. Named by table because
     // Shared.Infrastructure does not see the Tenancy module; it cannot be an ITenantEntity (no TenantId, no tenant filter).
     private const string TenantsTable = "tenants";
 

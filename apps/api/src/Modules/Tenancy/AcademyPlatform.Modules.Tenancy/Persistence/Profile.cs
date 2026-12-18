@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-/// <summary>App user data (1 to 1 with <c>auth.users</c>).</summary>
 public sealed class Profile : IAuditable
 {
     public Guid Id { get; set; }

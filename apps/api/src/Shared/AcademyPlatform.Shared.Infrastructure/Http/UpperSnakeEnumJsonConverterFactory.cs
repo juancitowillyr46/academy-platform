@@ -4,7 +4,6 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 
 namespace AcademyPlatform.Shared.Infrastructure.Http;
 
-/// <summary>Reads and writes enums as <c>"PAST_DUE"</c>, like the database.</summary>
 public sealed class UpperSnakeEnumJsonConverterFactory : JsonConverterFactory
 {
     public override bool CanConvert(Type typeToConvert)

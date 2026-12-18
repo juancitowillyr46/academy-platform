@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.People.Persistence;
 
-/// <summary>Player role (1 to 1 with <see cref="Person"/>).</summary>
 public sealed class Player : ITenantEntity, IAuditable, ISoftDeletable
 {
     public Guid PersonId { get; set; }
@@ -14,7 +13,7 @@ public sealed class Player : ITenantEntity, IAuditable, ISoftDeletable
     public PlayerStatus Status { get; set; } = PlayerStatus.Active;
     public DateOnly JoinedAt { get; set; }
 
-    /// <summary>Number of the league card, in capitals; it may repeat between players (HU-02.20).</summary>
+    /// <summary>Number of the league card, in capitals; it may repeat between players.</summary>
     [AuditIgnore]
     public string? LeagueCardNumber { get; set; }
     [AuditIgnore]

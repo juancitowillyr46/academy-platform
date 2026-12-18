@@ -1,6 +1,5 @@
 namespace AcademyPlatform.Shared.Kernel.Results;
 
-/// <summary>Result of a business rule without a value: success or <see cref="Error"/>.</summary>
 public readonly record struct Result
 {
     private readonly Error? _error;

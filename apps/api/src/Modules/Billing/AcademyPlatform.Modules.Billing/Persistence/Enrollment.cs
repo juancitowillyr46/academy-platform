@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>A player enrolled in the academy (HU-04.03). Financial record: never deleted, it is ended.</summary>
+/// <summary>Never deleted: it is ended.</summary>
 public sealed class Enrollment : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }

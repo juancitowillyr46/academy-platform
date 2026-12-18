@@ -11,7 +11,7 @@ public sealed class RemoveChargesHandler(AppDbContext db, TimeProvider time)
     public Task<Result<EnrollmentResponse>> Handle(Guid enrollmentId, RemoveChargesRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        string reason = request.Reason!.Trim(); // the validator requires it
+        string reason = request.Reason!.Trim();
         return SerializableTransaction.RunAsync(db, () => RemoveAsync(enrollmentId, reason, ct), ct);
     }
 

@@ -45,7 +45,6 @@ public sealed class RegisterPaymentHandler(
             return saved.RequestHash == fingerprint ? await PaymentResponse.ForAsync(db, people, saved, ct) : PaymentErrors.IdempotencyKeyReused;
         }
 
-        // The validator requires every value used here.
         Guid payer = request.PayerGuardianId!.Value;
         var amountByCharge = request.Allocations!.ToDictionary(a => a.ChargeId!.Value, a => a.Amount!.Value);
         if (await people.PlayersOfGuardianAsync(payer, ct) is not { } linkedPlayers)

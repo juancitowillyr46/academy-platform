@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>A monthly concept of an enrollment, with the prices agreed then. Never deleted: <see cref="VoidedAt"/> stops it.</summary>
+/// <summary>The prices agreed at enrollment. Never deleted: <see cref="VoidedAt"/> stops it.</summary>
 public sealed class EnrollmentItem : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }

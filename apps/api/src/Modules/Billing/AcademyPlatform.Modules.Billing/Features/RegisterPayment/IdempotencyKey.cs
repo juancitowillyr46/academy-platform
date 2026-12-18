@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 
 namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
 
-/// <summary>The <c>Idempotency-Key</c> header that makes a retried payment register once (6.2).</summary>
+/// <summary>Makes a retried payment register once.</summary>
 public static class IdempotencyKey
 {
     public const string Header = "Idempotency-Key";

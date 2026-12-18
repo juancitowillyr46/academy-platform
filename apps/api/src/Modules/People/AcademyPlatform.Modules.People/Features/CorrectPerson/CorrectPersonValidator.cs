@@ -3,7 +3,7 @@ using FluentValidation;
 
 namespace AcademyPlatform.Modules.People.Features.CorrectPerson;
 
-/// <summary>The same formats as HU-02.01; a field that is sent cannot be empty.</summary>
+/// <summary>A field that is sent cannot be empty.</summary>
 public sealed class CorrectPersonValidator : AbstractValidator<CorrectPersonRequest>
 {
     private const string NoControlCharacters = "^\\P{Cc}*\\z";

@@ -3,7 +3,6 @@ using Microsoft.OpenApi;
 
 namespace AcademyPlatform.Api.Configuration;
 
-/// <summary>Declares the Bearer (JWT) scheme in the document. Every protected operation references it.</summary>
 internal sealed class OpenApiBearerDocumentTransformer : IOpenApiDocumentTransformer
 {
     public const string SchemeName = "Bearer";

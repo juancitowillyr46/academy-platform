@@ -24,7 +24,7 @@ public sealed class EnrollPlayerHandler(AppDbContext db, IPlayerDirectory player
     /// <summary>Checks and saves, without a transaction of its own: the caller runs it serializable.</summary>
     internal async Task<Result<Enrollment>> EnrollAsync(EnrollPlayerRequest request, DateOnly today, CancellationToken ct)
     {
-        Guid playerId = request.PlayerId!.Value; // the validator requires it, the day and the date
+        Guid playerId = request.PlayerId!.Value;
         DateOnly startDate = request.StartDate!.Value;
         if (await players.FindAsync(playerId, ct) is not { } player)
         {

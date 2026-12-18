@@ -8,7 +8,6 @@ public static class UpperSnake
 {
     private static readonly ConcurrentDictionary<Type, IReadOnlyList<string>> CodesByEnum = new();
 
-    /// <summary>Converts a PascalCase name into its UPPER_SNAKE code.</summary>
     public static string ToCode(string pascalName)
     {
         ArgumentNullException.ThrowIfNull(pascalName);
@@ -27,7 +26,6 @@ public static class UpperSnake
         return builder.ToString();
     }
 
-    /// <summary>Codes of every value of an enum, in declaration order.</summary>
     public static IReadOnlyList<string> GetCodes(Type enumType)
     {
         ArgumentNullException.ThrowIfNull(enumType);

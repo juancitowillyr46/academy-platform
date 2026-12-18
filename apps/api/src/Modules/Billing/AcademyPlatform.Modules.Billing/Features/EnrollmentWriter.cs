@@ -12,7 +12,6 @@ internal static class EnrollmentWriter
 
     public static bool IsEmpty(this IChargeChoice choice) => choice.PackageId is null && choice.Items is not { Count: > 0 };
 
-    /// <summary>From the first day of the month until 60 days ahead, in the academy's time zone.</summary>
     public static Error? CheckStartDate(DateOnly startDate, DateOnly today) =>
         startDate < new DateOnly(today.Year, today.Month, 1) || startDate > today.AddDays(MaxDaysAhead)
             ? EnrollmentErrors.Invalid("startDate", "La fecha va desde el día 1 de este mes hasta 60 días después de hoy.")
@@ -48,7 +47,7 @@ internal static class EnrollmentWriter
         }
         else
         {
-            Guid[] ids = [.. choice.Items!.Select(i => i.ConceptId!.Value)]; // the validator requires it
+            Guid[] ids = [.. choice.Items!.Select(i => i.ConceptId!.Value)];
             Dictionary<Guid, BillingConcept> concepts = await db.Set<BillingConcept>()
                 .Where(c => ids.Contains(c.Id) && c.IsActive)
                 .ToDictionaryAsync(c => c.Id, ct);

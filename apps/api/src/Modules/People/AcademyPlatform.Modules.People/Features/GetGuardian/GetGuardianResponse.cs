@@ -2,7 +2,7 @@ using AcademyPlatform.Modules.People.Persistence;
 
 namespace AcademyPlatform.Modules.People.Features.GetGuardian;
 
-/// <summary>Document, phone and email are <c>null</c> for VIEWER. <see cref="Players"/>: the players in the guardian's charge, by name (HU-02.14).</summary>
+/// <summary>Document, phone and email are <c>null</c> for VIEWER. <see cref="Players"/>: the players in the guardian's charge, by name.</summary>
 public sealed record GetGuardianResponse(
     Guid Id,
     string FullName,

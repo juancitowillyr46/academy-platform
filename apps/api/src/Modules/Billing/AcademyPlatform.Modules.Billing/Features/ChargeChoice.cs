@@ -5,7 +5,6 @@ namespace AcademyPlatform.Modules.Billing.Features;
 /// <summary>A concept chosen one by one; its price is always the list price.</summary>
 public sealed record ChosenConceptRequest(Guid? ConceptId);
 
-/// <summary>What an enrollment charges and from when: a package or loose concepts.</summary>
 public interface IChargeChoice
 {
     public Guid? PackageId { get; }
@@ -17,7 +16,6 @@ public interface IChargeChoice
     public DateOnly? StartDate { get; }
 }
 
-/// <summary>Shape rules shared by enrolling and assigning charges.</summary>
 internal sealed class ChargeChoiceValidator<T> : AbstractValidator<T>
     where T : IChargeChoice
 {

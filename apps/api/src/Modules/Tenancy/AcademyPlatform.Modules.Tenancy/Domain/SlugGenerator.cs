@@ -3,7 +3,6 @@ using System.Text;
 
 namespace AcademyPlatform.Modules.Tenancy.Domain;
 
-/// <summary>Generates an academy's slug from its name (HU-01.01; reused by HU-01.08).</summary>
 public static class SlugGenerator
 {
     public const int MaxLength = 40;

@@ -4,7 +4,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace AcademyPlatform.Modules.People.Features;
 
-/// <summary>The text search shared by the player and guardian searches (HU-02.08, HU-02.14).</summary>
 internal static class PersonSearch
 {
     public const int MaxLength = 100;

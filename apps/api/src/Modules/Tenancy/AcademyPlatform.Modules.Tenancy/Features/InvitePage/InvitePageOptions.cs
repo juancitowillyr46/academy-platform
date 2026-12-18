@@ -3,7 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace AcademyPlatform.Modules.Tenancy.Features.InvitePage;
 
 /// <summary>
-/// <c>InvitePage</c> section (HU-01.13). Only public values: the page sends them to the browser.
+/// <c>InvitePage</c> section. Only public values: the page sends them to the browser.
 /// All are optional; an empty value means "not configured".
 /// </summary>
 public sealed class InvitePageOptions : IValidatableObject

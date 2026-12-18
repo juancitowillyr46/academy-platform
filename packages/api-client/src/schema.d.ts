@@ -691,6 +691,7 @@ export interface components {
             name: string;
             role: components["schemas"]["MemberRole"];
         };
+        /** @description What a guardian owes as responsible, by player, and the last payments they made. */
         AccountStatementResponse: {
             guardian: components["schemas"]["StatementGuardian"];
             totals: components["schemas"]["StatementTotals"];
@@ -782,7 +783,7 @@ export interface components {
             isActive: null | boolean;
             items: null | components["schemas"]["PackageItemRequest"][];
         };
-        /** @description `PaidOn`: the day the balance reached zero. `IsOverdue`: still owed and past due on the academy's date. */
+        /** @description A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone. */
         ChargeListItem: {
             /** Format: uuid */
             id: string;
@@ -816,6 +817,7 @@ export interface components {
             dueDate: string;
             status: components["schemas"]["ChargeStatus"];
         };
+        /** @description What the academy has overdue today, and how many responsible guardians owe it. */
         ChargesSummaryResponse: {
             /** Format: double */
             overdue: number;
@@ -867,7 +869,7 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
         };
-        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. `Gender`: HU-02.20. */
+        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. */
         CorrectPersonRequest: {
             firstName: null | string;
             lastName: null | string;
@@ -941,7 +943,7 @@ export interface components {
         };
         DocumentType: unknown;
         DominantFoot: unknown;
-        /** @description A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5 (HU-04.11). */
+        /** @description A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5. */
         EnrollmentData: {
             /** Format: uuid */
             packageId: null | string;
@@ -1005,7 +1007,7 @@ export interface components {
             relationship: components["schemas"]["Relationship"];
         };
         Gender: unknown;
-        /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
+        /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name. */
         GetGuardianResponse: {
             /** Format: uuid */
             id: string;
@@ -1018,7 +1020,7 @@ export interface components {
             email: null | string;
             players: components["schemas"]["GuardianPlayer"][];
         };
-        /** @description Documents, phones, emails, gender and league card are `null` for VIEWER (HU-02.20). `Age`: completed years today in the academy's time zone (HU-02.15). */
+        /** @description Documents, phones, emails, gender and league card are `null` for VIEWER. `Age`: completed years today in the academy's time zone. */
         GetPlayerResponse: {
             /** Format: uuid */
             id: string;
@@ -1045,7 +1047,7 @@ export interface components {
             guardians: components["schemas"]["PlayerGuardian"][];
             balance: null | components["schemas"]["PlayerBalance"];
         };
-        /** @description The academy as its owner or admin sees it (board 19, HU-01.10): string GetTenantResponse.Slug is its web address. */
+        /** @description The academy as its owner or admin sees it: string GetTenantResponse.Slug is its web address. */
         GetTenantResponse: {
             /** Format: uuid */
             id: string;
@@ -1054,7 +1056,7 @@ export interface components {
             timezone: string;
             currency: string;
         };
-        /** @description An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one (HU-02.23). */
+        /** @description An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one. */
         GuardianData: {
             /** Format: uuid */
             existingGuardianId: null | string;
@@ -1065,7 +1067,7 @@ export interface components {
             phone: null | string;
             email: null | string;
         };
-        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14). */
+        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first. */
         GuardianListItem: {
             /** Format: uuid */
             id: string;
@@ -1100,7 +1102,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        /** @description Role granted when an invitation is accepted. Only academy creation makes OWNER (HU-01.01); the database rejects it for members. */
+        /** @description Role granted when an invitation is accepted. Only academy creation makes OWNER; the database rejects it for members. */
         InvitationRole: unknown;
         InviteMemberRequest: {
             email: string;
@@ -1187,6 +1189,7 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
         };
+        /** @description A responsible guardian with something overdue, and the players it is owed for. */
         OverdueGuardianListItem: {
             /** Format: uuid */
             guardianId: string;
@@ -1197,7 +1200,7 @@ export interface components {
             oldestDueDate: string;
             players: components["schemas"]["OverduePlayer"][];
         };
-        /** @description `Categories`: one per overdue charge, so a category may repeat; oldest due date first. */
+        /** @description `Categories`: one per overdue charge, repeated when two charges share it, oldest due date first. */
         OverduePlayer: {
             /** Format: uuid */
             playerId: string;
@@ -1373,7 +1376,7 @@ export interface components {
             /** Format: double */
             balanceAfter: number;
         };
-        /** @description Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
+        /** @description A payment in a list. Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
         PaymentListItem: {
             /** Format: uuid */
             id: string;
@@ -1395,7 +1398,7 @@ export interface components {
             id: string;
             fullName: null | string;
         };
-        /** @description A payment as its receipt shows it (HU-05.01): what was saved when it was registered, never recalculated. */
+        /** @description A payment as its receipt shows it: what was saved when it was registered, never recalculated. */
         PaymentResponse: {
             /** Format: uuid */
             id: string;
@@ -1415,7 +1418,7 @@ export interface components {
             pendingAfter: number;
             allocations: components["schemas"]["PaymentAllocationResponse"][];
         };
-        /** @description Reversed payments do not count. */
+        /** @description What the academy received in a day and in how many payments, without the reversed ones. */
         PaymentsSummaryResponse: {
             /** Format: double */
             total: number;
@@ -1423,11 +1426,12 @@ export interface components {
             count: number;
         };
         PaymentStatus: unknown;
-        /** @description The adult with the exact document, and the adults with the same number under another type (HU-04.12). */
+        /** @description The adult with the exact document, and the adults with the same number under another type. */
         PersonByDocumentResponse: {
             exact: null | components["schemas"]["FoundPerson"];
             otherTypes: components["schemas"]["FoundPerson"][];
         };
+        /** @description What a player owes and how much of it is overdue, with the number of charges of each. */
         PlayerBalance: {
             /** Format: double */
             pending: number;
@@ -1438,7 +1442,7 @@ export interface components {
             /** Format: int32 */
             overdueCount: number;
         };
-        /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23). */
+        /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved. */
         PlayerData: {
             firstName: string;
             lastName: string;
@@ -1465,7 +1469,7 @@ export interface components {
             isPrimary: boolean;
             receivesNotifications: boolean;
         };
-        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15). */
+        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents. */
         PlayerListItem: {
             /** Format: uuid */
             id: string;
@@ -1614,7 +1618,7 @@ export interface components {
             amount: number;
             status: components["schemas"]["PaymentStatus"];
         };
-        /** @description `PlayerId` is null for the charges that belong to no player. */
+        /** @description The player is empty for the charges of the guardian that belong to no player. */
         StatementPlayer: {
             /** Format: uuid */
             playerId: null | string;
@@ -1630,7 +1634,7 @@ export interface components {
         TaxIdType: unknown;
         TaxRegime: unknown;
         TenantStatus: unknown;
-        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). `LeagueCardNumber`: saved in capitals (HU-02.20). */
+        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined. `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them. `LeagueCardNumber`: saved in capitals. */
         UpdatePlayerRequest: {
             status: null | components["schemas"]["PlayerStatus"];
             /** Format: date */

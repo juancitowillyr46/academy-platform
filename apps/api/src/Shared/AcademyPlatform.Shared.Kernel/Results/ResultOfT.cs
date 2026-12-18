@@ -1,6 +1,5 @@
 namespace AcademyPlatform.Shared.Kernel.Results;
 
-/// <summary>Result of a business rule with a value: success with <typeparamref name="T"/> or <see cref="Error"/>.</summary>
 public readonly record struct Result<T>
 {
     private readonly T? _value;

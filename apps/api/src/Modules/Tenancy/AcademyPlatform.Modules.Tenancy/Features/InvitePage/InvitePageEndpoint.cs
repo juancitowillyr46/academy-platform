@@ -6,11 +6,11 @@ using Microsoft.Extensions.Options;
 
 namespace AcademyPlatform.Modules.Tenancy.Features.InvitePage;
 
-/// <summary>Public configuration the page reads; only public values (HU-01.13).</summary>
+/// <summary>Only public values: the page sends them to the browser.</summary>
 public sealed record InvitePageConfig(string? SupabaseUrl, string? PublicKey, string? IosInstallUrl, string? AndroidInstallUrl);
 
 /// <summary>
-/// HU-01.13 (ADR 0034): the minimal web page the invitation link opens. The page is the same for every token
+/// ADR 0034: the minimal web page the invitation link opens. The page is the same for every token
 /// (the script reads it from the address), so nothing from the request is ever written into the HTML.
 /// Files are embedded resources from a fixed list; they are not part of the API description.
 /// </summary>

@@ -1,6 +1,5 @@
 namespace AcademyPlatform.Modules.People.Contracts;
 
-/// <summary>What another module needs to know about the players and guardians of the academy (HU-04.03, HU-05.01).</summary>
 public interface IPlayerDirectory
 {
     /// <summary><c>null</c> if the academy has no such player, or it is deleted.</summary>
@@ -13,7 +12,6 @@ public interface IPlayerDirectory
     public Task<IReadOnlyDictionary<Guid, PersonName>> NamesAsync(IReadOnlyCollection<Guid> personIds, CancellationToken ct);
 }
 
-/// <summary>Whether the player is ACTIVE, and who answers for them now.</summary>
 public sealed record DirectoryPlayer(bool IsActive, Guid PrimaryGuardianId);
 
 public sealed record PersonName(string FirstName, string LastName)

@@ -23,7 +23,6 @@ public sealed record ApiProblem(
     string TraceId,
     IReadOnlyDictionary<string, string[]>? Errors = null);
 
-/// <summary>Applies Bearer to protected endpoints and documents errors as Problem Details.</summary>
 internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
 {
     public const string ProblemSchemaName = "ApiProblem";
@@ -68,7 +67,6 @@ internal sealed class OpenApiOperationTransformer : IOpenApiOperationTransformer
         }
     }
 
-    /// <summary>One shared component, referenced by every error response.</summary>
     private static async Task<IOpenApiSchema> ProblemSchemaAsync(OpenApiOperationTransformerContext context, CancellationToken cancellationToken)
     {
         OpenApiDocument document = context.Document!;

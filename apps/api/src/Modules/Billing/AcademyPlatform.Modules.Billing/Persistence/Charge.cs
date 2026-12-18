@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
 /// <summary>
-/// What is owed (HU-04.03). Never deleted: it is voided. The amount and the responsible guardian are historic: the trigger
+/// What is owed. Never deleted: it is voided. The amount and the responsible guardian are historic: the trigger
 /// <c>guard_charge</c> only lets the status and the void reason change.
 /// </summary>
 public sealed class Charge : ITenantEntity, IAuditable
@@ -31,7 +31,7 @@ public sealed class Charge : ITenantEntity, IAuditable
     public Guid? CreatedBy { get; set; }
     public Guid? UpdatedBy { get; set; }
 
-    /// <summary>Money was received: a payment leaves it PARTIAL or PAID (HU-05.01); a free charge is born paid and does not count.</summary>
+    /// <summary>Money was received: a payment leaves it PARTIAL or PAID; a free charge is born paid and does not count.</summary>
     public bool HasPayments => Status == ChargeStatus.Partial || (Status == ChargeStatus.Paid && Amount > 0);
 
     public void Void(string reason)

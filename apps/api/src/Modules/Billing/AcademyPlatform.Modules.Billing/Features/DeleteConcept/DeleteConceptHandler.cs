@@ -22,7 +22,7 @@ public sealed class DeleteConceptHandler(AppDbContext db)
             return ConceptErrors.InUse;
         }
 
-        db.Remove(concept); // soft delete
+        db.Remove(concept);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }

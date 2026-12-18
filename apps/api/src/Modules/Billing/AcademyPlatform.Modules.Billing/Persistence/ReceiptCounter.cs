@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
 /// <summary>
-/// The last receipt number of an academy (HU-05.01). Taken in the transaction of the payment: a failed payment does not use
+/// The last receipt number of an academy. Taken in the transaction of the payment: a failed payment does not use
 /// its number, so there are no gaps.
 /// </summary>
 public sealed class ReceiptCounter : ITenantEntity, IAuditable

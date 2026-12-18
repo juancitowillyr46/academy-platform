@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>The part of a payment applied to one charge (HU-05.01). Never changes: <c>app_api</c> has no UPDATE on it.</summary>
+/// <summary>Never changes: <c>app_api</c> has no UPDATE on it.</summary>
 public sealed class PaymentAllocation : ITenantEntity, IAuditable
 {
     public Guid Id { get; set; }

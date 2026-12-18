@@ -1,6 +1,6 @@
 namespace AcademyPlatform.Modules.People.Features;
 
-/// <summary>Completed years on a date: the academy's today (HU-02.15). Born on 29 February: a year older on 1 March in common years, like PostgreSQL age().</summary>
+/// <summary>Born on 29 February: a year older on 1 March in common years, like PostgreSQL age().</summary>
 internal static class PlayerAge
 {
     public static int? On(DateOnly? birthDate, DateOnly today)

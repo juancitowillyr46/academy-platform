@@ -5,11 +5,10 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Tenancy.Persistence;
 
-/// <summary>White label (1 to 1 with <c>tenants</c>).</summary>
 public sealed class TenantBranding : ITenantEntity, IAuditable
 {
     public Guid TenantId { get; set; }
-    /// <summary>Visible name chosen in HU-08.01; <c>null</c> shows the academy's name (HU-01.10).</summary>
+    /// <summary><c>null</c> shows the academy's name.</summary>
     public string? DisplayName { get; set; }
     public string? LogoPath { get; set; }
     public string? IconPath { get; set; }

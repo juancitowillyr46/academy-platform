@@ -3,7 +3,6 @@ using Microsoft.IdentityModel.Tokens;
 
 namespace AcademyPlatform.Providers.Supabase;
 
-/// <summary>Downloads and caches the public keys (JWKS) of the Supabase issuer.</summary>
 internal sealed class JwksSigningKeyProvider
 {
     private readonly ConfigurationManager<JsonWebKeySet> _manager;

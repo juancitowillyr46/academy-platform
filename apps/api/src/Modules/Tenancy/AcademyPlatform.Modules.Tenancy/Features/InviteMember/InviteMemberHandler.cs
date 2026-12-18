@@ -24,7 +24,7 @@ public sealed class InviteMemberHandler(
     {
         ArgumentNullException.ThrowIfNull(request);
         string email = request.Email.ToLowerInvariant();
-        InvitationRole role = request.Role!.Value; // the validator requires it
+        InvitationRole role = request.Role!.Value;
 
         // app_api cannot read auth.users: the function answers only about the academy of the session.
         string? status = (await db.Database

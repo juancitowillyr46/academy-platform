@@ -11,7 +11,6 @@ public static class TenancyExtensions
 {
     public const string TenantRoutePrefix = "/api/v1/tenants/{tenantId}";
 
-    /// <summary>Registers the tenant context (one per request).</summary>
     public static IServiceCollection AddTenantContext(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);

@@ -34,7 +34,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
         {
             try
             {
-                // Serializable, as enrolling is (HU-04.03). Without a commit nothing stays: everything or nothing.
+                // Serializable, as enrolling is. Without a commit nothing stays: everything or nothing.
                 await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
                 Result<RegisterPlayerResponse> result = await RegisterAsync(request, today, ct);
                 if (result.IsSuccess)
@@ -56,7 +56,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
     private async Task<Result<RegisterPlayerResponse>> RegisterAsync(RegisterPlayerRequest request, DateOnly today, CancellationToken ct)
     {
         PlayerData data = request.Player;
-        Relationship relationship = request.Relationship!.Value; // the validator requires it
+        Relationship relationship = request.Relationship!.Value;
         Person? person = await FindAsync(data.DocumentType, data.DocumentNumber, ct);
         if (person is not null && await db.Set<Player>().AnyAsync(p => p.PersonId == person.Id, ct))
         {
@@ -65,7 +65,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
 
         bool isNewPlayerPerson = person is null;
         person ??= Add(data.FirstName, data.LastName, data.DocumentType, data.DocumentNumber);
-        // Saved data is never replaced: only what is empty gets completed (HU-02.23).
+        // Saved data is never replaced: only what is empty gets completed.
         person.BirthDate ??= data.BirthDate;
         person.Gender ??= data.Gender;
         person.Phone ??= data.Phone;

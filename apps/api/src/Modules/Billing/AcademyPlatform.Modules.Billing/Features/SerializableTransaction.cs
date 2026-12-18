@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace AcademyPlatform.Modules.Billing.Features;
 
 /// <summary>
-/// Saving a package and deleting or changing a concept run serializable, so one of two crossing requests reads again (HU-04.02):
-/// a concept cannot be deleted or change its period while a package takes it. Payments too (HU-05.01).
+/// Saving a package and deleting or changing a concept run serializable, so one of two crossing requests reads again:
+/// a concept cannot be deleted or change its period while a package takes it. Payments too.
 /// </summary>
 internal static class SerializableTransaction
 {

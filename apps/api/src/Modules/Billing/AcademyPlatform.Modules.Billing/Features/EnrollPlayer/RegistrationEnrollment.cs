@@ -7,7 +7,6 @@ using FluentValidation.Results;
 
 namespace AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
 
-/// <summary>HU-04.11: enrolling as part of registering, with the rules of <c>POST /enrollments</c>.</summary>
 internal sealed class RegistrationEnrollment(AppDbContext db, EnrollPlayerHandler handler, IValidator<EnrollPlayerRequest> validator) : IEnrollPlayer
 {
     private const short DefaultBillingDay = 5;
