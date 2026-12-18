@@ -34,7 +34,6 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
         {
             try
             {
-                // Serializable, as enrolling is. Without a commit nothing stays: everything or nothing.
                 await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
                 Result<RegisterPlayerResponse> result = await RegisterAsync(request, today, ct);
                 if (result.IsSuccess)
@@ -46,8 +45,6 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure or DeadlockDetected })
             {
-                // Another request is registering one of these people: read again and reuse it.
-                // EF wraps a deadlock in InvalidOperationException, hence the base exception.
                 db.ChangeTracker.Clear();
             }
         }
@@ -65,11 +62,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
 
         bool isNewPlayerPerson = person is null;
         person ??= Add(data.FirstName, data.LastName, data.DocumentType, data.DocumentNumber);
-        // Saved data is never replaced: only what is empty gets completed.
-        person.BirthDate ??= data.BirthDate;
-        person.Gender ??= data.Gender;
-        person.Phone ??= data.Phone;
-        person.Email ??= data.Email;
+        CompleteOnlyWhatIsEmpty(person, data);
         if (data.JoinedAt < person.BirthDate)
         {
             return JoinedBeforeBirth;
@@ -77,7 +70,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
 
         (Person? guardian, bool isNewGuardian) = relationship == Relationship.Self
             ? (person, isNewPlayerPerson)
-            : await GuardianAsync(request.Guardian!, ct);
+            : await GuardianWithPhoneCompletedAsync(request.Guardian!, ct);
         if (guardian is null)
         {
             return GuardianNotFound;
@@ -133,11 +126,18 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
         return new RegisterPlayerResponse(person.Id, guardian.Id, relationship, IsPrimary: true, enrolled.Value);
     }
 
+    private static void CompleteOnlyWhatIsEmpty(Person person, PlayerData data)
+    {
+        person.BirthDate ??= data.BirthDate;
+        person.Gender ??= data.Gender;
+        person.Phone ??= data.Phone;
+        person.Email ??= data.Email;
+    }
+
     private static EnrollmentChoice? ChoiceOf(EnrollmentData? data) =>
         data is null ? null : new EnrollmentChoice(data.PackageId, data.Items?.Select(i => i?.ConceptId).ToList(), data.BillingDay, data.StartDate);
 
-    // The phone sent completes a guardian without one, by id or by document.
-    private async Task<(Person? Person, bool IsNew)> GuardianAsync(GuardianData data, CancellationToken ct)
+    private async Task<(Person? Person, bool IsNew)> GuardianWithPhoneCompletedAsync(GuardianData data, CancellationToken ct)
     {
         if (data.ExistingGuardianId is { } id)
         {

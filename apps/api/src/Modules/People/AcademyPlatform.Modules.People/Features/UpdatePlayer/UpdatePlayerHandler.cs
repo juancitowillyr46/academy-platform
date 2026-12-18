@@ -12,7 +12,6 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El jugador no existe.", StatusCodes.Status404NotFound);
     private static readonly Error JoinedBeforeBirth = new("VALIDATION_ERROR", "Datos inválidos", "La fecha de ingreso no puede ser anterior a la fecha de nacimiento.", StatusCodes.Status400BadRequest, "joinedAt");
 
-    // Any status is allowed. The same values change nothing: EF writes nothing and the audit log gets no row.
     public async Task<Result<UpdatePlayerResponse>> Handle(Guid playerId, UpdatePlayerRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
@@ -47,8 +46,6 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
         return new UpdatePlayerResponse(player.PersonId, player.Status);
     }
 
-    // The positions sent replace the saved ones. The old ones are deleted first, in their own SaveChanges,
-    // so the one-primary index never sees two primaries and EF never tracks the same key twice; the transaction keeps it all or nothing.
     private async Task ReplacePositionsAsync(Player player, Position? primary, IReadOnlyList<Position> others, CancellationToken ct)
     {
         List<PlayerPosition> saved = await db.Set<PlayerPosition>().Where(p => p.PlayerId == player.PersonId).ToListAsync(ct);
@@ -63,8 +60,13 @@ public sealed class UpdatePlayerHandler(AppDbContext db)
             return;
         }
 
+        await DeleteBeforeAddingTheNewOnesAsync(saved, ct);
+        db.AddRange(wanted.Select(w => new PlayerPosition { PlayerId = player.PersonId, Position = w.Position, IsPrimary = w.IsPrimary }));
+    }
+
+    private async Task DeleteBeforeAddingTheNewOnesAsync(List<PlayerPosition> saved, CancellationToken ct)
+    {
         db.RemoveRange(saved);
         await db.SaveChangesAsync(ct);
-        db.AddRange(wanted.Select(w => new PlayerPosition { PlayerId = player.PersonId, Position = w.Position, IsPrimary = w.IsPrimary }));
     }
 }

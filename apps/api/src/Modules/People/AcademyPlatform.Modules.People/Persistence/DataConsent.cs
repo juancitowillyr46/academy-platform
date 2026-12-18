@@ -37,7 +37,7 @@ public sealed class DataConsentConfiguration : IEntityTypeConfiguration<DataCons
         });
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
-        builder.Property(x => x.RevokedAt).IsConcurrencyToken(); // two revocations with the same date pass the trigger
+        RejectSimultaneousRevocations(builder);
         builder.HasOne<Person>().WithMany()
             .HasForeignKey(x => new { x.TenantId, x.SubjectPersonId }).HasPrincipalKey(x => new { x.TenantId, x.Id })
             .OnDelete(DeleteBehavior.Restrict);
@@ -48,4 +48,7 @@ public sealed class DataConsentConfiguration : IEntityTypeConfiguration<DataCons
             .IsUnique().HasFilter("revoked_at is null").HasDatabaseName("ix_data_consents_active");
         builder.ConfigureAudit();
     }
+
+    private static void RejectSimultaneousRevocations(EntityTypeBuilder<DataConsent> builder) =>
+        builder.Property(x => x.RevokedAt).IsConcurrencyToken();
 }

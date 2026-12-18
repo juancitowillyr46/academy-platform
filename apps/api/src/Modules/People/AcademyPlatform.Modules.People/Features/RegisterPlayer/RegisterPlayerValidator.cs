@@ -34,7 +34,6 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
                 .Must((x, _) => x.Guardian is { FirstName: null, LastName: null, DocumentType: null, DocumentNumber: null, Email: null })
                 .WithMessage("Con un acudiente existente solo se envía el celular."));
 
-        // Whether a phone is required depends on what is saved: the handler decides. Here, only its format.
         RuleFor(x => x.Guardian!.Phone).Matches(PhoneFormat).WithMessage(InvalidPhone).When(x => x.Guardian?.Phone is not null);
     }
 
@@ -53,7 +52,6 @@ public sealed class RegisterPlayerValidator : AbstractValidator<RegisterPlayerRe
         OptionalPlayerRules(clock);
     }
 
-    // The same rules as PATCH /players and PATCH /people.
     private void OptionalPlayerRules(IAcademyClock clock)
     {
         RuleFor(x => x.Player.Gender).IsInEnum();

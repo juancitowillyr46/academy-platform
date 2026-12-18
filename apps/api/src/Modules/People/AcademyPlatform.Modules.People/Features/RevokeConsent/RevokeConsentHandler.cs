@@ -9,7 +9,7 @@ namespace AcademyPlatform.Modules.People.Features.RevokeConsent;
 
 public sealed class RevokeConsentHandler(AppDbContext db)
 {
-    private const string AlreadyRevokedState = "AP004"; // raised by the trigger guard_data_consent
+    private const string AlreadyRevokedByGuardDataConsentTrigger = "AP004";
 
     private static readonly Error NotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El recurso solicitado no existe.", StatusCodes.Status404NotFound);
 
@@ -28,15 +28,19 @@ public sealed class RevokeConsentHandler(AppDbContext db)
             {
                 await db.SaveChangesAsync(ct);
             }
-            catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.InnerException is DbException { SqlState: AlreadyRevokedState })
+            catch (DbUpdateException ex) when (ex is DbUpdateConcurrencyException || ex.InnerException is DbException { SqlState: AlreadyRevokedByGuardDataConsentTrigger })
             {
-                // Another request revoked it in between: its date stays.
-                db.ChangeTracker.Clear();
-                consent = (await FindAsync(consentId, ct))!;
+                consent = await RevokedByAnotherRequestAsync(consentId, ct);
             }
         }
 
         return new RevokeConsentResponse(consent.Id, consent.RevokedAt!.Value);
+    }
+
+    private async Task<DataConsent> RevokedByAnotherRequestAsync(Guid id, CancellationToken ct)
+    {
+        db.ChangeTracker.Clear();
+        return (await FindAsync(id, ct))!;
     }
 
     private Task<DataConsent?> FindAsync(Guid id, CancellationToken ct) => db.Set<DataConsent>().SingleOrDefaultAsync(c => c.Id == id, ct);

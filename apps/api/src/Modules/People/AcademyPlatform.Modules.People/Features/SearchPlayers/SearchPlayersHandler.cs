@@ -12,8 +12,6 @@ namespace AcademyPlatform.Modules.People.Features.SearchPlayers;
 
 public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant, IAcademyClock clock, IPlayerCharges charges)
 {
-    private const int DefaultPageSize = 20;
-
     private static readonly Error InvalidSearch = new("VALIDATION_ERROR", "Datos inválidos", "search admite hasta 100 caracteres, sin caracteres de control.", StatusCodes.Status400BadRequest);
     private static readonly Error InvalidStatus = new("VALIDATION_ERROR", "Datos inválidos", "status tiene un valor desconocido.", StatusCodes.Status400BadRequest);
     private static readonly Error FilterNotAllowed = new("INSUFFICIENT_ROLE", "Permiso insuficiente", "No tienes permiso para esta acción.", StatusCodes.Status403Forbidden);
@@ -47,9 +45,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
 
         if (withoutCharges == true)
         {
-            // Only who can be charged: active players, whatever the status asked.
-            IReadOnlyList<Guid> charged = await charges.PlayersWithChargesAsync(ct);
-            filtered = filtered.Where(p => p.Status == PlayerStatus.Active && !charged.Contains(p.PersonId));
+            filtered = await ActiveWithoutChargesAsync(filtered, ct);
         }
 
         if (codes.Length > 0)
@@ -61,13 +57,12 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
         IQueryable<Person> matches = db.Set<Person>().Matching(search, canSeePrivateData);
         var players = filtered.Join(matches, p => p.PersonId, n => n.Id, (p, n) => new { Player = p, Person = n });
 
-        int size = Math.Clamp(pageSize ?? DefaultPageSize, 1, PagedResult<PlayerListItem>.MaxPageSize);
-        int number = Math.Clamp(page ?? 1, 1, int.MaxValue / size); // the offset must fit in an int
+        var window = PageWindow.From(page, pageSize);
         int total = await players.CountAsync(ct);
         DateOnly today = await clock.TodayAsync(ct);
         var rows = await players
             .OrderBy(x => SearchText.Normalize(x.Person.LastName)).ThenBy(x => SearchText.Normalize(x.Person.FirstName)).ThenBy(x => x.Person.Id)
-            .Skip((number - 1) * size).Take(size)
+            .Skip(window.Skip).Take(window.Size)
             .Select(x => new
             {
                 x.Person.Id,
@@ -86,6 +81,12 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             .ToListAsync(ct);
         List<PlayerListItem> items = [.. rows.Select(r => new PlayerListItem(
             r.Id, r.FullName, r.FirstName, r.LastName, r.BirthDate, PlayerAge.On(r.BirthDate, today), r.Status, r.PrimaryGuardianName, r.HasActiveConsent))];
-        return PagedResult<PlayerListItem>.Create(items, number, size, total);
+        return window.ToResult(items, total);
+    }
+
+    private async Task<IQueryable<Player>> ActiveWithoutChargesAsync(IQueryable<Player> players, CancellationToken ct)
+    {
+        IReadOnlyList<Guid> charged = await charges.PlayersWithChargesAsync(ct);
+        return players.Where(p => p.Status == PlayerStatus.Active && !charged.Contains(p.PersonId));
     }
 }

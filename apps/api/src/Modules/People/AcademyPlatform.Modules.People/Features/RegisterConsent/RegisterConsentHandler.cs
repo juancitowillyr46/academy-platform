@@ -32,13 +32,11 @@ public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // The link was removed or another consent was saved in between: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // Serializable: unlinking the guardian at the same time (also serializable) makes one of them retry, so no consent outlives its link.
     private async Task<Result<ConsentResponse>> RegisterAsync(RegisterConsentRequest request, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
@@ -80,20 +78,19 @@ public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
             consent.Id, consent.SubjectPersonId, consent.GrantedByPersonId, consent.Purpose, consent.PolicyVersion, consent.Channel, consent.GrantedAt, consent.RevokedAt);
     }
 
-    // Without a birth date, a person counts as an adult.
     private async Task<bool> CanGrantAsync(Person grantor, Person subject, CancellationToken ct)
     {
         DateOnly today = await clock.TodayAsync(ct);
-        if (!IsMinor(subject, today))
+        if (!IsKnownToBeMinor(subject, today))
         {
             return grantor.Id == subject.Id;
         }
 
-        return !IsMinor(grantor, today)
+        return !IsKnownToBeMinor(grantor, today)
             && await db.Set<GuardianLink>().AnyAsync(l => l.GuardianId == grantor.Id && l.PlayerId == subject.Id, ct);
     }
 
-    private static bool IsMinor(Person person, DateOnly today) => person.BirthDate is { } birthDate && !Age.IsAdult(birthDate, today);
+    private static bool IsKnownToBeMinor(Person person, DateOnly today) => person.BirthDate is { } birthDate && !Age.IsAdult(birthDate, today);
 
     private Task<Person?> FindAsync(Guid? id, CancellationToken ct) => db.Set<Person>().AsNoTracking().SingleOrDefaultAsync(p => p.Id == id, ct);
 }

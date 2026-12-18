@@ -29,19 +29,16 @@ public sealed class DeleteGuardianHandler(AppDbContext db, IPlayerCharges charge
         {
             try
             {
-                return await DeleteAsync(guardianId, ct);
+                return await DeleteWholePersonAsync(guardianId, ct);
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // Another request linked this guardian or registered a consent in between: read again.
                 db.ChangeTracker.Clear();
             }
         }
     }
 
-    // Serializable: linking or consenting at the same time (both serializable) makes one of them retry.
-    // Deletes the whole person, never a single role (see DeletePlayerHandler).
-    private async Task<Result> DeleteAsync(Guid guardianId, CancellationToken ct)
+    private async Task<Result> DeleteWholePersonAsync(Guid guardianId, CancellationToken ct)
     {
         await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
         Guardian? guardian = await db.Set<Guardian>().SingleOrDefaultAsync(g => g.PersonId == guardianId, ct);

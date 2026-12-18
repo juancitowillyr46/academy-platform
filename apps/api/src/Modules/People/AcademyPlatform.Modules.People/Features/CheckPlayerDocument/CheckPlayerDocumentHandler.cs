@@ -12,14 +12,13 @@ public sealed class CheckPlayerDocumentHandler(AppDbContext db)
         ArgumentNullException.ThrowIfNull(request);
         DocumentType type = PersonQueries.TypeByCode[request.DocumentType!];
         string number = PersonQueries.NormalizeDocument(request.DocumentNumber!.Trim());
-        // Project only document types; both person and player retain their tenant and soft-delete filters.
-        List<DocumentType?> types = await db.Set<Person>().AsNoTracking()
+        List<DocumentType?> typesWithThatNumber = await db.Set<Person>().AsNoTracking()
             .Where(p => p.Id != request.ExceptPlayerId && p.DocumentNumber == number
                 && db.Set<Player>().Any(player => player.PersonId == p.Id))
             .OrderBy(p => p.DocumentType)
             .Select(p => p.DocumentType)
             .ToListAsync(ct);
-        bool inUse = types.Contains(type);
-        return new CheckPlayerDocumentResponse(inUse, inUse ? null : types.FirstOrDefault());
+        bool inUse = typesWithThatNumber.Contains(type);
+        return new CheckPlayerDocumentResponse(inUse, inUse ? null : typesWithThatNumber.FirstOrDefault());
     }
 }
