@@ -19,7 +19,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
     private const string DeadlockDetected = "40P01";
     private const int MaxAttempts = 5;
 
-    private static readonly Error PlayerExists = new("DOCUMENT_ALREADY_EXISTS", "Jugador ya registrado", "Ya hay un jugador con ese documento.", StatusCodes.Status409Conflict);
+    private static readonly Error PlayerExists = new("DOCUMENT_ALREADY_EXISTS", "Jugador ya registrado", "Existe un jugador con ese documento.", StatusCodes.Status409Conflict);
     private static readonly Error GuardianNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El acudiente no existe.", StatusCodes.Status404NotFound);
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
     private static readonly Error MinorGuardian = new("VALIDATION_ERROR", "Datos inválidos", "El acudiente debe ser mayor de edad.", StatusCodes.Status400BadRequest, "guardian.documentNumber");

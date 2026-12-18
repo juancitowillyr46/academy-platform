@@ -18,6 +18,9 @@ import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, 
 import { DOCUMENT_OPTIONS, GENDER_OPTIONS, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 import { usePhoneInUse } from "../phone-lookup";
+import { usePlayerDocumentCheck } from "../player-document-lookup";
+import { DuplicateNotice, isDuplicatePhone } from "../components/duplicate-notice";
+import { PhoneField } from "../components/phone-field";
 
 // The API accepts birth dates from 1900 (HU-02.10).
 const OLDEST = new Date(1900, 0, 1);
@@ -94,6 +97,8 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
 
   const documentType = useWatch({ control, name: "documentType" });
   const keyboard = documentKeyboard(documentType);
+  const documentNumber = useWatch({ control, name: "documentNumber" });
+  const documentCheck = usePlayerDocumentCheck(documentType, documentNumber, player.id);
 
   const writtenPhone = useWatch({ control, name: "phone" });
   const phoneChanged = (writtenPhone.trim().startsWith("+") ? writtenPhone.trim() : toPhone(writtenPhone)) !== player.phone;
@@ -106,7 +111,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
   const checkingPhone = phoneCheck.checking || (lookupRole && role.isFetching);
 
   const onSubmit = handleSubmit(async (form) => {
-    if (checkingPhone || phoneCheck.inUse) return;
+    if (documentCheck.checking || documentCheck.inUse || checkingPhone || phoneCheck.inUse) return;
     setFormError(null);
     const next: Saved = {
       ...form,
@@ -155,8 +160,9 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
       title={`Datos personales de ${player.firstName.split(" ")[0]}`}
       submitLabel="Guardar cambios"
       submitting={isSubmitting}
-      submitDisabled={checkingPhone || phoneCheck.inUse}
-      formError={formError}
+      submitDisabled={documentCheck.checking || documentCheck.inUse || checkingPhone || phoneCheck.inUse}
+      formError={isDuplicatePhone(formError) ? null : formError}
+      formNotice={isDuplicatePhone(formError) ? <DuplicateNotice kind="phone" /> : undefined}
       requiredNote
       onSubmit={() => void onSubmit()}
     >
@@ -193,6 +199,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
           />
         )}
       />
+      {documentCheck.inUse || documentCheck.otherType ? <DuplicateNotice kind="document" otherType={documentCheck.inUse ? null : documentCheck.otherType} /> : null}
       <Controller
         control={control}
         name="birthDate"
@@ -211,7 +218,7 @@ function EditPlayerForm({ player }: { player: PlayerProfile }) {
         control={control}
         name="phone"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <PhoneField
             label="Celular"
             // A phone saved from another country keeps its code: no Colombian prefix.
             colombianPhone={!value.startsWith("+")}

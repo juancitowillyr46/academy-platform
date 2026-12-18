@@ -16,6 +16,8 @@ import { DOCUMENT_PATTERN, documentKeyboard, formFailure, isMobile, localPhone, 
 import { DOCUMENT_OPTIONS, type GuardianProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 import { usePhoneInUse } from "../phone-lookup";
+import { DuplicateNotice, isDuplicatePhone } from "../components/duplicate-notice";
+import { PhoneField } from "../components/phone-field";
 
 // A phone saved from another country keeps its code and is shown as it is.
 const FOREIGN_PHONE = /^\+[0-9]{8,15}$/;
@@ -140,7 +142,8 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
       submitLabel="Guardar cambios"
       submitting={isSubmitting}
       submitDisabled={checkingPhone || phoneCheck.inUse}
-      formError={formError}
+      formError={isDuplicatePhone(formError) ? null : formError}
+      formNotice={isDuplicatePhone(formError) ? <DuplicateNotice kind="phone" /> : undefined}
       requiredNote
       onSubmit={() => void onSubmit()}
     >
@@ -181,7 +184,7 @@ function EditGuardianForm({ guardian }: { guardian: GuardianProfile }) {
         control={control}
         name="phone"
         render={({ field: { onChange, onBlur, value } }) => (
-          <Input
+          <PhoneField
             label="Celular"
             // A phone saved from another country keeps its code: no Colombian prefix.
             colombianPhone={!value.startsWith("+")}
