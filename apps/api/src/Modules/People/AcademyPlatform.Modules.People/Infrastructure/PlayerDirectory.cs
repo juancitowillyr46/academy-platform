@@ -20,8 +20,9 @@ internal sealed class PlayerDirectory(AppDbContext db) : IPlayerDirectory
             .Select(g => db.Set<GuardianLink>().Where(l => l.GuardianId == g.PersonId).Select(l => l.PlayerId).ToList())
             .SingleOrDefaultAsync(ct);
 
-    public async Task<IReadOnlyDictionary<Guid, string>> FullNamesAsync(IReadOnlyCollection<Guid> personIds, CancellationToken ct) =>
+    public async Task<IReadOnlyDictionary<Guid, PersonName>> NamesAsync(IReadOnlyCollection<Guid> personIds, CancellationToken ct) =>
         await db.Set<Person>().IgnoreQueryFilters(["SoftDelete"])
             .Where(p => personIds.Contains(p.Id))
-            .ToDictionaryAsync(p => p.Id, p => p.FirstName + " " + p.LastName, ct);
+            .Select(p => new { p.Id, p.FirstName, p.LastName })
+            .ToDictionaryAsync(p => p.Id, p => new PersonName(p.FirstName, p.LastName), ct);
 }

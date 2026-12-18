@@ -576,7 +576,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        get: operations["ListPayments"];
         put?: never;
         post: operations["RegisterPayment"];
         delete?: never;
@@ -593,6 +593,70 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetPayment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListCharges"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/charges/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetChargesSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/charges/overdue-by-guardian": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["ListOverdueGuardians"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/payments/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPaymentsSummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -696,6 +760,29 @@ export interface components {
             isActive: null | boolean;
             items: null | components["schemas"]["PackageItemRequest"][];
         };
+        /** @description A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone (HU-05.02). */
+        ChargeListItem: {
+            /** Format: uuid */
+            id: string;
+            /** Format: uuid */
+            playerId: null | string;
+            playerName: null | string;
+            description: string;
+            category: components["schemas"]["ConceptCategory"];
+            period: null | string;
+            /** Format: double */
+            amount: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            balance: number;
+            /** Format: date */
+            dueDate: string;
+            /** Format: date */
+            paidOn: null | string;
+            status: components["schemas"]["ChargeStatus"];
+            isOverdue: boolean;
+        };
         /** @description A charge of the enrollment. */
         ChargeResponse: {
             /** Format: uuid */
@@ -706,6 +793,13 @@ export interface components {
             /** Format: date */
             dueDate: string;
             status: components["schemas"]["ChargeStatus"];
+        };
+        /** @description What the academy has overdue today, and how many responsible guardians owe it (HU-05.02). */
+        ChargesSummaryResponse: {
+            /** Format: double */
+            overdue: number;
+            /** Format: int32 */
+            overdueGuardians: number;
         };
         ChargeStatus: unknown;
         CheckGuardianPhoneResponse: {
@@ -928,7 +1022,7 @@ export interface components {
             otherPositions: unknown[];
             hasActiveConsent: null | boolean;
             guardians: components["schemas"]["PlayerGuardian"][];
-            balance: components["schemas"]["PlayerBalance"];
+            balance: null | components["schemas"]["PlayerBalance"];
         };
         /** @description The academy as its owner or admin sees it (board 19, HU-01.10): string GetTenantResponse.Slug is its web address. */
         GetTenantResponse: {
@@ -1072,6 +1166,24 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
         };
+        /** @description A responsible guardian with something overdue, and the players it is owed for (HU-05.02). */
+        OverdueGuardianListItem: {
+            /** Format: uuid */
+            guardianId: string;
+            fullName: null | string;
+            /** Format: double */
+            overdue: number;
+            /** Format: date */
+            oldestDueDate: string;
+            players: components["schemas"]["OverduePlayer"][];
+        };
+        /** @description `Categories`: one per overdue charge, repeated when two charges share it, oldest due date first. */
+        OverduePlayer: {
+            /** Format: uuid */
+            playerId: string;
+            firstName: null | string;
+            categories: unknown[];
+        };
         /** @description A concept of a package. Empty price = list price; `Quantity` defaults to 1. */
         PackageItemRequest: {
             /** Format: uuid */
@@ -1110,6 +1222,18 @@ export interface components {
             validTo: null | string;
             isActive: boolean;
             items: components["schemas"]["PackageItemResponse"][];
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfChargeListItem: {
+            items: components["schemas"]["ChargeListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
         };
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfConceptResponse: {
@@ -1172,8 +1296,32 @@ export interface components {
             totalPages: number;
         };
         /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfOverdueGuardianListItem: {
+            items: components["schemas"]["OverdueGuardianListItem"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfPackageResponse: {
             items: components["schemas"]["PackageResponse"][];
+            /** Format: int32 */
+            page: number;
+            /** Format: int32 */
+            pageSize: number;
+            /** Format: int32 */
+            totalCount: number;
+            /** Format: int32 */
+            totalPages: number;
+        };
+        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
+        PagedResultOfPaymentListItem: {
+            items: components["schemas"]["PaymentListItem"][];
             /** Format: int32 */
             page: number;
             /** Format: int32 */
@@ -1205,6 +1353,22 @@ export interface components {
             /** Format: double */
             balanceAfter: number;
         };
+        /** @description A payment in a list (HU-05.02). Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
+        PaymentListItem: {
+            /** Format: uuid */
+            id: string;
+            receiptCode: string;
+            payerName: null | string;
+            /** Format: double */
+            amount: number;
+            method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            paidOn: string;
+            /** Format: date-time */
+            registeredAt: string;
+            status: components["schemas"]["PaymentStatus"];
+            concepts: string[];
+        };
         PaymentMethod: unknown;
         PaymentPayerResponse: {
             /** Format: uuid */
@@ -1231,18 +1395,29 @@ export interface components {
             pendingAfter: number;
             allocations: components["schemas"]["PaymentAllocationResponse"][];
         };
+        /** @description What the academy received in a day and in how many payments, without the reversed ones (HU-05.02). */
+        PaymentsSummaryResponse: {
+            /** Format: double */
+            total: number;
+            /** Format: int32 */
+            count: number;
+        };
         PaymentStatus: unknown;
         /** @description The adult with the exact document, and the adults with the same number under another type (HU-04.12). */
         PersonByDocumentResponse: {
             exact: null | components["schemas"]["FoundPerson"];
             otherTypes: components["schemas"]["FoundPerson"][];
         };
-        /** @description Always 0 until EP-05 (`v_charge_balances`). */
+        /** @description What a player owes and how much of it is overdue, with the number of charges of each (HU-05.02). */
         PlayerBalance: {
             /** Format: double */
             pending: number;
+            /** Format: int32 */
+            pendingCount: number;
             /** Format: double */
             overdue: number;
+            /** Format: int32 */
+            overdueCount: number;
         };
         /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23). */
         PlayerData: {
@@ -4494,6 +4669,77 @@ export interface operations {
             };
         };
     };
+    ListPayments: {
+        parameters: {
+            query?: {
+                paidOn?: string;
+                playerId?: string;
+                guardianId?: string;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfPaymentListItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
     RegisterPayment: {
         parameters: {
             query?: never;
@@ -4616,6 +4862,242 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ListCharges: {
+        parameters: {
+            query?: {
+                playerId?: string;
+                guardianId?: string;
+                status?: string;
+                overdue?: boolean;
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfChargeListItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetChargesSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChargesSummaryResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    ListOverdueGuardians: {
+        parameters: {
+            query?: {
+                page?: number;
+                pageSize?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PagedResultOfOverdueGuardianListItem"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetPaymentsSummary: {
+        parameters: {
+            query?: {
+                paidOn?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaymentsSummaryResponse"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };

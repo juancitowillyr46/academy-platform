@@ -36,6 +36,14 @@ internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPla
             .Distinct()
             .ToListAsync(ct);
 
+    public async Task<PlayerBalance> BalanceAsync(Guid playerId, DateOnly today, CancellationToken ct) =>
+        await db.Set<ChargeWithBalance>().Owed()
+            .Where(c => c.PlayerId == playerId)
+            .GroupBy(_ => 1)
+            .Select(owed => new PlayerBalance(
+                owed.Sum(c => c.Balance), owed.Count(), owed.Sum(c => c.DueDate < today ? c.Balance : 0), owed.Count(c => c.DueDate < today)))
+            .SingleOrDefaultAsync(ct) ?? new PlayerBalance(0, 0, 0, 0);
+
     public async Task EndEnrollmentsAsync(Guid playerId, CancellationToken ct)
     {
         List<Enrollment> open = await db.Set<Enrollment>().Where(e => e.PlayerId == playerId && e.Status != EnrollmentStatus.Ended).ToListAsync(ct);
