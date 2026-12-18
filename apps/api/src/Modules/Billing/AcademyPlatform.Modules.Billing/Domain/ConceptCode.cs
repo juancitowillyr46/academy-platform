@@ -3,7 +3,7 @@ using System.Text;
 
 namespace AcademyPlatform.Modules.Billing.Domain;
 
-/// <summary>The code of a concept, made from its name (HU-04.01): "Mensualidad Sub-10" gives MENSUALIDAD_SUB_10.</summary>
+/// <summary>"Mensualidad Sub-10" gives MENSUALIDAD_SUB_10.</summary>
 internal static class ConceptCode
 {
     private const string WhenNameHasNoLetters = "CONCEPT";

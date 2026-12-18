@@ -7,7 +7,7 @@ namespace AcademyPlatform.Modules.Tenancy.Features.RenameTenant;
 
 public sealed class RenameTenantHandler(AppDbContext db, ITenantContext tenant)
 {
-    // Only name, updated_at and updated_by are sent: app_api may update nothing else in tenants (HU-01.10).
+    // Only name, updated_at and updated_by are sent: app_api may update nothing else in tenants.
     // The same name saves nothing, so it adds no history.
     public async Task<RenameTenantResponse> Handle(RenameTenantRequest request, CancellationToken ct)
     {

@@ -32,7 +32,7 @@ public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
             }
             catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: SerializationFailure })
             {
-                // The link was removed (HU-02.09) or another consent was saved in between: read again.
+                // The link was removed or another consent was saved in between: read again.
                 db.ChangeTracker.Clear();
             }
         }
@@ -59,9 +59,9 @@ public sealed class RegisterConsentHandler(AppDbContext db, IAcademyClock clock)
             Id = Guid.CreateVersion7(),
             SubjectPersonId = subject.Id,
             GrantedByPersonId = grantor.Id,
-            Purpose = request.Purpose!.Value, // the validator requires it
+            Purpose = request.Purpose!.Value,
             PolicyVersion = request.PolicyVersion,
-            Channel = request.Channel!.Value, // the validator requires it
+            Channel = request.Channel!.Value,
             GrantedAt = DateTimeOffset.UtcNow,
         };
         db.Add(consent);

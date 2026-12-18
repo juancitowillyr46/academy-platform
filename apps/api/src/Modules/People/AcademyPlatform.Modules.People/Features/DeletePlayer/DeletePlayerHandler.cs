@@ -58,7 +58,7 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
             return OtherRole;
         }
 
-        // A former guardian who is now deleted as a player may still answer for another player's charges (HU-04.03).
+        // A former guardian who is now deleted as a player may still answer for another player's charges.
         if (await charges.HasChargesAsync(playerId, ct) || (await charges.ResponsibleAmongAsync([playerId], ct)).Count > 0)
         {
             return InUse;
@@ -79,7 +79,7 @@ public sealed class DeletePlayerHandler(AppDbContext db, IPlayerCharges charges)
                 && !db.Set<DataConsent>().Any(c => (c.SubjectPersonId == g.PersonId || c.GrantedByPersonId == g.PersonId) && c.RevokedAt == null))
             .Select(g => g.PersonId)
             .ToListAsync(ct);
-        // A guardian who answers for charges or made a payment stays (HU-04.03, HU-05.01).
+        // A guardian who answers for charges or made a payment stays.
         IReadOnlyList<Guid> responsible = await charges.ResponsibleAmongAsync(orphans, ct);
         IReadOnlyList<Guid> payers = await charges.PayersAmongAsync(orphans, ct);
         foreach (Guid orphan in orphans.Except(responsible).Except(payers))

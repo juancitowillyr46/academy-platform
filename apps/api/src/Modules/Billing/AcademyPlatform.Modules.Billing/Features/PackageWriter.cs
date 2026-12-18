@@ -13,7 +13,7 @@ internal static class PackageWriter
     /// <summary>Leaves the package with exactly these items, or returns why it cannot. Nothing is saved.</summary>
     public static async Task<Error?> SetItemsAsync(this AppDbContext db, Guid packageId, IReadOnlyList<PackageItemRequest> requested, CancellationToken ct)
     {
-        Guid[] ids = [.. requested.Select(i => i.ConceptId!.Value)]; // the validator requires it
+        Guid[] ids = [.. requested.Select(i => i.ConceptId!.Value)];
         // Only concepts of this academy that are not deleted (query filters).
         Dictionary<Guid, BillingPeriod> periods = await db.Set<BillingConcept>()
             .Where(c => ids.Contains(c.Id))

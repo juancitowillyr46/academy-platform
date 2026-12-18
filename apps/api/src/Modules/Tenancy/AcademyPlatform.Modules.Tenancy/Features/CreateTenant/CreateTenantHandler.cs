@@ -21,7 +21,7 @@ public sealed class CreateTenantHandler(AppDbContext db, IOptions<SlugOptions> s
     public async Task<Result<CreateTenantResponse>> Handle(CreateTenantRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        BusinessType businessType = request.BusinessType!.Value; // the validator requires it
+        BusinessType businessType = request.BusinessType!.Value;
         var id = Guid.CreateVersion7();
         var ownerId = Guid.CreateVersion7();
 

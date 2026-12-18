@@ -6,7 +6,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
 /// <summary>
-/// Money received (HU-05.01), allocated to one or more charges. Never deleted: it is reversed. The trigger <c>guard_payment</c>
+/// Money received, allocated to one or more charges. Never deleted: it is reversed. The trigger <c>guard_payment</c>
 /// keeps it as it was registered, with what the receipt shows.
 /// </summary>
 public sealed class Payment : ITenantEntity, IAuditable

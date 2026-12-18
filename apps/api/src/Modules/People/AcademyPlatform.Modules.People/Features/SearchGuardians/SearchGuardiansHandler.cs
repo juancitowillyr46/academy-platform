@@ -28,7 +28,7 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
             return PersonQueries.InvalidDocument;
         }
 
-        // The exact document tells whether someone exists: only for the roles that register people (HU-02.14).
+        // The exact document tells whether someone exists: only for the roles that register people.
         bool showPrivate = PrivateData.IsVisible(tenant);
         if (byDocument && !showPrivate)
         {
@@ -57,7 +57,6 @@ public sealed class SearchGuardiansHandler(AppDbContext db, ITenantContext tenan
             })
             .ToListAsync(ct);
 
-        // One query for the players of the whole page.
         Guid[] ids = [.. rows.Select(r => r.Id)];
         List<PlayerInCharge> links = await db.Set<GuardianLink>().PlayersInCharge(db.Set<Person>(), ids).ToListAsync(ct);
         ILookup<Guid, GuardianListPlayer> players = links.ToLookup(l => l.GuardianId, l => new GuardianListPlayer(l.FirstName, l.Relationship));

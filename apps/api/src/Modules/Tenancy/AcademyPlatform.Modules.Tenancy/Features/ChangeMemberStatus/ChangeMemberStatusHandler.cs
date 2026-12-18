@@ -23,7 +23,7 @@ public sealed class ChangeMemberStatusHandler(AppDbContext db)
             return NotFound;
         }
 
-        member.Status = request.Status!.Value; // the validator requires it
+        member.Status = request.Status!.Value;
         try
         {
             await db.SaveChangesAsync(ct);

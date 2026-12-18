@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>Something the academy charges for (HU-04.01). A catalog: soft deleted.</summary>
 public sealed class BillingConcept : ITenantEntity, IAuditable, ISoftDeletable
 {
     public Guid Id { get; set; }

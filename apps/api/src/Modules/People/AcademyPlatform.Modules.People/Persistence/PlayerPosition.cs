@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.People.Persistence;
 
-/// <summary>A position a player plays; at most one primary (HU-02.05). A pure relation: deleted for real, kept in <c>audit_logs</c>.</summary>
+/// <summary>At most one is primary. A pure relation: deleted for real, kept in <c>audit_logs</c>.</summary>
 public sealed class PlayerPosition : ITenantEntity, IAuditable
 {
     public Guid PlayerId { get; set; }

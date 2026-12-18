@@ -5,7 +5,6 @@ namespace AcademyPlatform.Providers.Email;
 
 public static class EmailExtensions
 {
-    /// <summary>Registers <see cref="IEmailSender"/> over SMTP.</summary>
     public static IServiceCollection AddEmail(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);

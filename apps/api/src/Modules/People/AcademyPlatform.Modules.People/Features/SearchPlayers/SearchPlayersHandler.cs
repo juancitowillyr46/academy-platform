@@ -32,7 +32,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
             return InvalidStatus;
         }
 
-        // VIEWER cannot read consents nor charges (RLS): it gets no value and cannot filter by them (HU-02.15, HU-04.10).
+        // VIEWER cannot read consents nor charges (RLS): it gets no value and cannot filter by them.
         bool showConsent = PrivateData.IsVisible(tenant);
         if ((withoutConsent == true || withoutCharges == true) && !showConsent)
         {
@@ -47,7 +47,7 @@ public sealed class SearchPlayersHandler(AppDbContext db, ITenantContext tenant,
 
         if (withoutCharges == true)
         {
-            // Only who can be charged: active players, whatever the status asked (HU-04.10).
+            // Only who can be charged: active players, whatever the status asked.
             IReadOnlyList<Guid> charged = await charges.PlayersWithChargesAsync(ct);
             filtered = filtered.Where(p => p.Status == PlayerStatus.Active && !charged.Contains(p.PersonId));
         }

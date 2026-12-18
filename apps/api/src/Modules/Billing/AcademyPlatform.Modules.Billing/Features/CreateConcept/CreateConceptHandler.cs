@@ -15,7 +15,7 @@ public sealed class CreateConceptHandler(AppDbContext db)
     public async Task<Result<ConceptResponse>> Handle(CreateConceptRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
-        string name = request.Name!.Trim(); // the validator requires every field but IsActive
+        string name = request.Name!.Trim();
         string baseCode = ConceptCode.From(name);
         for (int attempt = 1; ; attempt++)
         {

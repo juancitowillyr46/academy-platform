@@ -5,7 +5,6 @@ namespace AcademyPlatform.Modules.Billing.Features;
 
 internal static class PackageAvailability
 {
-    /// <summary>To enroll with on that day: active, inside its dates and with every concept active (HU-04.02).</summary>
     public static IQueryable<EnrollmentPackage> AvailableOn(this IQueryable<EnrollmentPackage> packages, AppDbContext db, DateOnly today) =>
         packages.Where(p => p.IsActive
             && (p.ValidFrom == null || p.ValidFrom <= today)

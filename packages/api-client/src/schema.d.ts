@@ -703,31 +703,21 @@ export interface components {
             /** Format: double */
             amount: null | number;
         };
-        /** @description Error body (Problem Details, RFC 9457) as documented by the contract. */
+        /** @description Problem Details (RFC 9457). `Errors`: by field, only with VALIDATION_ERROR. */
         ApiProblem: {
-            /** @description Error type URI. */
             type: string;
-            /** @description Short title. */
             title: string;
-            /**
-             * Format: int32
-             * @description HTTP status code.
-             */
+            /** Format: int32 */
             status: number;
-            /** @description Detail, in Spanish. */
             detail: string;
-            /** @description Request path. */
             instance: null | string;
-            /** @description Error code in UPPER_SNAKE. */
             code: string;
-            /** @description Trace identifier. */
             traceId: string;
-            /** @description Validation errors by field (camelCase path), only with VALIDATION_ERROR. */
             errors?: null | {
                 [key: string]: string[];
             };
         };
-        /** @description A package or loose concepts for an enrollment that has no charges; the date and day replace the saved ones. */
+        /** @description Only for an enrollment without charges; the date and day replace the saved ones. */
         AssignChargesRequest: {
             /** Format: uuid */
             packageId: null | string;
@@ -805,7 +795,6 @@ export interface components {
             status: components["schemas"]["ChargeStatus"];
             isOverdue: boolean;
         };
-        /** @description A charge of the enrollment. */
         ChargeResponse: {
             /** Format: uuid */
             id: string;
@@ -830,14 +819,13 @@ export interface components {
             inUse: boolean;
             otherType: null | components["schemas"]["DocumentType"];
         };
-        /** @description A concept chosen one by one; its price is always the list price. */
+        /** @description Its price is always the list price. */
         ChosenConceptRequest: {
             /** Format: uuid */
             conceptId: null | string;
         };
-        /** @description What a concept charges for, used by the reports. */
         ConceptCategory: unknown;
-        /** @description A billing concept; the code is made by the API and never changes. */
+        /** @description The code is made by the API and never changes. */
         ConceptResponse: {
             /** Format: uuid */
             id: string;
@@ -851,7 +839,6 @@ export interface components {
         };
         ConsentChannel: unknown;
         ConsentPurpose: unknown;
-        /** @description A consent, as registered and listed. */
         ConsentResponse: {
             /** Format: uuid */
             id: string;
@@ -867,7 +854,7 @@ export interface components {
             /** Format: date-time */
             revokedAt: null | string;
         };
-        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. `Gender`: HU-02.20. */
+        /** @description Only what is sent changes; `null` means "not sent". Nothing can be emptied. */
         CorrectPersonRequest: {
             firstName: null | string;
             lastName: null | string;
@@ -891,7 +878,7 @@ export interface components {
             phone: null | string;
             email: null | string;
         };
-        /** @description A new concept; `IsActive` defaults to true. */
+        /** @description `IsActive` defaults to true. */
         CreateConceptRequest: {
             name: null | string;
             category: null | components["schemas"]["ConceptCategory"];
@@ -900,7 +887,7 @@ export interface components {
             defaultPrice: null | number;
             isActive: null | boolean;
         };
-        /** @description A new package; `IsActive` defaults to true and empty dates mean no limit. */
+        /** @description `IsActive` defaults to true; empty dates mean no limit. */
         CreatePackageRequest: {
             name: null | string;
             description: null | string;
@@ -930,7 +917,6 @@ export interface components {
             /** Format: uuid */
             ownerInvitationId: null | string;
         };
-        /** @description Response of `GET /dev/me`: what the token says. */
         DevMeResponse: {
             sub: null | string;
             role: null | string;
@@ -941,7 +927,7 @@ export interface components {
         };
         DocumentType: unknown;
         DominantFoot: unknown;
-        /** @description A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5 (HU-04.11). */
+        /** @description A package, loose concepts or neither (charges later). Omitted: from the joined date, billing day 5. */
         EnrollmentData: {
             /** Format: uuid */
             packageId: null | string;
@@ -951,12 +937,11 @@ export interface components {
             /** Format: date */
             startDate: null | string;
         };
-        /** @description A concept chosen one by one. */
         EnrollmentItemData: {
             /** Format: uuid */
             conceptId: null | string;
         };
-        /** @description The enrollment of a player, without what was voided. IReadOnlyList&lt;string&gt; EnrollmentResponse.Concepts: the names of what is charged. */
+        /** @description What was voided is left out. */
         EnrollmentResponse: {
             /** Format: uuid */
             id: string;
@@ -987,7 +972,7 @@ export interface components {
             /** Format: date */
             startDate: null | string;
         };
-        /** @description An adult of the academy. IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first. */
+        /** @description IReadOnlyList&lt;FoundPersonPlayer&gt; FoundPerson.Players: the players in their charge, oldest first. */
         FoundPerson: {
             /** Format: uuid */
             id: string;
@@ -999,13 +984,12 @@ export interface components {
             isGuardian: boolean;
             players: components["schemas"]["FoundPersonPlayer"][];
         };
-        /** @description Only what the card says about each player. */
         FoundPersonPlayer: {
             firstName: string;
             relationship: components["schemas"]["Relationship"];
         };
         Gender: unknown;
-        /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name (HU-02.14). */
+        /** @description Document, phone and email are `null` for VIEWER. IReadOnlyList&lt;GuardianPlayer&gt; GetGuardianResponse.Players: the players in the guardian's charge, by name. */
         GetGuardianResponse: {
             /** Format: uuid */
             id: string;
@@ -1018,7 +1002,7 @@ export interface components {
             email: null | string;
             players: components["schemas"]["GuardianPlayer"][];
         };
-        /** @description Documents, phones, emails, gender and league card are `null` for VIEWER (HU-02.20). `Age`: completed years today in the academy's time zone (HU-02.15). */
+        /** @description Documents, phones, emails, gender and league card are `null` for VIEWER. `Age`: completed years today in the academy's time zone. */
         GetPlayerResponse: {
             /** Format: uuid */
             id: string;
@@ -1045,7 +1029,7 @@ export interface components {
             guardians: components["schemas"]["PlayerGuardian"][];
             balance: null | components["schemas"]["PlayerBalance"];
         };
-        /** @description The academy as its owner or admin sees it (board 19, HU-01.10): string GetTenantResponse.Slug is its web address. */
+        /** @description string GetTenantResponse.Slug is its web address. */
         GetTenantResponse: {
             /** Format: uuid */
             id: string;
@@ -1054,7 +1038,7 @@ export interface components {
             timezone: string;
             currency: string;
         };
-        /** @description An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one (HU-02.23). */
+        /** @description An existing guardian by id, or the data of a new one. `Phone` goes in both cases: it completes a guardian saved without one. */
         GuardianData: {
             /** Format: uuid */
             existingGuardianId: null | string;
@@ -1065,7 +1049,7 @@ export interface components {
             phone: null | string;
             email: null | string;
         };
-        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first (HU-02.14). */
+        /** @description Document and phone are `null` for VIEWER. int GuardianListItem.PlayersCount and IReadOnlyList&lt;GuardianListPlayer&gt; GuardianListItem.Players: the players in the guardian's charge, oldest first. */
         GuardianListItem: {
             /** Format: uuid */
             id: string;
@@ -1079,7 +1063,6 @@ export interface components {
             playersCount: number;
             players: components["schemas"]["GuardianListPlayer"][];
         };
-        /** @description Only what the row says about each player. */
         GuardianListPlayer: {
             firstName: string;
             relationship: components["schemas"]["Relationship"];
@@ -1100,7 +1083,7 @@ export interface components {
             /** Format: date-time */
             expiresAt: string;
         };
-        /** @description Role granted when an invitation is accepted. Only academy creation makes OWNER (HU-01.01); the database rejects it for members. */
+        /** @description Role granted when an invitation is accepted. Only academy creation makes OWNER; the database rejects it for members. */
         InvitationRole: unknown;
         InviteMemberRequest: {
             email: string;
@@ -1123,7 +1106,7 @@ export interface components {
         JoinWithInvitationResponse: {
             email: string;
         };
-        /** @description Answer of both legal profile slices. Without the invoicing data. */
+        /** @description Without the invoicing data. */
         LegalProfileResponse: {
             legalName: string;
             taxIdType: components["schemas"]["TaxIdType"];
@@ -1204,7 +1187,7 @@ export interface components {
             firstName: null | string;
             categories: unknown[];
         };
-        /** @description A concept of a package. Empty price = list price; `Quantity` defaults to 1. */
+        /** @description Empty price = list price; `Quantity` defaults to 1. */
         PackageItemRequest: {
             /** Format: uuid */
             conceptId: null | string;
@@ -1215,7 +1198,7 @@ export interface components {
             /** Format: int32 */
             quantity: null | number;
         };
-        /** @description A concept inside a package; `Price` empty means the `ListPrice` of the concept. */
+        /** @description `Price` empty means the `ListPrice` of the concept. */
         PackageItemResponse: {
             /** Format: uuid */
             conceptId: string;
@@ -1230,7 +1213,6 @@ export interface components {
             /** Format: int32 */
             quantity: number;
         };
-        /** @description An enrollment package with its items, ordered by concept name. */
         PackageResponse: {
             /** Format: uuid */
             id: string;
@@ -1243,7 +1225,6 @@ export interface components {
             isActive: boolean;
             items: components["schemas"]["PackageItemResponse"][];
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfChargeListItem: {
             items: components["schemas"]["ChargeListItem"][];
             /** Format: int32 */
@@ -1255,7 +1236,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfConceptResponse: {
             items: components["schemas"]["ConceptResponse"][];
             /** Format: int32 */
@@ -1267,7 +1247,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfConsentResponse: {
             items: components["schemas"]["ConsentResponse"][];
             /** Format: int32 */
@@ -1279,7 +1258,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfGuardianListItem: {
             items: components["schemas"]["GuardianListItem"][];
             /** Format: int32 */
@@ -1291,7 +1269,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfInvitationListItem: {
             items: components["schemas"]["InvitationListItem"][];
             /** Format: int32 */
@@ -1303,7 +1280,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfMemberListItem: {
             items: components["schemas"]["MemberListItem"][];
             /** Format: int32 */
@@ -1315,7 +1291,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfOverdueGuardianListItem: {
             items: components["schemas"]["OverdueGuardianListItem"][];
             /** Format: int32 */
@@ -1327,7 +1302,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfPackageResponse: {
             items: components["schemas"]["PackageResponse"][];
             /** Format: int32 */
@@ -1339,7 +1313,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfPaymentListItem: {
             items: components["schemas"]["PaymentListItem"][];
             /** Format: int32 */
@@ -1351,7 +1324,6 @@ export interface components {
             /** Format: int32 */
             totalPages: number;
         };
-        /** @description Common list format: `{ items, page, pageSize, totalCount, totalPages }`. */
         PagedResultOfPlayerListItem: {
             items: components["schemas"]["PlayerListItem"][];
             /** Format: int32 */
@@ -1395,7 +1367,7 @@ export interface components {
             id: string;
             fullName: null | string;
         };
-        /** @description A payment as its receipt shows it (HU-05.01): what was saved when it was registered, never recalculated. */
+        /** @description What was saved when it was registered, never recalculated. */
         PaymentResponse: {
             /** Format: uuid */
             id: string;
@@ -1423,7 +1395,7 @@ export interface components {
             count: number;
         };
         PaymentStatus: unknown;
-        /** @description The adult with the exact document, and the adults with the same number under another type (HU-04.12). */
+        /** @description The adult with the exact document, and the adults with the same number under another type. */
         PersonByDocumentResponse: {
             exact: null | components["schemas"]["FoundPerson"];
             otherTypes: components["schemas"]["FoundPerson"][];
@@ -1438,7 +1410,7 @@ export interface components {
             /** Format: int32 */
             overdueCount: number;
         };
-        /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved (HU-02.23). */
+        /** @description Everything after the document number is optional. `Phone` is required when the player is their own guardian and has none saved. */
         PlayerData: {
             firstName: string;
             lastName: string;
@@ -1465,7 +1437,7 @@ export interface components {
             isPrimary: boolean;
             receivesNotifications: boolean;
         };
-        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents (HU-02.15). */
+        /** @description int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents. */
         PlayerListItem: {
             /** Format: uuid */
             id: string;
@@ -1489,7 +1461,6 @@ export interface components {
             email: string;
             hasAccount: boolean;
         };
-        /** @description A monthly concept of the enrollment with the prices agreed. */
         RecurringItemResponse: {
             /** Format: uuid */
             id: string;
@@ -1511,7 +1482,7 @@ export interface components {
             policyVersion: string;
             channel: null | components["schemas"]["ConsentChannel"];
         };
-        /** @description A payment and how it is split among charges; the allocations add up to the amount (no credit). */
+        /** @description The allocations add up to the amount (no credit). */
         RegisterPaymentRequest: {
             /** Format: uuid */
             payerGuardianId: null | string;
@@ -1542,7 +1513,6 @@ export interface components {
             enrollmentId: string;
         };
         Relationship: unknown;
-        /** @description Why the charges of the enrollment are voided. */
         RemoveChargesRequest: {
             reason: null | string;
         };
@@ -1630,7 +1600,7 @@ export interface components {
         TaxIdType: unknown;
         TaxRegime: unknown;
         TenantStatus: unknown;
-        /** @description Player data owned by the academy; a `null` field does not change. `JoinedAt`: the date the player joined (HU-02.19). `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them (HU-02.05). `LeagueCardNumber`: saved in capitals (HU-02.20). */
+        /** @description A `null` field does not change. `PrimaryPosition` and `OtherPositions` go together and replace the positions; `null` and an empty list remove them. `LeagueCardNumber`: saved in capitals. */
         UpdatePlayerRequest: {
             status: null | components["schemas"]["PlayerStatus"];
             /** Format: date */

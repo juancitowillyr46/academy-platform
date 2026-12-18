@@ -4,10 +4,8 @@ using Microsoft.AspNetCore.Http;
 
 namespace AcademyPlatform.Modules.People.Persistence;
 
-/// <summary>A player in the charge of a guardian.</summary>
 internal sealed record PlayerInCharge(Guid GuardianId, string FirstName, Relationship Relationship);
 
-/// <summary>Reusable queries over people and their roles.</summary>
 internal static class PersonQueries
 {
     public static IQueryable<Person> WithDocument(this IQueryable<Person> people, DocumentType? type, string number)
@@ -24,10 +22,8 @@ internal static class PersonQueries
 
     public static string NormalizeDocument(string number) => number.ToUpperInvariant();
 
-    /// <summary>The error of a document query without its two parts.</summary>
     public static readonly Error InvalidDocument = new("VALIDATION_ERROR", "Datos inválidos", "documentType y documentNumber van juntos, con un tipo conocido.", StatusCodes.Status400BadRequest, "documentType");
 
-    /// <summary>Document types by the code the API receives.</summary>
     public static readonly IReadOnlyDictionary<string, DocumentType> TypeByCode =
         Enum.GetValues<DocumentType>().ToDictionary(t => UpperSnake.ToCode(t.ToString()), StringComparer.Ordinal);
 

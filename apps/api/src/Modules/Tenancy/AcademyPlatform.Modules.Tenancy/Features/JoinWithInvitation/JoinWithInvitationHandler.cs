@@ -7,7 +7,7 @@ namespace AcademyPlatform.Modules.Tenancy.Features.JoinWithInvitation;
 
 /// <summary>
 /// Creates the account of an invited user, already confirmed and with the invitation's email (ADR 0033).
-/// Does not accept: the app then signs in and accepts (HU-01.04), so the database acts only for the session user.
+/// Does not accept: the app then signs in and accepts, so the database acts only for the session user.
 /// </summary>
 public sealed class JoinWithInvitationHandler(PreviewInvitationHandler preview, IUserAccounts accounts)
 {

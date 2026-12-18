@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary>Shape rules shared by creating and replacing a package.</summary>
 internal static class PackageRules
 {
     private const string NoControlCharacters = "^\\P{Cc}*\\z";

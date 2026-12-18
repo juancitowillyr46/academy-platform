@@ -55,7 +55,7 @@ public sealed class ChangeGuardianLinkHandler(AppDbContext db, IAcademyClock clo
             return SelfLink;
         }
 
-        // The payment notices go to the phone (HU-02.13).
+        // The payment notices go to the phone.
         if (request.ReceivesNotifications is true && !link.ReceivesNotifications
             && string.IsNullOrEmpty(await db.Set<Person>().Where(p => p.Id == guardianId).Select(p => p.Phone).SingleAsync(ct)))
         {

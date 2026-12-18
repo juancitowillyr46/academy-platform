@@ -7,7 +7,7 @@ namespace AcademyPlatform.Modules.Billing.Features;
 internal static class ConceptUse
 {
     /// <summary>
-    /// In a package that is not deleted (HU-04.01, criteria 3 and 4), in a monthly item still charged or in a charge that is not void (HU-04.03).
+    /// In a package that is not deleted, in a monthly item still charged or in a charge that is not void.
     /// </summary>
     public static async Task<bool> IsConceptInUseAsync(this AppDbContext db, Guid conceptId, CancellationToken ct) =>
         await db.Set<PackageItem>().AnyAsync(i => i.ConceptId == conceptId && db.Set<EnrollmentPackage>().Any(p => p.Id == i.PackageId), ct)

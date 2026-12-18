@@ -5,7 +5,6 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.People.Persistence;
 
-/// <summary>Guardian role (1 to 1 with <see cref="Person"/>).</summary>
 public sealed class Guardian : ITenantEntity, IAuditable, ISoftDeletable
 {
     public Guid PersonId { get; set; }

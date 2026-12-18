@@ -22,7 +22,6 @@ public static class ApiConventionsExtensions
         [StatusCodes.Status500InternalServerError] = ("INTERNAL_ERROR", "Error interno", "Ocurrió un error inesperado. Intenta de nuevo más tarde."),
     };
 
-    /// <summary>Registers JSON (camelCase, UPPER_SNAKE enums), Problem Details and validation messages in Spanish.</summary>
     public static IServiceCollection AddApiConventions(this IServiceCollection services)
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -34,7 +33,6 @@ public static class ApiConventionsExtensions
         return services;
     }
 
-    /// <summary>Turns on global error handling (exceptions and 4xx/5xx codes without a body).</summary>
     public static IApplicationBuilder UseApiConventions(this IApplicationBuilder app)
     {
         ArgumentNullException.ThrowIfNull(app);

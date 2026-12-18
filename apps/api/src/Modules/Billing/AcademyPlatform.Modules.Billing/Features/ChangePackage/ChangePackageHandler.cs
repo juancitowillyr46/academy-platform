@@ -21,7 +21,7 @@ public sealed class ChangePackageHandler(AppDbContext db)
             package.IsActive = request.IsActive ?? package.IsActive;
             if (!request.OnlyActivation)
             {
-                package.Name = request.Name!.Trim(); // the validator requires the name and the items
+                package.Name = request.Name!.Trim();
                 package.Description = PackageWriter.Optional(request.Description);
                 package.ValidFrom = request.ValidFrom;
                 package.ValidTo = request.ValidTo;

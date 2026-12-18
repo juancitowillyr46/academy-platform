@@ -3,7 +3,7 @@ using AcademyPlatform.Shared.Kernel.Results;
 
 namespace AcademyPlatform.Modules.Billing.Domain;
 
-/// <summary>Item rules that need the stored concepts (HU-04.02); they answer like a validation error, naming the field.</summary>
+/// <summary>Rules that need the stored concepts; they answer like a validation error, naming the field.</summary>
 public static class PackageItemPolicy
 {
     /// <param name="items">Concept and promo months of each item, in the order of the request.</param>

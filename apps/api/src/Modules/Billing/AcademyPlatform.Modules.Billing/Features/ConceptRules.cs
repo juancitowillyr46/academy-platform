@@ -2,7 +2,6 @@ using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
-/// <summary>Shape rules shared by creating and changing a concept.</summary>
 internal static class ConceptRules
 {
     private const decimal LargestPrice = 9_999_999_999m; // the column is numeric(12,2)

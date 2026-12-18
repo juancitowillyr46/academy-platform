@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.People.Persistence;
 
-/// <summary>Guardian of a player. Exactly one is primary: the one responsible for the account.</summary>
+/// <summary>Exactly one is primary: the one responsible for the account.</summary>
 public sealed class GuardianLink : ITenantEntity, IAuditable
 {
     public Guid GuardianId { get; set; }

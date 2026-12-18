@@ -5,7 +5,6 @@ namespace AcademyPlatform.Shared.Infrastructure.Persistence;
 
 public static class ModelBuilderExtensions
 {
-    /// <summary>Applies <see cref="UpperSnakeEnumConverter{T}"/> to every enum property (required or optional) of the model.</summary>
     public static ModelBuilder ApplyUpperSnakeEnums(this ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);

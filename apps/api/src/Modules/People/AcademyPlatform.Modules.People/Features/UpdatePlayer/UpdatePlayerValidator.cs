@@ -7,7 +7,7 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
 {
     public UpdatePlayerValidator(IAcademyClock clock)
     {
-        // At least one field (HU-02.19, HU-02.05, HU-02.20); without any, the error names the status, as before HU-02.19.
+        // At least one field; without any, the error names the status.
         RuleFor(x => x.Status).Cascade(CascadeMode.Stop)
             .NotNull().When(x => x is { JoinedAt: null, PrimaryPosition: null, OtherPositions: null, DominantFoot: null, LeagueCardNumber: null })
             .WithMessage("Envía al menos un dato del jugador.")
@@ -16,7 +16,7 @@ public sealed class UpdatePlayerValidator : AbstractValidator<UpdatePlayerReques
             .MustAsync(async (date, ct) => date <= await clock.TodayAsync(ct)).WithMessage("La fecha de ingreso no puede ser futura.")
             .When(x => x.JoinedAt is not null);
 
-        // Positions (HU-02.05): the two go together; one primary, the others without repeats and without the primary.
+        // Positions: the two go together; one primary, the others without repeats and without the primary.
         RuleFor(x => x.PrimaryPosition).IsInEnum();
         RuleFor(x => x.PrimaryPosition).NotNull().When(x => x.OtherPositions is { Count: > 0 })
             .WithMessage("Elige la posición principal antes de las otras.");

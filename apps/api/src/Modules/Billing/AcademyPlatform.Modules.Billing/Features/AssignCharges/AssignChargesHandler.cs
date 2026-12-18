@@ -19,7 +19,7 @@ public sealed class AssignChargesHandler(AppDbContext db, IPlayerDirectory playe
 
     private async Task<Result<EnrollmentResponse>> AssignAsync(Guid enrollmentId, AssignChargesRequest request, DateOnly today, CancellationToken ct)
     {
-        DateOnly startDate = request.StartDate!.Value; // the validator requires it and the day
+        DateOnly startDate = request.StartDate!.Value;
         Enrollment? enrollment = await db.Set<Enrollment>().SingleOrDefaultAsync(e => e.Id == enrollmentId && e.Status != EnrollmentStatus.Ended, ct);
         if (enrollment is null || await players.FindAsync(enrollment.PlayerId, ct) is not { } player)
         {

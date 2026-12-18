@@ -43,10 +43,10 @@ public sealed class SaveLegalProfileHandler(AppDbContext db)
         }
 
         profile.LegalName = request.LegalName.Trim();
-        profile.TaxIdType = request.TaxIdType!.Value; // the validator requires it
+        profile.TaxIdType = request.TaxIdType!.Value;
         profile.TaxId = request.TaxId;
         profile.TaxIdDv = string.IsNullOrEmpty(request.TaxIdDv) ? null : request.TaxIdDv;
-        profile.TaxRegime = request.TaxRegime!.Value; // the validator requires it
+        profile.TaxRegime = request.TaxRegime!.Value;
         profile.Address = request.Address.Trim();
         profile.CityCode = request.CityCode;
         profile.Phone = request.Phone;

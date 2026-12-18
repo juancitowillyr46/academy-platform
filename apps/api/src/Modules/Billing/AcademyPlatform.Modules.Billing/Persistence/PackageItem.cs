@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
 namespace AcademyPlatform.Modules.Billing.Persistence;
 
-/// <summary>A concept inside a package. A pure relation: deleted for real, kept in <c>audit_logs</c>; it stays when the package is soft deleted.</summary>
+/// <summary>A pure relation: deleted for real, kept in <c>audit_logs</c>; it stays when the package is soft deleted.</summary>
 public sealed class PackageItem : ITenantEntity, IAuditable
 {
     public Guid PackageId { get; set; }
