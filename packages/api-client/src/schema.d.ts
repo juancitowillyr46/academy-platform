@@ -691,7 +691,6 @@ export interface components {
             name: string;
             role: components["schemas"]["MemberRole"];
         };
-        /** @description What a guardian owes as responsible, by player, and the last payments they made (HU-05.03). */
         AccountStatementResponse: {
             guardian: components["schemas"]["StatementGuardian"];
             totals: components["schemas"]["StatementTotals"];
@@ -783,7 +782,7 @@ export interface components {
             isActive: null | boolean;
             items: null | components["schemas"]["PackageItemRequest"][];
         };
-        /** @description A charge with its balance. `PaidOn`: the day it was paid off. `IsOverdue`: it has a balance and its due date passed in the academy's time zone (HU-05.02). */
+        /** @description `PaidOn`: the day the balance reached zero. `IsOverdue`: still owed and past due on the academy's date. */
         ChargeListItem: {
             /** Format: uuid */
             id: string;
@@ -817,7 +816,6 @@ export interface components {
             dueDate: string;
             status: components["schemas"]["ChargeStatus"];
         };
-        /** @description What the academy has overdue today, and how many responsible guardians owe it (HU-05.02). */
         ChargesSummaryResponse: {
             /** Format: double */
             overdue: number;
@@ -1189,7 +1187,6 @@ export interface components {
             role: components["schemas"]["MemberRole"];
             branding: components["schemas"]["MyTenantBranding"];
         };
-        /** @description A responsible guardian with something overdue, and the players it is owed for (HU-05.02). */
         OverdueGuardianListItem: {
             /** Format: uuid */
             guardianId: string;
@@ -1200,7 +1197,7 @@ export interface components {
             oldestDueDate: string;
             players: components["schemas"]["OverduePlayer"][];
         };
-        /** @description `Categories`: one per overdue charge, repeated when two charges share it, oldest due date first. */
+        /** @description `Categories`: one per overdue charge, so a category may repeat; oldest due date first. */
         OverduePlayer: {
             /** Format: uuid */
             playerId: string;
@@ -1376,7 +1373,7 @@ export interface components {
             /** Format: double */
             balanceAfter: number;
         };
-        /** @description A payment in a list (HU-05.02). Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
+        /** @description Filtered by player, `Amount` and `Concepts` are only what was applied to that player. */
         PaymentListItem: {
             /** Format: uuid */
             id: string;
@@ -1418,7 +1415,7 @@ export interface components {
             pendingAfter: number;
             allocations: components["schemas"]["PaymentAllocationResponse"][];
         };
-        /** @description What the academy received in a day and in how many payments, without the reversed ones (HU-05.02). */
+        /** @description Reversed payments do not count. */
         PaymentsSummaryResponse: {
             /** Format: double */
             total: number;
@@ -1431,7 +1428,6 @@ export interface components {
             exact: null | components["schemas"]["FoundPerson"];
             otherTypes: components["schemas"]["FoundPerson"][];
         };
-        /** @description What a player owes and how much of it is overdue, with the number of charges of each (HU-05.02). */
         PlayerBalance: {
             /** Format: double */
             pending: number;
@@ -1618,7 +1614,7 @@ export interface components {
             amount: number;
             status: components["schemas"]["PaymentStatus"];
         };
-        /** @description The player is empty for the charges of the guardian that belong to no player. */
+        /** @description `PlayerId` is null for the charges that belong to no player. */
         StatementPlayer: {
             /** Format: uuid */
             playerId: null | string;
