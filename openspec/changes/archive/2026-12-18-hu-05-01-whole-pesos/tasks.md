@@ -8,5 +8,5 @@
 
 ## 3. Cierre
 - [x] 3.1 Quitar «Centavos en los pagos» de docs/open-questions.md
-- [ ] 3.2 Suite de la API, formato y contrato OpenAPI
-- [ ] 3.3 Autorrevisión de aislamiento, archivar el cambio y abrir el PR para revisión del PO
+- [x] 3.2 Suite de la API, formato y contrato OpenAPI
+- [x] 3.3 Autorrevisión de aislamiento, archivar el cambio y abrir el PR para revisión del PO

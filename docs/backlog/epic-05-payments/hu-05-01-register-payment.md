@@ -5,8 +5,6 @@ MVP · M · Depende de: HU-04.03, HU-04.09
 
 Spec: openspec/specs/payments, openspec/specs/database-rls, openspec/specs/players
 
-Cambio: openspec/changes/hu-05-01-whole-pesos
-
 **Descripción:** como owner, admin o staff, quiero registrar un pago y aplicarlo a uno o varios cobros, también de hermanos, para que la cuenta quede al día aunque paguen por partes.
 
 **Criterios de aceptación**
