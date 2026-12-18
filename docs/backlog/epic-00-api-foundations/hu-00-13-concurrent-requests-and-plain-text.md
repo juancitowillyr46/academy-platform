@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-02.10, HU-02.11, HU-05.04
 
 Épica: [EP-00](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-00-13-concurrent-requests-and-plain-text
+Spec: openspec/specs/api-conventions y openspec/specs/players
 
 **Descripción:** como miembro de una academia, quiero que la API responda bien cuando varios guardamos a la vez o llega un texto inválido, para no ver errores del servidor ni dudar si algo quedó guardado.
 
