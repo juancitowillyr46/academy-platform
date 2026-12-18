@@ -23,7 +23,7 @@
 | Servicio de dominio | `Domain/` | Solo si la regla involucra varias entidades y no pertenece a ninguna (repartir un pago entre cobros) |
 | Contrato entre módulos | `<Módulo>.Contracts` | Interfaz o evento que otro módulo necesita (Tenancy pide a Platform la suscripción de prueba). Eventos asíncronos por el outbox |
 | Options | Configuración | Una clase por sección, validada al arrancar (`ValidateOnStart`) |
-| Repositorio por agregado | `Persistence/` del módulo | Solo cuando cargar el agregado completo tiene reglas (un pago con sus abonos, para revertirlo o cambiar el pagador). Se justifica en el plan de la HU |
+| Repositorio por agregado | `Persistence/` del módulo | Solo cuando cargar el agregado completo tiene reglas; si basta con el `DbContext`, no se crea (revertir un pago no lo usa, ver el contraste abajo). Se justifica en el plan de la HU |
 | Consulta reutilizable | `Persistence/` del módulo | Si varios slices repiten una consulta, se extrae como extensión de `IQueryable` (`ChargesWithBalance()`), no como repositorio |
 
 **Lo que no usamos:** repositorios genéricos (`IRepository<T>`) ni un repositorio por tabla (el `DbContext` ya es la unidad de trabajo y cada slice hace su propia consulta) · mediador obligatorio (el endpoint llama al handler) · AutoMapper (mapeos manuales o Mapperly) · proyectos Application/Domain/Infrastructure por módulo (Clean estricta) · herencia de más de un nivel en el dominio · clases genéricas `Helper` o `Utils`.
@@ -83,7 +83,7 @@ internal static class CreateVenueEndpoint
 }
 ```
 
-Contraste (HU-05.04): revertir un pago exige cargarlo con todos sus abonos, así que ahí sí hay un repositorio del agregado (`IPaymentRepository.GetWithAllocations`) y la regla vive en la entidad (`payment.Reverse(reason, now)`).
+Contraste (HU-05.04): revertir un pago cambia el pago y el estado de sus cobros, pero tampoco usa repositorio: el handler consulta con el `DbContext` dentro de una transacción serializable y el cambio del pago vive en la entidad (`payment.Reverse(...)`).
 
 ### Commits y PR
 
