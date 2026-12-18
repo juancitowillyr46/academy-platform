@@ -17,6 +17,6 @@
 - [x] 4.1 dotnet build y test completos; Jest, tipos y lint móvil
 - [x] 4.2 Autorrevisión de ocho puntos de aislamiento; openspec validate --strict
 
-## Cierre posterior a aprobación
-- Prueba en celular por el PO y revisión del usuario pendientes.
-- Marcar Hecha, archivar, push y PR solo cuando se autorice; fuera de esta entrega.
+## Cierre aprobado
+- Criterios 5, 6 y 7 validados en el celular por el Product Owner.
+- Cierre, archivo, push y PR autorizados por el usuario; merge no autorizado.
