@@ -65,7 +65,7 @@ Estado: 870 pruebas al 2026-12-17 (rama de HU-05.01).
 | 19 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `The_idempotency_key_is_required(key: null, valid: False)` |
 | 20 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `The_idempotency_key_is_required(key: "", valid: False)` |
 | 21 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `The_idempotency_key_is_required(key: " ", valid: False)` |
-| 22 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `The_idempotency_key_is_required(key: "8d0f6c1e-0b7a-4c2e-9f61-2a7b4f1d9e30", valid: True)` |
+| 22 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `The_idempotency_key_is_required(key: "00000000-0000-0000-0000-000000000001", valid: True)` |
 | 23 | Billing | RegisterPaymentValidatorTests | HU-05.01 | 4 | `A_long_idempotency_key_is_rejected` |
 | 24 | Billing | RemoveChargesValidatorTests | HU-04.09 | 5 | `The_reason_is_required(text: null, times: 1, valid: False)` |
 | 25 | Billing | RemoveChargesValidatorTests | HU-04.09 | 5 | `The_reason_is_required(text: "", times: 1, valid: False)` |

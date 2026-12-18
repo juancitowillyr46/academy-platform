@@ -50,7 +50,7 @@ public sealed class RegisterPaymentValidatorTests
     [InlineData(null, false)]
     [InlineData("", false)]
     [InlineData(" ", false)]
-    [InlineData("8d0f6c1e-0b7a-4c2e-9f61-2a7b4f1d9e30", true)]
+    [InlineData("00000000-0000-0000-0000-000000000001", true)]
     public void The_idempotency_key_is_required(string? key, bool valid) =>
         Assert.Equal(valid, IdempotencyKey.Check(key) is null);
 
