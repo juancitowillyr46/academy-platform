@@ -3,7 +3,7 @@ MVP · M · Depende de: HU-05.01, HU-05.04
 
 Épica: [EP-05](README.md) · Estado: ver la tabla de la épica
 
-Cambio: openspec/changes/hu-05-08-cash-receipt
+Spec: openspec/specs/payments
 
 **Descripción:** como owner, admin o staff, quiero obtener el recibo de un pago en PDF, para entregárselo al acudiente como constancia mientras no hay factura electrónica.
 
@@ -22,5 +22,5 @@ Cambio: openspec/changes/hu-05-08-cash-receipt
 - Errores: 403 `INSUFFICIENT_ROLE` · 404 `RESOURCE_NOT_FOUND` · 409 `LEGAL_PROFILE_REQUIRED`
 
 **Notas técnicas:** el PDF se genera cada vez que se pide, sin guardarlo (no se usa Storage en este flujo). Puerto `IPdfGenerator` en `Shared.Contracts` con adaptador QuestPDF. Una función de solo lectura (`security definer`) da a owner, admin y staff la razón social, el NIT con su dígito de verificación, la dirección, el municipio, el teléfono y el correo (no el régimen ni los datos del contrato de transmisión); el pie sale de `tenant_branding.receipt_footer`. La API necesita los nombres de los municipios: una lista DIVIPOLA en Tenancy, de la misma fuente que la de `packages/domain`; con ella, guardar los datos legales también rechaza códigos que no existen (hoy acepta cualquier número de 5 dígitos). Sin logo: llega con HU-08.01, que lo agrega al recibo (decisión del 2026-12-16). Formato aprobado el 2026-12-16 (boceto 15g). El recibo no tiene valor fiscal: la revisión por un contador sigue pendiente (open-questions.md).
-**Impacto en arquitectura:** primer adaptador de `IPdfGenerator` (QuestPDF; confirmar su licencia).
-**Impacto en documentación:** [3.3](../../architecture.md) (adaptador de `IPdfGenerator`), [5.4](../../data-model.md#54-diccionario-de-datos) (`city_code`: código DANE que existe, lista en la API), [6.2](../../conventions.md#62-api-rest) (`LEGAL_PROFILE_REQUIRED`), [open-questions.md](../../open-questions.md) (revisión legal del recibo y licencia de QuestPDF).
+**Impacto en arquitectura:** primer adaptador de `IPdfGenerator` (QuestPDF, licencia Community confirmada el 2026-12-18, ADR 0037).
+**Impacto en documentación:** [3.1 y 3.3](../../architecture.md) (QuestPDF: versión, uso y licencia; adaptador de `IPdfGenerator`), [5.4](../../data-model.md#54-diccionario-de-datos) (`city_code`: código DANE que existe, lista en la API), [6.2](../../conventions.md#62-api-rest) (`LEGAL_PROFILE_REQUIRED`), [open-questions.md](../../open-questions.md) (revisión legal del recibo y licencia de QuestPDF).

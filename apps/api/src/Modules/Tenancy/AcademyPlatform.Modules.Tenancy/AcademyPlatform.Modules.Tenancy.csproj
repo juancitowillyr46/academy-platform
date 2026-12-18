@@ -5,6 +5,7 @@
   <ItemGroup>
     <!-- HU-01.13: the invitation page, served from a fixed list by InvitePageEndpoint. -->
     <EmbeddedResource Include="Features/InvitePage/Assets/*" LogicalName="InvitePage/%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Domain/municipalities.csv" LogicalName="municipalities.csv" />
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />

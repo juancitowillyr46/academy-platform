@@ -38,7 +38,7 @@ Registrar los pagos tal como ocurren (parciales, por cualquier acudiente vincula
 | [HU-05.05](hu-05-05-change-payment-payer.md) | Cambiar el pagador de un pago | Post-MVP | S | HU-05.01 | Pendiente |
 | [HU-05.06](hu-05-06-aging-report.md) | Cartera por antigüedad | Post-MVP | S | HU-05.03 | Pendiente |
 | [HU-05.07](hu-05-07-monthly-collections.md) | Recaudo del mes | MVP | M | HU-05.01, HU-05.02 | Pendiente |
-| [HU-05.08](hu-05-08-cash-receipt.md) | Recibo de caja en PDF | MVP | M | HU-05.01, HU-05.04 | Pendiente |
+| [HU-05.08](hu-05-08-cash-receipt.md) | Recibo de caja en PDF | MVP | M | HU-05.01, HU-05.04 | Hecha |
 | [HU-05.09](hu-05-09-charges-screens.md) | Pantallas de cobros, movimientos y estado de cuenta | MVP | M | HU-05.02, HU-05.03, HU-04.10 | Pendiente |
 | [HU-05.10](hu-05-10-payment-screens.md) | Pantallas de registrar pago, recibo y reversa | MVP | M | HU-05.01, HU-05.04, HU-05.08, HU-05.09 | Pendiente |
 

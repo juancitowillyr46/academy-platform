@@ -113,3 +113,4 @@ Reglas:
 - v0.34: las cuentas nacen solo de una invitación: registro público de Supabase Auth cerrado y la API crea la cuenta al unirse, con la clave secreta solo en un adaptador (ADR 0033, HU-01.12); HU-10.08 (recuperar la clave).
 - v0.35: el enlace de invitación abre una página web mínima servida por la API, con los estilos de la app (ADR 0034, HU-01.13); HU-10.07 descartada.
 - v0.36: inventario de pruebas ([6.3.1](test-inventory.md)), actualizado a mano en el mismo commit que crea, renombra o borra una prueba.
+- v0.37: recibo de caja en PDF (HU-05.08) con QuestPDF ([ADR 0037](decisions.md)); versión, uso y licencia en [3.1](architecture.md#questpdf-versión-uso-y-licencia).

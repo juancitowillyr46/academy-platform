@@ -26,7 +26,8 @@ public sealed class SaveLegalProfileValidator : AbstractValidator<SaveLegalProfi
         RuleFor(x => x.Address).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(200)
             .WithoutControlCharacters().WithMessage("La dirección no es válida.");
         RuleFor(x => x.CityCode).Cascade(CascadeMode.Stop).NotEmpty()
-            .Matches("^[0-9]{5}\\z").WithMessage("El municipio es un código DANE de 5 dígitos.");
+            .Matches("^[0-9]{5}\\z").WithMessage("El municipio es un código DANE de 5 dígitos.")
+            .Must(Municipalities.Exists).WithMessage("El municipio no existe en la lista del DANE.");
         RuleFor(x => x.Phone).Matches("^\\+[0-9]{8,15}\\z").WithMessage("El teléfono empieza con + y tiene de 8 a 15 dígitos.");
         RuleFor(x => x.Email).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(254).EmailAddress()
             .Matches("^[!-~]+\\z").WithMessage("El correo no es válido.");

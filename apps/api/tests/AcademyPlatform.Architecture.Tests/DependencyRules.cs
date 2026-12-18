@@ -11,6 +11,7 @@ internal static partial class DependencyRules
     private const string SharedInfrastructure = Prefix + "Shared.Infrastructure";
     private const string Supabase = Prefix + "Providers.Supabase";
     private const string Email = Prefix + "Providers.Email";
+    private const string Pdf = Prefix + "Providers.Pdf";
 
     [GeneratedRegex(@"^AcademyPlatform\.Modules\.(?<module>[A-Za-z]+)(?<contracts>\.Contracts)?$")]
     private static partial Regex ModuleName();
@@ -50,7 +51,7 @@ internal static partial class DependencyRules
             return "Shared.Kernel references no project";
         }
 
-        if (target is Supabase or Email)
+        if (target is Supabase or Email or Pdf)
         {
             return "only the host may reference Providers.*";
         }
@@ -60,7 +61,7 @@ internal static partial class DependencyRules
             return target == Kernel ? null : "Shared.Contracts may only reference Shared.Kernel";
         }
 
-        if (source is SharedInfrastructure or Supabase or Email)
+        if (source is SharedInfrastructure or Supabase or Email or Pdf)
         {
             return target is Kernel or SharedContracts ? null : "may only reference Shared.Kernel and Shared.Contracts";
         }

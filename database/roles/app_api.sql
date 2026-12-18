@@ -58,6 +58,8 @@ grant execute on function public.accept_invitation(text, uuid, text) to app_api;
 grant execute on function public.preview_invitation(text) to app_api;
 -- HU-01.05: names and emails of the members, in the academy of the session.
 grant execute on function public.tenant_member_identities(uuid[]) to app_api;
+-- HU-05.08: what a receipt shows of the academy of the session.
+grant execute on function public.receipt_issuer() to app_api;
 -- HU-02.08: searching and sorting by name.
 grant execute on function public.normalize_search(text) to app_api;
 

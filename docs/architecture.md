@@ -14,6 +14,26 @@
 
 Entorno local: .NET 10 SDK en Windows (`dotnet watch`) + Supabase local en Docker Desktop (`corepack pnpm db:start`; la CLI de Supabase no se instala global, es dependencia de desarrollo con versión fija en el `package.json` de la raíz: Postgres 54322, API/Auth 54321, Studio 54323, Mailpit 54324 y su SMTP 54325).
 
+### QuestPDF: versión, uso y licencia
+
+Librería con la que la API genera los PDF (ADR 0037). Revisado el 2026-12-18.
+
+| Tema | Detalle |
+|---|---|
+| Versión | **2026.9.2**, fijada exacta en `apps/api/Directory.Packages.props` |
+| Dónde se usa | Solo en la API, en `Providers.Pdf`, detrás del puerto `IPdfGenerator` ([3.3](#33-servicios-internos-puertos)). Los módulos arman un `PdfDocument` y no conocen la librería; las apps descargan el PDF ya hecho |
+| Para qué | Recibo de caja (HU-05.08). Se genera cada vez que se pide, sin guardarlo |
+| Licencia | **Community** (términos 3.0 del 2026-07-06). No es MIT: es gratuita, también para uso comercial, con menos de USD 1 M de ingresos brutos en el último año fiscal. No pide registro ni llave; se declara en el código (`LicenseType.Community`) |
+| No aplica a | Entidades públicas y empresas que cotizan en bolsa, sin importar sus ingresos |
+| Si se supera el límite | 90 días desde el cierre de ese año fiscal para comprar la licencia o dejar de usarla |
+| Al actualizar | Cada versión trae sus propios términos: leer `LICENSE.md` del paquete antes de subir la versión |
+| Plataformas | Incluye binarios nativos (unos 11 MB en Linux x64). Verificado en Windows y en la imagen `mcr.microsoft.com/dotnet/aspnet:10.0` |
+| Fuente | Public Sans (licencia OFL), incluida en el proyecto; no usa las fuentes del sistema |
+
+**Por qué no PDFsharp + MigraDoc:** desde la versión 6.5.0 (2026-10-14) su licencia es AGPL o comercial. La última MIT es la 6.2.4 (2026-01-06), que además trae `System.Security.Cryptography.Pkcs` 8.0.1 con vulnerabilidades conocidas. Queda como salida si QuestPDF deja de servir: se cambia solo el adaptador.
+
+**PdfPig** 0.1.16 (Apache 2.0) lee el texto de los PDF, solo en las pruebas de integración.
+
 ## 3.2 Módulos
 
 | Módulo | Tablas | Responsabilidad |
@@ -38,7 +58,7 @@ Reglas: cada módulo es dueño de sus tablas; comunicación por `*.Contracts` (i
 | `IFileStorage` (ruta con `tenant_id` armada por el adaptador) | Supabase Storage | S3 |
 | `IWhatsAppNotifier` | Enlaces `wa.me` | API de WhatsApp Business |
 | `IInvoiceProvider` (módulo Invoicing) | Falso | Factus, Alegra o Dataico |
-| `IPdfGenerator` | QuestPDF | — |
+| `IPdfGenerator` | QuestPDF (`Providers.Pdf`); versión y licencia en [3.1](#questpdf-versión-uso-y-licencia) | PDFsharp + MigraDoc 6.2.4 |
 | `ISecretStore` | Supabase Vault | — |
 | `ICurrentUser` | Lee el claim `sub` del JWT de Supabase | Otro proveedor de identidad |
 | `IClock` | Reloj del sistema | Reloj fijo en tests |
@@ -106,6 +126,7 @@ academy-platform/
 │   │   │   │   └── AcademyPlatform.Shared.Infrastructure/  → AppDbContext, interceptores, conversor de enums, outbox
 │   │   │   ├── Providers/
 │   │   │   │   ├── AcademyPlatform.Providers.Email/        → correo por SMTP
+│   │   │   │   ├── AcademyPlatform.Providers.Pdf/          → PDF con QuestPDF (IPdfGenerator)
 │   │   │   │   └── AcademyPlatform.Providers.Supabase/     → JWT, cuentas (IUserAccounts), RLS, Storage, Vault, Send Email Hook
 │   │   │   └── Modules/
 │   │   │       ├── Tenancy/      (Tenancy.Contracts + Tenancy: Domain/, Features/, Persistence/)

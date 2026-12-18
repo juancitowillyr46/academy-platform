@@ -34,6 +34,9 @@ internal static partial class RawSqlRules
         // Calls tenant_member_identities (HU-01.05): RLS hides other profiles and app_api cannot read auth.users; read only, limited to the session academy.
         "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Features/ListMembers/ListMembersHandler.cs",
 
+        // Calls receipt_issuer (HU-05.08): RLS hides the legal data from STAFF; read only, limited to the session academy.
+        "Modules/Tenancy/AcademyPlatform.Modules.Tenancy/Infrastructure/ReceiptIssuers.cs",
+
         // Sets and clears user and academy in the Postgres session of each connection (B5); touches no tables.
         "Shared/AcademyPlatform.Shared.Infrastructure/Persistence/RlsSessionInterceptor.cs",
     ];

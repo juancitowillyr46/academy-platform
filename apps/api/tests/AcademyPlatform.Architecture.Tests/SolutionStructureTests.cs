@@ -17,6 +17,7 @@ public class SolutionStructureTests
             "AcademyPlatform.Shared.Infrastructure",
             "AcademyPlatform.Providers.Supabase",
             "AcademyPlatform.Providers.Email",
+            "AcademyPlatform.Providers.Pdf",
             "AcademyPlatform.UnitTests",
             "AcademyPlatform.Architecture.Tests",
             "AcademyPlatform.Integration.Tests",

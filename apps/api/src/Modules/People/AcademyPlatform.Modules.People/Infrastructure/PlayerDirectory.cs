@@ -25,4 +25,13 @@ internal sealed class PlayerDirectory(AppDbContext db) : IPlayerDirectory
             .Where(p => personIds.Contains(p.Id))
             .Select(p => new { p.Id, p.FirstName, p.LastName })
             .ToDictionaryAsync(p => p.Id, p => new PersonName(p.FirstName, p.LastName), ct);
+
+    public async Task<string?> DocumentAsync(Guid personId, CancellationToken ct)
+    {
+        var document = await db.Set<Person>().IgnoreQueryFilters(["SoftDelete"])
+            .Where(p => p.Id == personId && p.DocumentType != null && p.DocumentNumber != null)
+            .Select(p => new { p.DocumentType, p.DocumentNumber })
+            .SingleOrDefaultAsync(ct);
+        return document is null ? null : $"{UpperSnake.ToCode(document.DocumentType.ToString()!)} {document.DocumentNumber}";
+    }
 }

@@ -4,4 +4,6 @@ namespace AcademyPlatform.Modules.Tenancy.Contracts;
 public interface IAcademyClock
 {
     public Task<DateOnly> TodayAsync(CancellationToken ct);
+
+    public Task<TimeZoneInfo> TimeZoneAsync(CancellationToken ct);
 }
