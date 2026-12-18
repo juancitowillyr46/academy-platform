@@ -16,12 +16,12 @@ public sealed record PaymentResponse(
 
     internal static async Task<PaymentResponse> ForAsync(AppDbContext db, IPlayerDirectory people, Payment payment, CancellationToken ct)
     {
-        var allocations = await db.Set<PaymentAllocation>().AsNoTracking()
+        var oldestDebtFirst = await db.Set<PaymentAllocation>().AsNoTracking()
             .Where(a => a.PaymentId == payment.Id)
             .Join(db.Set<Charge>(), a => a.ChargeId, c => c.Id, (a, c) => new { a.ChargeId, c.DueDate, c.Description, c.PlayerId, a.Amount, a.BalanceAfter })
-            .OrderBy(a => a.DueDate).ThenBy(a => a.Description).ThenBy(a => a.ChargeId) // oldest debt first, as the phone proposes it
+            .OrderBy(a => a.DueDate).ThenBy(a => a.Description).ThenBy(a => a.ChargeId)
             .ToListAsync(ct);
-        Guid[] personIds = [payment.PayerGuardianId, .. allocations.Select(a => a.PlayerId).OfType<Guid>().Distinct()];
+        Guid[] personIds = [payment.PayerGuardianId, .. oldestDebtFirst.Select(a => a.PlayerId).OfType<Guid>().Distinct()];
         IReadOnlyDictionary<Guid, PersonName> names = await people.NamesAsync(personIds, ct);
         return new PaymentResponse(
             Id: payment.Id,
@@ -35,7 +35,7 @@ public sealed record PaymentResponse(
             Payer: new PaymentPayerResponse(payment.PayerGuardianId, names.GetValueOrDefault(payment.PayerGuardianId)?.FullName),
             RegisteredByName: payment.RegisteredByName,
             PendingAfter: payment.PendingAfter,
-            Allocations: [.. allocations.Select(a => new PaymentAllocationResponse(
+            Allocations: [.. oldestDebtFirst.Select(a => new PaymentAllocationResponse(
                 ChargeId: a.ChargeId,
                 Description: a.Description,
                 PlayerName: a.PlayerId is { } player ? names.GetValueOrDefault(player)?.FullName : null,

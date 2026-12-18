@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Billing.Domain;
 using AcademyPlatform.Shared.Contracts;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -56,7 +57,7 @@ public sealed class ChargeConfiguration : IEntityTypeConfiguration<Charge>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.TenantId).ValueGeneratedNever();
-        builder.Property(x => x.Amount).HasPrecision(12, 2);
+        builder.Property(x => x.Amount).HasPrecision(MoneyColumn.Precision, MoneyColumn.Scale);
         builder.HasOne<Enrollment>().WithMany()
             .HasForeignKey(x => new { x.TenantId, x.EnrollmentId }).HasPrincipalKey(x => new { x.TenantId, x.Id })
             .OnDelete(DeleteBehavior.Restrict).HasConstraintName("fk_charges_enrollments_tenant_id_enrollment_id");

@@ -15,7 +15,7 @@ public sealed class DeletePackageHandler(AppDbContext db)
             return PackageErrors.NotFound;
         }
 
-        db.Remove(package); // soft delete; its items stay and no longer count as use of a concept
+        db.Remove(package);
         await db.SaveChangesAsync(ct);
         return Result.Success();
     }

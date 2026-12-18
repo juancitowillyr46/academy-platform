@@ -9,20 +9,18 @@ namespace AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
 
 public sealed class EnrollPlayerHandler(AppDbContext db, IPlayerDirectory players, IAcademyClock clock)
 {
-    // Serializable: a second enrollment, a delete of the player or a change of a price at the same time makes one of them read again.
     public async Task<Result<EnrollmentResponse>> Handle(EnrollPlayerRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
         DateOnly today = await clock.TodayAsync(ct);
         return await SerializableTransaction.RunRetryingConflictsAsync<Result<EnrollmentResponse>>(db, async () =>
         {
-            Result<Enrollment> enrolled = await EnrollAsync(request, today, ct);
+            Result<Enrollment> enrolled = await EnrollInCallerTransactionAsync(request, today, ct);
             return enrolled.IsSuccess ? await EnrollmentResponse.ForAsync(db, enrolled.Value, ct) : enrolled.Error;
         }, ct);
     }
 
-    /// <summary>Checks and saves, without a transaction of its own: the caller runs it serializable.</summary>
-    internal async Task<Result<Enrollment>> EnrollAsync(EnrollPlayerRequest request, DateOnly today, CancellationToken ct)
+    internal async Task<Result<Enrollment>> EnrollInCallerTransactionAsync(EnrollPlayerRequest request, DateOnly today, CancellationToken ct)
     {
         Guid playerId = request.PlayerId!.Value;
         DateOnly startDate = request.StartDate!.Value;

@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Billing.Domain;
 using AcademyPlatform.Shared.Contracts;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -61,8 +62,8 @@ public sealed class PaymentConfiguration : IEntityTypeConfiguration<Payment>
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.TenantId).ValueGeneratedNever();
-        builder.Property(x => x.Amount).HasPrecision(12, 2);
-        builder.Property(x => x.PendingAfter).HasPrecision(12, 2);
+        builder.Property(x => x.Amount).HasPrecision(MoneyColumn.Precision, MoneyColumn.Scale);
+        builder.Property(x => x.PendingAfter).HasPrecision(MoneyColumn.Precision, MoneyColumn.Scale);
         builder.HasAlternateKey(x => new { x.TenantId, x.Id }).HasName("ak_payments_tenant_id_id");
         // The foreign keys to guardians and tenant_members are added by the migration: Billing does not see their entities.
         builder.HasIndex(x => new { x.TenantId, x.ReceiptNumber }).IsUnique();

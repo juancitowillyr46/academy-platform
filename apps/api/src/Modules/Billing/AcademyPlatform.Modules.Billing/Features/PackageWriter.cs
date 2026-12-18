@@ -14,11 +14,10 @@ internal static class PackageWriter
     public static async Task<Error?> SetItemsAsync(this AppDbContext db, Guid packageId, IReadOnlyList<PackageItemRequest> requested, CancellationToken ct)
     {
         Guid[] ids = [.. requested.Select(i => i.ConceptId!.Value)];
-        // Only concepts of this academy that are not deleted (query filters).
-        Dictionary<Guid, BillingPeriod> periods = await db.Set<BillingConcept>()
+        Dictionary<Guid, BillingPeriod> periodsOfConceptsNotDeleted = await db.Set<BillingConcept>()
             .Where(c => ids.Contains(c.Id))
             .ToDictionaryAsync(c => c.Id, c => c.BillingPeriod, ct);
-        if (PackageItemPolicy.Check([.. requested.Select(i => (i.ConceptId!.Value, i.PromoMonths))], periods) is { } error)
+        if (PackageItemPolicy.Check([.. requested.Select(i => (i.ConceptId!.Value, i.PromoMonths))], periodsOfConceptsNotDeleted) is { } error)
         {
             return error;
         }

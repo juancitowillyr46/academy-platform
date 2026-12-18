@@ -51,19 +51,9 @@ public sealed class RegisterPaymentHandler(
         }
 
         List<Charge> charges = await db.Set<Charge>().Where(c => amountByCharge.Keys.Contains(c.Id)).ToListAsync(ct);
-        if (charges.Count != amountByCharge.Count)
+        if (WhyChargesCannotBePaid(charges, amountByCharge.Count, linkedPlayers) is { } reason)
         {
-            return PaymentErrors.ChargeNotFound;
-        }
-
-        if (charges.Any(c => c.PlayerId is not { } player || !linkedPlayers.Contains(player)))
-        {
-            return PaymentErrors.PayerNotLinked;
-        }
-
-        if (charges.Any(c => c.Status is ChargeStatus.Paid or ChargeStatus.Void))
-        {
-            return PaymentErrors.ChargeAlreadyPaid;
+            return reason;
         }
 
         Dictionary<Guid, decimal> paidBefore = await AllocationsOfConfirmedPayments()
@@ -88,7 +78,7 @@ public sealed class RegisterPaymentHandler(
             PaidOn = request.PaidOn!.Value,
             Notes = Clean(request.Notes),
             ReceiptNumber = receiptNumber,
-            RegisteredByMemberId = tenant.MemberId!.Value, // a tenant route always has the member
+            RegisteredByMemberId = tenant.MemberId!.Value,
             RegisteredByName = registeredBy,
             PendingAfter = pendingAfter,
             IdempotencyKey = key,
@@ -101,7 +91,22 @@ public sealed class RegisterPaymentHandler(
         }
 
         await db.SaveChangesAsync(ct);
-        return await StoredResponseAsync(payment.Id, ct);
+        return await ResponseFromSavedRowAsync(payment.Id, ct);
+    }
+
+    private static Error? WhyChargesCannotBePaid(List<Charge> charges, int requestedCount, IReadOnlyCollection<Guid> playersOfPayer)
+    {
+        if (charges.Count != requestedCount)
+        {
+            return PaymentErrors.ChargeNotFound;
+        }
+
+        if (charges.Any(c => c.PlayerId is not { } player || !playersOfPayer.Contains(player)))
+        {
+            return PaymentErrors.PayerNotLinked;
+        }
+
+        return charges.Any(c => c.Status is ChargeStatus.Paid or ChargeStatus.Void) ? PaymentErrors.ChargeAlreadyPaid : null;
     }
 
     private void Allocate(Payment payment, Charge charge, decimal amount, decimal paidBefore)
@@ -118,8 +123,7 @@ public sealed class RegisterPaymentHandler(
         });
     }
 
-    // Built from the saved row, so the first answer and a replay of the same key are the same body.
-    private async Task<PaymentResponse> StoredResponseAsync(Guid paymentId, CancellationToken ct)
+    private async Task<PaymentResponse> ResponseFromSavedRowAsync(Guid paymentId, CancellationToken ct)
     {
         Payment stored = await db.Set<Payment>().AsNoTracking().SingleAsync(p => p.Id == paymentId, ct);
         return await PaymentResponse.ForAsync(db, people, stored, ct);

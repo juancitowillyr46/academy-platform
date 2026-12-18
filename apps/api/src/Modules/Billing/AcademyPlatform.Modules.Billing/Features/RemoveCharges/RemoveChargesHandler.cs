@@ -7,7 +7,6 @@ namespace AcademyPlatform.Modules.Billing.Features.RemoveCharges;
 
 public sealed class RemoveChargesHandler(AppDbContext db, TimeProvider time)
 {
-    // Serializable: two removals or an assignment at once make one read again.
     public Task<Result<EnrollmentResponse>> Handle(Guid enrollmentId, RemoveChargesRequest request, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(request);
