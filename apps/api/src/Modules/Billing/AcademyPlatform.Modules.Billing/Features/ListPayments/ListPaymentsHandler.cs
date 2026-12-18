@@ -43,7 +43,7 @@ public sealed class ListPaymentsHandler(AppDbContext db, IPlayerDirectory people
             Id: p.Id,
             ReceiptCode: PaymentResponse.ReceiptCodeOf(p.ReceiptNumber),
             PayerName: names.GetValueOrDefault(p.PayerGuardianId)?.FullName,
-            Amount: appliedByPayment[p.Id].Sum(a => a.Amount), // a payment is always allocated in full
+            Amount: appliedByPayment[p.Id].Sum(a => a.Amount),
             Method: p.Method,
             PaidOn: p.PaidOn,
             RegisteredAt: p.CreatedAt,

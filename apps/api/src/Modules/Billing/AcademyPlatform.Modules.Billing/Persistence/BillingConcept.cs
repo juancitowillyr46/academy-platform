@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Billing.Domain;
 using AcademyPlatform.Shared.Contracts;
 using AcademyPlatform.Shared.Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
@@ -37,9 +38,9 @@ public sealed class BillingConceptConfiguration : IEntityTypeConfiguration<Billi
         builder.HasKey(x => x.Id);
         builder.Property(x => x.Id).ValueGeneratedNever();
         builder.Property(x => x.TenantId).ValueGeneratedNever();
-        builder.Property(x => x.DefaultPrice).HasPrecision(12, 2);
+        builder.Property(x => x.DefaultPrice).HasPrecision(MoneyColumn.Precision, MoneyColumn.Scale);
         builder.Property(x => x.IsActive).HasDefaultValue(true).ValueGeneratedNever();
-        builder.HasAlternateKey(x => new { x.TenantId, x.Id }); // for the composite foreign keys of the tables that use a concept
+        builder.HasAlternateKey(x => new { x.TenantId, x.Id });
         builder.HasIndex(x => new { x.TenantId, x.Code }).IsUnique().HasFilter("deleted_at is null");
         builder.ConfigureAudit();
     }

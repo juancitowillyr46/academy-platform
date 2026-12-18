@@ -19,11 +19,7 @@ public sealed class CreateConceptHandler(AppDbContext db)
         string baseCode = ConceptCode.From(name);
         for (int attempt = 1; ; attempt++)
         {
-            // Only concepts that are not deleted hold a code (partial unique index).
-            List<string> taken = await db.Set<BillingConcept>()
-                .Where(c => c.Code == baseCode || c.Code.StartsWith(baseCode + "_"))
-                .Select(c => c.Code)
-                .ToListAsync(ct);
+            List<string> taken = await CodesOfConceptsNotDeletedAsync(baseCode, ct);
             var concept = new BillingConcept
             {
                 Id = Guid.CreateVersion7(),
@@ -40,11 +36,19 @@ public sealed class CreateConceptHandler(AppDbContext db)
                 await db.SaveChangesAsync(ct);
                 return ConceptResponse.From(concept);
             }
-            catch (DbUpdateException ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation })
+            catch (DbUpdateException ex) when (attempt < MaxAttempts && AnotherRequestTookTheCode(ex))
             {
-                // Another request just took this code: read the codes again.
                 db.ChangeTracker.Clear();
             }
         }
     }
+
+    private Task<List<string>> CodesOfConceptsNotDeletedAsync(string baseCode, CancellationToken ct) =>
+        db.Set<BillingConcept>()
+            .Where(c => c.Code == baseCode || c.Code.StartsWith(baseCode + "_"))
+            .Select(c => c.Code)
+            .ToListAsync(ct);
+
+    private static bool AnotherRequestTookTheCode(DbUpdateException ex) =>
+        ex.GetBaseException() is DbException { SqlState: UniqueViolation };
 }

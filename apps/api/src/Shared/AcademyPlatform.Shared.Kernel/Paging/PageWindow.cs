@@ -9,7 +9,8 @@ public readonly record struct PageWindow(int Number, int Size)
     public static PageWindow From(int? page, int? pageSize)
     {
         int size = Math.Clamp(pageSize ?? DefaultSize, 1, PagedResult<object>.MaxPageSize);
-        return new PageWindow(Math.Clamp(page ?? 1, 1, int.MaxValue / size), size); // the offset must fit in an int
+        int lastPageWhoseSkipFitsInAnInt = int.MaxValue / size;
+        return new PageWindow(Math.Clamp(page ?? 1, 1, lastPageWhoseSkipFitsInAnInt), size);
     }
 
     public PagedResult<T> ToResult<T>(IReadOnlyList<T> items, int totalCount) => PagedResult<T>.Create(items, Number, Size, totalCount);

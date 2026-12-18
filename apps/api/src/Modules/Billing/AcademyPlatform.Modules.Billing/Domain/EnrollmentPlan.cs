@@ -15,8 +15,6 @@ public sealed record PlannedCharge(Guid ConceptId, string Description, string? P
 /// <summary>Enrolling charges the first month in full and every one-time concept.</summary>
 public static class EnrollmentPlan
 {
-    private const decimal MaxAmount = 9_999_999_999.99m; // numeric(12,2)
-
     private static readonly string[] Months =
         ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
 
@@ -34,7 +32,7 @@ public static class EnrollmentPlan
         {
             decimal amount = (line.Price ?? line.ListPrice) * line.Quantity;
             decimal list = line.ListPrice * line.Quantity;
-            if (amount > MaxAmount || list > MaxAmount)
+            if (amount > MoneyColumn.LargestValue || list > MoneyColumn.LargestValue)
             {
                 return null;
             }

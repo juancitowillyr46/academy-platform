@@ -17,13 +17,12 @@ public sealed record EnrollmentResponse(
 {
     internal static async Task<EnrollmentResponse> ForAsync(AppDbContext db, Enrollment e, CancellationToken ct)
     {
-        // A deleted package or concept still names what was agreed: only the soft-delete filter is off, never the tenant one.
         string? packageName = e.PackageId is null
             ? null
-            : await db.Set<EnrollmentPackage>().IgnoreQueryFilters(["SoftDelete"]).Where(p => p.Id == e.PackageId).Select(p => p.Name).SingleAsync(ct);
+            : await IncludingDeleted<EnrollmentPackage>(db).Where(p => p.Id == e.PackageId).Select(p => p.Name).SingleAsync(ct);
         var items = await db.Set<EnrollmentItem>()
             .Where(i => i.EnrollmentId == e.Id && i.VoidedAt == null)
-            .Join(db.Set<BillingConcept>().IgnoreQueryFilters(["SoftDelete"]), i => i.ConceptId, c => c.Id, (i, c) => new { Item = i, c.Name })
+            .Join(IncludingDeleted<BillingConcept>(db), i => i.ConceptId, c => c.Id, (i, c) => new { Item = i, c.Name })
             .OrderBy(x => SearchText.Normalize(x.Name)).ThenBy(x => x.Item.Id)
             .ToListAsync(ct);
         var charged = await db.Set<Charge>()
@@ -31,10 +30,9 @@ public sealed record EnrollmentResponse(
             .OrderBy(c => c.DueDate).ThenBy(c => SearchText.Normalize(c.Description)).ThenBy(c => c.Id)
             .Select(c => new { c.ConceptId, Charge = new ChargeResponse(c.Id, c.Description, c.Amount, c.DueDate, c.Status) })
             .ToListAsync(ct);
-        // Each concept once, whether it is charged monthly, once or both. A deleted concept keeps its name.
-        Guid[] conceptIds = [.. items.Select(x => x.Item.ConceptId), .. charged.Select(x => x.ConceptId)];
-        List<string> concepts = await db.Set<BillingConcept>().IgnoreQueryFilters(["SoftDelete"])
-            .Where(k => conceptIds.Contains(k.Id))
+        Guid[] chargedMonthlyOrOnce = [.. items.Select(x => x.Item.ConceptId), .. charged.Select(x => x.ConceptId)];
+        List<string> concepts = await IncludingDeleted<BillingConcept>(db)
+            .Where(k => chargedMonthlyOrOnce.Contains(k.Id))
             .OrderBy(k => SearchText.Normalize(k.Name)).ThenBy(k => k.Id)
             .Select(k => k.Name)
             .ToListAsync(ct);
@@ -42,4 +40,6 @@ public sealed record EnrollmentResponse(
             [.. items.Select(x => new RecurringItemResponse(x.Item.Id, x.Item.ConceptId, x.Name, x.Item.Price, x.Item.RegularPrice, x.Item.PromoUntilPeriod))],
             [.. charged.Select(x => x.Charge)], concepts);
     }
+
+    private static IQueryable<T> IncludingDeleted<T>(AppDbContext db) where T : class => db.Set<T>().IgnoreQueryFilters(["SoftDelete"]);
 }

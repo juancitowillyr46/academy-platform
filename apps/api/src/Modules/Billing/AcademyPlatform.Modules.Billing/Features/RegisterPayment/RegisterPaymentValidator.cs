@@ -1,3 +1,4 @@
+using AcademyPlatform.Modules.Billing.Domain;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features.RegisterPayment;
@@ -29,9 +30,7 @@ public sealed class RegisterPaymentValidator : AbstractValidator<RegisterPayment
 
 internal static class MoneyRules
 {
-    private const decimal Largest = 9_999_999_999.99m; // the columns are numeric(12,2)
-
     public static IRuleBuilderOptions<T, decimal?> Money<T>(this IRuleBuilderInitial<T, decimal?> rule) =>
-        rule.Cascade(CascadeMode.Stop).NotNull().GreaterThan(0).LessThanOrEqualTo(Largest)
+        rule.Cascade(CascadeMode.Stop).NotNull().GreaterThan(0).LessThanOrEqualTo(MoneyColumn.LargestValue)
             .Must(value => decimal.Round(value!.Value, 2) == value).WithMessage("El valor admite hasta dos decimales.");
 }

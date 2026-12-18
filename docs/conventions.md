@@ -116,7 +116,7 @@ Lo verifican las herramientas, no la revisión manual:
 - Nombres: casos de uso con verbo + objeto, igual que el título de la HU (`RegisterTenant`, `VoidCharge`); interfaces con `I`; campos privados `_camelCase`.
 - Métodos cortos con un solo nivel de abstracción. Si un handler crece, sus reglas se mueven a la entidad o a métodos privados con nombre.
 - Comentarios, mensajes de scripts y errores técnicos: en inglés. Los mensajes para el usuario: en español.
-- Comentarios: explican el porqué, no el qué. Sin código comentado. Un `TODO` siempre lleva el código de su HU (`// TODO HU-04.05: …`).
+- Comentarios: el código se explica solo (decisión del PO, 2026-12-17). Antes de escribir un comentario se extrae un método, se nombra la condición o se nombra la constante; también en concurrencia, seguridad y reglas de negocio. Solo queda el que cuenta algo externo que ningún nombre puede decir (un límite de Supabase, una clave foránea que agrega la migración). Los `<summary>` de los tipos que publica Scalar se conservan, en una línea; en lo interno no se usan para repetir el nombre. Sin códigos HU ni código comentado. Un `TODO` siempre lleva el código de su HU (`// TODO HU-04.05: …`).
 
 ### Código terminado en la primera entrega
 

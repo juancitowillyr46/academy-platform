@@ -15,11 +15,7 @@ internal sealed class RegistrationEnrollment(AppDbContext db, EnrollPlayerHandle
     {
         if (choice is null)
         {
-            // The joined date may be older than the range a new enrollment accepts.
-            var bare = new Enrollment { Id = Guid.CreateVersion7(), PlayerId = playerId, BillingDay = DefaultBillingDay, StartDate = joinedAt };
-            db.Add(bare);
-            await db.SaveChangesAsync(ct);
-            return bare.Id;
+            return await EnrollWithoutChargesFromAnyPastDateAsync(playerId, joinedAt, ct);
         }
 
         var request = new EnrollPlayerRequest(
@@ -31,7 +27,15 @@ internal sealed class RegistrationEnrollment(AppDbContext db, EnrollPlayerHandle
             return EnrollmentErrors.Invalid(char.ToLowerInvariant(first.PropertyName[0]) + first.PropertyName[1..], first.ErrorMessage);
         }
 
-        Result<Enrollment> enrolled = await handler.EnrollAsync(request, today, ct);
+        Result<Enrollment> enrolled = await handler.EnrollInCallerTransactionAsync(request, today, ct);
         return enrolled.IsSuccess ? enrolled.Value.Id : enrolled.Error;
+    }
+
+    private async Task<Guid> EnrollWithoutChargesFromAnyPastDateAsync(Guid playerId, DateOnly joinedAt, CancellationToken ct)
+    {
+        var enrollment = new Enrollment { Id = Guid.CreateVersion7(), PlayerId = playerId, BillingDay = DefaultBillingDay, StartDate = joinedAt };
+        db.Add(enrollment);
+        await db.SaveChangesAsync(ct);
+        return enrollment.Id;
     }
 }
