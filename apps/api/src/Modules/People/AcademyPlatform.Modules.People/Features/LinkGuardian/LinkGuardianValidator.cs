@@ -1,13 +1,11 @@
 using AcademyPlatform.Modules.People.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.People.Features.LinkGuardian;
 
 public sealed class LinkGuardianValidator : AbstractValidator<LinkGuardianRequest>
 {
-    private const string NoControlCharacters = "^\\P{Cc}*\\z";
-    private const string InvalidText = "El texto no es válido.";
-
     public LinkGuardianValidator()
     {
         RuleFor(x => x.Relationship).Cascade(CascadeMode.Stop).NotNull().IsInEnum()
@@ -21,8 +19,8 @@ public sealed class LinkGuardianValidator : AbstractValidator<LinkGuardianReques
 
     private void NewGuardianRules()
     {
-        RuleFor(x => x.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
-        RuleFor(x => x.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText);
+        RuleFor(x => x.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
+        RuleFor(x => x.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters();
         RuleFor(x => x.DocumentType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty()
             .Matches("^[A-Za-z0-9]{3,20}\\z").WithMessage("El documento tiene de 3 a 20 letras o números, sin puntos ni espacios.");

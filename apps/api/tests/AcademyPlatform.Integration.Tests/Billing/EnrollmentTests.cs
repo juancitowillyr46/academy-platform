@@ -475,7 +475,7 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         Assert.Equal(0, await CountAsync($"enrollment_items where enrollment_id = '{id}' and voided_at is not null"));
     }
 
-    // [Int] HU-04.09, criteria 5, 6 and 7: a wrong reason, another role or another academy change nothing, in the API and the database.
+    // [Int] HU-04.09, criteria 5, 6 and 7, and HU-00.13 criterion 5: a wrong reason, another role or another academy change nothing, in the API and the database.
     [Fact]
     public async Task Only_owners_and_admins_of_the_academy_remove_charges()
     {
@@ -484,8 +484,12 @@ public sealed class EnrollmentTests : IAsyncLifetime, IDisposable
         Guid adminB = await CreateMemberAsync(tenantB, "ADMIN");
         Guid id = (await CreatedAsync(_admin, Enrollment(_player, null, _today, 5, _monthly))).GetProperty("id").GetGuid();
 
-        using HttpResponseMessage blank = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason(" "));
-        await AssertFieldAsync(blank, "reason");
+        foreach (string invalid in (string[])[" ", "Error\0"])
+        {
+            using HttpResponseMessage response = await SendAsync(_admin, HttpMethod.Post, RemoveUrl(_tenant, id), Reason(invalid));
+            await AssertFieldAsync(response, "reason");
+        }
+
         foreach (Guid user in (Guid[])[_staff, viewer])
         {
             using HttpResponseMessage response = await SendAsync(user, HttpMethod.Post, RemoveUrl(_tenant, id), Reason("Error"));

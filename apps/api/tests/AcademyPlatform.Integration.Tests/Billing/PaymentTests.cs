@@ -380,6 +380,28 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
         }
     }
 
+    // [Int] HU-02.11 criterion 15: a reversed payment still blocks deleting the player who paid it and the player it was applied to.
+    [Fact]
+    public async Task A_player_with_a_reversed_payment_is_not_deleted()
+    {
+        Guid adult = await CreateAdultPlayerAsync();
+        foreach ((Guid player, Guid payer) in ((Guid, Guid)[])[(adult, adult), (_player, _guardian)])
+        {
+            Guid charge = await InsertChargeAsync(player, 50000, "Uniforme", guardian: payer);
+            Guid payment = (await PaidAsync(_staff, Payment(50000, payer, (charge, 50000)))).GetProperty("id").GetGuid();
+            using HttpResponseMessage reversed = await ReverseAsync(_admin, payment, "Error");
+            Assert.Equal(HttpStatusCode.OK, reversed.StatusCode);
+            await _db.ExecuteAsync($"update public.charges set status = 'VOID', void_reason = 'Error' where id = '{charge}'");
+
+            using HttpResponseMessage response = await SendAsync(_admin, HttpMethod.Delete, $"/api/v1/tenants/{_tenant}/players/{player}");
+
+            await AssertProblemAsync(response, HttpStatusCode.Conflict, "PLAYER_IN_USE");
+            Assert.Equal(1, await CountAsync($"people p join public.players j on j.person_id = p.id where p.id = '{player}' and p.deleted_at is null and j.deleted_at is null"));
+            Assert.Equal(1, await CountAsync($"guardian_links where player_id = '{player}' and guardian_id = '{payer}'"));
+            Assert.Equal(1, await CountAsync($"enrollments where player_id = '{player}' and status = 'ACTIVE'"));
+        }
+    }
+
     // [Int] HU-05.04, criterion 5: STAFF and VIEWER never reverse, nor does another academy; the database demands who, when and why,
     // and never confirms a reversed payment again.
     [Fact]
@@ -502,6 +524,17 @@ public sealed class PaymentTests : IAsyncLifetime, IDisposable
         Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
         JsonElement body = await response.Content.ReadFromJsonAsync<JsonElement>();
         return (body.GetProperty("playerId").GetGuid(), body.GetProperty("guardianId").GetGuid());
+    }
+
+    private async Task<Guid> CreateAdultPlayerAsync()
+    {
+        using HttpResponseMessage response = await SendAsync(_admin, HttpMethod.Post, $"/api/v1/tenants/{_tenant}/players", new JsonObject
+        {
+            ["player"] = new JsonObject { ["firstName"] = "Pedro", ["lastName"] = "Ruiz", ["documentType"] = "CC", ["documentNumber"] = "1000009", ["birthDate"] = "1990-05-14", ["phone"] = "+573108888888" },
+            ["relationship"] = "SELF",
+        });
+        Assert.True(response.IsSuccessStatusCode, await response.Content.ReadAsStringAsync());
+        return (await response.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("playerId").GetGuid();
     }
 
     private async Task<Guid> LinkAsync(Guid player, string document)

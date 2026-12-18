@@ -57,10 +57,11 @@ public sealed class RenameTenantTests : IAsyncLifetime, IDisposable
         Assert.Equal("Club Nuevo", academy.GetProperty("branding").GetProperty("displayName").GetString());
     }
 
-    // Criterion 2: the API answers 400 with the field.
+    // Criterion 2 and HU-00.13 criterion 5: the API answers 400 with the field.
     [Theory]
     [InlineData("")]
     [InlineData("   ")]
+    [InlineData("Los\0Pumas")]
     [InlineData(null)]
     public async Task An_invalid_name_is_rejected(string? name)
     {

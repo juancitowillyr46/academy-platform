@@ -5,6 +5,9 @@ public interface IPlayerCharges
     /// <summary>Whether the player has charges that are not void.</summary>
     public Task<bool> HasChargesAsync(Guid playerId, CancellationToken ct);
 
+    /// <summary>Whether the player made a payment or had one applied to their charges, reversed or not.</summary>
+    public Task<bool> HasPaymentsAsync(Guid playerId, CancellationToken ct);
+
     /// <summary>The players with a monthly item in force or a charge that is not void.</summary>
     public Task<IReadOnlyList<Guid>> PlayersWithChargesAsync(CancellationToken ct);
 

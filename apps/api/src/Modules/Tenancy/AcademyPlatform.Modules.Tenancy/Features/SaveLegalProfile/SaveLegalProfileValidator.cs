@@ -1,18 +1,18 @@
 using AcademyPlatform.Modules.Tenancy.Domain;
 using AcademyPlatform.Modules.Tenancy.Persistence;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.Tenancy.Features.SaveLegalProfile;
 
 public sealed class SaveLegalProfileValidator : AbstractValidator<SaveLegalProfileRequest>
 {
-    private const string NoControlCharacters = "^\\P{Cc}*\\z";
     private const string TaxIdFormat = "^[0-9]{5,10}\\z";
 
     public SaveLegalProfileValidator()
     {
         RuleFor(x => x.LegalName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(200)
-            .Matches(NoControlCharacters).WithMessage("La razón social no es válida.");
+            .WithoutControlCharacters().WithMessage("La razón social no es válida.");
         RuleFor(x => x.TaxIdType).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.TaxId).Cascade(CascadeMode.Stop).NotEmpty()
             .Matches(TaxIdFormat).WithMessage("El número debe tener de 5 a 10 dígitos.");
@@ -24,7 +24,7 @@ public sealed class SaveLegalProfileValidator : AbstractValidator<SaveLegalProfi
             .When(x => x.TaxIdType == TaxIdType.Nit && !string.IsNullOrEmpty(x.TaxIdDv) && IsTaxId(x.TaxId));
         RuleFor(x => x.TaxRegime).Cascade(CascadeMode.Stop).NotNull().IsInEnum();
         RuleFor(x => x.Address).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(200)
-            .Matches(NoControlCharacters).WithMessage("La dirección no es válida.");
+            .WithoutControlCharacters().WithMessage("La dirección no es válida.");
         RuleFor(x => x.CityCode).Cascade(CascadeMode.Stop).NotEmpty()
             .Matches("^[0-9]{5}\\z").WithMessage("El municipio es un código DANE de 5 dígitos.");
         RuleFor(x => x.Phone).Matches("^\\+[0-9]{8,15}\\z").WithMessage("El teléfono empieza con + y tiene de 8 a 15 dígitos.");

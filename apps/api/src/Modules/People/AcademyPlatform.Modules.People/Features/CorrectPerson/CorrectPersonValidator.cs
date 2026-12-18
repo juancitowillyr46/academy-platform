@@ -1,4 +1,5 @@
 using AcademyPlatform.Modules.Tenancy.Contracts;
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.People.Features.CorrectPerson;
@@ -6,16 +7,13 @@ namespace AcademyPlatform.Modules.People.Features.CorrectPerson;
 /// <summary>A field that is sent cannot be empty.</summary>
 public sealed class CorrectPersonValidator : AbstractValidator<CorrectPersonRequest>
 {
-    private const string NoControlCharacters = "^\\P{Cc}*\\z";
-    private const string InvalidText = "El texto no es válido.";
-
     private static readonly DateOnly Oldest = new(1900, 1, 1);
 
     public CorrectPersonValidator(IAcademyClock clock)
     {
-        RuleFor(x => x.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText)
+        RuleFor(x => x.FirstName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters()
             .When(x => x.FirstName is not null);
-        RuleFor(x => x.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).Matches(NoControlCharacters).WithMessage(InvalidText)
+        RuleFor(x => x.LastName).Cascade(CascadeMode.Stop).NotEmpty().MaximumLength(100).WithoutControlCharacters()
             .When(x => x.LastName is not null);
         RuleFor(x => x.DocumentType).IsInEnum();
         RuleFor(x => x.DocumentNumber).Cascade(CascadeMode.Stop).NotEmpty()

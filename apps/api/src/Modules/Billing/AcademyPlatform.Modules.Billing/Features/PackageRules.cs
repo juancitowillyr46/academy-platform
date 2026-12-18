@@ -1,13 +1,12 @@
+using AcademyPlatform.Shared.Infrastructure.Validation;
 using FluentValidation;
 
 namespace AcademyPlatform.Modules.Billing.Features;
 
 internal static class PackageRules
 {
-    private const string NoControlCharacters = "^\\P{Cc}*\\z";
-
     public static IRuleBuilderOptions<T, string?> Description<T>(this IRuleBuilderInitial<T, string?> rule) =>
-        rule.Cascade(CascadeMode.Stop).MaximumLength(500).Matches(NoControlCharacters).WithMessage("El texto no es válido.");
+        rule.Cascade(CascadeMode.Stop).MaximumLength(500).WithoutControlCharacters();
 
     public static IRuleBuilderOptions<T, IReadOnlyList<PackageItemRequest>?> Items<T>(this IRuleBuilderInitial<T, IReadOnlyList<PackageItemRequest>?> rule) =>
         rule.Cascade(CascadeMode.Stop)

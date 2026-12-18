@@ -10,7 +10,7 @@ internal static class SaveLegalProfileEndpoint
 {
     public static void Map(RouteGroupBuilder tenant) =>
         tenant.MapPut("/legal-profile", async (Guid tenantId, SaveLegalProfileRequest request, SaveLegalProfileHandler handler, CancellationToken ct) =>
-                Results.Ok(await handler.Handle(request, ct)))
+                (await handler.Handle(request, ct)).ToOk())
             .RequireTenantRole(TenantRole.Owner)
             .WithValidation<SaveLegalProfileRequest>()
             .WithName("SaveLegalProfile")

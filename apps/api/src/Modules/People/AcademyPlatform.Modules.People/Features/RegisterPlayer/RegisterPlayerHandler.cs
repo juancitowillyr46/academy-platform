@@ -1,5 +1,3 @@
-using System.Data;
-using System.Data.Common;
 using AcademyPlatform.Modules.Billing.Contracts;
 using AcademyPlatform.Modules.People.Domain;
 using AcademyPlatform.Modules.People.Persistence;
@@ -8,17 +6,11 @@ using AcademyPlatform.Shared.Infrastructure.Persistence;
 using AcademyPlatform.Shared.Kernel.Results;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Storage;
 
 namespace AcademyPlatform.Modules.People.Features.RegisterPlayer;
 
 public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, IEnrollPlayer enrollments)
 {
-    private const string UniqueViolation = "23505";
-    private const string SerializationFailure = "40001";
-    private const string DeadlockDetected = "40P01";
-    private const int MaxAttempts = 5;
-
     private static readonly Error PlayerExists = new("DOCUMENT_ALREADY_EXISTS", "Jugador ya registrado", "Existe un jugador con ese documento.", StatusCodes.Status409Conflict);
     private static readonly Error GuardianNotFound = new("RESOURCE_NOT_FOUND", "No encontrado", "El acudiente no existe.", StatusCodes.Status404NotFound);
     private static readonly Error SamePerson = new("VALIDATION_ERROR", "Datos inválidos", "El jugador y el acudiente no pueden ser la misma persona.", StatusCodes.Status400BadRequest);
@@ -30,24 +22,7 @@ public sealed class RegisterPlayerHandler(AppDbContext db, IAcademyClock clock, 
     {
         ArgumentNullException.ThrowIfNull(request);
         DateOnly today = await clock.TodayAsync(ct);
-        for (int attempt = 1; ; attempt++)
-        {
-            try
-            {
-                await using IDbContextTransaction transaction = await db.Database.BeginTransactionAsync(IsolationLevel.Serializable, ct);
-                Result<RegisterPlayerResponse> result = await RegisterAsync(request, today, ct);
-                if (result.IsSuccess)
-                {
-                    await transaction.CommitAsync(ct);
-                }
-
-                return result;
-            }
-            catch (Exception ex) when (attempt < MaxAttempts && ex.GetBaseException() is DbException { SqlState: UniqueViolation or SerializationFailure or DeadlockDetected })
-            {
-                db.ChangeTracker.Clear();
-            }
-        }
+        return await SerializableTransaction.RunRetryingConflictsAsync(db, () => RegisterAsync(request, today, ct), ct);
     }
 
     private async Task<Result<RegisterPlayerResponse>> RegisterAsync(RegisterPlayerRequest request, DateOnly today, CancellationToken ct)

@@ -13,7 +13,7 @@ public sealed class EnrollPlayerHandler(AppDbContext db, IPlayerDirectory player
     {
         ArgumentNullException.ThrowIfNull(request);
         DateOnly today = await clock.TodayAsync(ct);
-        return await SerializableTransaction.RunRetryingConflictsAsync<Result<EnrollmentResponse>>(db, async () =>
+        return await SerializableTransaction.RunRetryingConflictsAsync<EnrollmentResponse>(db, async () =>
         {
             Result<Enrollment> enrolled = await EnrollInCallerTransactionAsync(request, today, ct);
             return enrolled.IsSuccess ? await EnrollmentResponse.ForAsync(db, enrolled.Value, ct) : enrolled.Error;
