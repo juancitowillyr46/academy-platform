@@ -1,4 +1,4 @@
-import { dayText, moneyText } from "@academy-platform/domain";
+import { dayText, moneyText, timeText } from "@academy-platform/domain";
 
 import type { BillingPeriod, Concept, ConceptCategory } from "./api";
 import type { PaymentMethod } from "./charges-api";
@@ -24,6 +24,12 @@ export const METHOD_LABELS: Record<PaymentMethod, string> = {
   CARD: "Tarjeta",
 };
 
+/** "05/12/2026, 7:10 p. m.": the day it was paid and the time it was registered, as the PDF receipt says it. */
+export const paymentDateText = (payment: { paidOn: string; registeredAt: string }) => `${dayText(payment.paidOn)}, ${timeText(payment.registeredAt)}`;
+
+/** What a price field says, as a number: "100.000" -> 100000; empty, 0. */
+export const amountOf = (text: string) => Number(text.replace(/\D/g, ""));
+
 /** "1 cobro", "3 cobros". */
 export const countText = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -41,7 +47,8 @@ export const priceText = (concept: Concept) => `${moneyText(concept.defaultPrice
 export const namesText = (names: readonly string[]) =>
   names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} y ${names[names.length - 1]}`;
 
-const today = () => {
+/** The phone's calendar day, `yyyy-MM-dd`. */
+export const today = () => {
   const now = new Date();
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 };

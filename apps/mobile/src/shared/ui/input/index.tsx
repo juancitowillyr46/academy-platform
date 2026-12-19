@@ -18,6 +18,8 @@ type InputProps = Omit<TextInputProps, "className"> & {
   colombianPhone?: boolean;
   /** Fixed text before the value, such as "$" in a price. */
   prefix?: string;
+  /** The amount of a payment: taller and with the `amount` type (board 15). */
+  large?: boolean;
 };
 
 // Drawn instead of the emoji, which each system renders with its own relief.
@@ -30,7 +32,7 @@ const ColombiaFlag = () => (
 );
 
 export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(function Input(
-  { label, required = false, hideLabel = false, error, colombianPhone = false, prefix, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
+  { label, required = false, hideLabel = false, error, colombianPhone = false, prefix, large = false, onFocus, onBlur, onChangeText, maxLength, editable = true, ...props },
   ref,
 ) {
   const [focused, setFocused] = useState(false);
@@ -43,7 +45,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           {required ? `${label} *` : label}
         </Text>
       )}
-      <View className={`h-13 flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
+      <View className={`${large ? "h-16" : "h-13"} flex-row items-center gap-2 rounded-field bg-surface px-4 ${border}`}>
         {colombianPhone ? (
           <View aria-hidden className="flex-row items-center gap-2">
             <ColombiaFlag />
@@ -51,7 +53,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           </View>
         ) : null}
         {prefix ? (
-          <Text aria-hidden tone="muted">
+          <Text aria-hidden variant={large ? "title" : "body"} tone="muted">
             {prefix}
           </Text>
         ) : null}
@@ -63,7 +65,7 @@ export const Input = forwardRef<ComponentRef<typeof TextInput>, InputProps>(func
           accessibilityLabel={label}
           editable={editable}
           aria-invalid={error ? true : undefined}
-          className="h-full flex-1 text-body font-regular text-text"
+          className={`h-full flex-1 text-text ${large ? "text-amount font-extrabold" : "text-body font-regular"}`}
           onFocus={(event) => {
             setFocused(true);
             onFocus?.(event);

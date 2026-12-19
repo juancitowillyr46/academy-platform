@@ -96,6 +96,7 @@ function PlayerPayments({ playerId }: { playerId: string }) {
       emptyMessage="Aún no tiene pagos"
       renderItem={(payment) => (
         <PaymentRow
+          id={payment.id}
           title={dayText(payment.paidOn)}
           detail={`${METHOD_LABELS[payment.method]} · ${personName(payment.payerName)}`}
           amount={payment.amount}

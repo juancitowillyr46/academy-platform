@@ -14,6 +14,7 @@ export const errorMessages: Readonly<Record<string, string>> = {
   ALLOCATION_EXCEEDS_BALANCE: "El valor supera el saldo pendiente.",
   PAYER_NOT_LINKED: "Quien paga no es acudiente de este jugador.",
   PAYMENT_ALREADY_INVOICED: "Este pago ya tiene factura.",
+  PAYMENT_ALREADY_REVERSED: "Este pago ya fue revertido.",
   SLUG_TAKEN: "Ese identificador ya está en uso.",
   ALREADY_MEMBER: "Esa persona ya es miembro de la academia.",
   MEMBER_DISABLED: "Ese miembro está desactivado.",

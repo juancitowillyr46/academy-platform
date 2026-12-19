@@ -14,7 +14,7 @@ export type ChargeStatus = "PENDING" | "PARTIAL" | "PAID" | "VOID";
 export type PaymentMethod = "CASH" | "TRANSFER" | "NEQUI" | "DAVIPLATA" | "CARD";
 export type PaymentStatus = "CONFIRMED" | "REVERSED";
 
-interface PaymentCodes {
+export interface PaymentCodes {
   method: PaymentMethod;
   status: PaymentStatus;
 }
@@ -31,9 +31,9 @@ export type AccountStatement = Omit<Schemas["AccountStatementResponse"], "recent
 const PAGE_SIZE = 20;
 
 /** What is owed and what was paid; under `billingKey`, so a change in charges refreshes it too. */
-const moneyKey = (tenantId: string | undefined) => [...billingKey(tenantId), "money"] as const;
+export const moneyKey = (tenantId: string | undefined) => [...billingKey(tenantId), "money"] as const;
 
-const useTenantId = () => useActiveTenant((state) => state.tenant?.tenantId);
+export const useTenantId =() => useActiveTenant((state) => state.tenant?.tenantId);
 
 /** Asks again for everything on screen, without repeating a request already on its way. */
 export function useRefreshMoney() {

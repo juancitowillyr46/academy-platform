@@ -12,7 +12,7 @@ namespace AcademyPlatform.Modules.Tenancy.Infrastructure;
 public sealed class ReceiptIssuers(AppDbContext db) : IReceiptIssuers
 {
     private static readonly Error LegalProfileRequired = new(
-        "LEGAL_PROFILE_REQUIRED", "Faltan los datos legales", "El dueño debe completar los datos legales de la academia para entregar recibos.", StatusCodes.Status409Conflict);
+        "LEGAL_PROFILE_REQUIRED", "Faltan los datos legales", "El administrador(a) principal debe completar los datos legales de la academia para entregar recibos.", StatusCodes.Status409Conflict);
 
     public async Task<Result<ReceiptIssuer>> CurrentAsync(CancellationToken ct)
     {

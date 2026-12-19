@@ -76,6 +76,11 @@ export function EnrollmentSection({ playerId, active, balance }: EnrollmentSecti
         </View>
       ) : null}
       {balance && (owes || enrollment?.hasCharges) ? <BalanceCard balance={balance} onPress={() => router.push(`/players/${playerId}/movements`)} /> : null}
+      {owes ? (
+        <Button onPress={() => router.push(`/payments/new?playerId=${playerId}`)}>
+          <ButtonText>Registrar pago</ButtonText>
+        </Button>
+      ) : null}
     </View>
   );
 }

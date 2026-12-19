@@ -100,6 +100,7 @@ function PaymentsOfDay({ day }: { day: string }) {
       emptyMessage="Hoy no hay pagos registrados"
       renderItem={(payment) => (
         <PaymentRow
+          id={payment.id}
           title={personName(payment.payerName)}
           detail={`${timeText(payment.registeredAt)} · ${METHOD_LABELS[payment.method]}`}
           amount={payment.amount}

@@ -1,11 +1,11 @@
 ## ADDED Requirements
 
 ### Requirement: The responsible guardian pays by default
-«Registrar pago» SHALL abrir con el acudiente responsable como pagador, mostrar lo que debe y no dejar recibir más; «Cambiar» SHALL ofrecer solo acudientes vinculados a esos jugadores.
+Las fichas del jugador y del acudiente SHALL mostrar «Registrar pago» cuando hay algo pendiente; SHALL abrir con el acudiente responsable como pagador, mostrar lo que debe y no dejar recibir más; «Cambiar» SHALL ofrecer solo acudientes vinculados a todos los jugadores que deben.
 
 #### Scenario: [M] Pagador
-- **WHEN** se abre «Registrar pago» desde la ficha de un jugador, se escribe más de lo que debe y se toca «Cambiar»
-- **THEN** paga el responsable, el valor se marca como inválido y la lista solo trae acudientes vinculados
+- **WHEN** se abre «Registrar pago» desde la ficha de un jugador que cambió de acudiente principal, se escribe más de lo que debe y se toca «Cambiar»
+- **THEN** paga el responsable, el valor se marca como inválido y la lista solo trae acudientes vinculados a todos los jugadores que deben
 
 ### Requirement: The app proposes the oldest debt first
 Dado un valor, la app SHALL repartirlo de la deuda más vieja a la más nueva, también entre hermanos, y SHALL mostrar si cada cobro queda pagado, con abono o pendiente.
@@ -44,14 +44,14 @@ Al registrar, la app SHALL usar la misma `Idempotency-Key` en todos los reintent
 - **THEN** se envía el PDF `receipt-RC-000124.pdf`
 
 ### Requirement: Payment detail and reversal
-El detalle SHALL mostrar estado, recibo, fecha, medio, quién registró y a qué se aplicó, con «Ver y compartir recibo»; «Revertir pago» SHALL verse solo para owner y admin y SHALL pedir motivo con lo que el acudiente vuelve a deber; después, el recibo SHALL verse anulado.
+Tocar un pago en «Pagos de hoy», en los movimientos o en la ficha del acudiente SHALL abrir su detalle. El detalle SHALL mostrar estado, recibo, fecha, medio, quién registró y a qué se aplicó, con «Ver y compartir recibo»; «Revertir pago» SHALL verse solo para owner y admin y SHALL pedir motivo y mostrar el valor del pago que se vuelve a deber; después, el recibo SHALL verse anulado.
 
 #### Scenario: [M] Revertir
 - **WHEN** un staff abre un pago, y un admin lo abre, lo revierte con motivo y abre el recibo
 - **THEN** el staff no ve «Revertir pago»; el admin ve los bocetos 15d, 15e y 15f
 
 ### Requirement: Without legal data the app explains why there is no receipt
-Sin datos legales, después de registrar SHALL mostrarse «Pago registrado» con el aviso «Para compartir recibos, el dueño debe completar los datos legales», y al owner el enlace a «Datos legales»; igual en «Ver y compartir recibo».
+Sin datos legales, después de registrar SHALL mostrarse «Pago registrado» con el aviso «Para compartir recibos, el administrador(a) principal debe completar los datos legales», y al owner el enlace a «Datos legales»; igual en «Ver y compartir recibo».
 
 #### Scenario: [M] Sin datos legales
 - **WHEN** un staff registra un pago en una academia sin datos legales, y el owner abre ese pago

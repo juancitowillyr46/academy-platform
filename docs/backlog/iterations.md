@@ -425,7 +425,7 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 | [HU-00.13](epic-00-api-foundations/hu-00-13-concurrent-requests-and-plain-text.md) Responder bien a peticiones simultáneas y a textos inválidos (nueva, del diagnóstico del 2026-12-18) | M | 1 | — | No | Hecha |
 | [HU-05.08](epic-05-payments/hu-05-08-cash-receipt.md) Recibo de caja en PDF (nueva) | M | 2 | — | Sí | Hecha |
 | [HU-05.09](epic-05-payments/hu-05-09-charges-screens.md) Pantallas de cobros y estado de cuenta (nueva) | M | 2 | — | No | Hecha |
-| [HU-05.10](epic-05-payments/hu-05-10-payment-screens.md) Pantallas de registrar pago, recibo y reversa (nueva) | M | 2 | — | No | Pendiente |
+| [HU-05.10](epic-05-payments/hu-05-10-payment-screens.md) Pantallas de registrar pago, recibo y reversa (nueva) | M | 2 | — | No | Hecha |
 
 **Concepto y diseño (aprobados el 2026-12-16):** sin saldo a favor; un pago puede cubrir a hermanos; 5 medios fijos y sin foto del comprobante; revierten solo owner y admin; recibo de caja con número consecutivo por academia y «Este documento no es factura de venta»; «Cobros» agrupado por acudiente, sin recordatorio masivo. HU-05.05 pasa a Post-MVP; HU-05.06 y HU-05.07 van en el flujo 37. Bocetos 5, 6, 6b, 10, 14, 14b, 15 y 15b a 15f.
 

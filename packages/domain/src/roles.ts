@@ -9,4 +9,7 @@ export const roleLabels: Record<string, string> = {
 /** Who sees and collects charges and payments: every role but VIEWER (HU-05.02). */
 export const handlesMoney = (role: string | null | undefined) => role === "OWNER" || role === "ADMIN" || role === "STAFF";
 
+/** Who reverses a payment (HU-05.04). */
+export const reversesPayments = (role: string | null | undefined) => role === "OWNER" || role === "ADMIN";
+
 export const roleLabel = (role: string | null | undefined) => (role ? (roleLabels[role] ?? role) : "");
