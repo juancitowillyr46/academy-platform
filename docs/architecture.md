@@ -274,13 +274,13 @@ academy-platform/
 | | Reintentar facturas | HU-06.03 | — | ✅ | Operador (panel de Hangfire) |
 | | PDF de la factura | HU-06.04 | ✅ Compartir | ✅ Descargar | Móvil |
 | Notificaciones | Recordatorio por WhatsApp (`wa.me`) | HU-07.01 | ✅ **Principal** | ✅ | Móvil |
-| Inicio | Panel | — | ✅ Simple (recaudo hoy/mes, cuántos deben) | ✅ Completo | Móvil |
+| Inicio | Panel | — | ✅ Simple (recaudo del mes solo para owner y admin, jugadores al día y vencidos) | ✅ Completo | Móvil |
 | Marca | Configurar / aplicar marca blanca | 8.x | Aplicar | Configurar y aplicar | Post-MVP |
 | Plataforma | Planes y suscripciones | 9.x | — | ✅ | Operador |
 
 **Navegación del móvil:** barra inferior con Inicio, Buscar, Cobros y Academia; se oculta en formularios y flujos (ADR 0031). Acciones de gestión según el rol: lo que el rol no permite no se muestra.
 
-**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas. **Construidas:** login (HU-10.03), selector de academia y «sin academia» (HU-10.05), inicio, buscar y ficha del jugador con «Más» (HU-02.15), ficha del acudiente (HU-02.14) y su edición (HU-02.22), la pestaña Academia con datos legales, miembros con su hoja de acciones e invitar (HU-01.11), e inscribir: jugador, acudiente y autorización (HU-02.17; el paquete y los cobros llegan con HU-04.03); «Cambiar de academia» y «Salir» están en Academia › Tu cuenta. Barra inferior: Inicio, Buscar y Academia; Cobros se agrega con EP-05.
+**Pantallas del móvil en el MVP:** login y registro · selector de academia · inicio · buscar · ficha del jugador (con más acciones) · ficha del acudiente · inscribir · **registrar pago** · cobro suelto · cobros · recordatorio por WhatsApp · editar jugador · agregar acudiente · academia (nombre, datos legales, miembros, invitar, conceptos y paquetes). Los bocetos se validan con la academia piloto ([9](open-questions.md)); las pantallas de grupos, lugares, horarios y facturación se diseñan al llegar a sus épicas. **Construidas:** login (HU-10.03), selector de academia y «sin academia» (HU-10.05), inicio con el recaudo del mes y los jugadores según el rol (HU-05.07), buscar y ficha del jugador con «Más» (HU-02.15), ficha del acudiente (HU-02.14) y su edición (HU-02.22), la pestaña Academia con datos legales, miembros con su hoja de acciones e invitar (HU-01.11), e inscribir: jugador, acudiente y autorización (HU-02.17; el paquete y los cobros llegan con HU-04.03); «Cambiar de academia» y «Salir» están en Academia › Tu cuenta. Barra inferior: Inicio, Buscar y Academia; Cobros se agrega con EP-05.
 
 ## 3.6 Diagramas de componentes
 

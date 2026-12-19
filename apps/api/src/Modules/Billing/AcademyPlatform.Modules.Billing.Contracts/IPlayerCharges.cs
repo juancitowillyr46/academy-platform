@@ -11,6 +11,9 @@ public interface IPlayerCharges
     /// <summary>The players with a monthly item in force or a charge that is not void.</summary>
     public Task<IReadOnlyList<Guid>> PlayersWithChargesAsync(CancellationToken ct);
 
+    /// <summary>The players with something owed past its due date.</summary>
+    public Task<IReadOnlyList<Guid>> PlayersWithOverdueChargesAsync(DateOnly today, CancellationToken ct);
+
     /// <summary>Which of these guardians answer for a charge that is not void.</summary>
     public Task<IReadOnlyList<Guid>> ResponsibleAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct);
 

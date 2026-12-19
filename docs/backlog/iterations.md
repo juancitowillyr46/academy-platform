@@ -431,6 +431,18 @@ Registro de iteraciones. Hasta la 29, por objetivo (ADR 0028): un objetivo y una
 
 **Evaluación técnica (aprobada el 2026-12-16):** STAFF puede modificar cobros pero no anularlos; contador de recibos por academia, sin saltos; `Idempotency-Key` como columna de `payments`; saldos y nombre de quien registra guardados al pagar; la deuda es del acudiente responsable; datos legales del recibo para cualquier miembro con una función de solo lectura; `v_account_statements` pasa a ser una consulta; el PDF lo genera la API cada vez que se pide, sin Storage. Verificado en Supabase local: hoy STAFF no puede modificar `charges` (0 filas) ni leer los datos legales. Decidido el 2026-12-16: sin datos legales el pago se registra, pero el recibo responde 409 `LEGAL_PROFILE_REQUIRED`; el número de recibo lleva el prefijo fijo «RC» («RC-000124», bocetos 15c a 15f); el PDF (`receipt-RC-000124.pdf`) no se guarda y usa los datos vigentes de la academia, sin copia en el pago; lleva dirección, municipio y contacto de la academia, documento del pagador y valor en letras en mayúsculas («CIEN MIL PESOS M/CTE») (boceto 15g); la API tiene la lista DIVIPOLA y rechaza códigos que no existen; el logo llega con HU-08.01. Pendiente: revisión del recibo por un contador y licencia de QuestPDF.
 
+## Iteración 37 · desde 2026-12-18
+
+**Objetivo:** que owner y admin vean en el inicio cómo va la academia (flujo «Cartera e inicio»), desde el celular.
+
+| HU | Tamaño | Sesiones estimadas | Sesiones reales | Migración | Estado |
+|---|---|---|---|---|---|
+| [HU-05.07](epic-05-payments/hu-05-07-monthly-collections.md) Recaudo del mes | M | 2 | — | No | Hecha |
+
+**Evaluación técnica y diseño (aprobados el 2026-12-18):** el número grande es todo lo recibido en el mes; el porcentaje mide solo los cobros que vencen en el mes; lo vencido de antes va aparte; el recaudo es para owner y admin; VIEWER ve solo activos y nuevos. Va antes que el flujo 36: el porcentaje será fiable desde HU-04.05, cuando las mensualidades se generen solas. HU-05.06 sigue en Post-MVP. Bocetos 3, 3b y 3c.
+
+**Validado en el celular por el Product Owner el 2026-12-19.**
+
 ## Próximos flujos (ADR 0035)
 
 | Iteración | Flujo | Historias |

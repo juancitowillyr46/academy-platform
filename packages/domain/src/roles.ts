@@ -12,4 +12,7 @@ export const handlesMoney = (role: string | null | undefined) => role === "OWNER
 /** Who reverses a payment (HU-05.04). */
 export const reversesPayments = (role: string | null | undefined) => role === "OWNER" || role === "ADMIN";
 
+/** Who sees the month's collection (HU-05.07): the API refuses it to the rest. */
+export const seesCollections = (role: string | null | undefined) => role === "OWNER" || role === "ADMIN";
+
 export const roleLabel = (role: string | null | undefined) => (role ? (roleLabels[role] ?? role) : "");
