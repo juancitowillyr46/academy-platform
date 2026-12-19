@@ -8,7 +8,7 @@ using AcademyPlatform.Integration.Tests.Tenancy;
 
 namespace AcademyPlatform.Integration.Tests.Billing;
 
-/// <summary>HU-05.02 and HU-05.03: what is owed and what was paid, by player, by guardian and for the whole academy.</summary>
+/// <summary>HU-05.02, HU-05.03 and HU-05.09: what is owed and what was paid, by player, by guardian and for the whole academy.</summary>
 [Collection(DatabaseTests.Name)]
 [Trait("Category", "Integration")]
 public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
@@ -97,7 +97,7 @@ public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
     [Fact]
     public async Task The_player_file_and_the_academy_show_what_is_owed()
     {
-        Assert.Equal("""{"overdue":0,"overdueGuardians":0}""", (await ReadAsync("charges/summary")).GetRawText());
+        Assert.Equal($$"""{"overdue":0,"overdueGuardians":0,"today":"{{Date(_today)}}"}""", (await ReadAsync("charges/summary")).GetRawText());
         Guid uniform = await InsertChargeAsync(_player, 120000, "Uniforme", -3, "PARTIAL");
         await InsertPaymentAsync(_today, "CONFIRMED", (uniform, 40000));
         await InsertChargeAsync(_player, 70000, "Vencida", -1);
@@ -280,6 +280,57 @@ public sealed class ChargeQueriesTests : IAsyncLifetime, IDisposable
         await AssertProblemAsync(_admin, _tenant, $"guardians/{guardianB}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
         await AssertProblemAsync(_admin, tenantB, $"guardians/{guardianB}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
         await AssertProblemAsync(_admin, _tenant, $"guardians/{deleted}/account-statement", HttpStatusCode.NotFound, "RESOURCE_NOT_FOUND");
+    }
+
+    // [Int] HU-05.09, criterion 9: the summary gives the day of the academy; at any hour, one of the two zones is on another day than UTC.
+    [Fact]
+    public async Task The_summary_gives_the_date_of_the_academy()
+    {
+        foreach (string zone in (string[])["Pacific/Kiritimati", "Pacific/Pago_Pago"])
+        {
+            await _db.ExecuteAsync($"update public.tenants set timezone = '{zone}' where id = '{_tenant}'");
+
+            string? today = (await ReadAsync("charges/summary")).GetProperty("today").GetString();
+
+            Assert.Equal(await _db.ScalarAsync<string>($"select to_char(now() at time zone '{zone}', 'YYYY-MM-DD')"), today);
+        }
+    }
+
+    // [Int] HU-05.09, criterion 10: newest due date first when asked, also between pages; otherwise oldest first.
+    [Fact]
+    public async Task Charges_can_be_listed_newest_first()
+    {
+        await InsertChargeAsync(_player, 80000, "Noviembre", -10);
+        await InsertChargeAsync(_player, 80000, "Enero", 30);
+        await InsertChargeAsync(_player, 80000, "Diciembre", 5);
+
+        Assert.Equal(["Enero", "Diciembre", "Noviembre"], await DescriptionsAsync("&newestFirst=true"));
+        Assert.Equal(["Noviembre", "Diciembre", "Enero"], await DescriptionsAsync(""));
+
+        async Task<string[]> DescriptionsAsync(string order) =>
+            [.. Items(await ReadAsync($"charges?playerId={_player}&pageSize=2{order}"), Description),
+             .. Items(await ReadAsync($"charges?playerId={_player}&pageSize=2&page=2{order}"), Description)];
+
+        static string Description(JsonElement charge) => charge.GetProperty("description").GetString()!;
+    }
+
+    // [Int] HU-05.09, criterion 11: a charge keeps its responsible guardian when the player gets another primary one.
+    [Fact]
+    public async Task A_charge_says_who_is_responsible_for_it()
+    {
+        await InsertChargeAsync(_player, 80000, "Mensualidad", 5);
+        (_, Guid luisa) = await CreatePlayerAsync(_admin, _tenant, "Ana", "Luisa", 2);
+        HttpClient client = _factory.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", TenantApiFactory.Token(_admin));
+        string guardians = $"/api/v1/tenants/{_tenant}/players/{_player}/guardians";
+        using HttpResponseMessage linked = await client.PostAsJsonAsync(new Uri(guardians, UriKind.Relative), new JsonObject { ["existingGuardianId"] = luisa, ["relationship"] = "OTHER" });
+        Assert.True(linked.IsSuccessStatusCode, await linked.Content.ReadAsStringAsync());
+        using HttpResponseMessage primary = await client.PatchAsJsonAsync(new Uri($"{guardians}/{luisa}", UriKind.Relative), new JsonObject { ["isPrimary"] = true });
+        Assert.True(primary.IsSuccessStatusCode, await primary.Content.ReadAsStringAsync());
+
+        JsonElement charges = await ReadAsync($"charges?playerId={_player}");
+
+        Assert.Equal([_guardian.ToString()], Items(charges, c => c.GetProperty("responsibleGuardianId").GetString()!));
     }
 
     // [Int] Contract: one person per list, known statuses and a day for the summary.

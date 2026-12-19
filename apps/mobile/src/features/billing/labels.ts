@@ -1,6 +1,7 @@
 import { dayText, moneyText } from "@academy-platform/domain";
 
 import type { BillingPeriod, Concept, ConceptCategory } from "./api";
+import type { PaymentMethod } from "./charges-api";
 
 export const CATEGORIES: readonly { value: ConceptCategory; label: string }[] = [
   { value: "MONTHLY_FEE", label: "Mensualidad" },
@@ -14,6 +15,20 @@ export const PERIODS: readonly { value: BillingPeriod; label: string }[] = [
   { value: "MONTHLY", label: "Cada mes" },
   { value: "ONCE", label: "Una vez" },
 ];
+
+export const METHOD_LABELS: Record<PaymentMethod, string> = {
+  CASH: "Efectivo",
+  TRANSFER: "Transferencia",
+  NEQUI: "Nequi",
+  DAVIPLATA: "Daviplata",
+  CARD: "Tarjeta",
+};
+
+/** "1 cobro", "3 cobros". */
+export const countText = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
+
+/** "Venció el 10/11/2026", "Vence el 10/12/2026". */
+export const dueText = (charge: { dueDate: string; isOverdue: boolean }) => `${charge.isOverdue ? "Venció" : "Vence"} el ${dayText(charge.dueDate)}`;
 
 export const categoryLabel = (category: ConceptCategory) => CATEGORIES.find((item) => item.value === category)?.label ?? category;
 

@@ -5,5 +5,5 @@ import { PlayerScreen } from "@/features/players/screens/player-screen";
 
 export default function PlayerRoute() {
   const { playerId } = useLocalSearchParams<{ playerId: string }>();
-  return <PlayerScreen playerId={playerId} renderEnrollment={({ active }) => <EnrollmentSection playerId={playerId} active={active} />} />;
+  return <PlayerScreen playerId={playerId} renderEnrollment={(player) => <EnrollmentSection playerId={playerId} {...player} />} />;
 }

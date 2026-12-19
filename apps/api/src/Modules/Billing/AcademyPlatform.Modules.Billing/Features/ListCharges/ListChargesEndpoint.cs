@@ -10,8 +10,8 @@ namespace AcademyPlatform.Modules.Billing.Features.ListCharges;
 internal static class ListChargesEndpoint
 {
     public static void Map(RouteGroupBuilder tenant) =>
-        tenant.MapGet("/charges", async (Guid? playerId, Guid? guardianId, string? status, bool? overdue, int? page, int? pageSize, ListChargesHandler handler, CancellationToken ct) =>
-                (await handler.Handle(playerId, guardianId, status, overdue, page, pageSize, ct)).ToOk())
+        tenant.MapGet("/charges", async (Guid? playerId, Guid? guardianId, string? status, bool? overdue, bool? newestFirst, int? page, int? pageSize, ListChargesHandler handler, CancellationToken ct) =>
+                (await handler.Handle(playerId, guardianId, status, overdue, newestFirst, page, pageSize, ct)).ToOk())
             .RequireTenantRole(TenantRole.Owner, TenantRole.Admin, TenantRole.Staff)
             .WithName("ListCharges")
             .WithTags("Billing")

@@ -1,5 +1,10 @@
 import { tva } from "@gluestack-ui/utils/nativewind-utils";
 
+/** The sizes of global.css: without them, the class merge takes a size for a color and drops it next to a real color. */
+export const typeScale = {
+  twMergeConfig: { classGroups: { "font-size": [{ text: ["amount", "title", "button", "section", "body", "body-sm", "label", "tab"] }] } },
+};
+
 // Type styles from docs/conventions.md 6.5. The phone's font size setting still applies.
 export const textStyle = tva({
   base: "text-text",
@@ -18,4 +23,4 @@ export const textStyle = tva({
       muted: "text-text-muted",
     },
   },
-});
+}, typeScale);

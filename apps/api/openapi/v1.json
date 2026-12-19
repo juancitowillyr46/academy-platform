@@ -4858,6 +4858,13 @@
             }
           },
           {
+            "name": "newestFirst",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          },
+          {
             "name": "page",
             "in": "query",
             "schema": {
@@ -5620,6 +5627,7 @@
           "id",
           "playerId",
           "playerName",
+          "responsibleGuardianId",
           "description",
           "category",
           "period",
@@ -5649,6 +5657,10 @@
               "null",
               "string"
             ]
+          },
+          "responsibleGuardianId": {
+            "type": "string",
+            "format": "uuid"
           },
           "description": {
             "type": "string"
@@ -5728,7 +5740,8 @@
       "ChargesSummaryResponse": {
         "required": [
           "overdue",
-          "overdueGuardians"
+          "overdueGuardians",
+          "today"
         ],
         "type": "object",
         "properties": {
@@ -5739,9 +5752,13 @@
           "overdueGuardians": {
             "type": "integer",
             "format": "int32"
+          },
+          "today": {
+            "type": "string",
+            "format": "date"
           }
         },
-        "description": "What the academy has overdue today, and how many responsible guardians owe it."
+        "description": "What the academy has overdue, how many responsible guardians owe it, and the date of today in the academy's time zone."
       },
       "ChargeStatus": { },
       "CheckGuardianPhoneResponse": {

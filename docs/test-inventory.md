@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
+Estado: 944 pruebas al 2026-12-18 (rama de HU-05.09).
 
 ## Resumen
 
@@ -14,10 +14,10 @@ Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
 |---|---|---|---:|
 | Unitarias | `apps/api/tests/AcademyPlatform.UnitTests` | `[Unit]` | 109 |
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
-| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 731 |
+| Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 734 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
-| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 24 |
-| **Total** | | | **936** |
+| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 29 |
+| **Total** | | | **944** |
 
 ## Unitarias
 
@@ -243,7 +243,7 @@ Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
 | Área | Clase | Historias | Pruebas |
 |---|---|---|---:|
 | Billing | BillingConceptTests | HU-04.01 | 12 |
-| Billing | ChargeQueriesTests | HU-05.02, HU-05.03 | 15 |
+| Billing | ChargeQueriesTests | HU-05.02, HU-05.03, HU-05.09 | 18 |
 | Billing | EnrollmentPackageTests | HU-04.01, HU-04.02 | 22 |
 | Billing | EnrollmentTests | HU-04.03, HU-04.09, HU-04.10, HU-04.11, HU-04.12, HU-00.13 | 31 |
 | Billing | PaymentTests | HU-05.01, HU-05.04, HU-02.11 | 17 |
@@ -1026,6 +1026,9 @@ Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
 | 729 | Billing | ChargeQueriesTests | HU-05.03 | 2 | `The_statement_has_totals_and_the_last_five_payments` |
 | 730 | Billing | ChargeQueriesTests | HU-05.03 | 3 | `A_guardian_without_debt_gets_an_empty_statement` |
 | 731 | Billing | ChargeQueriesTests | HU-05.03 | 4 | `The_statement_is_protected` |
+| 732 | Billing | ChargeQueriesTests | HU-05.09 | 9 | `The_summary_gives_the_date_of_the_academy` |
+| 733 | Billing | ChargeQueriesTests | HU-05.09 | 10 | `Charges_can_be_listed_newest_first` |
+| 734 | Billing | ChargeQueriesTests | HU-05.09 | 11 | `A_charge_says_who_is_responsible_for_it` |
 
 ## Punta a punta
 
@@ -1058,8 +1061,10 @@ Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
 | Móvil | formats.test.ts | HU-02.19 | 2 |
 | Móvil | guardian-detail.test.ts | HU-02.14 | 1 |
 | Móvil | municipalities.test.ts | HU-01.11 | 5 |
+| Móvil | overdue-text.test.ts | HU-05.09 | 4 |
 | Móvil | root-layout.test.tsx | — | 1 |
 | Móvil | tenant-routing.test.tsx | — | 1 |
+| Móvil | text-style.test.ts | HU-05.09 | 1 |
 
 | # | Área | Clase | Historia | Criterio | Prueba |
 |---:|---|---|---|---|---|
@@ -1085,5 +1090,10 @@ Estado: 936 pruebas al 2026-12-18 (rama de HU-05.01, pesos enteros).
 | 20 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › gives every municipality a unique 5-digit code` |
 | 21 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › ignores accents in the text and in the data` |
 | 22 | Móvil | municipalities.test.ts | HU-01.11 | 7 | `municipality list › returns nothing for a text that matches no municipality` |
-| 23 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
-| 24 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |
+| 23 | Móvil | overdue-text.test.ts | HU-05.09 | 8 | `overdue texts › says what each player owes` |
+| 24 | Móvil | overdue-text.test.ts | HU-05.09 | 8 | `overdue texts › names a player without a name` |
+| 25 | Móvil | overdue-text.test.ts | HU-05.09 | 8 | `overdue texts › counts the days since the oldest due date` |
+| 26 | Móvil | overdue-text.test.ts | HU-05.09 | 8 | `overdue texts › shortens amounts from a million` |
+| 27 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
+| 28 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |
+| 29 | Móvil | text-style.test.ts | HU-05.09 | 7 | `a text keeps its size when it has a color` |

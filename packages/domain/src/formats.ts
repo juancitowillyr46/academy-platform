@@ -29,3 +29,9 @@ export function moneyInput(text: string): string {
 export function moneyText(amount: number): string {
   return `$\u00a0${amount.toFixed(0).replace(/\B(?=(\d{3})+$)/g, ".")}`;
 }
+
+/** An amount where space is short: from a million, `2800000` -> `$ 2,8 M`; below it, in full. */
+export function shortMoneyText(amount: number): string {
+  if (amount < 1_000_000) return moneyText(amount);
+  return `$\u00a0${String(Math.round(amount / 100_000) / 10).replace(".", ",")}\u00a0M`;
+}

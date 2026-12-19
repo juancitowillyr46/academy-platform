@@ -12,7 +12,7 @@ public sealed class GetChargesSummaryHandler(AppDbContext db, IAcademyClock cloc
         DateOnly today = await clock.TodayAsync(ct);
         return await db.Set<ChargeWithBalance>().Overdue(today)
             .GroupBy(_ => 1)
-            .Select(all => new ChargesSummaryResponse(all.Sum(c => c.Balance), all.Select(c => c.ResponsibleGuardianId).Distinct().Count()))
-            .SingleOrDefaultAsync(ct) ?? new ChargesSummaryResponse(0, 0);
+            .Select(all => new ChargesSummaryResponse(all.Sum(c => c.Balance), all.Select(c => c.ResponsibleGuardianId).Distinct().Count(), today))
+            .SingleOrDefaultAsync(ct) ?? new ChargesSummaryResponse(0, 0, today);
     }
 }

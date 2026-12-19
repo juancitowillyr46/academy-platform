@@ -7,6 +7,7 @@ public sealed record ChargeListItem(
     Guid Id,
     Guid? PlayerId,
     string? PlayerName,
+    Guid ResponsibleGuardianId,
     string Description,
     ConceptCategory Category,
     string? Period,

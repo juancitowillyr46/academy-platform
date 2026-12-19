@@ -20,8 +20,8 @@ import { documentName, label, RELATIONSHIP_LABELS, type GuardianProfile } from "
 import { usePlayerNotice } from "../notice";
 
 // Guardian file (board 10, HU-02.14): contact with call, WhatsApp and email, "Editar" for OWNER and ADMIN (HU-02.22), and the players in charge.
-// What is owed arrives with HU-05.03 and is not shown before. VIEWER gets no document, phone or email: those rows are not shown.
-export function GuardianScreen({ guardianId }: { guardianId: string }) {
+// What is owed comes from the route, since it belongs to billing (HU-05.09). VIEWER gets no document, phone or email: those rows are not shown.
+export function GuardianScreen({ guardianId, account }: { guardianId: string; account?: React.ReactNode }) {
   const { data: guardian, isPending, error, refetch } = useGuardian(guardianId);
 
   return (
@@ -34,12 +34,12 @@ export function GuardianScreen({ guardianId }: { guardianId: string }) {
 
       {isPending ? <LoadingState /> : null}
       {error ? <ErrorState problem={problemOf(error)} onRetry={() => void refetch()} /> : null}
-      {guardian ? <GuardianFile guardian={guardian} /> : null}
+      {guardian ? <GuardianFile guardian={guardian} account={account} /> : null}
     </SafeAreaView>
   );
 }
 
-function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
+function GuardianFile({ guardian, account }: { guardian: GuardianProfile; account?: React.ReactNode }) {
   // The API sends the document only to the roles that see private data.
   const seesPrivateData = guardian.documentNumber !== null;
   const phone = guardian.phone;
@@ -125,6 +125,8 @@ function GuardianFile({ guardian }: { guardian: GuardianProfile }) {
           ))}
         </View>
       </View>
+
+      {account}
     </ScrollView>
   );
 }

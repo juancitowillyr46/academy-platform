@@ -12,6 +12,8 @@ import { styled } from "nativewind";
 import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 
+import { typeScale } from "../text/styles";
+
 const SCOPE = "BUTTON";
 const Root = withStyleContext(Pressable, SCOPE);
 const StyledUIIcon = styled(UIIcon, { className: "style" });
@@ -47,7 +49,7 @@ const buttonTextStyle = tva({
       danger: "text-section text-danger",
     },
   },
-});
+}, typeScale);
 
 const buttonIconStyle = tva({
   base: "pointer-events-none h-5 w-5 shrink-0 fill-none",

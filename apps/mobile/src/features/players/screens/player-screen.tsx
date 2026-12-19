@@ -21,7 +21,7 @@ import { DataCell } from "../components/data-cell";
 import { GuardianRow } from "../components/guardian-row";
 import { guardianActions, playerActions, type PlayerAction, type SheetAction } from "../components/player-actions";
 import { StatusTag } from "../components/player-row";
-import { ageText, documentName, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, playerInitials, RELATIONSHIP_LABELS, type PlayerGuardian } from "../labels";
+import { ageText, documentName, FOOT_LABELS, GENDER_LABELS, label, POSITION_LABELS, playerInitials, RELATIONSHIP_LABELS, type PlayerGuardian, type PlayerProfile } from "../labels";
 import { usePlayerNotice } from "../notice";
 
 const NOTICE_MS = 4000;
@@ -32,9 +32,15 @@ interface OpenSheet {
   actions: SheetAction[];
 }
 
+interface PlayerScreenProps {
+  playerId: string;
+  /** `balance` is null for VIEWER. */
+  renderEnrollment?: (player: { active: boolean; balance: PlayerProfile["balance"] }) => React.ReactNode;
+}
+
 // Player file (board 5): initials, name, status and age; guardians first, then personal data and player data in one column,
 // each with "Editar" for OWNER and ADMIN (HU-02.19). "Inscripción" comes from the route, since it belongs to billing (HU-04.10).
-export function PlayerScreen({ playerId, renderEnrollment }: { playerId: string; renderEnrollment?: (player: { active: boolean }) => React.ReactNode }) {
+export function PlayerScreen({ playerId, renderEnrollment }: PlayerScreenProps) {
   const role = useActiveTenant((state) => state.tenant?.role);
   const { data: player, isPending, error, refetch } = usePlayer(playerId);
   const makePrimary = useMakePrimary();
@@ -222,7 +228,7 @@ export function PlayerScreen({ playerId, renderEnrollment }: { playerId: string;
             </View>
           </Section>
 
-          {renderEnrollment?.({ active: player.status === "ACTIVE" })}
+          {renderEnrollment?.({ active: player.status === "ACTIVE", balance: player.balance })}
         </ScrollView>
       ) : null}
 
