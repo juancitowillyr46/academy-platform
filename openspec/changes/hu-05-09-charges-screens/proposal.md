@@ -11,7 +11,7 @@ Saber desde el celular quién debe y qué se pagó, para cobrar (bocetos 5, 6, 6
 - Pestaña nueva «Cobros» (entre «Buscar» y «Academia»): vencido y recibido hoy, «Vencidos» por acudiente y «Pagos de hoy».
 - Ficha del jugador: pendiente por pagar y «Ver movimientos», también si está inactivo y debe.
 - Movimientos del jugador: cobros y pagos.
-- Ficha del acudiente: «Lo que debe», cobros pendientes y últimos pagos.
+- Ficha del acudiente: «Lo que debe» y dos pestañas: pendientes y últimos pagos.
 - VIEWER no ve nada de esto.
 - API: `today` en el resumen de cobros, `newestFirst` y `responsibleGuardianId` en la lista de cobros.
 - «Registrar pago» y abrir un pago quedan para HU-05.10: sus pantallas no existen todavía.

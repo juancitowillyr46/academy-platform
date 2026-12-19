@@ -29,11 +29,11 @@ Movimientos SHALL mostrar en «Cobros» los pendientes o todos, con vencimiento,
 - **THEN** las dos pestañas se ven como los bocetos 6 y 6b
 
 ### Requirement: The guardian file shows the account statement
-La ficha del acudiente SHALL mostrar «Lo que debe» con el total y lo vencido, los cobros pendientes por jugador y los últimos pagos.
+La ficha del acudiente SHALL mostrar «Lo que debe» con el total y lo vencido y, debajo, dos pestañas con una lista a la vez: «Pendientes (n)», que abre primero, con los cobros pendientes por jugador, y «Últimos pagos».
 
 #### Scenario: [M] Ficha del acudiente
 - **WHEN** se abre la ficha de una acudiente con dos jugadores que deben
-- **THEN** se ve como el boceto 10, sin «Registrar pago»
+- **THEN** se ve como los bocetos 10 y 10c, sin «Registrar pago»
 
 ### Requirement: Overdue texts are short and exact
 La lista de vencidos SHALL decir cada jugador con lo que debe y los días desde el vencimiento más viejo, contados con la fecha de la academia; el resumen SHALL abreviar los valores desde un millón.

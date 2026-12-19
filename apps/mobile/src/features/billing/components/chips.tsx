@@ -8,7 +8,7 @@ interface ChipsProps<T extends string> {
   onChange: (value: T) => void;
 }
 
-/** Views of one list, one at a time (boards 6 and 14). */
+/** Views of one list, one at a time (boards 6, 10 and 14). */
 export function Chips<T extends string>({ options, value, onChange }: ChipsProps<T>) {
   return (
     <View role="tablist" className="flex-row flex-wrap gap-2">

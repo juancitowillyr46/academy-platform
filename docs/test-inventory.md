@@ -6,7 +6,7 @@ Lista de cada prueba automatizada del repositorio, para ubicarla por historia y 
 
 **Historia y criterio:** los que cita el comentario de la prueba (`// [Int] HU-01.10, criterion 2`); si no cita ninguno, los del comentario o `<summary>` de su clase (en el móvil, del archivo). «—» si no hay cita.
 
-Estado: 943 pruebas al 2026-12-18 (rama de HU-05.09).
+Estado: 944 pruebas al 2026-12-18 (rama de HU-05.09).
 
 ## Resumen
 
@@ -16,8 +16,8 @@ Estado: 943 pruebas al 2026-12-18 (rama de HU-05.09).
 | Arquitectura | `apps/api/tests/AcademyPlatform.Architecture.Tests` | `[Arq]` | 66 |
 | Integración | `apps/api/tests/AcademyPlatform.Integration.Tests` | `[Int]` | 734 |
 | Punta a punta | `apps/api/tests/AcademyPlatform.E2E.Tests` | `[E2E]` | 6 |
-| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 28 |
-| **Total** | | | **943** |
+| Móvil (Jest) | `apps/mobile/__tests__` | `[Unit]` | 29 |
+| **Total** | | | **944** |
 
 ## Unitarias
 
@@ -1064,6 +1064,7 @@ Estado: 943 pruebas al 2026-12-18 (rama de HU-05.09).
 | Móvil | overdue-text.test.ts | HU-05.09 | 4 |
 | Móvil | root-layout.test.tsx | — | 1 |
 | Móvil | tenant-routing.test.tsx | — | 1 |
+| Móvil | text-style.test.ts | HU-05.09 | 1 |
 
 | # | Área | Clase | Historia | Criterio | Prueba |
 |---:|---|---|---|---|---|
@@ -1095,3 +1096,4 @@ Estado: 943 pruebas al 2026-12-18 (rama de HU-05.09).
 | 26 | Móvil | overdue-text.test.ts | HU-05.09 | 8 | `overdue texts › shortens amounts from a million` |
 | 27 | Móvil | root-layout.test.tsx | — | — | `renders the home screen inside the root layout providers` |
 | 28 | Móvil | tenant-routing.test.tsx | — | — | `with a session and no active academy, a route in (app) shows select-tenant` |
+| 29 | Móvil | text-style.test.ts | HU-05.09 | 7 | `a text keeps its size when it has a color` |

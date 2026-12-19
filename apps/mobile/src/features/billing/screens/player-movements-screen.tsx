@@ -106,9 +106,9 @@ function PlayerPayments({ playerId }: { playerId: string }) {
   );
 }
 
-/** Board 6: a partly paid charge says what is missing; a paid one, when it was paid off. */
+/** Board 6: a partly paid charge says what is missing and when it is due; a paid one, when it was paid off. */
 function chargeDetail(charge: Charge): string {
-  if (charge.status === "PARTIAL") return `Faltan ${moneyText(charge.balance)}`;
+  if (charge.status === "PARTIAL") return `Faltan ${moneyText(charge.balance)} · ${dueText(charge)}`;
   return charge.paidOn ? `Pagada el ${dayText(charge.paidOn)}` : dueText(charge);
 }
 
