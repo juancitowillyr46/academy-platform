@@ -17,5 +17,5 @@
 
 ## 4. Cierre
 
-- [ ] 4.1 Revisión en el celular de los criterios `[M]` por el Product Owner
-- [ ] 4.2 Marcar Hecha en la tabla de EP-05 y `openspec validate --strict`
+- [x] 4.1 Revisión en el celular de los criterios `[M]` por el Product Owner
+- [x] 4.2 Marcar Hecha en la tabla de EP-05 y `openspec validate --strict`
