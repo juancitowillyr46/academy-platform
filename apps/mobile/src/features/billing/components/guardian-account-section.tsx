@@ -1,9 +1,11 @@
 import { dayText, handlesMoney, moneyText } from "@academy-platform/domain";
 import { useState } from "react";
 import { View } from "react-native";
+import { router } from "expo-router";
 
 import { problemOf } from "@/shared/api/problem-error";
 import { useActiveTenant } from "@/shared/tenant/active-tenant";
+import { Button, ButtonText } from "@/shared/ui/button";
 import { CheckIcon } from "@/shared/ui/icons";
 import { EmptyState, ErrorState, LoadingState } from "@/shared/ui/screen-state";
 import { Text } from "@/shared/ui/text";
@@ -34,6 +36,11 @@ export function GuardianAccountSection({ guardianId }: { guardianId: string }) {
         </Text>
         <Text variant="amount">{moneyText(totals.pending)}</Text>
         {totals.overdue > 0 ? <Text className="font-bold text-danger">{moneyText(totals.overdue)} vencido</Text> : null}
+        {totals.pending > 0 ? (
+          <Button className="mt-2" onPress={() => router.push(`/payments/new?guardianId=${guardianId}`)}>
+            <ButtonText>Registrar pago</ButtonText>
+          </Button>
+        ) : null}
       </View>
 
       <View className="gap-2">
@@ -79,6 +86,7 @@ function RecentPayments({ payments }: { payments: AccountStatement["recentPaymen
       {payments.map((payment) => (
         <PaymentRow
           key={payment.id}
+          id={payment.id}
           title={dayText(payment.paidOn)}
           detail={`${METHOD_LABELS[payment.method]} · ${payment.concepts.join(", ")}`}
           amount={payment.amount}

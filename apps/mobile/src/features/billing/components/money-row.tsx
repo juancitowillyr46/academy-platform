@@ -1,6 +1,7 @@
 import { moneyText } from "@academy-platform/domain";
 import type { ReactNode } from "react";
 import { Pressable, View } from "react-native";
+import { router } from "expo-router";
 
 import { Text } from "@/shared/ui/text";
 
@@ -50,7 +51,8 @@ export function MoneyRow({ title, detail, amount, tone, note, onPress }: MoneyRo
   );
 }
 
-/** A reversed payment stays in the list, marked. */
-export function PaymentRow({ status, ...row }: { title: string; detail: string; amount: number; status: PaymentStatus }) {
-  return status === "REVERSED" ? <MoneyRow {...row} tone="muted" note="Revertido" /> : <MoneyRow {...row} />;
+/** A payment that opens its detail. A reversed one stays in the list, marked. */
+export function PaymentRow({ id, status, ...row }: { id: string; title: string; detail: string; amount: number; status: PaymentStatus }) {
+  const reversed = status === "REVERSED" ? ({ tone: "muted", note: "Revertido" } as const) : undefined;
+  return <MoneyRow {...row} {...reversed} onPress={() => router.push(`/payments/${id}`)} />;
 }
