@@ -21,5 +21,5 @@
 ## 4. Cierre
 
 - [x] 4.1 Revisión de aislamiento de la rama (8 puntos) y suite completa de la API
-- [ ] 4.2 Revisión en el celular de los criterios `[M]` por el Product Owner
-- [ ] 4.3 Marcar Hecha en la tabla de EP-05 y `openspec validate --strict`
+- [x] 4.2 Revisión en el celular de los criterios `[M]` por el Product Owner
+- [x] 4.3 Marcar Hecha en la tabla de EP-05 y `openspec validate --strict`
