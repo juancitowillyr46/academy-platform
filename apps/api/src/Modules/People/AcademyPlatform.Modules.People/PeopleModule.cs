@@ -8,6 +8,7 @@ using AcademyPlatform.Modules.People.Features.DeletePlayer;
 using AcademyPlatform.Modules.People.Features.FindPersonByDocument;
 using AcademyPlatform.Modules.People.Features.GetGuardian;
 using AcademyPlatform.Modules.People.Features.GetPlayer;
+using AcademyPlatform.Modules.People.Features.GetPlayersSummary;
 using AcademyPlatform.Modules.People.Features.LinkGuardian;
 using AcademyPlatform.Modules.People.Features.ListConsents;
 using AcademyPlatform.Modules.People.Features.RegisterConsent;
@@ -34,6 +35,7 @@ public static class PeopleModule
             .AddValidatorsFromAssembly(typeof(PeopleModule).Assembly)
             .AddScoped<RegisterPlayerHandler>()
             .AddScoped<SearchPlayersHandler>()
+            .AddScoped<GetPlayersSummaryHandler>()
             .AddScoped<GetPlayerHandler>()
             .AddScoped<SearchGuardiansHandler>()
             .AddScoped<FindPersonByDocumentHandler>()
@@ -57,6 +59,7 @@ public static class PeopleModule
         RouteGroupBuilder tenant = app.MapTenantGroup();
         RegisterPlayerEndpoint.Map(tenant);
         SearchPlayersEndpoint.Map(tenant);
+        GetPlayersSummaryEndpoint.Map(tenant);
         GetPlayerEndpoint.Map(tenant);
         SearchGuardiansEndpoint.Map(tenant);
         FindPersonByDocumentEndpoint.Map(tenant);

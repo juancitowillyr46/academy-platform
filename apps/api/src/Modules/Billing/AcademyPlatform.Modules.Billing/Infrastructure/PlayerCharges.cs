@@ -28,6 +28,13 @@ internal sealed class PlayerCharges(AppDbContext db, IAcademyClock clock) : IPla
         return await charged.Union(recurring).ToListAsync(ct);
     }
 
+    public async Task<IReadOnlyList<Guid>> PlayersWithOverdueChargesAsync(DateOnly today, CancellationToken ct) =>
+        await db.Set<ChargeWithBalance>().Overdue(today)
+            .Where(c => c.PlayerId != null)
+            .Select(c => c.PlayerId!.Value)
+            .Distinct()
+            .ToListAsync(ct);
+
     public async Task<IReadOnlyList<Guid>> ResponsibleAmongAsync(IReadOnlyList<Guid> guardianIds, CancellationToken ct) =>
         await db.Set<Charge>()
             .Where(c => guardianIds.Contains(c.ResponsibleGuardianId) && c.Status != ChargeStatus.Void)

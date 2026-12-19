@@ -1682,6 +1682,61 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/players/summary": {
+      "get": {
+        "tags": [
+          "Players"
+        ],
+        "operationId": "GetPlayersSummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlayersSummaryResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/players/{playerId}": {
       "get": {
         "tags": [
@@ -5163,6 +5218,61 @@
         ]
       }
     },
+    "/api/v1/tenants/{tenantId}/payments/monthly-summary": {
+      "get": {
+        "tags": [
+          "Billing"
+        ],
+        "operationId": "GetMonthlySummary",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MonthlySummaryResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Forbidden",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado (UNAUTHENTICATED).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno (INTERNAL_ERROR).",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApiProblem"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "Bearer": [ ]
+          }
+        ]
+      }
+    },
     "/api/v1/tenants/{tenantId}/guardians/{guardianId}/account-statement": {
       "get": {
         "tags": [
@@ -7249,6 +7359,62 @@
       },
       "MemberRole": { },
       "MemberStatus": { },
+      "MonthlySummaryResponse": {
+        "required": [
+          "month",
+          "received",
+          "due",
+          "paid",
+          "overdueBefore",
+          "months"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "received": {
+            "type": "number",
+            "format": "double"
+          },
+          "due": {
+            "type": "number",
+            "format": "double"
+          },
+          "paid": {
+            "type": "number",
+            "format": "double"
+          },
+          "overdueBefore": {
+            "type": "number",
+            "format": "double"
+          },
+          "months": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MonthReceived"
+            }
+          }
+        },
+        "description": "What was received in the month, how much of what is due in it is paid, what is overdue from before and the last six months."
+      },
+      "MonthReceived": {
+        "required": [
+          "month",
+          "received"
+        ],
+        "type": "object",
+        "properties": {
+          "month": {
+            "type": "string"
+          },
+          "received": {
+            "type": "number",
+            "format": "double"
+          }
+        },
+        "description": "What was received in a month (\"2026-12\"), without the reversed payments."
+      },
       "MyTenantBranding": {
         "required": [
           "displayName",
@@ -8303,6 +8469,40 @@
           }
         },
         "description": "int? PlayerListItem.Age: completed years today in the academy's time zone. bool? PlayerListItem.HasActiveConsent: an unrevoked GENERAL consent; `null` for VIEWER, who cannot read consents."
+      },
+      "PlayersSummaryResponse": {
+        "required": [
+          "active",
+          "joinedThisMonth",
+          "upToDate",
+          "overdue"
+        ],
+        "type": "object",
+        "properties": {
+          "active": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "joinedThisMonth": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "upToDate": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "overdue": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        },
+        "description": "The active players: how many joined this month, are up to date and have something overdue; the last two are null for VIEWER."
       },
       "PlayerStatus": { },
       "Position": { },

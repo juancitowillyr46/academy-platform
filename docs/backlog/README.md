@@ -85,7 +85,7 @@ Reglas: **la historia es la fuente** (si un criterio cambia, primero se corrige 
 | 2 | EP-01 | Academias, miembros y acceso | MVP | HU-01.01, HU-01.02, HU-01.03, HU-01.09, HU-01.04, HU-01.05, HU-01.07, HU-01.10, HU-01.11, HU-01.06 | 6 S + 4 M | En curso |
 | 3 | EP-02 | Personas: jugadores y acudientes | MVP | HU-02.01, HU-02.02, HU-02.08, HU-02.03, HU-02.04, HU-02.09, HU-02.10, HU-02.12, HU-02.11, HU-02.13, HU-02.14, HU-02.15, HU-02.16, HU-02.17, HU-02.18, HU-02.19, HU-02.05, HU-02.20, HU-02.21 | 11 S + 8 M | En curso |
 | 4 | EP-04 | Conceptos e inscripciones | MVP | HU-04.01, HU-04.02, HU-04.03, HU-04.09, HU-04.10, HU-04.11, HU-04.04, HU-04.06, HU-04.05 | 4 S + 5 M | En curso |
-| 5 | EP-05 | Pagos y estado de cuenta | MVP | HU-05.01 a HU-05.04, HU-05.07 a HU-05.10 | 1 S + 7 M | Pendiente |
+| 5 | EP-05 | Pagos y estado de cuenta | MVP | HU-05.01 a HU-05.04, HU-05.07 a HU-05.10 | 1 S + 7 M | Hecha |
 | 6 | EP-07 | Notificaciones | MVP | HU-07.01 | 1 S | Pendiente |
 | 7 | EP-03 | Grupos y horarios | MVP (parcial) | HU-03.05, HU-03.06, HU-03.01, HU-03.07 | 3 S + 1 M | Pendiente |
 | 8 | EP-06 | Facturación electrónica | MVP | HU-06.01, HU-06.02, HU-06.03, HU-06.04 | 2 S + 2 M | Pendiente |

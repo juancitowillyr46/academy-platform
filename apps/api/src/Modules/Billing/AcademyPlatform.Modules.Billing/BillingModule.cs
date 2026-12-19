@@ -10,6 +10,7 @@ using AcademyPlatform.Modules.Billing.Features.EnrollPlayer;
 using AcademyPlatform.Modules.Billing.Features.GetAccountStatement;
 using AcademyPlatform.Modules.Billing.Features.GetChargesSummary;
 using AcademyPlatform.Modules.Billing.Features.GetEnrollment;
+using AcademyPlatform.Modules.Billing.Features.GetMonthlySummary;
 using AcademyPlatform.Modules.Billing.Features.GetPayment;
 using AcademyPlatform.Modules.Billing.Features.GetPaymentsSummary;
 using AcademyPlatform.Modules.Billing.Features.GetReceipt;
@@ -57,6 +58,7 @@ public static class BillingModule
             .AddScoped<ListOverdueGuardiansHandler>()
             .AddScoped<ListPaymentsHandler>()
             .AddScoped<GetPaymentsSummaryHandler>()
+            .AddScoped<GetMonthlySummaryHandler>()
             .AddScoped<GetAccountStatementHandler>()
             .AddScoped<IPlayerCharges, PlayerCharges>()
             .AddScoped<IEnrollPlayer, RegistrationEnrollment>();
@@ -85,6 +87,7 @@ public static class BillingModule
         ListOverdueGuardiansEndpoint.Map(tenant);
         ListPaymentsEndpoint.Map(tenant);
         GetPaymentsSummaryEndpoint.Map(tenant);
+        GetMonthlySummaryEndpoint.Map(tenant);
         GetAccountStatementEndpoint.Map(tenant);
         return app;
     }

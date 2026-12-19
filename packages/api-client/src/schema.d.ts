@@ -281,6 +281,22 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenants/{tenantId}/players/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetPlayersSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/tenants/{tenantId}/players/{playerId}": {
         parameters: {
             query?: never;
@@ -705,6 +721,22 @@ export interface paths {
             cookie?: never;
         };
         get: operations["GetPaymentsSummary"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenants/{tenantId}/payments/monthly-summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["GetMonthlySummary"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1227,6 +1259,25 @@ export interface components {
         };
         MemberRole: unknown;
         MemberStatus: unknown;
+        /** @description What was received in the month, how much of what is due in it is paid, what is overdue from before and the last six months. */
+        MonthlySummaryResponse: {
+            month: string;
+            /** Format: double */
+            received: number;
+            /** Format: double */
+            due: number;
+            /** Format: double */
+            paid: number;
+            /** Format: double */
+            overdueBefore: number;
+            months: components["schemas"]["MonthReceived"][];
+        };
+        /** @description What was received in a month ("2026-12"), without the reversed payments. */
+        MonthReceived: {
+            month: string;
+            /** Format: double */
+            received: number;
+        };
         /** @description LogoUrl is null until file storage is enabled. */
         MyTenantBranding: {
             displayName: string;
@@ -1543,6 +1594,17 @@ export interface components {
             status: components["schemas"]["PlayerStatus"];
             primaryGuardianName: null | string;
             hasActiveConsent: null | boolean;
+        };
+        /** @description The active players: how many joined this month, are up to date and have something overdue; the last two are null for VIEWER. */
+        PlayersSummaryResponse: {
+            /** Format: int32 */
+            active: number;
+            /** Format: int32 */
+            joinedThisMonth: number;
+            /** Format: int32 */
+            upToDate: null | number;
+            /** Format: int32 */
+            overdue: null | number;
         };
         PlayerStatus: unknown;
         Position: unknown;
@@ -2920,6 +2982,53 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetPlayersSummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlayersSummaryResponse"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -5427,6 +5536,53 @@ export interface operations {
                 };
                 content: {
                     "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description No autenticado (UNAUTHENTICATED). */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+            /** @description Error interno (INTERNAL_ERROR). */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/problem+json": components["schemas"]["ApiProblem"];
+                };
+            };
+        };
+    };
+    GetMonthlySummary: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MonthlySummaryResponse"];
                 };
             };
             /** @description No autenticado (UNAUTHENTICATED). */
